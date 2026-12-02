@@ -115,6 +115,7 @@ export function EmployeesList() {
         <>
           <EmployeesTable
             users={data.items}
+            currentUser={user}
             filters={filters}
             isUpdating={query.isPlaceholderData}
             onResetFilters={resetFilters}

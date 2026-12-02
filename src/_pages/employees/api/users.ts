@@ -19,6 +19,20 @@ export type UserListItemDto = {
   archivedAt: string | null;
 };
 
+/** Full employee card: GET/POST/PATCH /users responses (handoff §6). */
+export type UserCardDto = UserListItemDto & {
+  /** Digits as a string (BIGINT). */
+  telegramId: string | null;
+  /** Decimal as a string, e.g. "30" or "12.5". */
+  defaultSharePercent: string | null;
+  /** YYYY-MM-DD. */
+  hiredAt: string | null;
+  extraPermissions: string[];
+  effectivePermissions: string[];
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type PageDto<T> = { items: T[]; total: number; page: number; pageSize: number };
 
 export const EMPLOYEES_PAGE_SIZE = 20;
@@ -36,13 +50,24 @@ export function getUsers(filters: EmployeeFilters) {
   return apiClient<PageDto<UserListItemDto>>(`/users?${query}`);
 }
 
+/** GET /users/:id — archived employees too. */
+export function getUser(id: number) {
+  return apiClient<UserCardDto>(`/users/${id}`);
+}
+
 export const usersQueries = {
   all: () => ["employees"] as const,
+  lists: () => [...usersQueries.all(), "list"] as const,
   list: (filters: EmployeeFilters) =>
     queryOptions({
-      queryKey: [...usersQueries.all(), "list", filters],
+      queryKey: [...usersQueries.lists(), filters],
       queryFn: () => getUsers(filters),
       // Keep the current page on screen while the next one (or a new filter) loads.
       placeholderData: keepPreviousData,
+    }),
+  detail: (id: number) =>
+    queryOptions({
+      queryKey: [...usersQueries.all(), "detail", id],
+      queryFn: () => getUser(id),
     }),
 };

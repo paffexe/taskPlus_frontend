@@ -1,20 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/shared/api";
-import { usersQueries, type UserListItemDto } from "./users";
-
-/** Full employee card: GET/POST/PATCH /users responses (handoff §6). */
-export type UserCardDto = UserListItemDto & {
-  /** Digits as a string (BIGINT). */
-  telegramId: string | null;
-  /** Decimal as a string, e.g. "30" or "12.5". */
-  defaultSharePercent: string | null;
-  /** YYYY-MM-DD. */
-  hiredAt: string | null;
-  extraPermissions: string[];
-  effectivePermissions: string[];
-  createdAt: string;
-  updatedAt: string;
-};
+import { usersQueries, type UserCardDto } from "./users";
 
 /** POST /users body. Only `fullName` is required; leave out what was not filled in. */
 export type CreateUserDto = {
@@ -36,6 +22,9 @@ export function useCreateUser() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: createUser,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: usersQueries.all() }),
+    onSuccess: (created) => {
+      queryClient.setQueryData(usersQueries.detail(created.id).queryKey, created);
+      return queryClient.invalidateQueries({ queryKey: usersQueries.lists() });
+    },
   });
 }

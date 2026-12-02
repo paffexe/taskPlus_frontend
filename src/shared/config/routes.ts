@@ -17,6 +17,11 @@ export const routes = {
 
 export type AppRoute = (typeof routes)[keyof typeof routes];
 
+/** Employee card page: /employees/42. */
+export function employeeRoute(id: number): string {
+  return `${routes.employees}/${id}`;
+}
+
 /** Query parameter of the login page holding the page to return to after signing in. */
 export const RETURN_TO_PARAM = "next";
 

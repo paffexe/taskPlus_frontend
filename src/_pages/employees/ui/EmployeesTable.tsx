@@ -1,5 +1,7 @@
+import Link from "next/link";
 import { Archive, SearchX, Users } from "lucide-react";
 import { getRoleLabel } from "@/shared/auth";
+import { employeeRoute } from "@/shared/config";
 import { cn } from "@/shared/lib/cn";
 import { getInitials } from "@/shared/lib/get-initials";
 import { formatPhone } from "@/shared/lib/phone";
@@ -25,18 +27,29 @@ import {
 } from "@/shared/ui/table";
 import type { UserListItemDto } from "../api/users";
 import { hasActiveFilters, type EmployeeFilters } from "../model/employee-filters";
+import { EmployeeRowActions } from "./EmployeeRowActions";
 
 const columns = ["Xodim", "Telefon", "Boʻlim", "Rollar", "Holat"];
+/** Screen-reader name of the last (buttons) column. */
+const ACTIONS_COLUMN = "Amallar";
 
 type EmployeesTableProps = {
   users: UserListItemDto[];
+  /** The signed-in user: their permissions and id decide which row buttons show. */
+  currentUser: { id: number; permissions: readonly string[] } | null;
   filters: EmployeeFilters;
   /** True while the next page or filter result is loading (the old rows stay visible). */
   isUpdating: boolean;
   onResetFilters: () => void;
 };
 
-export function EmployeesTable({ users, filters, isUpdating, onResetFilters }: EmployeesTableProps) {
+export function EmployeesTable({
+  users,
+  currentUser,
+  filters,
+  isUpdating,
+  onResetFilters,
+}: EmployeesTableProps) {
   if (users.length === 0) {
     return <EmployeesEmpty filters={filters} onResetFilters={onResetFilters} />;
   }
@@ -52,18 +65,27 @@ export function EmployeesTable({ users, filters, isUpdating, onResetFilters }: E
             {columns.map((column) => (
               <TableHead key={column}>{column}</TableHead>
             ))}
+            <TableHead>
+              <span className="sr-only">{ACTIONS_COLUMN}</span>
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {users.map((user) => (
-            <TableRow key={user.id}>
+            // The name link stretches over the whole row, so any click on it opens the card.
+            <TableRow key={user.id} className="relative cursor-pointer">
               <TableCell>
                 <div className="flex items-center gap-3">
                   <Avatar>
                     <AvatarFallback>{getInitials(user.fullName)}</AvatarFallback>
                   </Avatar>
                   <div className="flex min-w-0 flex-col">
-                    <span className="truncate font-medium">{user.fullName}</span>
+                    <Link
+                      href={employeeRoute(user.id)}
+                      className="truncate font-medium outline-none after:absolute after:inset-0 focus-visible:underline"
+                    >
+                      {user.fullName}
+                    </Link>
                     <span className="truncate text-xs text-muted-foreground">
                       {user.username ?? "Saytga kirish yoʻq"}
                     </span>
@@ -100,6 +122,15 @@ export function EmployeesTable({ users, filters, isUpdating, onResetFilters }: E
               </TableCell>
               <TableCell>
                 <StatusBadge user={user} />
+              </TableCell>
+              <TableCell className="w-0">
+                {currentUser ? (
+                  <EmployeeRowActions
+                    user={user}
+                    permissions={currentUser.permissions}
+                    isSelf={user.id === currentUser.id}
+                  />
+                ) : null}
               </TableCell>
             </TableRow>
           ))}
@@ -187,6 +218,9 @@ export function EmployeesTableSkeleton({ withToolbar = true }: { withToolbar?: b
               {columns.map((column) => (
                 <TableHead key={column}>{column}</TableHead>
               ))}
+              <TableHead>
+                <span className="sr-only">{ACTIONS_COLUMN}</span>
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -213,6 +247,7 @@ export function EmployeesTableSkeleton({ withToolbar = true }: { withToolbar?: b
                 <TableCell>
                   <Skeleton className="h-5 w-14 rounded-full" />
                 </TableCell>
+                <TableCell />
               </TableRow>
             ))}
           </TableBody>

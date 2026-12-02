@@ -1,9 +1,11 @@
 import Joi from "joi";
 import { fullNameRule, phoneRule } from "@/shared/lib/person-fields";
-import { toApiPhone } from "@/shared/lib/phone";
+import { fromApiPhone, toApiPhone } from "@/shared/lib/phone";
 import type { CreateUserDto } from "../api/create-user";
+import type { UpdateUserDto } from "../api/update-user";
+import type { UserCardDto } from "../api/users";
 
-/** New employee form; every value is a string as typed (empty = not filled in). */
+/** Employee profile form (new employee and card); every value is a string as typed (empty = not filled in). */
 export type EmployeeFormValues = {
   fullName: string;
   phone: string;
@@ -82,5 +84,39 @@ export function toCreateUserDto(values: EmployeeFormValues): CreateUserDto {
   if (values.position) dto.position = values.position;
   if (values.hiredAt) dto.hiredAt = values.hiredAt;
   if (values.defaultSharePercent) dto.defaultSharePercent = Number(values.defaultSharePercent);
+  return dto;
+}
+
+/** Card → form values for editing. */
+export function toEmployeeFormValues(card: UserCardDto): EmployeeFormValues {
+  return {
+    fullName: card.fullName,
+    phone: fromApiPhone(card.phone),
+    telegramId: card.telegramId ?? "",
+    department: card.department ?? "",
+    position: card.position ?? "",
+    hiredAt: card.hiredAt ?? "",
+    defaultSharePercent: card.defaultSharePercent ?? "",
+  };
+}
+
+/**
+ * PATCH body with only the fields the user changed (so the audit log shows just those);
+ * a field emptied by the user is sent as `null`, which clears it.
+ */
+export function toUpdateUserDto(
+  values: EmployeeFormValues,
+  changed: Partial<Record<keyof EmployeeFormValues, boolean | undefined>>,
+): UpdateUserDto {
+  const dto: UpdateUserDto = {};
+  if (changed.fullName) dto.fullName = values.fullName;
+  if (changed.phone) dto.phone = toApiPhone(values.phone);
+  if (changed.telegramId) dto.telegramId = values.telegramId || null;
+  if (changed.department) dto.department = values.department || null;
+  if (changed.position) dto.position = values.position || null;
+  if (changed.hiredAt) dto.hiredAt = values.hiredAt || null;
+  if (changed.defaultSharePercent) {
+    dto.defaultSharePercent = values.defaultSharePercent ? Number(values.defaultSharePercent) : null;
+  }
   return dto;
 }

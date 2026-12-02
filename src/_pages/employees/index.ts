@@ -1,2 +1,3 @@
 export { EmployeesPage } from "./ui/EmployeesPage";
-export { metadata } from "./config/metadata";
+export { EmployeeCardPage } from "./ui/EmployeeCardPage";
+export { metadata, employeeCardMetadata } from "./config/metadata";

@@ -12,3 +12,9 @@ export function formatDate(value: string | number | Date): string {
     parts.find((p) => p.type === type)?.value ?? "";
   return `${part("day")}.${part("month")}.${part("year")}`;
 }
+
+/** Formats a date-only value "2025-03-15" as 15.03.2025 (no time-zone conversion). */
+export function formatDateOnly(value: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  return match ? `${match[3]}.${match[2]}.${match[1]}` : value;
+}

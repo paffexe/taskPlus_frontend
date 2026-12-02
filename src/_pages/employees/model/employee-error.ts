@@ -3,6 +3,7 @@ import type { EmployeeFormValues } from "./employee-form";
 
 const NETWORK_ERROR = "Server bilan bogʻlanib boʻlmadi. Internet aloqasini tekshiring.";
 const SERVER_ERROR = "Serverda xatolik yuz berdi. Keyinroq qayta urinib koʻring.";
+const TOO_MANY_REQUESTS = "Urinishlar soni juda koʻp. Bir daqiqadan soʻng qayta urinib koʻring.";
 
 type EmployeeField = keyof EmployeeFormValues;
 
@@ -35,12 +36,46 @@ const invalidFieldMessages: Record<EmployeeField, string> = {
   defaultSharePercent: "Foiz 0 dan 100 gacha, koʻpi bilan 2 xonali kasr boʻlishi kerak",
 };
 
-/** Errors from POST /users. */
+/**
+ * Messages from the access rules and status checks (handoff §6), keyed by their exact
+ * English text. A 403 with one of these is shown to the user as it is, translated.
+ */
+const actionMessages: Record<string, string> = {
+  "You can't deactivate yourself": "Oʻzingizni bloklay olmaysiz.",
+  "You can't archive yourself": "Oʻzingizni arxivlay olmaysiz.",
+  "You can't delete yourself": "Oʻzingizni oʻchira olmaysiz.",
+  "You can't change a user who has more access than you":
+    "Sizdan koʻproq ruxsatga ega xodimni oʻzgartira olmaysiz.",
+  "At least one active super admin must remain": "Kamida bitta faol super admin qolishi kerak.",
+  "Restore the employee before editing": "Tahrirlash uchun avval xodimni arxivdan tiklang.",
+  "Restore the employee first": "Avval xodimni arxivdan tiklang.",
+  "Employee is already archived": "Xodim allaqachon arxivda.",
+  "Employee is not archived": "Xodim arxivda emas.",
+  "Only archived employees can be deleted permanently":
+    "Faqat arxivdagi xodimni butunlay oʻchirish mumkin.",
+  "Employee not found": "Xodim topilmadi. Ehtimol, u oʻchirilgan.",
+  "You do not have permission to do this": "Bu amalni bajarishga ruxsatingiz yoʻq.",
+};
+
+/** Errors from the status, archive and delete actions. */
+export function getEmployeeActionError(error: unknown): string {
+  if (!(error instanceof ApiError)) return NETWORK_ERROR;
+  const known = actionMessages[error.message];
+  if (known) return known;
+  if (error.status === 403) return "Bu amalni bajarishga ruxsatingiz yoʻq.";
+  if (error.status === 404) return actionMessages["Employee not found"];
+  if (error.status === 429) return TOO_MANY_REQUESTS;
+  return SERVER_ERROR;
+}
+
+/** Errors from POST /users and PATCH /users/:id. */
 export function getEmployeeFormError(error: unknown): EmployeeFormError {
   if (!(error instanceof ApiError)) return { message: NETWORK_ERROR };
 
   const conflict = conflicts[error.message];
   if (conflict) return conflict;
+  const known = actionMessages[error.message];
+  if (known) return { message: known };
 
   if (error.status === 400) {
     for (const message of error.messages) {
@@ -51,9 +86,7 @@ export function getEmployeeFormError(error: unknown): EmployeeFormError {
     }
     return { message: "Maʼlumotlar notoʻgʻri. Maydonlarni tekshiring." };
   }
-  if (error.status === 403) return { message: "Xodim qoʻshishga ruxsatingiz yoʻq." };
-  if (error.status === 429) {
-    return { message: "Urinishlar soni juda koʻp. Bir daqiqadan soʻng qayta urinib koʻring." };
-  }
+  if (error.status === 403) return { message: "Bu amalni bajarishga ruxsatingiz yoʻq." };
+  if (error.status === 429) return { message: TOO_MANY_REQUESTS };
   return { message: SERVER_ERROR };
 }
