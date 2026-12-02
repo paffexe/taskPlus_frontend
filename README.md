@@ -86,8 +86,10 @@ src/
 - **Import only downward:** `_app → _pages → features → entities → shared`. No imports between
   slices of the same layer.
 - **Public API:** import a slice only through its `index.ts` (`@/_pages/orders`, never
-  `@/_pages/orders/ui/OrdersPage`). Each `shared/ui/*` file is its own module
-  (`@/shared/ui/button`), matching how shadcn/ui generates components.
+  `@/_pages/orders/ui/OrdersPage`). Each `shared/ui/*` and `shared/lib/*` file is its own
+  module (`@/shared/ui/button`, `@/shared/lib/format-date`), matching how shadcn/ui generates
+  components. `shared/api`, `shared/auth` and `shared/config` are imported through their
+  `index.ts`.
 - **Pages first:** new code goes into the page that uses it. Move it down to `features/` or
   `entities/` only when it is reused right now, changes for its own reasons, and has one focused
   job. Those layers are created when the first such case appears, not in advance.
