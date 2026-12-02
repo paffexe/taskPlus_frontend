@@ -1,10 +1,10 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { joiResolver } from "@hookform/resolvers/joi";
 import { CircleAlert } from "lucide-react";
 import { toast } from "sonner";
-import type { CurrentUserDto } from "@/shared/api";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import {
@@ -17,19 +17,50 @@ import {
 } from "@/shared/ui/card";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/shared/ui/field";
 import { Input } from "@/shared/ui/input";
+import { Skeleton } from "@/shared/ui/skeleton";
 import { Spinner } from "@/shared/ui/spinner";
-import { useUpdateProfile } from "../api/update-profile";
+import { profileQueries, useUpdateProfile, type ProfileDto } from "../api/profile";
 import { getProfileErrorMessage } from "../model/account-error";
 import {
   profileFormSchema,
   toProfileFormValues,
+  toUpdateProfileDto,
   type ProfileFormValues,
 } from "../model/profile-form";
 
 const FORM_ID = "profile-form";
 
-export function ProfileForm({ user }: { user: CurrentUserDto }) {
-  const updateProfile = useUpdateProfile();
+/** Shown only to users with `users.read` + `users.update` (see AccountContent). */
+export function ProfileCard({ userId }: { userId: number }) {
+  const profile = useQuery(profileQueries.detail(userId));
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Shaxsiy maʼlumotlar</CardTitle>
+        <CardDescription>Ismingiz va telefon raqamingizni yangilang.</CardDescription>
+      </CardHeader>
+      {profile.data ? (
+        <ProfileForm userId={userId} profile={profile.data} />
+      ) : profile.isError ? (
+        <CardContent>
+          <Alert variant="destructive">
+            <CircleAlert />
+            <AlertDescription>{getProfileErrorMessage(profile.error)}</AlertDescription>
+          </Alert>
+        </CardContent>
+      ) : (
+        <CardContent className="flex flex-col gap-6">
+          <Skeleton className="h-14" />
+          <Skeleton className="h-14" />
+        </CardContent>
+      )}
+    </Card>
+  );
+}
+
+function ProfileForm({ userId, profile }: { userId: number; profile: ProfileDto }) {
+  const updateProfile = useUpdateProfile(userId);
   const {
     register,
     handleSubmit,
@@ -37,13 +68,13 @@ export function ProfileForm({ user }: { user: CurrentUserDto }) {
     formState: { errors, isDirty },
   } = useForm<ProfileFormValues>({
     resolver: joiResolver(profileFormSchema),
-    defaultValues: toProfileFormValues(user),
+    defaultValues: toProfileFormValues(profile),
   });
 
   const onSubmit = handleSubmit((values) => {
-    updateProfile.mutate(values, {
-      onSuccess: (updated) => {
-        reset(toProfileFormValues(updated));
+    updateProfile.mutate(toUpdateProfileDto(values), {
+      onSuccess: (saved) => {
+        reset(toProfileFormValues(saved));
         toast.success("Maʼlumotlar saqlandi");
       },
     });
@@ -52,11 +83,7 @@ export function ProfileForm({ user }: { user: CurrentUserDto }) {
   const isPending = updateProfile.isPending;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Shaxsiy maʼlumotlar</CardTitle>
-        <CardDescription>Ismingiz va telefon raqamingizni yangilang.</CardDescription>
-      </CardHeader>
+    <>
       <CardContent>
         <form id={FORM_ID} onSubmit={onSubmit} noValidate>
           <FieldGroup>
@@ -102,6 +129,6 @@ export function ProfileForm({ user }: { user: CurrentUserDto }) {
           Saqlash
         </Button>
       </CardFooter>
-    </Card>
+    </>
   );
 }

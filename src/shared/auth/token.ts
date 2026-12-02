@@ -1,9 +1,8 @@
 /**
- * Access-token store (TZ §8.1: access token 15 min, refresh token in an httpOnly cookie).
- *
- * The access token lives in memory only — never in localStorage — so injected scripts
- * cannot read it from storage. After a page reload it is restored by calling the
- * refresh endpoint, which reads the httpOnly cookie on the server.
+ * Access-token store (backend handoff §4): the 15-minute access token is kept in memory
+ * only — never in localStorage/sessionStorage. The refresh token is an httpOnly cookie
+ * (`tp_refresh`) that JavaScript cannot read; after a reload the access token is restored
+ * by calling POST /auth/refresh.
  */
 let accessToken: string | null = null;
 
