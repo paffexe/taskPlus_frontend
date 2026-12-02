@@ -1,5 +1,5 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
-import { getAccessToken, refreshAccessToken } from "@/shared/auth";
+import { clearAccessToken, getAccessToken, refreshAccessToken } from "@/shared/auth";
 import { ApiError, apiClient } from "./client";
 
 /** Signed-in user, exactly as GET /auth/me and POST /auth/login return it (handoff §4). */
@@ -29,7 +29,10 @@ export async function loadSession(): Promise<AuthUserDto | null> {
   try {
     return await getMe();
   } catch (error) {
-    if (error instanceof ApiError && error.status === 401) return null;
+    if (error instanceof ApiError && error.status === 401) {
+      clearAccessToken();
+      return null;
+    }
     throw error;
   }
 }

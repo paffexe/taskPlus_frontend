@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { CircleAlert } from "lucide-react";
 import { useSession } from "@/shared/api";
 import { RefreshFailedError } from "@/shared/auth";
-import { routes } from "@/shared/config";
+import { loginUrl } from "@/shared/config";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { Spinner } from "@/shared/ui/spinner";
@@ -16,7 +16,10 @@ export function SessionGuard({ children }: { children: ReactNode }) {
   const { status, error, refetch, isRefetching } = useSession();
 
   useEffect(() => {
-    if (status === "unauthenticated") router.replace(routes.login);
+    // Come back to this page after signing in again (e.g. when the session expired).
+    if (status === "unauthenticated") {
+      router.replace(loginUrl(window.location.pathname + window.location.search));
+    }
   }, [status, router]);
 
   if (status === "authenticated") return children;

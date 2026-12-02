@@ -1,0 +1,157 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { SearchIcon, XIcon } from "lucide-react";
+import { getRoleLabel } from "@/shared/auth";
+import { Button } from "@/shared/ui/button";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/shared/ui/input-group";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/shared/ui/select";
+import { rolesQueries } from "../api/roles";
+import {
+  hasActiveFilters,
+  type ArchivedFilter,
+  type EmployeeFilters,
+} from "../model/employee-filters";
+
+const SEARCH_DELAY_MS = 300;
+/** Radix Select items cannot have an empty value. */
+const ANY = "any";
+
+type EmployeesToolbarProps = {
+  filters: EmployeeFilters;
+  /** The role filter needs GET /roles (`roles.read`). */
+  canFilterByRole: boolean;
+  onChange: (patch: Partial<EmployeeFilters>) => void;
+  onReset: () => void;
+};
+
+export function EmployeesToolbar({
+  filters,
+  canFilterByRole,
+  onChange,
+  onReset,
+}: EmployeesToolbarProps) {
+  const roles = useQuery({ ...rolesQueries.list(), enabled: canFilterByRole });
+
+  // The search box updates the URL after a short pause, not on every key press.
+  const [searchText, setSearchText] = useState(filters.search);
+  const [urlSearch, setUrlSearch] = useState(filters.search);
+  if (filters.search !== urlSearch) {
+    // Changed from outside the box (back button, "clear filters") → show it in the box.
+    setUrlSearch(filters.search);
+    if (filters.search !== searchText.trim()) setSearchText(filters.search);
+  }
+  useEffect(() => {
+    const search = searchText.trim();
+    if (search === filters.search) return;
+    const timer = setTimeout(() => onChange({ search }), SEARCH_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [searchText, filters.search, onChange]);
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <InputGroup className="w-full sm:w-72">
+        <InputGroupAddon>
+          <SearchIcon />
+        </InputGroupAddon>
+        <InputGroupInput
+          type="search"
+          // The clear button below replaces the browser's own one.
+          className="[&::-webkit-search-cancel-button]:appearance-none"
+          placeholder="Ism, telefon yoki login"
+          aria-label="Xodimlarni qidirish"
+          maxLength={100}
+          value={searchText}
+          onChange={(event) => setSearchText(event.target.value)}
+        />
+        {searchText ? (
+          <InputGroupAddon align="inline-end">
+            <InputGroupButton
+              size="icon-xs"
+              aria-label="Qidiruvni tozalash"
+              onClick={() => setSearchText("")}
+            >
+              <XIcon />
+            </InputGroupButton>
+          </InputGroupAddon>
+        ) : null}
+      </InputGroup>
+
+      <Select
+        value={filters.status ?? ANY}
+        onValueChange={(value) =>
+          onChange({ status: value === "ACTIVE" || value === "INACTIVE" ? value : null })
+        }
+      >
+        <SelectTrigger className="w-36" aria-label="Holat">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectGroup>
+            <SelectItem value={ANY}>Barcha holatlar</SelectItem>
+            <SelectItem value="ACTIVE">Faol</SelectItem>
+            <SelectItem value="INACTIVE">Nofaol</SelectItem>
+          </SelectGroup>
+        </SelectContent>
+      </Select>
+
+      {canFilterByRole ? (
+        <Select
+          value={filters.roleId ? String(filters.roleId) : ANY}
+          onValueChange={(value) => onChange({ roleId: value === ANY ? null : Number(value) })}
+          disabled={!roles.data}
+        >
+          <SelectTrigger className="w-40" aria-label="Rol">
+            <SelectValue placeholder="Barcha rollar" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              <SelectItem value={ANY}>Barcha rollar</SelectItem>
+              {roles.data?.map((role) => (
+                <SelectItem key={role.id} value={String(role.id)}>
+                  {getRoleLabel(role.key, role.name)}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+      ) : null}
+
+      <Select
+        value={filters.archived}
+        onValueChange={(value) => onChange({ archived: value as ArchivedFilter })}
+      >
+        <SelectTrigger className="w-40" aria-label="Arxiv">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectGroup>
+            <SelectItem value="false">Joriy xodimlar</SelectItem>
+            <SelectItem value="true">Arxivdagilar</SelectItem>
+            <SelectItem value="all">Hammasi</SelectItem>
+          </SelectGroup>
+        </SelectContent>
+      </Select>
+
+      {hasActiveFilters(filters) ? (
+        <Button variant="ghost" onClick={onReset}>
+          <XIcon data-icon="inline-start" />
+          Tozalash
+        </Button>
+      ) : null}
+    </div>
+  );
+}

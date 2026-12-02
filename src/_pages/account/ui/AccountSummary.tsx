@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import type { AuthUserDto } from "@/shared/api";
+import { getRoleLabel } from "@/shared/auth";
 import { getInitials } from "@/shared/lib/get-initials";
 import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
 import { Badge } from "@/shared/ui/badge";
 import { Card, CardContent, CardFooter, CardHeader } from "@/shared/ui/card";
 import { Separator } from "@/shared/ui/separator";
-import { getRoleLabel } from "../model/account-labels";
 
 type AccountSummaryProps = {
   user: AuthUserDto;

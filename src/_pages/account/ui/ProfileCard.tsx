@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { joiResolver } from "@hookform/resolvers/joi";
 import { CircleAlert } from "lucide-react";
 import { toast } from "sonner";
@@ -16,7 +16,9 @@ import {
   CardTitle,
 } from "@/shared/ui/card";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/shared/ui/field";
+import { FULL_NAME_MAX_LENGTH } from "@/shared/lib/person-fields";
 import { Input } from "@/shared/ui/input";
+import { PhoneInput } from "@/shared/ui/phone-input";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Spinner } from "@/shared/ui/spinner";
 import { profileQueries, useUpdateProfile, type ProfileDto } from "../api/profile";
@@ -65,6 +67,7 @@ function ProfileForm({ userId, profile }: { userId: number; profile: ProfileDto 
     register,
     handleSubmit,
     reset,
+    control,
     formState: { errors, isDirty },
   } = useForm<ProfileFormValues>({
     resolver: joiResolver(profileFormSchema),
@@ -99,6 +102,7 @@ function ProfileForm({ userId, profile }: { userId: number; profile: ProfileDto 
               <Input
                 id="fullName"
                 autoComplete="name"
+                maxLength={FULL_NAME_MAX_LENGTH}
                 disabled={isPending}
                 aria-invalid={!!errors.fullName}
                 {...register("fullName")}
@@ -108,15 +112,21 @@ function ProfileForm({ userId, profile }: { userId: number; profile: ProfileDto 
 
             <Field data-invalid={!!errors.phone} data-disabled={isPending}>
               <FieldLabel htmlFor="phone">Telefon raqami</FieldLabel>
-              <Input
-                id="phone"
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                placeholder="+998 90 123 45 67"
-                disabled={isPending}
-                aria-invalid={!!errors.phone}
-                {...register("phone")}
+              <Controller
+                control={control}
+                name="phone"
+                render={({ field }) => (
+                  <PhoneInput
+                    id="phone"
+                    ref={field.ref}
+                    name={field.name}
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    disabled={isPending}
+                    aria-invalid={!!errors.phone}
+                  />
+                )}
               />
               <FieldError errors={[errors.phone]} />
             </Field>

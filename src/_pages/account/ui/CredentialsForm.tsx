@@ -32,6 +32,7 @@ import { usePasswordStrength } from "../lib/use-password-strength";
 import { getCredentialsError, translateWeakPasswordMessage } from "../model/account-error";
 import {
   PASSWORD_MIN_LENGTH,
+  USERNAME_MAX_LENGTH,
   credentialsFormSchema,
   toCredentialsFormValues,
   type CredentialsFormValues,
@@ -154,6 +155,7 @@ export function CredentialsForm({ username, fullName }: CredentialsFormProps) {
               <Input
                 id="username"
                 autoComplete="username"
+                maxLength={USERNAME_MAX_LENGTH}
                 autoCapitalize="none"
                 spellCheck={false}
                 disabled={isPending}
