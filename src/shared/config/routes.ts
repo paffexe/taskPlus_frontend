@@ -12,6 +12,7 @@ export const routes = {
   reports: "/reports",
   auditLog: "/audit-log",
   settings: "/settings",
+  account: "/account",
 } as const;
 
 export type AppRoute = (typeof routes)[keyof typeof routes];
