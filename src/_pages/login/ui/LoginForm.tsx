@@ -1,21 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { joiResolver } from "@hookform/resolvers/joi";
-import { CircleAlert, Eye, EyeOff } from "lucide-react";
+import { CircleAlert } from "lucide-react";
+import { useSession } from "@/shared/api";
 import { routes } from "@/shared/config";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/shared/ui/field";
 import { Input } from "@/shared/ui/input";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-} from "@/shared/ui/input-group";
+import { PasswordInput } from "@/shared/ui/password-input";
 import { Spinner } from "@/shared/ui/spinner";
 import { useLogin } from "../api/login";
 import { getLoginErrorMessage } from "../model/login-error";
@@ -23,8 +19,8 @@ import { loginFormDefaults, loginFormSchema, type LoginFormValues } from "../mod
 
 export function LoginForm() {
   const router = useRouter();
+  const session = useSession();
   const loginMutation = useLogin();
-  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -35,13 +31,22 @@ export function LoginForm() {
     defaultValues: loginFormDefaults,
   });
 
-  const onSubmit = handleSubmit((values) => {
-    loginMutation.mutate(values, {
-      onSuccess: () => router.replace(routes.dashboard),
-    });
-  });
+  // Already signed in (valid refresh cookie), or just logged in → go to the panel.
+  useEffect(() => {
+    if (session.status === "authenticated") router.replace(routes.dashboard);
+  }, [session.status, router]);
+
+  const onSubmit = handleSubmit((values) => loginMutation.mutate(values));
 
   const isPending = loginMutation.isPending;
+
+  if (session.status === "loading" || session.status === "authenticated") {
+    return (
+      <div className="flex justify-center py-8">
+        <Spinner />
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={onSubmit} noValidate>
@@ -53,41 +58,28 @@ export function LoginForm() {
           </Alert>
         ) : null}
 
-        <Field data-invalid={!!errors.login} data-disabled={isPending}>
-          <FieldLabel htmlFor="login">Login</FieldLabel>
+        <Field data-invalid={!!errors.username} data-disabled={isPending}>
+          <FieldLabel htmlFor="username">Login</FieldLabel>
           <Input
-            id="login"
+            id="username"
             autoComplete="username"
             autoFocus
             disabled={isPending}
-            aria-invalid={!!errors.login}
-            {...register("login")}
+            aria-invalid={!!errors.username}
+            {...register("username")}
           />
-          <FieldError errors={[errors.login]} />
+          <FieldError errors={[errors.username]} />
         </Field>
 
         <Field data-invalid={!!errors.password} data-disabled={isPending}>
           <FieldLabel htmlFor="password">Parol</FieldLabel>
-          <InputGroup>
-            <InputGroupInput
-              id="password"
-              type={showPassword ? "text" : "password"}
-              autoComplete="current-password"
-              disabled={isPending}
-              aria-invalid={!!errors.password}
-              {...register("password")}
-            />
-            <InputGroupAddon align="inline-end">
-              <InputGroupButton
-                size="icon-xs"
-                aria-label={showPassword ? "Parolni yashirish" : "Parolni koʻrsatish"}
-                aria-pressed={showPassword}
-                onClick={() => setShowPassword((visible) => !visible)}
-              >
-                {showPassword ? <EyeOff /> : <Eye />}
-              </InputGroupButton>
-            </InputGroupAddon>
-          </InputGroup>
+          <PasswordInput
+            id="password"
+            autoComplete="current-password"
+            disabled={isPending}
+            aria-invalid={!!errors.password}
+            {...register("password")}
+          />
           <FieldError errors={[errors.password]} />
         </Field>
 

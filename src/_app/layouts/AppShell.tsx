@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSession } from "@/shared/api";
 import { env } from "@/shared/config";
 import { Separator } from "@/shared/ui/separator";
 import {
@@ -21,10 +22,22 @@ import {
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
 import { HeaderAvatar } from "./HeaderAvatar";
 import { navigation } from "./navigation";
+import { SessionGuard } from "./SessionGuard";
 
 /** App-wide layout for every signed-in screen: sidebar + top bar + content. */
 export function AppShell({ children }: { children: ReactNode }) {
+  return (
+    <SessionGuard>
+      <Shell>{children}</Shell>
+    </SessionGuard>
+  );
+}
+
+function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const { user } = useSession();
+  const permissions = user?.permissions ?? [];
+  const visibleNavigation = navigation.filter((item) => item.isVisible?.(permissions) ?? true);
 
   return (
     <SidebarProvider>
@@ -37,7 +50,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <SidebarContent>
           <SidebarGroup>
             <SidebarMenu>
-              {navigation.map((item) => (
+              {visibleNavigation.map((item) => (
                 <SidebarMenuItem key={item.href}>
                   <SidebarMenuButton
                     asChild

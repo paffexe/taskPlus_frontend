@@ -1,8 +1,10 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
+import { sessionQueries } from "@/shared/api";
+import { onSessionEvent } from "@/shared/auth";
 import { Toaster } from "@/shared/ui/sonner";
 import { TooltipProvider } from "@/shared/ui/tooltip";
 
@@ -23,10 +25,32 @@ function getQueryClient() {
   return browserQueryClient;
 }
 
+/** Applies API-client session signals to the cached session (see shared/auth/session-events). */
+function SessionEvents({ queryClient }: { queryClient: QueryClient }) {
+  useEffect(
+    () =>
+      onSessionEvent((event) => {
+        const { queryKey } = sessionQueries.current();
+        if (event === "expired") {
+          // Drop every cached response that belonged to the signed-out user.
+          queryClient.removeQueries();
+          queryClient.setQueryData(queryKey, null);
+        } else {
+          void queryClient.invalidateQueries({ queryKey });
+        }
+      }),
+    [queryClient],
+  );
+  return null;
+}
+
 export function Providers({ children }: { children: ReactNode }) {
+  const queryClient = getQueryClient();
+
   return (
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-      <QueryClientProvider client={getQueryClient()}>
+      <QueryClientProvider client={queryClient}>
+        <SessionEvents queryClient={queryClient} />
         <TooltipProvider>
           {children}
           <Toaster richColors position="top-right" />

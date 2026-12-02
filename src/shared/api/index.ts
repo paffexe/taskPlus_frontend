@@ -1,8 +1,9 @@
 export { apiClient, ApiError } from "./client";
 export {
-  currentUserQueries,
-  getCurrentUser,
-  type CurrentUserDto,
-  type UserRole,
-  type UserStatus,
-} from "./current-user";
+  getMe,
+  loadSession,
+  sessionQueries,
+  useSession,
+  type AuthUserDto,
+  type SessionStatus,
+} from "./session";

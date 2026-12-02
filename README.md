@@ -23,10 +23,25 @@ The Node version is pinned in `.nvmrc` — run `nvm use` to switch to it.
 ## Getting started
 
 ```bash
-cp .env.example .env.local   # set NEXT_PUBLIC_API_URL
+cp .env.example .env.local   # set BACKEND_URL, e.g. http://192.168.0.104:3000
 npm install
 npm run dev                  # http://localhost:3000
 ```
+
+### Backend connection
+
+The browser never calls the backend directly. `next.config.ts` proxies `/api/*` to
+`BACKEND_URL`, so the `SameSite=Strict` refresh cookie stays first-party. Restart
+`npm run dev` after changing `BACKEND_URL`.
+
+The backend has a CORS allowlist and rejects unknown origins with `403 Origin not allowed`
+(the browser sends `Origin` even through the proxy). Ask the backend owner to allow the
+exact address you open the frontend with, for example `http://localhost:3000` and, when
+opening it from another device, `http://<this machine's LAN IP>:3000`.
+
+Auth follows the backend handoff: access token in memory only, refresh on app start and
+on any 401 (one shared request, serialized across tabs), `X-Client-Source: web` on every
+request, and UI visibility driven by `user.permissions` (never by role names).
 
 | Script              | What it does                          |
 | ------------------- | ------------------------------------- |

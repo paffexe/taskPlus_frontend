@@ -1,33 +1,35 @@
-import { useMutation } from "@tanstack/react-query";
-import { apiClient } from "@/shared/api";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiClient, sessionQueries, type AuthUserDto } from "@/shared/api";
 import { setAccessToken } from "@/shared/auth";
 import type { LoginFormValues } from "../model/login-form";
 
 /**
- * Expected backend contract (to be confirmed with the API team):
- * POST /auth/login { login, password }
- *   → 200 { accessToken, user } and sets the refresh-token httpOnly cookie
- *   → 401 wrong credentials, 403 inactive account, 429 rate limited (TZ §8.1)
+ * POST /api/v1/auth/login (backend handoff §4). Also sets the `tp_refresh` httpOnly cookie.
+ * Errors: 401 for every failed login, 400 for missing/extra fields, 429 when rate-limited.
  */
-export type LoginResponse = {
+export type LoginResponseDto = {
   accessToken: string;
-  user: {
-    id: string;
-    fullName: string;
-    role: string;
-  };
+  tokenType: "Bearer";
+  /** Seconds. */
+  expiresIn: number;
+  user: AuthUserDto;
 };
 
-export function login(values: LoginFormValues) {
-  return apiClient<LoginResponse>("/auth/login", {
+export function login({ username, password }: LoginFormValues) {
+  // Send only documented fields — the backend rejects unknown ones with 400.
+  return apiClient<LoginResponseDto>("/auth/login", {
     method: "POST",
-    body: JSON.stringify(values),
+    body: JSON.stringify({ username, password }),
   });
 }
 
 export function useLogin() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: login,
-    onSuccess: (data) => setAccessToken(data.accessToken),
+    onSuccess: ({ accessToken, user }) => {
+      setAccessToken(accessToken);
+      queryClient.setQueryData(sessionQueries.current().queryKey, user);
+    },
   });
 }
