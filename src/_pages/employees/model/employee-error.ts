@@ -1,5 +1,10 @@
 import { ApiError } from "@/shared/api";
+import {
+  isWeakPasswordMessage,
+  translateWeakPasswordMessage,
+} from "@/shared/lib/password-strength";
 import type { EmployeeFormValues } from "./employee-form";
+import type { LoginFormValues } from "./login-form";
 
 const NETWORK_ERROR = "Server bilan bogʻlanib boʻlmadi. Internet aloqasini tekshiring.";
 const SERVER_ERROR = "Serverda xatolik yuz berdi. Keyinroq qayta urinib koʻring.";
@@ -60,6 +65,12 @@ const actionMessages: Record<string, string> = {
     "Faqat oʻzingizda bor ruxsatlarni berish yoki olib qoʻyish mumkin.",
   "Only a super admin can give or remove the super admin role":
     "Super admin rolini faqat super admin bera yoki olib qoʻya oladi.",
+  "Use your profile to change your own login":
+    "Oʻz loginingizni “Mening hisobim” sahifasida oʻzgartirasiz.",
+  "You can't remove your own login": "Oʻz loginingizni olib tashlay olmaysiz.",
+  "Employee has no web login": "Xodimda saytga kirish logini yoʻq.",
+  "The last super admin with a login can't lose it":
+    "Loginli yagona super admindan loginni olib boʻlmaydi.",
 };
 
 /** Messages that name an item: "Unknown role: 7", "Unknown permission: orders.read". */
@@ -102,4 +113,29 @@ export function getEmployeeFormError(error: unknown): EmployeeFormError {
   if (error.status === 403) return { message: "Bu amalni bajarishga ruxsatingiz yoʻq." };
   if (error.status === 429) return { message: TOO_MANY_REQUESTS };
   return { message: SERVER_ERROR };
+}
+
+/** A translated error from PUT /users/:id/credentials, on its field when it names one. */
+export type LoginFormError = {
+  field?: Exclude<keyof LoginFormValues, "confirmPassword">;
+  message: string;
+};
+
+/** Errors from setting an employee's web login. */
+export function getLoginFormError(error: unknown): LoginFormError {
+  if (!(error instanceof ApiError)) return { message: NETWORK_ERROR };
+  const message = error.message;
+  if (message === "username is already taken") {
+    return { field: "username", message: "Bu login band. Boshqasini tanlang" };
+  }
+  if (message === "Username is not allowed" || message.startsWith("username must")) {
+    return { field: "username", message: "Faqat lotin harflari, raqamlar va . _ - belgilari (3–50)" };
+  }
+  if (isWeakPasswordMessage(message)) {
+    return { field: "password", message: translateWeakPasswordMessage(message) };
+  }
+  if (message.startsWith("password must")) {
+    return { field: "password", message: "Parol 8 belgidan qisqa yoki juda uzun" };
+  }
+  return { message: getEmployeeActionError(error) };
 }

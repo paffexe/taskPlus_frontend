@@ -1,4 +1,8 @@
 import { ApiError } from "@/shared/api";
+import {
+  isWeakPasswordMessage,
+  translateWeakPasswordMessage,
+} from "@/shared/lib/password-strength";
 import type { CredentialsFormValues } from "./credentials-form";
 
 const NETWORK_ERROR = "Server bilan bogʻlanib boʻlmadi. Internet aloqasini tekshiring.";
@@ -32,55 +36,16 @@ const credentialsMessages: Record<string, CredentialsError> = {
   "At least one of username or newPassword is required": {
     message: "Yangi login yoki yangi parol kiriting.",
   },
-  // Weak password (zxcvbn on the backend) — the only messages it can produce.
-  "Password is too weak": {
-    field: "newPassword",
-    message: "Parol juda oddiy. Uzunroq va murakkabroq parol tanlang",
-  },
-  "Password is too weak: it is a commonly used password": {
-    field: "newPassword",
-    message: "Parol juda oddiy: bu keng tarqalgan parol",
-  },
-  "Password is too weak: it is similar to a commonly used password": {
-    field: "newPassword",
-    message: "Parol juda oddiy: keng tarqalgan parolga oʻxshaydi",
-  },
-  "Password is too weak: it contains the name or username": {
-    field: "newPassword",
-    message: "Parol juda oddiy: unda ismingiz yoki loginingiz bor",
-  },
-  "Password is too weak: it uses a keyboard pattern": {
-    field: "newPassword",
-    message: "Parol juda oddiy: klaviaturadagi ketma-ket tugmalardan iborat (masalan, qwerty)",
-  },
-  "Password is too weak: it repeats characters or patterns": {
-    field: "newPassword",
-    message: "Parol juda oddiy: belgilar yoki qismlar takrorlanadi",
-  },
-  "Password is too weak: it uses a sequence like abc or 123": {
-    field: "newPassword",
-    message: "Parol juda oddiy: abc yoki 123 kabi ketma-ketlik bor",
-  },
-  "Password is too weak: it contains a date or year": {
-    field: "newPassword",
-    message: "Parol juda oddiy: unda sana yoki yil bor",
-  },
-  "Password is too weak: it is a single word or name": {
-    field: "newPassword",
-    message: "Parol juda oddiy: bitta soʻz yoki ismdan iborat",
-  },
 };
-
-/** Uzbek text for one of the backend's "Password is too weak…" messages. */
-export function translateWeakPasswordMessage(message: string): string {
-  return (credentialsMessages[message] ?? credentialsMessages["Password is too weak"]).message;
-}
 
 /** Errors from PUT /users/me/credentials (handoff §6). */
 export function getCredentialsError(error: unknown): CredentialsError {
   if (!(error instanceof ApiError)) return { message: NETWORK_ERROR };
   const known = credentialsMessages[error.message];
   if (known) return known;
+  if (isWeakPasswordMessage(error.message)) {
+    return { field: "newPassword", message: translateWeakPasswordMessage(error.message) };
+  }
   if (error.status === 409) return credentialsMessages["username is already taken"];
   if (error.status === 429) return { message: TOO_MANY_REQUESTS };
   if (error.status === 400) return { message: INVALID_DATA };

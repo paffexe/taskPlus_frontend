@@ -8,6 +8,16 @@ import type { ZxcvbnFactory } from "@zxcvbn-ts/core";
  */
 export const MIN_PASSWORD_SCORE = 3;
 
+/** Backend password limits: at least 8 characters, at most 72 bytes (bcrypt reads no more). */
+export const PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_MAX_BYTES = 72;
+
+const utf8 = new TextEncoder();
+
+export function passwordByteLength(password: string): number {
+  return utf8.encode(password).length;
+}
+
 /** zxcvbn score: 0 (very weak) … 4 (very strong). */
 export type PasswordScore = 0 | 1 | 2 | 3 | 4;
 
@@ -32,6 +42,29 @@ const REPEAT = "Password is too weak: it repeats characters or patterns";
 const SEQUENCE = "Password is too weak: it uses a sequence like abc or 123";
 const DATE = "Password is too weak: it contains a date or year";
 const WORD = "Password is too weak: it is a single word or name";
+
+/** Uzbek text for each message the backend can send for a weak password (400). */
+const WEAK_MESSAGES_UZ: Record<string, string> = {
+  [WEAK]: "Parol juda oddiy. Uzunroq va murakkabroq parol tanlang",
+  [COMMON]: "Parol juda oddiy: bu keng tarqalgan parol",
+  [SIMILAR_TO_COMMON]: "Parol juda oddiy: keng tarqalgan parolga oʻxshaydi",
+  [USER_INPUTS]: "Parol juda oddiy: unda ism yoki login bor",
+  [KEYBOARD]: "Parol juda oddiy: klaviaturadagi ketma-ket tugmalardan iborat (masalan, qwerty)",
+  [REPEAT]: "Parol juda oddiy: belgilar yoki qismlar takrorlanadi",
+  [SEQUENCE]: "Parol juda oddiy: abc yoki 123 kabi ketma-ketlik bor",
+  [DATE]: "Parol juda oddiy: unda sana yoki yil bor",
+  [WORD]: "Parol juda oddiy: bitta soʻz yoki ismdan iborat",
+};
+
+/** True for one of the backend's "Password is too weak…" messages. */
+export function isWeakPasswordMessage(message: string): boolean {
+  return message in WEAK_MESSAGES_UZ;
+}
+
+/** Uzbek text for a "Password is too weak…" message (any other text → the general one). */
+export function translateWeakPasswordMessage(message: string): string {
+  return WEAK_MESSAGES_UZ[message] ?? WEAK_MESSAGES_UZ[WEAK];
+}
 
 /** zxcvbn warning key (no translations loaded, so it returns keys) → backend message. */
 const MESSAGE_BY_WARNING: Record<string, string> = {

@@ -27,17 +27,20 @@ import { Input } from "@/shared/ui/input";
 import { PasswordInput } from "@/shared/ui/password-input";
 import { Spinner } from "@/shared/ui/spinner";
 import { useUpdateCredentials, type UpdateCredentialsDto } from "../api/update-credentials";
-import { loadPasswordStrengthChecker } from "../lib/password-strength";
-import { usePasswordStrength } from "../lib/use-password-strength";
-import { getCredentialsError, translateWeakPasswordMessage } from "../model/account-error";
+import { USERNAME_MAX_LENGTH } from "@/shared/lib/credential-fields";
 import {
   PASSWORD_MIN_LENGTH,
-  USERNAME_MAX_LENGTH,
+  loadPasswordStrengthChecker,
+  translateWeakPasswordMessage,
+} from "@/shared/lib/password-strength";
+import { usePasswordStrength } from "@/shared/lib/use-password-strength";
+import { PasswordStrengthMeter } from "@/shared/ui/password-strength-meter";
+import { getCredentialsError } from "../model/account-error";
+import {
   credentialsFormSchema,
   toCredentialsFormValues,
   type CredentialsFormValues,
 } from "../model/credentials-form";
-import { PasswordStrengthMeter } from "./PasswordStrengthMeter";
 
 const FORM_ID = "credentials-form";
 
