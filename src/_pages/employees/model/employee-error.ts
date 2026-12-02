@@ -55,13 +55,26 @@ const actionMessages: Record<string, string> = {
     "Faqat arxivdagi xodimni butunlay oʻchirish mumkin.",
   "Employee not found": "Xodim topilmadi. Ehtimol, u oʻchirilgan.",
   "You do not have permission to do this": "Bu amalni bajarishga ruxsatingiz yoʻq.",
+  "You can't change your own access": "Oʻz rol va ruxsatlaringizni oʻzgartira olmaysiz.",
+  "You can't grant permissions you don't have":
+    "Faqat oʻzingizda bor ruxsatlarni berish yoki olib qoʻyish mumkin.",
+  "Only a super admin can give or remove the super admin role":
+    "Super admin rolini faqat super admin bera yoki olib qoʻya oladi.",
 };
+
+/** Messages that name an item: "Unknown role: 7", "Unknown permission: orders.read". */
+const unknownItemMessages: [prefix: string, message: string][] = [
+  ["Unknown role:", "Tanlangan rollardan biri oʻchirilgan. Sahifani yangilang."],
+  ["Unknown permission:", "Tanlangan ruxsatlardan biri endi mavjud emas. Sahifani yangilang."],
+];
 
 /** Errors from the status, archive and delete actions. */
 export function getEmployeeActionError(error: unknown): string {
   if (!(error instanceof ApiError)) return NETWORK_ERROR;
   const known = actionMessages[error.message];
   if (known) return known;
+  const unknownItem = unknownItemMessages.find(([prefix]) => error.message.startsWith(prefix));
+  if (unknownItem) return unknownItem[1];
   if (error.status === 403) return "Bu amalni bajarishga ruxsatingiz yoʻq.";
   if (error.status === 404) return actionMessages["Employee not found"];
   if (error.status === 429) return TOO_MANY_REQUESTS;
