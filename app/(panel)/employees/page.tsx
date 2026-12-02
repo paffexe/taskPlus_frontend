@@ -1,1 +1,1 @@
-export { EmployeesPage as default } from "@/_pages/employees";
+export { EmployeesPage as default, metadata } from "@/_pages/employees";

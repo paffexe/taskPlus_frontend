@@ -15,7 +15,13 @@ import { PasswordInput } from "@/shared/ui/password-input";
 import { Spinner } from "@/shared/ui/spinner";
 import { useLogin } from "../api/login";
 import { getLoginErrorMessage } from "../model/login-error";
-import { loginFormDefaults, loginFormSchema, type LoginFormValues } from "../model/login-form";
+import {
+  LOGIN_PASSWORD_MAX_LENGTH,
+  LOGIN_USERNAME_MAX_LENGTH,
+  loginFormDefaults,
+  loginFormSchema,
+  type LoginFormValues,
+} from "../model/login-form";
 
 export function LoginForm() {
   const router = useRouter();
@@ -67,6 +73,7 @@ export function LoginForm() {
           <Input
             id="username"
             autoComplete="username"
+            maxLength={LOGIN_USERNAME_MAX_LENGTH}
             autoFocus
             disabled={isPending}
             aria-invalid={!!errors.username}
@@ -80,6 +87,7 @@ export function LoginForm() {
           <PasswordInput
             id="password"
             autoComplete="current-password"
+            maxLength={LOGIN_PASSWORD_MAX_LENGTH}
             disabled={isPending}
             aria-invalid={!!errors.password}
             {...register("password")}

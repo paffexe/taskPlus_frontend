@@ -1,0 +1,48 @@
+import { keepPreviousData, queryOptions } from "@tanstack/react-query";
+import { apiClient } from "@/shared/api";
+import type { EmployeeFilters } from "../model/employee-filters";
+
+export type UserStatus = "ACTIVE" | "INACTIVE";
+
+/** One row of GET /users (handoff §6). */
+export type UserListItemDto = {
+  id: number;
+  fullName: string;
+  phone: string | null;
+  username: string | null;
+  hasLogin: boolean;
+  department: string | null;
+  position: string | null;
+  status: UserStatus;
+  roles: { id: number; key: string; name: string }[];
+  /** ISO time; `null` = not archived. */
+  archivedAt: string | null;
+};
+
+export type PageDto<T> = { items: T[]; total: number; page: number; pageSize: number };
+
+export const EMPLOYEES_PAGE_SIZE = 20;
+
+/** GET /users — newest first, filtered and paginated on the backend. */
+export function getUsers(filters: EmployeeFilters) {
+  const query = new URLSearchParams({
+    archived: filters.archived,
+    page: String(filters.page),
+    pageSize: String(EMPLOYEES_PAGE_SIZE),
+  });
+  if (filters.search) query.set("search", filters.search);
+  if (filters.status) query.set("status", filters.status);
+  if (filters.roleId) query.set("roleId", String(filters.roleId));
+  return apiClient<PageDto<UserListItemDto>>(`/users?${query}`);
+}
+
+export const usersQueries = {
+  all: () => ["employees"] as const,
+  list: (filters: EmployeeFilters) =>
+    queryOptions({
+      queryKey: [...usersQueries.all(), "list", filters],
+      queryFn: () => getUsers(filters),
+      // Keep the current page on screen while the next one (or a new filter) loads.
+      placeholderData: keepPreviousData,
+    }),
+};

@@ -3,7 +3,7 @@
 import { useEffect, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
-import { sessionQueries } from "@/shared/api";
+import { sessionQueries, shouldRetryQuery } from "@/shared/api";
 import { onSessionEvent } from "@/shared/auth";
 import { Toaster } from "@/shared/ui/sonner";
 import { TooltipProvider } from "@/shared/ui/tooltip";
@@ -13,7 +13,7 @@ let browserQueryClient: QueryClient | undefined;
 function makeQueryClient() {
   return new QueryClient({
     defaultOptions: {
-      queries: { staleTime: 30_000, refetchOnWindowFocus: false },
+      queries: { staleTime: 30_000, refetchOnWindowFocus: false, retry: shouldRetryQuery },
     },
   });
 }
