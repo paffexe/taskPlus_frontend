@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { joiResolver } from "@hookform/resolvers/joi";
 import { CircleAlert } from "lucide-react";
 import { useSession } from "@/shared/api";
-import { routes } from "@/shared/config";
+import { RETURN_TO_PARAM, routes, safeReturnPath } from "@/shared/config";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/shared/ui/field";
@@ -31,9 +31,13 @@ export function LoginForm() {
     defaultValues: loginFormDefaults,
   });
 
-  // Already signed in (valid refresh cookie), or just logged in → go to the panel.
+  // Already signed in (valid refresh cookie), or just logged in → back to the page the user
+  // was sent here from (?next=, see proxy.ts), else the dashboard. Read from `location` at
+  // that moment rather than useSearchParams, which would need a Suspense boundary.
   useEffect(() => {
-    if (session.status === "authenticated") router.replace(routes.dashboard);
+    if (session.status !== "authenticated") return;
+    const returnTo = new URLSearchParams(window.location.search).get(RETURN_TO_PARAM);
+    router.replace(safeReturnPath(returnTo) ?? routes.dashboard);
   }, [session.status, router]);
 
   const onSubmit = handleSubmit((values) => loginMutation.mutate(values));

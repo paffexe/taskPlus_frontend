@@ -16,3 +16,26 @@ export const routes = {
 } as const;
 
 export type AppRoute = (typeof routes)[keyof typeof routes];
+
+/** Query parameter of the login page holding the page to return to after signing in. */
+export const RETURN_TO_PARAM = "next";
+
+/** Login page URL that brings the user back to `returnTo` (path + query) after signing in. */
+export function loginUrl(returnTo?: string): string {
+  const path = returnTo ? safeReturnPath(returnTo) : null;
+  return path && path !== routes.dashboard
+    ? `${routes.login}?${new URLSearchParams({ [RETURN_TO_PARAM]: path })}`
+    : routes.login;
+}
+
+/**
+ * `value` if it is a path inside this app, else `null` — so a crafted `?next=` link cannot
+ * send the user to another site after login (`//evil.com`, `/\evil.com`, `https://…`).
+ */
+export function safeReturnPath(value: string | null | undefined): string | null {
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) {
+    return null;
+  }
+  if (value === routes.login || value.startsWith(`${routes.login}?`) || value === "/") return null;
+  return value;
+}

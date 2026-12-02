@@ -1,3 +1,5 @@
+import { markSignedIn, markSignedOut } from "./session-hint";
+
 /**
  * Access-token store (backend handoff §4): the 15-minute access token is kept in memory
  * only — never in localStorage/sessionStorage. The refresh token is an httpOnly cookie
@@ -12,8 +14,11 @@ export function getAccessToken(): string | null {
 
 export function setAccessToken(token: string): void {
   accessToken = token;
+  markSignedIn();
 }
 
+/** Ends the session on this browser (also for proxy.ts: see session-hint.ts). */
 export function clearAccessToken(): void {
   accessToken = null;
+  markSignedOut();
 }
