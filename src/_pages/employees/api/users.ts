@@ -37,10 +37,12 @@ export type PageDto<T> = { items: T[]; total: number; page: number; pageSize: nu
 
 export const EMPLOYEES_PAGE_SIZE = 20;
 
-/** GET /users — newest first, filtered and paginated on the backend. */
+/** GET /users — filtered, sorted and paginated on the backend. */
 export function getUsers(filters: EmployeeFilters) {
   const query = new URLSearchParams({
     archived: filters.archived,
+    sort: filters.sort.field,
+    order: filters.sort.order,
     page: String(filters.page),
     pageSize: String(EMPLOYEES_PAGE_SIZE),
   });

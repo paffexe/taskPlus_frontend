@@ -17,7 +17,9 @@ import { Alert, AlertDescription } from "@/shared/ui/alert";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/shared/ui/empty";
+import { ID_ASC, sortRows, type SortState } from "@/shared/lib/sorting";
 import { Skeleton } from "@/shared/ui/skeleton";
+import { SortableTableHead, type TableSorting } from "@/shared/ui/sortable-table-head";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { toRoleActor, type RoleActor } from "../model/role-rules";
@@ -145,6 +147,17 @@ function RolesList({
   );
 }
 
+type RoleSortField = "id" | "name" | "permissions" | "users";
+
+/** How each column compares roles: by what the cell shows (super admin has every permission). */
+const roleSortValues: Record<RoleSortField, (role: RoleDto) => string | number> = {
+  id: (role) => role.id,
+  name: (role) => getRoleLabel(role.key, role.name),
+  permissions: (role) =>
+    role.key === SUPER_ADMIN_ROLE ? Number.MAX_SAFE_INTEGER : role.permissions.length,
+  users: (role) => role.activeUserCount,
+};
+
 function RolesTable({
   roles,
   actor,
@@ -158,22 +171,35 @@ function RolesTable({
   canSeeEmployees: boolean;
   onOpen: (role: RoleDto) => void;
 }) {
+  // Every role is on the page (the list isn't paged), so the table sorts them itself.
+  const [sort, setSort] = useState<SortState<RoleSortField>>(ID_ASC);
+  const sorting: TableSorting<RoleSortField> = { sort, fallback: ID_ASC, onChange: setSort };
+  const rows = sortRows(roles, sort, roleSortValues);
+
   return (
     <div className="rounded-lg border">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="w-0">ID</TableHead>
-            <TableHead>Rol</TableHead>
-            <TableHead className="text-right">Ruxsatlar</TableHead>
-            <TableHead className="text-right">Xodimlar</TableHead>
+            <SortableTableHead field="id" sorting={sorting} className="w-0">
+              ID
+            </SortableTableHead>
+            <SortableTableHead field="name" sorting={sorting}>
+              Rol
+            </SortableTableHead>
+            <SortableTableHead field="permissions" sorting={sorting} className="text-right">
+              Ruxsatlar
+            </SortableTableHead>
+            <SortableTableHead field="users" sorting={sorting} className="text-right">
+              Xodimlar
+            </SortableTableHead>
             <TableHead>
               <span className="sr-only">Amallar</span>
             </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {roles.map((role) => {
+          {rows.map((role) => {
             const label = getRoleLabel(role.key, role.name);
             const description = getRoleDescription(role.key, role.description);
             const mine = actor.roleKeys.has(role.key);

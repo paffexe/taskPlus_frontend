@@ -86,10 +86,10 @@ export function useClientAction(id: number) {
 }
 
 /** POST /clients/:id/contacts — needs `clients.update`. */
-export function useCreateContact(clientId: number) {
+export function useCreateContact() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (dto: NewContactDto) =>
+    mutationFn: ({ clientId, dto }: { clientId: number; dto: NewContactDto }) =>
       apiClient<ContactView>(`/clients/${clientId}/contacts`, {
         method: "POST",
         body: JSON.stringify(dto),

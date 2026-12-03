@@ -9,6 +9,7 @@ import { ApiError, useSession, type AuthUserDto } from "@/shared/api";
 import { SUPER_ADMIN_ROLE, getRoleLabel, toActor } from "@/shared/auth";
 import { employeeRoute } from "@/shared/config";
 import { getInitials } from "@/shared/lib/get-initials";
+import { ID_ASC, type SortState } from "@/shared/lib/sorting";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/shared/ui/alert";
 import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
 import { Badge } from "@/shared/ui/badge";
@@ -22,8 +23,14 @@ import {
 } from "@/shared/ui/input-group";
 import { ListPagination } from "@/shared/ui/list-pagination";
 import { Skeleton } from "@/shared/ui/skeleton";
+import { SortableTableHead } from "@/shared/ui/sortable-table-head";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
-import { LOGINS_PAGE_SIZE, loginsQueries, type LoginUserDto } from "../api/logins";
+import {
+  LOGINS_PAGE_SIZE,
+  loginsQueries,
+  type LoginSortField,
+  type LoginUserDto,
+} from "../api/logins";
 import { canManageLogins } from "../config/sections";
 import { LoginRowActions } from "./LoginRowActions";
 import { LoginSheet } from "./LoginSheet";
@@ -53,6 +60,15 @@ function LoginsList({ currentUser }: { currentUser: AuthUserDto }) {
   const [searchText, setSearchText] = useState(urlSearch);
   const [search, setSearch] = useState(urlSearch);
   const [page, setPage] = useState(1);
+  const [sort, setSort] = useState<SortState<LoginSortField>>(ID_ASC);
+  const sorting = {
+    sort,
+    fallback: ID_ASC,
+    onChange: (next: SortState<LoginSortField>) => {
+      setSort(next);
+      setPage(1);
+    },
+  };
   const [editing, setEditing] = useState<LoginUserDto | null>(null);
 
   // Next keeps this page's state across navigations: a new `?q=` (the employee card's link)
@@ -76,7 +92,7 @@ function LoginsList({ currentUser }: { currentUser: AuthUserDto }) {
     return () => clearTimeout(timer);
   }, [searchText, search]);
 
-  const query = useQuery(loginsQueries.list({ search, page }));
+  const query = useQuery(loginsQueries.list({ search, sort, page }));
   const data = query.data;
 
   // The last row of the last page went away (e.g. archived elsewhere) → previous page.
@@ -168,7 +184,9 @@ function LoginsList({ currentUser }: { currentUser: AuthUserDto }) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-0">ID</TableHead>
+                <SortableTableHead field="id" sorting={sorting} className="w-0">
+                  ID
+                </SortableTableHead>
                 <TableHead>Xodim</TableHead>
                 <TableHead className="hidden md:table-cell">Rol</TableHead>
                 <TableHead>Login</TableHead>

@@ -27,6 +27,21 @@ export function clientRoute(id: number): string {
   return `${routes.clients}/${id}`;
 }
 
+/** Client pages, each one a sub-item of "Mijozlar" in the sidebar. */
+export const clientsRoutes = {
+  companies: routes.clients,
+  contacts: `${routes.clients}/contacts`,
+} as const;
+
+/** Contacts page, filtered: /clients/contacts?client=12&archived=true. */
+export function clientContactsRoute(filters?: { clientId?: number; archived?: boolean }): string {
+  const params = new URLSearchParams();
+  if (filters?.clientId) params.set("client", String(filters.clientId));
+  if (filters?.archived) params.set("archived", "true");
+  const query = params.toString();
+  return query ? `${clientsRoutes.contacts}?${query}` : clientsRoutes.contacts;
+}
+
 /** Settings pages: /settings/<page>, each one a sub-item of "Sozlamalar" in the sidebar. */
 export const settingsRoutes = {
   roles: `${routes.settings}/roles`,

@@ -111,6 +111,13 @@ function NavGroup({ item, pathname }: { item: NavItem; pathname: string }) {
   const { state, isMobile } = useSidebar();
   const pages = item.items ?? [];
   const active = isWithin(pathname, item.href);
+  // Pages can nest ("/clients" holds "/clients/contacts"): the longest match is the current one.
+  const current = pages
+    .filter((page) => isWithin(pathname, page.href))
+    .reduce<string | null>(
+      (best, page) => (best && best.length >= page.href.length ? best : page.href),
+      null,
+    );
   const [open, setOpen] = useState(active);
   // Coming into the group from elsewhere (a link, the back button) → show its pages.
   const [wasActive, setWasActive] = useState(active);
@@ -147,7 +154,7 @@ function NavGroup({ item, pathname }: { item: NavItem; pathname: string }) {
           <SidebarMenuSub>
             {pages.map((page) => (
               <SidebarMenuSubItem key={page.href}>
-                <SidebarMenuSubButton asChild isActive={isWithin(pathname, page.href)}>
+                <SidebarMenuSubButton asChild isActive={page.href === current}>
                   <Link href={page.href}>
                     <span>{page.title}</span>
                   </Link>

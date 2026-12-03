@@ -1,6 +1,7 @@
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 import { apiClient } from "@/shared/api";
-import type { ArchivedFilter, ClientFilters } from "../model/client-filters";
+import type { ClientFilters } from "../model/client-filters";
+import type { ContactFilters } from "../model/contact-filters";
 
 /** Handoff §7. */
 export type ClientRef = { id: number; name: string };
@@ -16,6 +17,12 @@ export type ContactView = {
   createdAt: string;
   updatedAt: string;
   archivedAt: string | null;
+};
+
+/** One row of GET /clients/contacts (the contacts page): the contact and its company. */
+export type ContactListItem = ContactView & {
+  /** Its company; `parent` is the head company of a branch. */
+  client: ClientRef & { parent: ClientRef | null; archivedAt: string | null };
 };
 
 /** One row of GET /clients. */
@@ -38,9 +45,9 @@ export type ClientCard = {
   name: string;
   note: string | null;
   parent: ClientRef | null;
-  /** Active branches, A→Z. */
+  /** Active branches, by id. */
   branches: (ClientRef & { contactsCount: number })[];
-  /** Active contacts; for an archived client, the ones archived with it. */
+  /** Active contacts, by id; for an archived client, the ones archived with it. */
   contacts: ContactView[];
   createdAt: string;
   updatedAt: string;
@@ -57,8 +64,8 @@ export type ClientPage<T> = {
 
 export const CLIENTS_PAGE_SIZE = 20;
 export const CONTACTS_PAGE_SIZE = 20;
-/** Head companies offered in the "Bosh kompaniya" picker at a time. */
-const HEAD_PICKER_SIZE = 20;
+/** Companies offered in a company picker at a time. */
+const PICKER_SIZE = 20;
 
 /** Root query key of the clients module: every change invalidates it. */
 export const CLIENTS_QUERY_KEY = ["clients"] as const;
@@ -67,7 +74,8 @@ export const CLIENTS_QUERY_KEY = ["clients"] as const;
 export function getClients(filters: ClientFilters) {
   const query = new URLSearchParams({
     archived: filters.archived,
-    sort: filters.sort,
+    sort: filters.sort.field,
+    order: filters.sort.order,
     page: String(filters.page),
     pageSize: String(CLIENTS_PAGE_SIZE),
   });
@@ -78,13 +86,16 @@ export function getClients(filters: ClientFilters) {
   return apiClient<ClientPage<ClientListItem>>(`/clients?${query}`);
 }
 
-/** Active head companies by name, for picking a branch's company. */
-export function getHeadCompanies(search: string) {
+/** Which companies a picker offers: head companies only (a branch's company), or any. */
+export type PickerLevel = "head" | "all";
+
+/** Active companies by name, for a company picker. */
+export function getPickerCompanies(search: string, level: PickerLevel) {
   const query = new URLSearchParams({
-    level: "head",
+    level,
     archived: "false",
     sort: "name",
-    pageSize: String(HEAD_PICKER_SIZE),
+    pageSize: String(PICKER_SIZE),
   });
   if (search) query.set("search", search);
   return apiClient<ClientPage<ClientListItem>>(`/clients?${query}`);
@@ -95,14 +106,18 @@ export function getClient(id: number) {
   return apiClient<ClientCard>(`/clients/${id}`);
 }
 
-/** GET /clients/:id/contacts — A→Z. */
-export function getContacts(clientId: number, archived: ArchivedFilter, page: number) {
+/** GET /clients/contacts — every company's contacts, filtered and paged on the backend. */
+export function getAllContacts(filters: ContactFilters) {
   const query = new URLSearchParams({
-    archived,
-    page: String(page),
+    archived: filters.archived,
+    sort: filters.sort.field,
+    order: filters.sort.order,
+    page: String(filters.page),
     pageSize: String(CONTACTS_PAGE_SIZE),
   });
-  return apiClient<ClientPage<ContactView>>(`/clients/${clientId}/contacts?${query}`);
+  if (filters.search) query.set("search", filters.search);
+  if (filters.clientId) query.set("clientId", String(filters.clientId));
+  return apiClient<ClientPage<ContactListItem>>(`/clients/contacts?${query}`);
 }
 
 export const clientsQueries = {
@@ -115,10 +130,10 @@ export const clientsQueries = {
       // Keep the current page on screen while the next one (or a new filter) loads.
       placeholderData: keepPreviousData,
     }),
-  heads: (search: string) =>
+  picker: (search: string, level: PickerLevel) =>
     queryOptions({
-      queryKey: [...clientsQueries.all(), "heads", search],
-      queryFn: () => getHeadCompanies(search),
+      queryKey: [...clientsQueries.all(), "picker", level, search],
+      queryFn: () => getPickerCompanies(search, level),
       placeholderData: keepPreviousData,
     }),
   detail: (id: number) =>
@@ -126,10 +141,10 @@ export const clientsQueries = {
       queryKey: [...clientsQueries.all(), "detail", id],
       queryFn: () => getClient(id),
     }),
-  contacts: (clientId: number, archived: ArchivedFilter, page: number) =>
+  contacts: (filters: ContactFilters) =>
     queryOptions({
-      queryKey: [...clientsQueries.all(), "contacts", clientId, archived, page],
-      queryFn: () => getContacts(clientId, archived, page),
+      queryKey: [...clientsQueries.all(), "contacts", filters],
+      queryFn: () => getAllContacts(filters),
       placeholderData: keepPreviousData,
     }),
 };

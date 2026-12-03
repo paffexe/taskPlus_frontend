@@ -10,11 +10,14 @@ import { Button } from "@/shared/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/shared/ui/empty";
 import { ListPagination } from "@/shared/ui/list-pagination";
 import { CLIENTS_PAGE_SIZE, clientsQueries } from "../api/clients";
+import type { TableSorting } from "@/shared/ui/sortable-table-head";
 import {
+  DEFAULT_CLIENT_SORT,
   defaultClientFilters,
   parseClientFilters,
   serializeClientFilters,
   type ClientFilters,
+  type ClientSortField,
 } from "../model/client-filters";
 import { ClientsTable, ClientsTableSkeleton } from "./ClientsTable";
 import { ClientsToolbar } from "./ClientsToolbar";
@@ -40,7 +43,19 @@ export function ClientsList({ actions }: { actions?: ReactNode }) {
     },
     [filters, pathname, router],
   );
-  const resetFilters = useCallback(() => updateFilters(defaultClientFilters), [updateFilters]);
+  // "Tozalash" clears search and filters; the table keeps its order.
+  const resetFilters = useCallback(
+    () => updateFilters({ ...defaultClientFilters, sort: filters.sort }),
+    [updateFilters, filters.sort],
+  );
+  const sorting = useMemo<TableSorting<ClientSortField>>(
+    () => ({
+      sort: filters.sort,
+      fallback: DEFAULT_CLIENT_SORT,
+      onChange: (sort) => updateFilters({ sort }),
+    }),
+    [filters.sort, updateFilters],
+  );
 
   const query = useQuery(clientsQueries.list(filters));
   const data = query.data;
@@ -121,6 +136,7 @@ export function ClientsList({ actions }: { actions?: ReactNode }) {
             clients={data.items}
             permissions={user?.permissions ?? []}
             filters={filters}
+            sorting={sorting}
             isUpdating={query.isPlaceholderData}
             onResetFilters={resetFilters}
             createAction={actions}

@@ -14,9 +14,15 @@ import {
   EmptyTitle,
 } from "@/shared/ui/empty";
 import { Skeleton } from "@/shared/ui/skeleton";
+import { SortableTableHead, type TableSorting } from "@/shared/ui/sortable-table-head";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
 import type { ClientListItem } from "../api/clients";
-import { branchesQuery, hasActiveFilters, type ClientFilters } from "../model/client-filters";
+import {
+  branchesQuery,
+  hasActiveFilters,
+  type ClientFilters,
+  type ClientSortField,
+} from "../model/client-filters";
 import { ClientRowActions } from "./ClientRowActions";
 
 /** Screen-reader name of the last (buttons) column. */
@@ -26,6 +32,7 @@ type ClientsTableProps = {
   clients: ClientListItem[];
   permissions: readonly string[];
   filters: ClientFilters;
+  sorting: TableSorting<ClientSortField>;
   /** True while the next page or filter result is loading (the old rows stay visible). */
   isUpdating: boolean;
   onResetFilters: () => void;
@@ -37,6 +44,7 @@ export function ClientsTable({
   clients,
   permissions,
   filters,
+  sorting,
   isUpdating,
   onResetFilters,
   createAction,
@@ -55,11 +63,17 @@ export function ClientsTable({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="w-0">ID</TableHead>
-            <TableHead>Mijoz</TableHead>
+            <SortableTableHead field="id" sorting={sorting} className="w-0">
+              ID
+            </SortableTableHead>
+            <SortableTableHead field="name" sorting={sorting}>
+              Mijoz
+            </SortableTableHead>
             <TableHead className="hidden sm:table-cell">Filiallar</TableHead>
             <TableHead className="hidden sm:table-cell">Kontaktlar</TableHead>
-            <TableHead className="hidden lg:table-cell">Qoʻshilgan</TableHead>
+            <SortableTableHead field="createdAt" sorting={sorting} className="hidden lg:table-cell">
+              Qoʻshilgan
+            </SortableTableHead>
             <TableHead>
               <span className="sr-only">{ACTIONS_COLUMN}</span>
             </TableHead>
