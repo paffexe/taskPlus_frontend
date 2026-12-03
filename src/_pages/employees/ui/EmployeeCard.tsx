@@ -21,6 +21,8 @@ import {
 import { PageHeader } from "@/shared/ui/page-header";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { usersQueries, type UserCardDto } from "../api/users";
+import { EmployeeAccessCard } from "./EmployeeAccessCard";
+import { EmployeeLoginCard } from "./EmployeeLoginCard";
 import { EmployeeProfileCard } from "./EmployeeProfileCard";
 import { EmployeeStatusCard } from "./EmployeeStatusCard";
 import { EmployeeSummary } from "./EmployeeSummary";
@@ -95,6 +97,8 @@ export function EmployeeCard() {
             employee={employee}
             canEdit={hasPermission(permissions, "users.update") && !employee.archivedAt}
           />
+          {user ? <EmployeeAccessCard employee={employee} currentUser={user} /> : null}
+          {user ? <EmployeeLoginCard employee={employee} currentUser={user} /> : null}
           <EmployeeStatusCard employee={employee} permissions={permissions} isSelf={isSelf} />
         </div>
       </div>

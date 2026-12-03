@@ -1,9 +1,13 @@
-import { ApiError } from "@/shared/api";
+import {
+  ApiError,
+  FORBIDDEN_TEXT,
+  GRANT_RULE_TEXT,
+  NETWORK_ERROR_TEXT as NETWORK_ERROR,
+  SERVER_ERROR_TEXT as SERVER_ERROR,
+  TOO_MANY_REQUESTS_TEXT as TOO_MANY_REQUESTS,
+  UNKNOWN_PERMISSION_TEXT,
+} from "@/shared/api";
 import type { EmployeeFormValues } from "./employee-form";
-
-const NETWORK_ERROR = "Server bilan bogʻlanib boʻlmadi. Internet aloqasini tekshiring.";
-const SERVER_ERROR = "Serverda xatolik yuz berdi. Keyinroq qayta urinib koʻring.";
-const TOO_MANY_REQUESTS = "Urinishlar soni juda koʻp. Bir daqiqadan soʻng qayta urinib koʻring.";
 
 type EmployeeField = keyof EmployeeFormValues;
 
@@ -54,15 +58,27 @@ const actionMessages: Record<string, string> = {
   "Only archived employees can be deleted permanently":
     "Faqat arxivdagi xodimni butunlay oʻchirish mumkin.",
   "Employee not found": "Xodim topilmadi. Ehtimol, u oʻchirilgan.",
-  "You do not have permission to do this": "Bu amalni bajarishga ruxsatingiz yoʻq.",
+  "You do not have permission to do this": FORBIDDEN_TEXT,
+  "You can't change your own access": "Oʻz rol va ruxsatlaringizni oʻzgartira olmaysiz.",
+  "You can't grant permissions you don't have": GRANT_RULE_TEXT,
+  "Only a super admin can give or remove the super admin role":
+    "Super admin rolini faqat super admin bera yoki olib qoʻya oladi.",
 };
+
+/** Messages that name an item: "Unknown role: 7", "Unknown permission: orders.read". */
+const unknownItemMessages: [prefix: string, message: string][] = [
+  ["Unknown role:", "Tanlangan rollardan biri oʻchirilgan. Sahifani yangilang."],
+  ["Unknown permission:", UNKNOWN_PERMISSION_TEXT],
+];
 
 /** Errors from the status, archive and delete actions. */
 export function getEmployeeActionError(error: unknown): string {
   if (!(error instanceof ApiError)) return NETWORK_ERROR;
   const known = actionMessages[error.message];
   if (known) return known;
-  if (error.status === 403) return "Bu amalni bajarishga ruxsatingiz yoʻq.";
+  const unknownItem = unknownItemMessages.find(([prefix]) => error.message.startsWith(prefix));
+  if (unknownItem) return unknownItem[1];
+  if (error.status === 403) return FORBIDDEN_TEXT;
   if (error.status === 404) return actionMessages["Employee not found"];
   if (error.status === 429) return TOO_MANY_REQUESTS;
   return SERVER_ERROR;
@@ -86,7 +102,7 @@ export function getEmployeeFormError(error: unknown): EmployeeFormError {
     }
     return { message: "Maʼlumotlar notoʻgʻri. Maydonlarni tekshiring." };
   }
-  if (error.status === 403) return { message: "Bu amalni bajarishga ruxsatingiz yoʻq." };
+  if (error.status === 403) return { message: FORBIDDEN_TEXT };
   if (error.status === 429) return { message: TOO_MANY_REQUESTS };
   return { message: SERVER_ERROR };
 }

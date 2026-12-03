@@ -1,5 +1,5 @@
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
-import { apiClient } from "@/shared/api";
+import { EMPLOYEES_QUERY_KEY, apiClient } from "@/shared/api";
 import type { EmployeeFilters } from "../model/employee-filters";
 
 export type UserStatus = "ACTIVE" | "INACTIVE";
@@ -56,7 +56,7 @@ export function getUser(id: number) {
 }
 
 export const usersQueries = {
-  all: () => ["employees"] as const,
+  all: () => EMPLOYEES_QUERY_KEY,
   lists: () => [...usersQueries.all(), "list"] as const,
   list: (filters: EmployeeFilters) =>
     queryOptions({

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { CircleAlert, ShieldX } from "lucide-react";
@@ -16,11 +16,12 @@ import {
   serializeEmployeeFilters,
   type EmployeeFilters,
 } from "../model/employee-filters";
-import { EmployeesPagination } from "./EmployeesPagination";
+import { ListPagination } from "@/shared/ui/list-pagination";
 import { EmployeesTable, EmployeesTableSkeleton } from "./EmployeesTable";
 import { EmployeesToolbar } from "./EmployeesToolbar";
 
-export function EmployeesList() {
+/** `actions`: page buttons shown at the end of the filter row. */
+export function EmployeesList({ actions }: { actions?: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -64,6 +65,7 @@ export function EmployeesList() {
       canFilterByRole={canFilterByRole}
       onChange={updateFilters}
       onReset={resetFilters}
+      actions={actions}
     />
   );
 
@@ -120,7 +122,7 @@ export function EmployeesList() {
             isUpdating={query.isPlaceholderData}
             onResetFilters={resetFilters}
           />
-          <EmployeesPagination
+          <ListPagination
             page={filters.page}
             pageSize={EMPLOYEES_PAGE_SIZE}
             total={data.total}

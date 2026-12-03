@@ -1,1 +1,1 @@
-export { SettingsPage as default } from "@/_pages/settings";
+export { SettingsIndexPage as default } from "@/_pages/settings";

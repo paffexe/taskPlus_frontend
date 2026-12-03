@@ -1,7 +1,10 @@
 import { cn } from "@/shared/lib/cn";
-import type { PasswordScore, PasswordStrength } from "../lib/password-strength";
-import { translateWeakPasswordMessage } from "../model/account-error";
-import { PASSWORD_MIN_LENGTH } from "../model/credentials-form";
+import {
+  PASSWORD_MIN_LENGTH,
+  translateWeakPasswordMessage,
+  type PasswordScore,
+  type PasswordStrength,
+} from "@/shared/lib/password-strength";
 
 const levels: Record<PasswordScore, { label: string; bars: number; color: string }> = {
   0: { label: "Juda oddiy", bars: 1, color: "bg-destructive" },

@@ -12,8 +12,16 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react";
+import { settingsSections } from "@/_pages/settings";
 import { hasPermission, hasScopedPermission } from "@/shared/auth";
 import { routes, type AppRoute } from "@/shared/config";
+
+/** A page under a collapsible sidebar item. */
+export type NavSubItem = {
+  title: string;
+  href: string;
+  isVisible?: (permissions: readonly string[]) => boolean;
+};
 
 export type NavItem = {
   title: string;
@@ -21,6 +29,8 @@ export type NavItem = {
   icon: LucideIcon;
   /** Hide the item when this returns false (UX only; the backend enforces access). */
   isVisible?: (permissions: readonly string[]) => boolean;
+  /** Pages under this item: it opens and closes instead of linking to `href`. */
+  items?: readonly NavSubItem[];
 };
 
 const can = (key: string) => (permissions: readonly string[]) => hasPermission(permissions, key);
@@ -64,5 +74,23 @@ export const navigation: NavItem[] = [
     isVisible: (p) => hasPermission(p, "reports.company") || hasPermission(p, "reports.employees"),
   },
   { title: "Audit jurnali", href: routes.auditLog, icon: FileClock, isVisible: can("audit_logs.read") },
-  { title: "Sozlamalar", href: routes.settings, icon: Settings, isVisible: can("settings.read") },
+  {
+    title: "Sozlamalar",
+    href: routes.settings,
+    icon: Settings,
+    items: settingsSections,
+  },
 ];
+
+/**
+ * The items `permissions` allow, each with only its allowed pages. An item with pages is
+ * hidden when none of them is allowed.
+ */
+export function visibleNavigation(permissions: readonly string[]): NavItem[] {
+  return navigation.flatMap((item) => {
+    if (item.isVisible && !item.isVisible(permissions)) return [];
+    if (!item.items) return [item];
+    const items = item.items.filter((sub) => sub.isVisible?.(permissions) ?? true);
+    return items.length > 0 ? [{ ...item, items }] : [];
+  });
+}

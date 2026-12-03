@@ -2,7 +2,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Spinner } from "@/shared/ui/spinner";
 
-type EmployeesPaginationProps = {
+type ListPaginationProps = {
   page: number;
   pageSize: number;
   total: number;
@@ -10,14 +10,14 @@ type EmployeesPaginationProps = {
   onPageChange: (page: number) => void;
 };
 
-/** "21–40 / 57" with previous/next buttons; just the count when everything fits on one page. */
-export function EmployeesPagination({
+/** List footer: "21–40 / 57" with previous/next buttons; just the count when everything fits on one page. */
+export function ListPagination({
   page,
   pageSize,
   total,
   isUpdating,
   onPageChange,
-}: EmployeesPaginationProps) {
+}: ListPaginationProps) {
   if (total === 0) return null;
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const from = Math.min((page - 1) * pageSize + 1, total);
