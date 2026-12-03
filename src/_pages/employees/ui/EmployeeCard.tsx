@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { ArchiveIcon, ArrowLeftIcon, CircleAlert, ShieldX, UserX } from "lucide-react";
+import { ArchiveIcon, CircleAlert, ShieldX, UserX } from "lucide-react";
 import { ApiError, useSession } from "@/shared/api";
 import { hasPermission } from "@/shared/auth";
 import { routes } from "@/shared/config";
 import { formatDate } from "@/shared/lib/format-date";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/shared/ui/alert";
+import { BackButton } from "@/shared/ui/back-button";
 import { Button } from "@/shared/ui/button";
 import {
   Empty,
@@ -126,12 +127,7 @@ function CardLayoutHeader({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
-        <Button variant="ghost" size="sm" className="-ml-2 self-start" asChild>
-          <Link href={routes.employees}>
-            <ArrowLeftIcon data-icon="inline-start" />
-            Xodimlar
-          </Link>
-        </Button>
+        <BackButton fallbackHref={routes.employees} />
         <PageHeader title={title} description={description} />
       </div>
       {children}
@@ -148,9 +144,7 @@ function NotFound() {
             <UserX />
           </EmptyMedia>
           <EmptyTitle>Xodim topilmadi</EmptyTitle>
-          <EmptyDescription>
-            Havola notoʻgʻri yoki xodim butunlay oʻchirilgan.
-          </EmptyDescription>
+          <EmptyDescription>Havola notoʻgʻri yoki xodim butunlay oʻchirilgan.</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           <Button variant="outline" size="sm" asChild>
@@ -171,7 +165,9 @@ function NoAccess() {
             <ShieldX />
           </EmptyMedia>
           <EmptyTitle>Ruxsat yoʻq</EmptyTitle>
-          <EmptyDescription>Xodimlar maʼlumotlarini koʻrish uchun ruxsatingiz yoʻq.</EmptyDescription>
+          <EmptyDescription>
+            Xodimlar maʼlumotlarini koʻrish uchun ruxsatingiz yoʻq.
+          </EmptyDescription>
         </EmptyHeader>
       </Empty>
     </CardLayoutHeader>

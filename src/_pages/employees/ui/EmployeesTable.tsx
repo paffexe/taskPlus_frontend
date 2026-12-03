@@ -17,6 +17,7 @@ import {
   EmptyTitle,
 } from "@/shared/ui/empty";
 import { Skeleton } from "@/shared/ui/skeleton";
+import { SortableTableHead, type TableSorting } from "@/shared/ui/sortable-table-head";
 import {
   Table,
   TableBody,
@@ -26,10 +27,15 @@ import {
   TableRow,
 } from "@/shared/ui/table";
 import type { UserListItemDto } from "../api/users";
-import { hasActiveFilters, type EmployeeFilters } from "../model/employee-filters";
+import {
+  hasActiveFilters,
+  type EmployeeFilters,
+  type EmployeeSortField,
+} from "../model/employee-filters";
 import { EmployeeRowActions } from "./EmployeeRowActions";
 
-const columns = ["Xodim", "Telefon", "Boʻlim", "Rollar", "Holat"];
+/** Columns after "ID", which the backend can't sort by. */
+const plainColumns = ["Xodim", "Telefon", "Boʻlim", "Rollar", "Holat"];
 /** Screen-reader name of the last (buttons) column. */
 const ACTIONS_COLUMN = "Amallar";
 
@@ -38,6 +44,7 @@ type EmployeesTableProps = {
   /** The signed-in user: their permissions and id decide which row buttons show. */
   currentUser: { id: number; permissions: readonly string[] } | null;
   filters: EmployeeFilters;
+  sorting: TableSorting<EmployeeSortField>;
   /** True while the next page or filter result is loading (the old rows stay visible). */
   isUpdating: boolean;
   onResetFilters: () => void;
@@ -47,6 +54,7 @@ export function EmployeesTable({
   users,
   currentUser,
   filters,
+  sorting,
   isUpdating,
   onResetFilters,
 }: EmployeesTableProps) {
@@ -62,7 +70,10 @@ export function EmployeesTable({
       <Table>
         <TableHeader>
           <TableRow>
-            {columns.map((column) => (
+            <SortableTableHead field="id" sorting={sorting} className="w-0">
+              ID
+            </SortableTableHead>
+            {plainColumns.map((column) => (
               <TableHead key={column}>{column}</TableHead>
             ))}
             <TableHead>
@@ -74,6 +85,7 @@ export function EmployeesTable({
           {users.map((user) => (
             // The name link stretches over the whole row, so any click on it opens the card.
             <TableRow key={user.id} className="relative cursor-pointer">
+              <TableCell className="w-0 text-muted-foreground tabular-nums">{user.id}</TableCell>
               <TableCell>
                 <div className="flex items-center gap-3">
                   <Avatar>
@@ -215,7 +227,7 @@ export function EmployeesTableSkeleton({ withToolbar = true }: { withToolbar?: b
         <Table>
           <TableHeader>
             <TableRow>
-              {columns.map((column) => (
+              {["ID", ...plainColumns].map((column) => (
                 <TableHead key={column}>{column}</TableHead>
               ))}
               <TableHead>
@@ -226,6 +238,9 @@ export function EmployeesTableSkeleton({ withToolbar = true }: { withToolbar?: b
           <TableBody>
             {Array.from({ length: 6 }, (_, row) => (
               <TableRow key={row}>
+                <TableCell className="w-0">
+                  <Skeleton className="h-3.5 w-6" />
+                </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-3">
                     <Skeleton className="size-8 rounded-full" />
