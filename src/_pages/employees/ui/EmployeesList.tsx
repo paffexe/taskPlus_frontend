@@ -10,11 +10,14 @@ import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/shared/ui/al
 import { Button } from "@/shared/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/shared/ui/empty";
 import { EMPLOYEES_PAGE_SIZE, usersQueries } from "../api/users";
+import type { TableSorting } from "@/shared/ui/sortable-table-head";
 import {
+  DEFAULT_EMPLOYEE_SORT,
   defaultEmployeeFilters,
   parseEmployeeFilters,
   serializeEmployeeFilters,
   type EmployeeFilters,
+  type EmployeeSortField,
 } from "../model/employee-filters";
 import { ListPagination } from "@/shared/ui/list-pagination";
 import { EmployeesTable, EmployeesTableSkeleton } from "./EmployeesTable";
@@ -43,9 +46,18 @@ export function EmployeesList({ actions }: { actions?: ReactNode }) {
     },
     [filters, pathname, router],
   );
+  // "Tozalash" clears search and filters; the table keeps its order.
   const resetFilters = useCallback(
-    () => updateFilters(defaultEmployeeFilters),
-    [updateFilters],
+    () => updateFilters({ ...defaultEmployeeFilters, sort: filters.sort }),
+    [updateFilters, filters.sort],
+  );
+  const sorting = useMemo<TableSorting<EmployeeSortField>>(
+    () => ({
+      sort: filters.sort,
+      fallback: DEFAULT_EMPLOYEE_SORT,
+      onChange: (sort) => updateFilters({ sort }),
+    }),
+    [filters.sort, updateFilters],
   );
 
   const query = useQuery(usersQueries.list(filters));
@@ -119,6 +131,7 @@ export function EmployeesList({ actions }: { actions?: ReactNode }) {
             users={data.items}
             currentUser={user}
             filters={filters}
+            sorting={sorting}
             isUpdating={query.isPlaceholderData}
             onResetFilters={resetFilters}
           />

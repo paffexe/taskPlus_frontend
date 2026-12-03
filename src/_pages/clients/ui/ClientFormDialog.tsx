@@ -58,7 +58,7 @@ import {
   type ClientFormValues,
 } from "../model/client-form";
 import { useOpenCount } from "../lib/use-open-count";
-import { ParentCompanyPicker } from "./ParentCompanyPicker";
+import { CompanyPicker } from "./CompanyPicker";
 
 const FORM_ID = "client-form";
 
@@ -275,7 +275,7 @@ function ClientForm(props: ClientFormProps) {
                 control={control}
                 name="parent"
                 render={({ field }) => (
-                  <ParentCompanyPicker
+                  <CompanyPicker
                     id="client-parent"
                     ref={field.ref}
                     value={field.value}

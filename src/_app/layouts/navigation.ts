@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { settingsSections } from "@/_pages/settings";
 import { hasPermission, hasScopedPermission } from "@/shared/auth";
-import { routes, type AppRoute } from "@/shared/config";
+import { clientsRoutes, routes, type AppRoute } from "@/shared/config";
 
 /** A page under a collapsible sidebar item. */
 export type NavSubItem = {
@@ -41,7 +41,16 @@ const canScope = (base: string) => (permissions: readonly string[]) =>
 export const navigation: NavItem[] = [
   { title: "Boshqaruv paneli", href: routes.dashboard, icon: LayoutDashboard },
   { title: "Xodimlar", href: routes.employees, icon: Users, isVisible: can("users.read") },
-  { title: "Mijozlar", href: routes.clients, icon: UserRound, isVisible: can("clients.read") },
+  {
+    title: "Mijozlar",
+    href: routes.clients,
+    icon: UserRound,
+    isVisible: can("clients.read"),
+    items: [
+      { title: "Kompaniyalar", href: clientsRoutes.companies },
+      { title: "Kontaktlar", href: clientsRoutes.contacts },
+    ],
+  },
   { title: "Xizmatlar", href: routes.services, icon: Briefcase, isVisible: can("services.read") },
   {
     title: "Buyurtmalar",

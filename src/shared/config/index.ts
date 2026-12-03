@@ -1,7 +1,9 @@
 export { env } from "./env";
 export {
   RETURN_TO_PARAM,
+  clientContactsRoute,
   clientRoute,
+  clientsRoutes,
   employeeRoute,
   employeesWithRoleRoute,
   loginUrl,

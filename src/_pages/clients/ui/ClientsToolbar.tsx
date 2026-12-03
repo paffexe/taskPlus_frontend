@@ -22,7 +22,6 @@ import {
   type ArchivedFilter,
   type ClientFilters,
   type ClientLevel,
-  type ClientSort,
 } from "../model/client-filters";
 
 const SEARCH_DELAY_MS = 300;
@@ -134,21 +133,6 @@ export function ClientsToolbar({
             <SelectItem value="false">Joriy mijozlar</SelectItem>
             <SelectItem value="true">Arxivdagilar</SelectItem>
             <SelectItem value="all">Hammasi</SelectItem>
-          </SelectGroup>
-        </SelectContent>
-      </Select>
-
-      <Select
-        value={filters.sort}
-        onValueChange={(value) => onChange({ sort: value as ClientSort })}
-      >
-        <SelectTrigger className="w-48" aria-label="Tartib">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectGroup>
-            <SelectItem value="createdAt">Yangilari avval</SelectItem>
-            <SelectItem value="name">Nomi boʻyicha (A–Z)</SelectItem>
           </SelectGroup>
         </SelectContent>
       </Select>

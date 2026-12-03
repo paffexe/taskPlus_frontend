@@ -1,10 +1,16 @@
+import { ID_ASC, parseSort, writeSort, type SortState } from "@/shared/lib/sorting";
+
 export type ArchivedFilter = "false" | "true" | "all";
 export type ClientLevel = "all" | "head" | "branch";
-/** Newest first, or by name A→Z (the backend's default order for each). */
-export type ClientSort = "createdAt" | "name";
+
+/** Columns GET /clients sorts by. */
+export const CLIENT_SORT_FIELDS = ["id", "name", "createdAt"] as const;
+export type ClientSortField = (typeof CLIENT_SORT_FIELDS)[number];
+/** The backend's own order: by id, oldest first (a head company before its branches). */
+export const DEFAULT_CLIENT_SORT: SortState<ClientSortField> = ID_ASC;
 
 /**
- * List filters, kept in the URL (`?q=&level=&parent=&archived=&sort=&page=`) so they survive
+ * List filters, kept in the URL (`?q=&level=&parent=&archived=&sort=&order=&page=`) so they survive
  * reloads and can be linked to (a company's "3 ta filial").
  */
 export type ClientFilters = {
@@ -13,7 +19,7 @@ export type ClientFilters = {
   /** Only this head company's branches. */
   parentId: number | null;
   archived: ArchivedFilter;
-  sort: ClientSort;
+  sort: SortState<ClientSortField>;
   page: number;
 };
 
@@ -22,7 +28,7 @@ export const defaultClientFilters: ClientFilters = {
   level: "all",
   parentId: null,
   archived: "false",
-  sort: "createdAt",
+  sort: DEFAULT_CLIENT_SORT,
   page: 1,
 };
 
@@ -41,7 +47,7 @@ export function parseClientFilters(params: URLSearchParams): ClientFilters {
     level: !parentId && (level === "head" || level === "branch") ? level : "all",
     parentId,
     archived: archived === "true" || archived === "all" ? archived : "false",
-    sort: params.get("sort") === "name" ? "name" : "createdAt",
+    sort: parseSort(params, CLIENT_SORT_FIELDS, DEFAULT_CLIENT_SORT),
     page: positiveInt(params.get("page")) ?? 1,
   };
 }
@@ -53,18 +59,18 @@ export function serializeClientFilters(filters: ClientFilters): string {
   if (filters.parentId) params.set("parent", String(filters.parentId));
   else if (filters.level !== "all") params.set("level", filters.level);
   if (filters.archived !== "false") params.set("archived", filters.archived);
-  if (filters.sort !== "createdAt") params.set("sort", filters.sort);
+  writeSort(params, filters.sort, DEFAULT_CLIENT_SORT);
   if (filters.page > 1) params.set("page", String(filters.page));
   return params.toString();
 }
 
+/** Search and filters, not the order: "Tozalash" keeps the column the table is sorted by. */
 export function hasActiveFilters(filters: ClientFilters): boolean {
   return !!(
     filters.search ||
     filters.level !== "all" ||
     filters.parentId ||
-    filters.archived !== "false" ||
-    filters.sort !== "createdAt"
+    filters.archived !== "false"
   );
 }
 

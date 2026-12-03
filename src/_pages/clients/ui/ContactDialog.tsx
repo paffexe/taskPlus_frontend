@@ -20,7 +20,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/shared/ui/field";
 import { Input } from "@/shared/ui/input";
 import { Spinner } from "@/shared/ui/spinner";
 import { useCreateContact, useUpdateContact } from "../api/client-mutations";
-import type { ContactView } from "../api/clients";
+import type { ClientRef, ContactView } from "../api/clients";
 import { getContactFormError } from "../model/client-error";
 import {
   CONTACT_NAME_MAX_LENGTH,
@@ -32,12 +32,16 @@ import {
 } from "../model/client-form";
 import { useOpenCount } from "../lib/use-open-count";
 import { TelegramInput } from "./ClientFormDialog";
+import { CompanyPicker } from "./CompanyPicker";
 
 const FORM_ID = "client-contact-form";
+const COMPANY_FIELD_ID = "contact-company";
 
 type ContactDialogProps = {
-  clientId: number;
-  clientName: string;
+  /** The contact's company; when adding with `pickClient`, the one picked at first (or none). */
+  client: ClientRef | null;
+  /** Adding from the contacts page: the company is chosen in the form. */
+  pickClient?: boolean;
   /** The contact to edit; `null` adds a new one. */
   contact: ContactView | null;
   open: boolean;
@@ -46,12 +50,13 @@ type ContactDialogProps = {
 
 /** Add a contact to a client, or edit one (`clients.update`). */
 export function ContactDialog({
-  clientId,
-  clientName,
+  client,
+  pickClient = false,
   contact,
   open,
   onOpenChange,
 }: ContactDialogProps) {
+  const choosing = pickClient && !contact;
   const [busy, setBusy] = useState(false);
   const formKey = useOpenCount(open);
   return (
@@ -59,11 +64,14 @@ export function ContactDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{contact ? "Kontaktni tahrirlash" : "Kontakt qoʻshish"}</DialogTitle>
-          <DialogDescription>{clientName}</DialogDescription>
+          <DialogDescription>
+            {choosing ? "Kompaniya va u yerdagi kishi" : (client?.name ?? "")}
+          </DialogDescription>
         </DialogHeader>
         <ContactForm
           key={`${contact?.id ?? "new"}-${formKey}`}
-          clientId={clientId}
+          client={client}
+          pickClient={choosing}
           contact={contact}
           onBusyChange={setBusy}
           onDone={() => onOpenChange(false)}
@@ -74,17 +82,22 @@ export function ContactDialog({
 }
 
 function ContactForm({
-  clientId,
+  client,
+  pickClient,
   contact,
   onBusyChange,
   onDone,
 }: {
-  clientId: number;
+  client: ClientRef | null;
+  pickClient: boolean;
   contact: ContactView | null;
   onBusyChange: (busy: boolean) => void;
   onDone: () => void;
 }) {
-  const createContact = useCreateContact(clientId);
+  // The company lives outside the form values: it is the request path, not part of the body.
+  const [company, setCompany] = useState<ClientRef | null>(client);
+  const [companyMissing, setCompanyMissing] = useState(false);
+  const createContact = useCreateContact();
   const updateContact = useUpdateContact(contact?.id ?? 0);
   const isPending = createContact.isPending || updateContact.isPending;
   const {
@@ -113,6 +126,11 @@ function ContactForm({
   };
 
   const onSubmit = handleSubmit((values) => {
+    if (!contact && !company) {
+      setCompanyMissing(true);
+      document.getElementById(COMPANY_FIELD_ID)?.focus();
+      return;
+    }
     if (contact) {
       const dto = toUpdateContactDto(values, contact);
       if (Object.keys(dto).length === 0) return onDone();
@@ -124,7 +142,8 @@ function ContactForm({
         onError,
       });
     } else {
-      createContact.mutate(toCreateContactDto(values), {
+      if (!company) return;
+      createContact.mutate({ clientId: company.id, dto: toCreateContactDto(values) }, {
         onSuccess: (saved) => {
           toast.success("Kontakt qoʻshildi", { description: saved.fullName });
           onDone();
@@ -144,12 +163,29 @@ function ContactForm({
               <AlertDescription>{errors.root.message}</AlertDescription>
             </Alert>
           ) : null}
+          {pickClient ? (
+            <Field data-invalid={companyMissing} data-disabled={isPending}>
+              <FieldLabel htmlFor={COMPANY_FIELD_ID}>Kompaniya</FieldLabel>
+              <CompanyPicker
+                id={COMPANY_FIELD_ID}
+                level="all"
+                value={company}
+                onChange={(value) => {
+                  setCompany(value);
+                  setCompanyMissing(false);
+                }}
+                disabled={isPending}
+                invalid={companyMissing}
+              />
+              {companyMissing ? <FieldError>Kompaniyani tanlang</FieldError> : null}
+            </Field>
+          ) : null}
           <Field data-invalid={!!errors.fullName} data-disabled={isPending}>
             <FieldLabel htmlFor="contact-name">Ism-familiya</FieldLabel>
             <Input
               id="contact-name"
               autoComplete="off"
-              autoFocus
+              autoFocus={!pickClient || !!company}
               maxLength={CONTACT_NAME_MAX_LENGTH}
               disabled={isPending}
               aria-invalid={!!errors.fullName}
