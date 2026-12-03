@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
-import { apiClient } from "@/shared/api";
+import { reassignProjects } from "@/entities/project";
+import { PROJECTS_QUERY_KEY, apiClient } from "@/shared/api";
 import { clientsQueries, type ClientCard, type ContactView } from "./clients";
 
 export type NewContactDto = { fullName: string; phone: string; telegramUsername?: string | null };
@@ -9,6 +10,8 @@ export type CreateClientDto = {
   name: string;
   parentId?: number;
   note?: string;
+  /** `null`: no manager. Left out, a branch gets its head company's manager. */
+  managerId?: number | null;
   contacts?: NewContactDto[];
 };
 
@@ -25,6 +28,14 @@ export type UpdateContactDto = {
 /** Client data shows in lists, cards and the head-company picker: refresh all of it. */
 function refreshClients(queryClient: QueryClient) {
   return queryClient.invalidateQueries({ queryKey: clientsQueries.all() });
+}
+
+/** Projects show their client's name and archive state. */
+function refreshClientsAndProjects(queryClient: QueryClient) {
+  return Promise.all([
+    refreshClients(queryClient),
+    queryClient.invalidateQueries({ queryKey: PROJECTS_QUERY_KEY }),
+  ]);
 }
 
 /** Needs `clients.create`. */
@@ -48,8 +59,65 @@ export function useUpdateClient(id: number) {
       apiClient<ClientCard>(`/clients/${id}`, { method: "PATCH", body: JSON.stringify(dto) }),
     onSuccess: (card) => {
       queryClient.setQueryData(clientsQueries.detail(card.id).queryKey, card);
-      return refreshClients(queryClient);
+      // Not awaited: the edit form may still have to change the manager, and the card is
+      // already up to date; the lists refresh in the background.
+      void refreshClientsAndProjects(queryClient);
     },
+  });
+}
+
+export type SetClientManagerInput = {
+  /** `null` clears it. */
+  managerId: number | null;
+  reason?: string;
+  /**
+   * Also move this client's own active projects of the old manager to the new one
+   * (POST /projects/reassign-manager, a second call after the manager is set).
+   */
+  moveProjectsFrom?: number;
+};
+
+/** What happened: the client's new card, and how many projects moved (if asked). */
+export type SetClientManagerResult = {
+  card: ClientCard;
+  moved: number | null;
+  /** The manager was set but moving the projects failed: it can be retried from the card. */
+  moveError: unknown;
+};
+
+/** PUT /clients/:id/manager (needs `clients.update`), then the projects if asked. */
+export function useSetClientManager(id: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      managerId,
+      reason,
+      moveProjectsFrom,
+    }: SetClientManagerInput): Promise<SetClientManagerResult> => {
+      const body: { managerId: number | null; reason?: string } = { managerId };
+      if (reason) body.reason = reason;
+      const card = await apiClient<ClientCard>(`/clients/${id}/manager`, {
+        method: "PUT",
+        body: JSON.stringify(body),
+      });
+      queryClient.setQueryData(clientsQueries.detail(id).queryKey, card);
+      if (!moveProjectsFrom || managerId === null || moveProjectsFrom === managerId) {
+        return { card, moved: null, moveError: null };
+      }
+      try {
+        const { moved } = await reassignProjects({
+          fromManagerId: moveProjectsFrom,
+          toManagerId: managerId,
+          clientId: id,
+          ...(reason ? { reason } : {}),
+        });
+        return { card, moved, moveError: null };
+      } catch (moveError) {
+        return { card, moved: null, moveError };
+      }
+    },
+    // Not awaited: the card is already set; the lists and projects refresh in the background.
+    onSettled: () => void refreshClientsAndProjects(queryClient),
   });
 }
 
@@ -75,7 +143,8 @@ export async function performClientAction(
     await apiClient<void>(`/clients/${id}/permanent`, { method: "DELETE" }); // clients.hard_delete
     queryClient.removeQueries({ queryKey: detailKey });
   }
-  await refreshClients(queryClient);
+  // A client's projects are archived and restored with it.
+  await refreshClientsAndProjects(queryClient);
 }
 
 export function useClientAction(id: number) {

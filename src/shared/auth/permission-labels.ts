@@ -47,6 +47,7 @@ const permissionLabels: Record<string, string> = {
   "projects.update": "Loyihalarni tahrirlash",
   "projects.archive": "Loyihalarni arxivlash",
   "projects.hard_delete": "Loyihalarni butunlay oʻchirish",
+  "projects.manage_statuses": "Loyiha statuslarini boshqarish",
 
   "services.read": "Xizmatlar katalogini koʻrish",
   "services.create": "Xizmat qoʻshish",

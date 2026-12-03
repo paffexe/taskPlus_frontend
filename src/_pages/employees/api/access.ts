@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiClient, rolesQueries } from "@/shared/api";
-import { usersQueries, type UserCardDto } from "./users";
+import { refreshManagerViews, usersQueries, type UserCardDto } from "./users";
 
 /** PUT /users/:id/access body: the whole set, as in a checkbox grid. */
 export type SetAccessDto = { roleIds: number[]; permissionKeys: string[] };
@@ -16,6 +16,8 @@ export function useSetUserAccess(id: number) {
       // Role badges in the list, and role user counts.
       void queryClient.invalidateQueries({ queryKey: usersQueries.lists() });
       void queryClient.invalidateQueries({ queryKey: rolesQueries.all() });
+      // Gaining or losing the manager / head role changes who can be a responsible manager.
+      refreshManagerViews(queryClient);
     },
   });
 }

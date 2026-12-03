@@ -10,7 +10,11 @@ export {
 } from "./session";
 export { getRoles, rolesQueries, type RoleArchiveFilter, type RoleDto } from "./roles";
 export { permissionQueries, type PermissionGroupDto } from "./permissions";
-export { EMPLOYEES_QUERY_KEY } from "./query-keys";
+export {
+  CLIENTS_QUERY_KEY,
+  EMPLOYEES_QUERY_KEY,
+  PROJECTS_QUERY_KEY,
+} from "./query-keys";
 export {
   FORBIDDEN_TEXT,
   GRANT_RULE_TEXT,

@@ -54,9 +54,35 @@ const actionMessages: Record<string, string> = {
   "Only archived contacts can be deleted permanently":
     "Faqat arxivdagi kontaktni butunlay oʻchirish mumkin.",
   "Client not found": "Mijoz topilmadi. Ehtimol, u oʻchirilgan.",
+  "Client is still used by other records":
+    "Mijozning loyihalari bor: avval ularni butunlay oʻchiring.",
   "Contact not found": "Kontakt topilmadi. Ehtimol, u oʻchirilgan.",
   ...parentMessages,
 };
+
+/** About the responsible manager (PUT /clients/:id/manager, POST /projects/reassign-manager). */
+const managerMessages: Record<string, string> = {
+  "managerId must be an active manager or head":
+    "Bu xodim menejer boʻla olmaydi: u ishdan ketgan yoki unda “Menejer” / “Rahbar” roli yoʻq.",
+  "toManagerId must be an active manager or head":
+    "Yangi menejer ishdan ketgan yoki unda “Menejer” / “Rahbar” roli yoʻq.",
+  "fromManagerId and toManagerId must differ": "Loyihalar shu menejerning oʻzida.",
+};
+
+/** Errors from changing a client's manager, and from moving its projects after it. */
+export function getManagerError(error: unknown): string {
+  if (!(error instanceof ApiError)) return NETWORK_ERROR;
+  const known = managerMessages[error.message] ?? actionMessages[error.message];
+  if (known) return known;
+  if (error.status === 400) {
+    if (error.messages.some((text) => text.startsWith("reason"))) {
+      return "Sabab 500 belgidan oshmasin.";
+    }
+    return "Maʼlumotlar notoʻgʻri. Qayta urinib koʻring.";
+  }
+  if (error.status === 404) return actionMessages["Client not found"];
+  return commonError(error);
+}
 
 /** Restoring fails with 409 when something it would bring back was taken meanwhile. */
 const restoreConflicts: Record<string, string> = {
@@ -99,6 +125,8 @@ export function getClientFormError(error: unknown, rowOf: number[] = []): Client
 
   const parentMessage = parentMessages[error.message];
   if (parentMessage) return { field: "parent", message: parentMessage };
+  const managerMessage = managerMessages[error.message];
+  if (managerMessage) return { field: "manager", message: managerMessage };
   const known = actionMessages[error.message];
   if (known) return { message: known };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useForm } from "react-hook-form";
 import { joiResolver } from "@hookform/resolvers/joi";
 import { CircleAlert, PlusIcon } from "lucide-react";
@@ -33,10 +33,10 @@ import {
 } from "../model/employee-form";
 import { EmployeeFormFields } from "./EmployeeFormFields";
 
-const FORM_ID = "create-employee-form";
-
 /** "Yangi xodim" button with the form in a dialog; shown only with `users.create`. */
 export function CreateEmployeeDialog() {
+  // Unique per form: a page kept mounted in the background may hold the same form.
+  const formId = useId();
   const router = useRouter();
   const { user } = useSession();
   const [open, setOpen] = useState(false);
@@ -105,7 +105,7 @@ export function CreateEmployeeDialog() {
           </DialogDescription>
         </DialogHeader>
 
-        <form id={FORM_ID} onSubmit={onSubmit} noValidate>
+        <form id={formId} onSubmit={onSubmit} noValidate>
           <FieldGroup>
             {errors.root?.message ? (
               <Alert variant="destructive">
@@ -129,7 +129,7 @@ export function CreateEmployeeDialog() {
               Bekor qilish
             </Button>
           </DialogClose>
-          <Button type="submit" form={FORM_ID} disabled={isPending}>
+          <Button type="submit" form={formId} disabled={isPending}>
             {isPending ? <Spinner data-icon="inline-start" /> : null}
             Qoʻshish
           </Button>

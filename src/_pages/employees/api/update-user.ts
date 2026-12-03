@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/shared/api";
-import { usersQueries, type UserCardDto } from "./users";
+import { refreshManagerViews, usersQueries, type UserCardDto } from "./users";
 
 /** PATCH /users/:id body: only the fields that changed; `null` clears one (not `fullName`). */
 export type UpdateUserDto = {
@@ -24,6 +24,8 @@ export function useUpdateUser(id: number) {
     mutationFn: (dto: UpdateUserDto) => updateUser(id, dto),
     onSuccess: (card) => {
       queryClient.setQueryData(usersQueries.detail(id).queryKey, card);
+      // A manager's new name shows on their clients and projects.
+      refreshManagerViews(queryClient);
       return queryClient.invalidateQueries({ queryKey: usersQueries.lists() });
     },
   });

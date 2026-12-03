@@ -3,3 +3,9 @@
  * something employees show (e.g. a role's name or permissions).
  */
 export const EMPLOYEES_QUERY_KEY = ["employees"] as const;
+
+/** Root query key of client companies: every change to a client invalidates it. */
+export const CLIENTS_QUERY_KEY = ["clients"] as const;
+
+/** Root query key of projects and project statuses. */
+export const PROJECTS_QUERY_KEY = ["projects"] as const;

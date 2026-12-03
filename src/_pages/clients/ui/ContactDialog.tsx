@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useForm } from "react-hook-form";
 import { joiResolver } from "@hookform/resolvers/joi";
 import { CircleAlert } from "lucide-react";
 import { toast } from "sonner";
+import { CompanyPicker } from "@/entities/client";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import {
@@ -30,11 +31,9 @@ import {
   toUpdateContactDto,
   type ContactFormValues,
 } from "../model/client-form";
-import { useOpenCount } from "../lib/use-open-count";
+import { useOpenCount } from "@/shared/lib/use-open-count";
 import { TelegramInput } from "./ClientFormDialog";
-import { CompanyPicker } from "./CompanyPicker";
 
-const FORM_ID = "client-contact-form";
 const COMPANY_FIELD_ID = "contact-company";
 
 type ContactDialogProps = {
@@ -94,6 +93,8 @@ function ContactForm({
   onBusyChange: (busy: boolean) => void;
   onDone: () => void;
 }) {
+  // Unique per form: a page kept mounted in the background may hold the same form.
+  const formId = useId();
   // The company lives outside the form values: it is the request path, not part of the body.
   const [company, setCompany] = useState<ClientRef | null>(client);
   const [companyMissing, setCompanyMissing] = useState(false);
@@ -155,7 +156,7 @@ function ContactForm({
 
   return (
     <>
-      <form id={FORM_ID} onSubmit={onSubmit} noValidate>
+      <form id={formId} onSubmit={onSubmit} noValidate>
         <FieldGroup>
           {errors.root?.message ? (
             <Alert variant="destructive">
@@ -228,7 +229,7 @@ function ContactForm({
             Bekor qilish
           </Button>
         </DialogClose>
-        <Button type="submit" form={FORM_ID} disabled={isPending || (!!contact && !isDirty)}>
+        <Button type="submit" form={formId} disabled={isPending || (!!contact && !isDirty)}>
           {isPending ? <Spinner data-icon="inline-start" /> : null}
           {contact ? "Saqlash" : "Qoʻshish"}
         </Button>

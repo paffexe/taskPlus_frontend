@@ -10,14 +10,16 @@ export type ClientSortField = (typeof CLIENT_SORT_FIELDS)[number];
 export const DEFAULT_CLIENT_SORT: SortState<ClientSortField> = ID_ASC;
 
 /**
- * List filters, kept in the URL (`?q=&level=&parent=&archived=&sort=&order=&page=`) so they survive
- * reloads and can be linked to (a company's "3 ta filial").
+ * List filters, kept in the URL (`?q=&level=&parent=&manager=&archived=&sort=&order=&page=`) so
+ * they survive reloads and can be linked to (a company's "3 ta filial").
  */
 export type ClientFilters = {
   search: string;
   level: ClientLevel;
   /** Only this head company's branches. */
   parentId: number | null;
+  /** Only companies this employee is the responsible manager of. */
+  managerId: number | null;
   archived: ArchivedFilter;
   sort: SortState<ClientSortField>;
   page: number;
@@ -27,6 +29,7 @@ export const defaultClientFilters: ClientFilters = {
   search: "",
   level: "all",
   parentId: null,
+  managerId: null,
   archived: "false",
   sort: DEFAULT_CLIENT_SORT,
   page: 1,
@@ -46,6 +49,7 @@ export function parseClientFilters(params: URLSearchParams): ClientFilters {
     search: params.get("q")?.trim().slice(0, 100) ?? "",
     level: !parentId && (level === "head" || level === "branch") ? level : "all",
     parentId,
+    managerId: positiveInt(params.get("manager")),
     archived: archived === "true" || archived === "all" ? archived : "false",
     sort: parseSort(params, CLIENT_SORT_FIELDS, DEFAULT_CLIENT_SORT),
     page: positiveInt(params.get("page")) ?? 1,
@@ -58,6 +62,7 @@ export function serializeClientFilters(filters: ClientFilters): string {
   if (filters.search) params.set("q", filters.search);
   if (filters.parentId) params.set("parent", String(filters.parentId));
   else if (filters.level !== "all") params.set("level", filters.level);
+  if (filters.managerId) params.set("manager", String(filters.managerId));
   if (filters.archived !== "false") params.set("archived", filters.archived);
   writeSort(params, filters.sort, DEFAULT_CLIENT_SORT);
   if (filters.page > 1) params.set("page", String(filters.page));
@@ -70,6 +75,7 @@ export function hasActiveFilters(filters: ClientFilters): boolean {
     filters.search ||
     filters.level !== "all" ||
     filters.parentId ||
+    filters.managerId ||
     filters.archived !== "false"
   );
 }

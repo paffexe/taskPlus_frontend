@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ChangeEvent } from "react";
+import { useEffect, useId, useState, type ChangeEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { joiResolver } from "@hookform/resolvers/joi";
@@ -57,8 +57,6 @@ import {
 } from "../model/role-form";
 import { rolePermissionsLockReason, toRoleActor } from "../model/role-rules";
 
-const FORM_ID = "role-form";
-
 /** What the dialog is open for: a new role, or an existing one (edited or only viewed). */
 export type RoleDialogTarget = { mode: "create" } | { mode: "edit"; role: RoleDto };
 
@@ -102,6 +100,8 @@ function RoleForm({
   onBusyChange: (busy: boolean) => void;
   onDone: () => void;
 }) {
+  // Unique per form: a page kept mounted in the background may hold the same form.
+  const formId = useId();
   const role = target.mode === "edit" ? target.role : null;
   const actor = toRoleActor(currentUser, toActor(currentUser));
   const permissions = currentUser.permissions;
@@ -235,7 +235,7 @@ function RoleForm({
         </DialogDescription>
       </DialogHeader>
 
-      <form id={FORM_ID} onSubmit={onSubmit} noValidate className="-mx-4 overflow-y-auto px-4 pb-1">
+      <form id={formId} onSubmit={onSubmit} noValidate className="-mx-4 overflow-y-auto px-4 pb-1">
         <FieldGroup>
           {errors.root?.message ? (
             <Alert variant="destructive">
@@ -363,7 +363,7 @@ function RoleForm({
           </Button>
         </DialogClose>
         {canEdit ? (
-          <Button type="submit" form={FORM_ID} disabled={isPending || (!!role && !changed)}>
+          <Button type="submit" form={formId} disabled={isPending || (!!role && !changed)}>
             {isPending ? <Spinner data-icon="inline-start" /> : null}
             {role ? "Saqlash" : "Yaratish"}
           </Button>

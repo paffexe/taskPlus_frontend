@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { ArchiveIcon, Building2, CircleAlert, ClockIcon, ShieldX } from "lucide-react";
+import { ManagerHistoryCard } from "@/entities/manager";
 import { ApiError, useSession } from "@/shared/api";
 import { clientRoute, routes } from "@/shared/config";
 import { formatDate } from "@/shared/lib/format-date";
@@ -23,6 +24,7 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import { clientsQueries, type ClientCard as ClientCardDto } from "../api/clients";
 import { ClientBranchesCard } from "./ClientBranchesCard";
 import { ClientContactsCard } from "./ClientContactsCard";
+import { ClientProjectsCard } from "./ClientProjectsCard";
 import { ClientRestoreButton, ClientSummary } from "./ClientSummary";
 
 /** "42" → 42; anything that is not a positive integer → null (the backend would say 400). */
@@ -93,7 +95,12 @@ export function ClientCard() {
         </div>
         <div className="flex min-w-0 flex-col gap-6">
           <ClientContactsCard key={client.id} client={client} permissions={permissions} />
+          <ClientProjectsCard client={client} permissions={permissions} />
           {client.parent ? null : <ClientBranchesCard client={client} permissions={permissions} />}
+          <ManagerHistoryCard
+            queryKey={clientsQueries.detail(client.id).queryKey}
+            path={`/clients/${client.id}`}
+          />
           <p className="flex items-center gap-2 rounded-xl border border-dashed px-4 py-3 text-sm text-muted-foreground">
             <ClockIcon className="size-4 shrink-0" />
             Buyurtmalar, qarz va “yangi / qaytgan mijoz” belgisi buyurtmalar moduli bilan

@@ -14,14 +14,20 @@ import { Button } from "@/shared/ui/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/shared/ui/input-group";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { Spinner } from "@/shared/ui/spinner";
-import { clientsQueries, type ClientRef, type PickerLevel } from "../api/clients";
+import {
+  clientPickerQuery,
+  type ClientPickerItem,
+  type ClientRef,
+  type PickerLevel,
+} from "../api/client-picker";
 
 const SEARCH_DELAY_MS = 250;
 
 type CompanyPickerProps = {
   id?: string;
   value: ClientRef | null;
-  onChange: (value: ClientRef) => void;
+  /** `item` has more about the company: its head company and manager. */
+  onChange: (value: ClientRef, item: ClientPickerItem) => void;
   /** "head": head companies only (a branch's company); "all": branches too. */
   level?: PickerLevel;
   /** The client being edited: it can't be its own head company. */
@@ -58,7 +64,7 @@ export function CompanyPicker({
     return () => clearTimeout(timer);
   }, [searchText, search]);
 
-  const companies = useQuery({ ...clientsQueries.picker(search, level), enabled: open });
+  const companies = useQuery({ ...clientPickerQuery(search, level), enabled: open });
   const options = companies.data?.items.filter((client) => client.id !== excludeId) ?? [];
 
   return (
@@ -136,7 +142,7 @@ export function CompanyPicker({
                   aria-selected={selected}
                   className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left outline-none hover:bg-muted focus-visible:bg-muted"
                   onClick={() => {
-                    onChange({ id: client.id, name: client.name });
+                    onChange({ id: client.id, name: client.name }, client);
                     setOpen(false);
                     setSearchText("");
                   }}

@@ -4,6 +4,7 @@ export const routes = {
   dashboard: "/dashboard",
   employees: "/employees",
   clients: "/clients",
+  projects: "/projects",
   services: "/services",
   orders: "/orders",
   changeRequests: "/change-requests",
@@ -27,6 +28,28 @@ export function clientRoute(id: number): string {
   return `${routes.clients}/${id}`;
 }
 
+/** Project card page: /projects/42. */
+export function projectRoute(id: number): string {
+  return `${routes.projects}/${id}`;
+}
+
+/**
+ * Projects list, filtered: /projects?client=12&manager=3. `create` opens the "new project"
+ * form for that client.
+ */
+export function projectsRoute(filters?: {
+  clientId?: number;
+  managerId?: number;
+  create?: boolean;
+}): string {
+  const params = new URLSearchParams();
+  if (filters?.clientId) params.set("client", String(filters.clientId));
+  if (filters?.managerId) params.set("manager", String(filters.managerId));
+  if (filters?.create) params.set("new", "1");
+  const query = params.toString();
+  return query ? `${routes.projects}?${query}` : routes.projects;
+}
+
 /** Client pages, each one a sub-item of "Mijozlar" in the sidebar. */
 export const clientsRoutes = {
   companies: routes.clients,
@@ -46,6 +69,7 @@ export function clientContactsRoute(filters?: { clientId?: number; archived?: bo
 export const settingsRoutes = {
   roles: `${routes.settings}/roles`,
   logins: `${routes.settings}/logins`,
+  projectStatuses: `${routes.settings}/project-statuses`,
 } as const;
 
 /** Saytga kirish page, searched for one employee: /settings/logins?q=ali. */

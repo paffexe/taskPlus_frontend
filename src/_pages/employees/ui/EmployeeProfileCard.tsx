@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { CircleAlert } from "lucide-react";
 import { formatDateOnly } from "@/shared/lib/format-date";
 import { formatPhone } from "@/shared/lib/phone";
@@ -19,8 +20,6 @@ import type { UserCardDto } from "../api/users";
 import { useEmployeeEditForm } from "../model/use-employee-edit-form";
 import { EmployeeFormFields } from "./EmployeeFormFields";
 import { DetailRow } from "./EmployeeSummary";
-
-const FORM_ID = "employee-profile-form";
 
 type EmployeeProfileCardProps = {
   employee: UserCardDto;
@@ -65,6 +64,8 @@ function ProfileDetails({ employee }: { employee: UserCardDto }) {
 }
 
 function ProfileForm({ employee }: { employee: UserCardDto }) {
+  // Unique per form: a page kept mounted in the background may hold the same form.
+  const formId = useId();
   const { form, onSubmit, discard, isPending } = useEmployeeEditForm(employee);
   const {
     formState: { errors, isDirty },
@@ -73,7 +74,7 @@ function ProfileForm({ employee }: { employee: UserCardDto }) {
   return (
     <>
       <CardContent>
-        <form id={FORM_ID} onSubmit={onSubmit} noValidate>
+        <form id={formId} onSubmit={onSubmit} noValidate>
           <FieldGroup>
             {errors.root?.message ? (
               <Alert variant="destructive">
@@ -95,7 +96,7 @@ function ProfileForm({ employee }: { employee: UserCardDto }) {
             Bekor qilish
           </Button>
         ) : null}
-        <Button type="submit" form={FORM_ID} disabled={!isDirty || isPending}>
+        <Button type="submit" form={formId} disabled={!isDirty || isPending}>
           {isPending ? <Spinner data-icon="inline-start" /> : null}
           Saqlash
         </Button>
