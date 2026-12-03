@@ -1,0 +1,202 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { joiResolver } from "@hookform/resolvers/joi";
+import { CircleAlert } from "lucide-react";
+import { toast } from "sonner";
+import { Alert, AlertDescription } from "@/shared/ui/alert";
+import { Button } from "@/shared/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/shared/ui/dialog";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/shared/ui/field";
+import { Input } from "@/shared/ui/input";
+import { Spinner } from "@/shared/ui/spinner";
+import { useCreateContact, useUpdateContact } from "../api/client-mutations";
+import type { ContactView } from "../api/clients";
+import { getContactFormError } from "../model/client-error";
+import {
+  CONTACT_NAME_MAX_LENGTH,
+  contactFormSchema,
+  toContactFormValues,
+  toCreateContactDto,
+  toUpdateContactDto,
+  type ContactFormValues,
+} from "../model/client-form";
+import { useOpenCount } from "../lib/use-open-count";
+import { TelegramInput } from "./ClientFormDialog";
+
+const FORM_ID = "client-contact-form";
+
+type ContactDialogProps = {
+  clientId: number;
+  clientName: string;
+  /** The contact to edit; `null` adds a new one. */
+  contact: ContactView | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+};
+
+/** Add a contact to a client, or edit one (`clients.update`). */
+export function ContactDialog({
+  clientId,
+  clientName,
+  contact,
+  open,
+  onOpenChange,
+}: ContactDialogProps) {
+  const [busy, setBusy] = useState(false);
+  const formKey = useOpenCount(open);
+  return (
+    <Dialog open={open} onOpenChange={(next) => (next || !busy) && onOpenChange(next)}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{contact ? "Kontaktni tahrirlash" : "Kontakt qoʻshish"}</DialogTitle>
+          <DialogDescription>{clientName}</DialogDescription>
+        </DialogHeader>
+        <ContactForm
+          key={`${contact?.id ?? "new"}-${formKey}`}
+          clientId={clientId}
+          contact={contact}
+          onBusyChange={setBusy}
+          onDone={() => onOpenChange(false)}
+        />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ContactForm({
+  clientId,
+  contact,
+  onBusyChange,
+  onDone,
+}: {
+  clientId: number;
+  contact: ContactView | null;
+  onBusyChange: (busy: boolean) => void;
+  onDone: () => void;
+}) {
+  const createContact = useCreateContact(clientId);
+  const updateContact = useUpdateContact(contact?.id ?? 0);
+  const isPending = createContact.isPending || updateContact.isPending;
+  const {
+    register,
+    handleSubmit,
+    setError,
+    setFocus,
+    formState: { errors, isDirty },
+  } = useForm<ContactFormValues>({
+    resolver: joiResolver(contactFormSchema),
+    defaultValues: toContactFormValues(contact),
+  });
+
+  useEffect(() => onBusyChange(isPending), [isPending, onBusyChange]);
+
+  // Focus the field a server error is about once the inputs are enabled again.
+  const failure = createContact.error ?? updateContact.error;
+  useEffect(() => {
+    const field = failure ? getContactFormError(failure).field : undefined;
+    if (field) setFocus(field);
+  }, [failure, setFocus]);
+
+  const onError = (error: unknown) => {
+    const { field, message } = getContactFormError(error);
+    setError(field ?? "root", { type: "server", message });
+  };
+
+  const onSubmit = handleSubmit((values) => {
+    if (contact) {
+      const dto = toUpdateContactDto(values, contact);
+      if (Object.keys(dto).length === 0) return onDone();
+      updateContact.mutate(dto, {
+        onSuccess: (saved) => {
+          toast.success("Kontakt saqlandi", { description: saved.fullName });
+          onDone();
+        },
+        onError,
+      });
+    } else {
+      createContact.mutate(toCreateContactDto(values), {
+        onSuccess: (saved) => {
+          toast.success("Kontakt qoʻshildi", { description: saved.fullName });
+          onDone();
+        },
+        onError,
+      });
+    }
+  });
+
+  return (
+    <>
+      <form id={FORM_ID} onSubmit={onSubmit} noValidate>
+        <FieldGroup>
+          {errors.root?.message ? (
+            <Alert variant="destructive">
+              <CircleAlert />
+              <AlertDescription>{errors.root.message}</AlertDescription>
+            </Alert>
+          ) : null}
+          <Field data-invalid={!!errors.fullName} data-disabled={isPending}>
+            <FieldLabel htmlFor="contact-name">Ism-familiya</FieldLabel>
+            <Input
+              id="contact-name"
+              autoComplete="off"
+              autoFocus
+              maxLength={CONTACT_NAME_MAX_LENGTH}
+              disabled={isPending}
+              aria-invalid={!!errors.fullName}
+              {...register("fullName")}
+            />
+            <FieldError errors={[errors.fullName]} />
+          </Field>
+          <Field data-invalid={!!errors.phone} data-disabled={isPending}>
+            <FieldLabel htmlFor="contact-phone">Telefon</FieldLabel>
+            <Input
+              id="contact-phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="off"
+              className="tabular-nums"
+              maxLength={24}
+              disabled={isPending}
+              aria-invalid={!!errors.phone}
+              {...register("phone")}
+            />
+            <FieldError errors={[errors.phone]} />
+          </Field>
+          <Field data-invalid={!!errors.telegram} data-disabled={isPending}>
+            <FieldLabel htmlFor="contact-telegram">
+              Telegram <span className="font-normal text-muted-foreground">(ixtiyoriy)</span>
+            </FieldLabel>
+            <TelegramInput
+              id="contact-telegram"
+              disabled={isPending}
+              aria-invalid={!!errors.telegram}
+              {...register("telegram")}
+            />
+            <FieldError errors={[errors.telegram]} />
+          </Field>
+        </FieldGroup>
+      </form>
+      <DialogFooter>
+        <DialogClose asChild>
+          <Button variant="outline" disabled={isPending}>
+            Bekor qilish
+          </Button>
+        </DialogClose>
+        <Button type="submit" form={FORM_ID} disabled={isPending || (!!contact && !isDirty)}>
+          {isPending ? <Spinner data-icon="inline-start" /> : null}
+          {contact ? "Saqlash" : "Qoʻshish"}
+        </Button>
+      </DialogFooter>
+    </>
+  );
+}

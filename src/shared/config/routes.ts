@@ -22,6 +22,11 @@ export function employeeRoute(id: number): string {
   return `${routes.employees}/${id}`;
 }
 
+/** Client card page: /clients/42. */
+export function clientRoute(id: number): string {
+  return `${routes.clients}/${id}`;
+}
+
 /** Settings pages: /settings/<page>, each one a sub-item of "Sozlamalar" in the sidebar. */
 export const settingsRoutes = {
   roles: `${routes.settings}/roles`,

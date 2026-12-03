@@ -163,6 +163,7 @@ function RolesTable({
       <Table>
         <TableHeader>
           <TableRow>
+            <TableHead className="w-0">ID</TableHead>
             <TableHead>Rol</TableHead>
             <TableHead className="text-right">Ruxsatlar</TableHead>
             <TableHead className="text-right">Xodimlar</TableHead>
@@ -178,6 +179,7 @@ function RolesTable({
             const mine = actor.roleKeys.has(role.key);
             return (
               <TableRow key={role.id}>
+                <TableCell className="text-muted-foreground tabular-nums">{role.id}</TableCell>
                 <TableCell className="max-w-md whitespace-normal">
                   <div className="flex flex-col gap-1">
                     <div className="flex flex-wrap items-center gap-2">

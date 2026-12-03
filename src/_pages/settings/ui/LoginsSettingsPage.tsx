@@ -168,6 +168,7 @@ function LoginsList({ currentUser }: { currentUser: AuthUserDto }) {
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead className="w-0">ID</TableHead>
                 <TableHead>Xodim</TableHead>
                 <TableHead className="hidden md:table-cell">Rol</TableHead>
                 <TableHead>Login</TableHead>
@@ -187,6 +188,9 @@ function LoginsList({ currentUser }: { currentUser: AuthUserDto }) {
                     : null;
                 return (
                   <TableRow key={employee.id}>
+                    <TableCell className="text-muted-foreground tabular-nums">
+                      {employee.id}
+                    </TableCell>
                     <TableCell className="whitespace-normal">
                       <div className="flex items-center gap-3">
                         <Avatar className="hidden sm:flex">

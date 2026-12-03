@@ -1,1 +1,1 @@
-export { ClientsPage as default } from "@/_pages/clients";
+export { ClientsPage as default, metadata } from "@/_pages/clients";

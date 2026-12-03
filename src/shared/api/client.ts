@@ -1,8 +1,16 @@
 import { emitSessionEvent, getAccessToken, refreshAccessToken } from "@/shared/auth";
 import { env } from "@/shared/config";
 
-/** NestJS error body: `message` is a string, or an array of strings for validation errors. */
-type ErrorBody = { statusCode?: number; message?: string | string[]; error?: string };
+/**
+ * NestJS error body: `message` is a string, or an array of strings for validation errors.
+ * Some 409s also name the field that clashed (`field: "contacts.1.phone"`).
+ */
+type ErrorBody = {
+  statusCode?: number;
+  message?: string | string[];
+  error?: string;
+  field?: string;
+};
 
 /** Error thrown for any non-2xx response from the backend. */
 export class ApiError extends Error {
@@ -54,7 +62,11 @@ export async function apiClient<T>(path: string, init: RequestInit = {}): Promis
     const error = new ApiError(response.status, body);
     // Permissions may have changed on the backend → let the app re-fetch /auth/me.
     // Not for /auth/* (avoids a loop) and not for the CORS "Origin not allowed" 403.
-    if (response.status === 403 && !path.startsWith("/auth/") && error.message !== "Origin not allowed") {
+    if (
+      response.status === 403 &&
+      !path.startsWith("/auth/") &&
+      error.message !== "Origin not allowed"
+    ) {
       emitSessionEvent("forbidden");
     }
     throw error;

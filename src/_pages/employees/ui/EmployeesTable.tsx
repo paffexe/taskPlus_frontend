@@ -29,7 +29,7 @@ import type { UserListItemDto } from "../api/users";
 import { hasActiveFilters, type EmployeeFilters } from "../model/employee-filters";
 import { EmployeeRowActions } from "./EmployeeRowActions";
 
-const columns = ["Xodim", "Telefon", "Boʻlim", "Rollar", "Holat"];
+const columns = ["ID", "Xodim", "Telefon", "Boʻlim", "Rollar", "Holat"];
 /** Screen-reader name of the last (buttons) column. */
 const ACTIONS_COLUMN = "Amallar";
 
@@ -74,6 +74,7 @@ export function EmployeesTable({
           {users.map((user) => (
             // The name link stretches over the whole row, so any click on it opens the card.
             <TableRow key={user.id} className="relative cursor-pointer">
+              <TableCell className="w-0 text-muted-foreground tabular-nums">{user.id}</TableCell>
               <TableCell>
                 <div className="flex items-center gap-3">
                   <Avatar>
@@ -226,6 +227,9 @@ export function EmployeesTableSkeleton({ withToolbar = true }: { withToolbar?: b
           <TableBody>
             {Array.from({ length: 6 }, (_, row) => (
               <TableRow key={row}>
+                <TableCell className="w-0">
+                  <Skeleton className="h-3.5 w-6" />
+                </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-3">
                     <Skeleton className="size-8 rounded-full" />
