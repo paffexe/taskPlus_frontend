@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { SearchIcon, XIcon } from "lucide-react";
+import { rolesQueries } from "@/shared/api";
 import { getRoleLabel } from "@/shared/auth";
 import { Button } from "@/shared/ui/button";
 import {
@@ -19,7 +20,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/ui/select";
-import { rolesQueries } from "../api/roles";
 import {
   hasActiveFilters,
   type ArchivedFilter,
@@ -36,6 +36,8 @@ type EmployeesToolbarProps = {
   canFilterByRole: boolean;
   onChange: (patch: Partial<EmployeeFilters>) => void;
   onReset: () => void;
+  /** Page buttons ("Yangi xodim"), at the end of the row. */
+  actions?: ReactNode;
 };
 
 export function EmployeesToolbar({
@@ -43,6 +45,7 @@ export function EmployeesToolbar({
   canFilterByRole,
   onChange,
   onReset,
+  actions,
 }: EmployeesToolbarProps) {
   const roles = useQuery({ ...rolesQueries.list(), enabled: canFilterByRole });
 
@@ -152,6 +155,8 @@ export function EmployeesToolbar({
           Tozalash
         </Button>
       ) : null}
+
+      {actions ? <div className="ml-auto flex items-center gap-2">{actions}</div> : null}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   ArchiveIcon,
@@ -11,10 +11,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { hasPermission } from "@/shared/auth";
-import { cn } from "@/shared/lib/cn";
-import { Button } from "@/shared/ui/button";
 import { Spinner } from "@/shared/ui/spinner";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
+import { IconActionButton as ActionButton } from "@/shared/ui/icon-action-button";
 import {
   performEmployeeAction,
   undoAction,
@@ -141,46 +139,5 @@ export function EmployeeRowActions({ user, permissions, isSelf }: EmployeeRowAct
         )
       ) : null}
     </div>
-  );
-}
-
-/** Icon colour by meaning: edit, harmful (block), reversible (archive), restoring. */
-const tones = {
-  info: "text-info hover:bg-info/10 hover:text-info dark:hover:bg-info/15",
-  destructive:
-    "text-destructive hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/15",
-  warning: "text-warning hover:bg-warning/10 hover:text-warning dark:hover:bg-warning/15",
-  success: "text-success hover:bg-success/10 hover:text-success dark:hover:bg-success/15",
-} as const;
-
-function ActionButton({
-  label,
-  tone,
-  disabled,
-  onClick,
-  children,
-}: {
-  label: string;
-  tone: keyof typeof tones;
-  disabled: boolean;
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={label}
-          className={cn(tones[tone])}
-          disabled={disabled}
-          onClick={onClick}
-        >
-          {children}
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent>{label}</TooltipContent>
-    </Tooltip>
   );
 }

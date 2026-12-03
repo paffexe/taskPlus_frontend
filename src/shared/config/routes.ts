@@ -22,6 +22,24 @@ export function employeeRoute(id: number): string {
   return `${routes.employees}/${id}`;
 }
 
+/** Settings pages: /settings/<page>, each one a sub-item of "Sozlamalar" in the sidebar. */
+export const settingsRoutes = {
+  roles: `${routes.settings}/roles`,
+  logins: `${routes.settings}/logins`,
+} as const;
+
+/** Saytga kirish page, searched for one employee: /settings/logins?q=ali. */
+export function settingsLoginsRoute(search?: string): string {
+  return search
+    ? `${settingsRoutes.logins}?${new URLSearchParams({ q: search })}`
+    : settingsRoutes.logins;
+}
+
+/** Employees list filtered to one role: /employees?role=3. */
+export function employeesWithRoleRoute(roleId: number): string {
+  return `${routes.employees}?${new URLSearchParams({ role: String(roleId) })}`;
+}
+
 /** Query parameter of the login page holding the page to return to after signing in. */
 export const RETURN_TO_PARAM = "next";
 

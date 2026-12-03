@@ -4,7 +4,20 @@ export { emitSessionEvent, onSessionEvent, type SessionEvent } from "./session-e
 export { hasPermission, hasScopedPermission } from "./permissions";
 export { getRoleDescription, getRoleLabel } from "./role-labels";
 export {
+  PERMISSION_LEVELS,
   comparePermissionGroups,
+  comparePermissionKeys,
   getPermissionGroupLabel,
   getPermissionLabel,
+  getPermissionLevel,
+  getPermissionShortLabel,
+  permissionLevelLabels,
+  type PermissionLevel,
 } from "./permission-labels";
+export {
+  SUPER_ADMIN_ROLE,
+  canChangePermission,
+  roleLockReason,
+  toActor,
+  type Actor,
+} from "./access-rules";

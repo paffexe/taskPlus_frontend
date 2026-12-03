@@ -1,9 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiClient } from "@/shared/api";
-import { usersQueries, type UserCardDto } from "./users";
+import { EMPLOYEES_QUERY_KEY, apiClient } from "@/shared/api";
 
 /** PUT /users/:id/credentials body (handoff §6). Confirm-password stays in the browser. */
 export type SetCredentialsDto = { username: string; password: string };
+
+/** The part of the returned employee card the page uses. */
+type CredentialsResultDto = { id: number; fullName: string; username: string | null };
 
 /**
  * Sets or changes an employee's web login (`users.manage_credentials`, not on yourself).
@@ -13,14 +15,11 @@ export function useSetUserCredentials(id: number) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (dto: SetCredentialsDto) =>
-      apiClient<UserCardDto>(`/users/${id}/credentials`, {
+      apiClient<CredentialsResultDto>(`/users/${id}/credentials`, {
         method: "PUT",
         body: JSON.stringify(dto),
       }),
-    onSuccess: (card) => {
-      queryClient.setQueryData(usersQueries.detail(id).queryKey, card);
-      void queryClient.invalidateQueries({ queryKey: usersQueries.lists() });
-    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: EMPLOYEES_QUERY_KEY }),
   });
 }
 
@@ -29,9 +28,6 @@ export function useRemoveUserCredentials(id: number) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => apiClient<void>(`/users/${id}/credentials`, { method: "DELETE" }),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: usersQueries.detail(id).queryKey });
-      void queryClient.invalidateQueries({ queryKey: usersQueries.lists() });
-    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: EMPLOYEES_QUERY_KEY }),
   });
 }

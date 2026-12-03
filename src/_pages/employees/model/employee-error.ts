@@ -1,14 +1,13 @@
-import { ApiError } from "@/shared/api";
 import {
-  isWeakPasswordMessage,
-  translateWeakPasswordMessage,
-} from "@/shared/lib/password-strength";
+  ApiError,
+  FORBIDDEN_TEXT,
+  GRANT_RULE_TEXT,
+  NETWORK_ERROR_TEXT as NETWORK_ERROR,
+  SERVER_ERROR_TEXT as SERVER_ERROR,
+  TOO_MANY_REQUESTS_TEXT as TOO_MANY_REQUESTS,
+  UNKNOWN_PERMISSION_TEXT,
+} from "@/shared/api";
 import type { EmployeeFormValues } from "./employee-form";
-import type { LoginFormValues } from "./login-form";
-
-const NETWORK_ERROR = "Server bilan bogʻlanib boʻlmadi. Internet aloqasini tekshiring.";
-const SERVER_ERROR = "Serverda xatolik yuz berdi. Keyinroq qayta urinib koʻring.";
-const TOO_MANY_REQUESTS = "Urinishlar soni juda koʻp. Bir daqiqadan soʻng qayta urinib koʻring.";
 
 type EmployeeField = keyof EmployeeFormValues;
 
@@ -59,24 +58,17 @@ const actionMessages: Record<string, string> = {
   "Only archived employees can be deleted permanently":
     "Faqat arxivdagi xodimni butunlay oʻchirish mumkin.",
   "Employee not found": "Xodim topilmadi. Ehtimol, u oʻchirilgan.",
-  "You do not have permission to do this": "Bu amalni bajarishga ruxsatingiz yoʻq.",
+  "You do not have permission to do this": FORBIDDEN_TEXT,
   "You can't change your own access": "Oʻz rol va ruxsatlaringizni oʻzgartira olmaysiz.",
-  "You can't grant permissions you don't have":
-    "Faqat oʻzingizda bor ruxsatlarni berish yoki olib qoʻyish mumkin.",
+  "You can't grant permissions you don't have": GRANT_RULE_TEXT,
   "Only a super admin can give or remove the super admin role":
     "Super admin rolini faqat super admin bera yoki olib qoʻya oladi.",
-  "Use your profile to change your own login":
-    "Oʻz loginingizni “Mening hisobim” sahifasida oʻzgartirasiz.",
-  "You can't remove your own login": "Oʻz loginingizni olib tashlay olmaysiz.",
-  "Employee has no web login": "Xodimda saytga kirish logini yoʻq.",
-  "The last super admin with a login can't lose it":
-    "Loginli yagona super admindan loginni olib boʻlmaydi.",
 };
 
 /** Messages that name an item: "Unknown role: 7", "Unknown permission: orders.read". */
 const unknownItemMessages: [prefix: string, message: string][] = [
   ["Unknown role:", "Tanlangan rollardan biri oʻchirilgan. Sahifani yangilang."],
-  ["Unknown permission:", "Tanlangan ruxsatlardan biri endi mavjud emas. Sahifani yangilang."],
+  ["Unknown permission:", UNKNOWN_PERMISSION_TEXT],
 ];
 
 /** Errors from the status, archive and delete actions. */
@@ -86,7 +78,7 @@ export function getEmployeeActionError(error: unknown): string {
   if (known) return known;
   const unknownItem = unknownItemMessages.find(([prefix]) => error.message.startsWith(prefix));
   if (unknownItem) return unknownItem[1];
-  if (error.status === 403) return "Bu amalni bajarishga ruxsatingiz yoʻq.";
+  if (error.status === 403) return FORBIDDEN_TEXT;
   if (error.status === 404) return actionMessages["Employee not found"];
   if (error.status === 429) return TOO_MANY_REQUESTS;
   return SERVER_ERROR;
@@ -110,32 +102,7 @@ export function getEmployeeFormError(error: unknown): EmployeeFormError {
     }
     return { message: "Maʼlumotlar notoʻgʻri. Maydonlarni tekshiring." };
   }
-  if (error.status === 403) return { message: "Bu amalni bajarishga ruxsatingiz yoʻq." };
+  if (error.status === 403) return { message: FORBIDDEN_TEXT };
   if (error.status === 429) return { message: TOO_MANY_REQUESTS };
   return { message: SERVER_ERROR };
-}
-
-/** A translated error from PUT /users/:id/credentials, on its field when it names one. */
-export type LoginFormError = {
-  field?: Exclude<keyof LoginFormValues, "confirmPassword">;
-  message: string;
-};
-
-/** Errors from setting an employee's web login. */
-export function getLoginFormError(error: unknown): LoginFormError {
-  if (!(error instanceof ApiError)) return { message: NETWORK_ERROR };
-  const message = error.message;
-  if (message === "username is already taken") {
-    return { field: "username", message: "Bu login band. Boshqasini tanlang" };
-  }
-  if (message === "Username is not allowed" || message.startsWith("username must")) {
-    return { field: "username", message: "Faqat lotin harflari, raqamlar va . _ - belgilari (3–50)" };
-  }
-  if (isWeakPasswordMessage(message)) {
-    return { field: "password", message: translateWeakPasswordMessage(message) };
-  }
-  if (message.startsWith("password must")) {
-    return { field: "password", message: "Parol 8 belgidan qisqa yoki juda uzun" };
-  }
-  return { message: getEmployeeActionError(error) };
 }

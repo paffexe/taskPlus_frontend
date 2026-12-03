@@ -4,14 +4,23 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDownIcon, CircleAlert, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
-import type { AuthUserDto } from "@/shared/api";
 import {
-  comparePermissionGroups,
-  getPermissionGroupLabel,
+  permissionQueries,
+  rolesQueries,
+  type AuthUserDto,
+  type PermissionGroupDto,
+  type RoleDto,
+} from "@/shared/api";
+import {
   getPermissionLabel,
   getRoleDescription,
   getRoleLabel,
   hasPermission,
+  SUPER_ADMIN_ROLE,
+  canChangePermission,
+  roleLockReason,
+  toActor,
+  type Actor,
 } from "@/shared/auth";
 import { cn } from "@/shared/lib/cn";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
@@ -37,18 +46,10 @@ import {
   FieldSet,
 } from "@/shared/ui/field";
 import { Separator } from "@/shared/ui/separator";
-import { Skeleton } from "@/shared/ui/skeleton";
+import { PermissionMatrix, PermissionMatrixSkeleton } from "@/shared/ui/permission-matrix";
 import { Spinner } from "@/shared/ui/spinner";
-import { permissionQueries, useSetUserAccess, type PermissionGroupDto } from "../api/access";
-import { rolesQueries, type RoleDto } from "../api/roles";
+import { useSetUserAccess } from "../api/access";
 import type { UserCardDto } from "../api/users";
-import {
-  SUPER_ADMIN_ROLE,
-  canChangePermission,
-  roleLockReason,
-  toActor,
-  type Actor,
-} from "../model/access-rules";
 import { getEmployeeActionError } from "../model/employee-error";
 
 type EmployeeAccessCardProps = {
@@ -176,12 +177,7 @@ function AccessEditor({
   );
   const total = roles.data ? new Set([...fromRoles, ...extras]).size : null;
 
-  const toggle = <T,>(set: Set<T>, item: T, on: boolean) => {
-    const next = new Set(set);
-    if (on) next.add(item);
-    else next.delete(item);
-    return next;
-  };
+  const toggle = <T,>(set: Set<T>, item: T, on: boolean) => toggleAll(set, [item], on);
 
   const save = () =>
     setAccess.mutate(
@@ -211,7 +207,7 @@ function AccessEditor({
           {!canReadRoles ? (
             <RolesWithoutCatalogue employee={employee} />
           ) : roles.isPending ? (
-            <ListSkeleton rows={4} />
+            <PermissionMatrixSkeleton rows={4} />
           ) : roles.isError ? (
             <LoadError onRetry={() => roles.refetch()} />
           ) : (
@@ -242,7 +238,7 @@ function AccessEditor({
           selectedSuperAdmin={selectedSuperAdmin}
           actor={actor}
           disabled={isPending}
-          onChange={(key, on) => setExtras((set) => toggle(set, key, on))}
+          onChange={(keys, on) => setExtras((set) => toggleAll(set, keys, on))}
         />
       </CardContent>
       <CardFooter className="flex flex-wrap items-center justify-between gap-3">
@@ -353,7 +349,7 @@ function ExtraPermissions({
   selectedSuperAdmin: boolean;
   actor: Actor;
   disabled: boolean;
-  onChange: (key: string, on: boolean) => void;
+  onChange: (keys: string[], on: boolean) => void;
 }) {
   // Open from the start when the employee already has extras, so they are visible.
   const [open, setOpen] = useState(extras.size > 0);
@@ -382,63 +378,31 @@ function ExtraPermissions({
           </Alert>
         ) : null}
         {isLoading ? (
-          <ListSkeleton rows={6} />
+          <PermissionMatrixSkeleton />
         ) : isError || !catalogue ? (
           <LoadError onRetry={onRetry} />
         ) : (
-          <div className="grid gap-6 md:grid-cols-2">
-            {[...catalogue]
-              .sort((a, b) => comparePermissionGroups(a.resource, b.resource))
-              .map((group) => (
-              <FieldSet key={group.resource}>
-                <FieldLegend variant="label">{getPermissionGroupLabel(group.resource)}</FieldLegend>
-                <FieldGroup data-slot="checkbox-group" className="gap-3">
-                  {group.permissions.map((permission) => {
-                    const id = `permission-${permission.key}`;
-                    const viaRole = fromRoles.has(permission.key) && !extras.has(permission.key);
-                    const locked = !canChangePermission(actor, permission.key);
-                    const off = viaRole || locked || disabled || selectedSuperAdmin;
-                    return (
-                      <Field key={permission.key} orientation="horizontal" data-disabled={off}>
-                        <Checkbox
-                          id={id}
-                          checked={viaRole || extras.has(permission.key) || selectedSuperAdmin}
-                          disabled={off}
-                          onCheckedChange={(value) => onChange(permission.key, value === true)}
-                        />
-                        <FieldContent>
-                          <FieldLabel htmlFor={id} className="font-normal">
-                            {getPermissionLabel(permission.key, permission.description)}
-                          </FieldLabel>
-                          {viaRole ? (
-                            <FieldDescription>Rol orqali berilgan</FieldDescription>
-                          ) : locked ? (
-                            <FieldDescription>Bu ruxsat sizda yoʻq</FieldDescription>
-                          ) : null}
-                        </FieldContent>
-                      </Field>
-                    );
-                  })}
-                </FieldGroup>
-              </FieldSet>
-              ))}
-          </div>
+          <PermissionMatrix
+            catalogue={catalogue}
+            idPrefix="permission"
+            bulk={!selectedSuperAdmin}
+            disabled={disabled}
+            lockedHint="Sizda yoʻq ruxsatni bera yoki olib qoʻya olmaysiz"
+            getState={(key) => {
+              const viaRole = fromRoles.has(key) && !extras.has(key);
+              const locked = !viaRole && !canChangePermission(actor, key);
+              return {
+                checked: viaRole || extras.has(key) || selectedSuperAdmin,
+                disabled: viaRole || locked || selectedSuperAdmin,
+                locked,
+                note: viaRole && !selectedSuperAdmin ? "rol orqali" : null,
+              };
+            }}
+            onChange={onChange}
+          />
         )}
       </CollapsibleContent>
     </Collapsible>
-  );
-}
-
-function ListSkeleton({ rows }: { rows: number }) {
-  return (
-    <div className="flex flex-col gap-3" aria-busy>
-      {Array.from({ length: rows }, (_, index) => (
-        <div key={index} className="flex items-center gap-3">
-          <Skeleton className="size-4 rounded" />
-          <Skeleton className="h-4 w-48" />
-        </div>
-      ))}
-    </div>
   );
 }
 
@@ -454,6 +418,15 @@ function LoadError({ onRetry }: { onRetry: () => void }) {
       </AlertDescription>
     </Alert>
   );
+}
+
+function toggleAll<T>(set: ReadonlySet<T>, items: readonly T[], on: boolean): Set<T> {
+  const next = new Set(set);
+  for (const item of items) {
+    if (on) next.add(item);
+    else next.delete(item);
+  }
+  return next;
 }
 
 function sameSet<T>(a: ReadonlySet<T>, b: ReadonlySet<T>): boolean {

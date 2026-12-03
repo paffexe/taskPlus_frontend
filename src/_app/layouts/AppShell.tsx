@@ -1,10 +1,12 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ChevronRightIcon } from "lucide-react";
 import { useSession } from "@/shared/api";
 import { env } from "@/shared/config";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/shared/ui/collapsible";
 import { Separator } from "@/shared/ui/separator";
 import {
   Sidebar,
@@ -16,12 +18,16 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   SidebarProvider,
   SidebarTrigger,
+  useSidebar,
 } from "@/shared/ui/sidebar";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
 import { HeaderAvatar } from "./HeaderAvatar";
-import { navigation } from "./navigation";
+import { visibleNavigation, type NavItem } from "./navigation";
 import { SessionGuard } from "./SessionGuard";
 
 /** App-wide layout for every signed-in screen: sidebar + top bar + content. */
@@ -36,8 +42,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { user } = useSession();
-  const permissions = user?.permissions ?? [];
-  const visibleNavigation = navigation.filter((item) => item.isVisible?.(permissions) ?? true);
+  const items = visibleNavigation(user?.permissions ?? []);
 
   return (
     <SidebarProvider>
@@ -50,20 +55,24 @@ function Shell({ children }: { children: ReactNode }) {
         <SidebarContent>
           <SidebarGroup>
             <SidebarMenu>
-              {visibleNavigation.map((item) => (
-                <SidebarMenuItem key={item.href}>
-                  <SidebarMenuButton
-                    asChild
-                    tooltip={item.title}
-                    isActive={pathname === item.href || pathname.startsWith(`${item.href}/`)}
-                  >
-                    <Link href={item.href}>
-                      <item.icon />
-                      <span>{item.title}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+              {items.map((item) =>
+                item.items ? (
+                  <NavGroup key={item.href} item={item} pathname={pathname} />
+                ) : (
+                  <SidebarMenuItem key={item.href}>
+                    <SidebarMenuButton
+                      asChild
+                      tooltip={item.title}
+                      isActive={isWithin(pathname, item.href)}
+                    >
+                      <Link href={item.href}>
+                        <item.icon />
+                        <span>{item.title}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ),
+              )}
             </SidebarMenu>
           </SidebarGroup>
         </SidebarContent>
@@ -85,5 +94,69 @@ function Shell({ children }: { children: ReactNode }) {
         <main className="flex-1 p-4 md:p-6">{children}</main>
       </SidebarInset>
     </SidebarProvider>
+  );
+}
+
+/** `pathname` is `href` or a page under it. */
+function isWithin(pathname: string, href: string): boolean {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/**
+ * An item with pages under it ("Sozlamalar"): opens and closes in the sidebar, and opens by
+ * itself when one of its pages is the current one. In the icon-only sidebar the pages can't
+ * show, so the icon links to the first one.
+ */
+function NavGroup({ item, pathname }: { item: NavItem; pathname: string }) {
+  const { state, isMobile } = useSidebar();
+  const pages = item.items ?? [];
+  const active = isWithin(pathname, item.href);
+  const [open, setOpen] = useState(active);
+  // Coming into the group from elsewhere (a link, the back button) → show its pages.
+  const [wasActive, setWasActive] = useState(active);
+  if (active !== wasActive) {
+    setWasActive(active);
+    if (active) setOpen(true);
+  }
+
+  if (state === "collapsed" && !isMobile) {
+    return (
+      <SidebarMenuItem>
+        <SidebarMenuButton asChild tooltip={item.title} isActive={active}>
+          <Link href={pages[0]?.href ?? item.href}>
+            <item.icon />
+            <span>{item.title}</span>
+          </Link>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+    );
+  }
+
+  return (
+    <Collapsible asChild open={open} onOpenChange={setOpen} className="group/collapsible">
+      <SidebarMenuItem>
+        <CollapsibleTrigger asChild>
+          {/* Closed over the current page: mark the group so the user still sees where they are. */}
+          <SidebarMenuButton tooltip={item.title} isActive={active && !open}>
+            <item.icon />
+            <span>{item.title}</span>
+            <ChevronRightIcon className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 motion-reduce:transition-none" />
+          </SidebarMenuButton>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <SidebarMenuSub>
+            {pages.map((page) => (
+              <SidebarMenuSubItem key={page.href}>
+                <SidebarMenuSubButton asChild isActive={isWithin(pathname, page.href)}>
+                  <Link href={page.href}>
+                    <span>{page.title}</span>
+                  </Link>
+                </SidebarMenuSubButton>
+              </SidebarMenuSubItem>
+            ))}
+          </SidebarMenuSub>
+        </CollapsibleContent>
+      </SidebarMenuItem>
+    </Collapsible>
   );
 }

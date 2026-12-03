@@ -140,3 +140,93 @@ export function comparePermissionGroups(a: string, b: string): number {
   };
   return rank(a) - rank(b) || a.localeCompare(b);
 }
+
+// ── Levels: read / write / delete ────────────────────────────────────────────
+
+/** How much a permission lets someone do: look, change, or remove. */
+export type PermissionLevel = "read" | "write" | "delete";
+
+export const PERMISSION_LEVELS: readonly PermissionLevel[] = ["read", "write", "delete"];
+
+export const permissionLevelLabels: Record<PermissionLevel, string> = {
+  read: "Koʻrish",
+  write: "Oʻzgartirish",
+  delete: "Oʻchirish",
+};
+
+/** Resources whose every permission only shows data (reports, logs, earnings). */
+const readOnlyResources = new Set(["reports", "audit_logs", "earnings"]);
+
+/** `orders.read.all` → `read.all`. */
+function actionOf(key: string): string {
+  return key.slice(key.indexOf(".") + 1);
+}
+
+/** Archive and hard delete remove things; reading and reports show them; the rest change them. */
+export function getPermissionLevel(key: string): PermissionLevel {
+  const action = actionOf(key);
+  if (action.startsWith("archive") || action === "hard_delete") return "delete";
+  if (action.startsWith("read") || readOnlyResources.has(key.slice(0, key.indexOf(".")))) {
+    return "read";
+  }
+  return "write";
+}
+
+/** Short names for use inside a group, where the group already names the thing. */
+const shortActionLabels: Record<string, string> = {
+  read: "Koʻrish",
+  "read.all": "Hammasini koʻrish",
+  "read.own": "Faqat oʻzinikini koʻrish",
+  create: "Qoʻshish",
+  update: "Tahrirlash",
+  "update.all": "Istalganini tahrirlash",
+  "update.own": "Oʻzinikini tahrirlash",
+  archive: "Arxivlash",
+  "archive.all": "Istalganini arxivlash",
+  "archive.own": "Oʻzinikini arxivlash",
+  hard_delete: "Butunlay oʻchirish",
+  assign: "Dasturchi biriktirish",
+  approve: "Tasdiqlash",
+  reverse: "Storno bilan tuzatish",
+  payout: "Xodimga toʻlovni qayd etish",
+  comment: "Hisobotlarga izoh yozish",
+  review: "Qabul qilish yoki qaytarish",
+};
+
+const shortKeyLabels: Record<string, string> = {
+  "users.update": "Tahrirlash va bloklash",
+  "users.manage_access": "Rol va ruxsat berish",
+  "users.manage_credentials": "Saytga kirish loginini boshqarish",
+  "tasks.create.all": "Istalgan xodimga qoʻshish",
+  "tasks.create.own": "Oʻziga qoʻshish",
+  "deliveries.create.all": "Istalgan dasturchi ishini topshirish",
+  "deliveries.create.own": "Oʻz ishini topshirish",
+  "transactions.create": "Kirim va xarajat kiritish",
+  "reports.company": "Kompaniya moliyaviy hisobotlari",
+  "reports.employees": "Xodimlar faoliyati hisobotlari",
+  "reports.export": "Excel / PDF ga yuklab olish",
+  "earnings.read.all": "Barcha xodimlarniki",
+  "earnings.read.own": "Faqat oʻziniki",
+};
+
+/** Short label of a permission inside its group; the full label when there is none. */
+export function getPermissionShortLabel(key: string, description?: string | null): string {
+  return shortKeyLabels[key] ?? shortActionLabels[actionOf(key)] ?? getPermissionLabel(key, description);
+}
+
+/** Order inside a level: all before own, create before update, archive before hard delete. */
+const actionOrder = [
+  "read", "read.all", "read.own", "company", "employees", "export",
+  "create", "create.all", "create.own", "update", "update.all", "update.own",
+  "assign", "review", "comment", "approve", "reverse", "payout",
+  "manage_access", "manage_credentials",
+  "archive", "archive.all", "archive.own", "hard_delete",
+];
+
+export function comparePermissionKeys(a: string, b: string): number {
+  const rank = (key: string) => {
+    const index = actionOrder.indexOf(actionOf(key));
+    return index === -1 ? actionOrder.length : index;
+  };
+  return rank(a) - rank(b) || a.localeCompare(b);
+}
