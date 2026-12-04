@@ -19,7 +19,10 @@ import {
   SelectValue,
 } from "@/shared/ui/select";
 import type { ArchivedFilter } from "../model/client-filters";
-import { hasActiveContactFilters, type ContactFilters } from "../model/contact-filters";
+import {
+  hasActiveContactFilters,
+  type ContactFilters,
+} from "../model/contact-filters";
 
 const SEARCH_DELAY_MS = 300;
 
@@ -56,82 +59,97 @@ export function ContactsToolbar({
   }, [searchText, filters.search, onChange]);
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <InputGroup className="w-full sm:w-80">
-        <InputGroupAddon>
-          <SearchIcon />
-        </InputGroupAddon>
-        <InputGroupInput
-          type="search"
-          // The clear button below replaces the browser's own one.
-          className="[&::-webkit-search-cancel-button]:appearance-none"
-          placeholder="Ism, telefon, @username yoki kompaniya"
-          aria-label="Kontaktlarni qidirish"
-          maxLength={100}
-          value={searchText}
-          onChange={(event) => setSearchText(event.target.value)}
-        />
-        {searchText ? (
-          <InputGroupAddon align="inline-end">
-            <InputGroupButton
+    // Filters wrap in their own box, so the page buttons stay at the top right of the first row.
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+      <div className="grid min-w-0 flex-1 grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+        <InputGroup className="col-span-2 w-full sm:w-auto sm:min-w-40 sm:flex-1 sm:max-w-80">
+          <InputGroupAddon>
+            <SearchIcon />
+          </InputGroupAddon>
+          <InputGroupInput
+            type="search"
+            // The clear button below replaces the browser's own one.
+            className="[&::-webkit-search-cancel-button]:appearance-none"
+            placeholder="Ism, telefon, @username yoki kompaniya"
+            aria-label="Kontaktlarni qidirish"
+            maxLength={100}
+            value={searchText}
+            onChange={(event) => setSearchText(event.target.value)}
+          />
+          {searchText ? (
+            <InputGroupAddon align="inline-end">
+              <InputGroupButton
+                size="icon-xs"
+                aria-label="Qidiruvni tozalash"
+                onClick={() => setSearchText("")}
+              >
+                <XIcon />
+              </InputGroupButton>
+            </InputGroupAddon>
+          ) : null}
+        </InputGroup>
+
+        {filters.clientId ? (
+          // One company's own contacts (its card's "Arxivdagilar" link, or picked here).
+          <div className="flex h-8 min-w-0 items-center gap-1.5 rounded-lg bg-muted pr-1 pl-2.5 text-sm font-medium">
+            <Building2Icon className="size-4 text-muted-foreground" />
+            <span className="max-w-56 truncate">
+              {companyName ?? "Kompaniya"}
+            </span>
+            <Button
+              variant="ghost"
               size="icon-xs"
-              aria-label="Qidiruvni tozalash"
-              onClick={() => setSearchText("")}
+              aria-label="Kompaniya filtrini olib tashlash"
+              onClick={() => onChange({ clientId: null })}
             >
               <XIcon />
-            </InputGroupButton>
-          </InputGroupAddon>
-        ) : null}
-      </InputGroup>
+            </Button>
+          </div>
+        ) : (
+          <CompanyPicker
+            level="all"
+            value={null}
+            onChange={(company) => onChange({ clientId: company.id })}
+            placeholder="Barcha kompaniyalar"
+            className="w-full min-w-0 sm:w-52"
+          />
+        )}
 
-      {filters.clientId ? (
-        // One company's own contacts (its card's "Arxivdagilar" link, or picked here).
-        <div className="flex h-8 items-center gap-1.5 rounded-lg bg-muted pr-1 pl-2.5 text-sm font-medium">
-          <Building2Icon className="size-4 text-muted-foreground" />
-          <span className="max-w-56 truncate">{companyName ?? "Kompaniya"}</span>
+        <Select
+          value={filters.archived}
+          onValueChange={(value) =>
+            onChange({ archived: value as ArchivedFilter })
+          }
+        >
+          <SelectTrigger className="w-full min-w-0 sm:w-44" aria-label="Arxiv">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              <SelectItem value="false">Joriy kontaktlar</SelectItem>
+              <SelectItem value="true">Arxivdagilar</SelectItem>
+              <SelectItem value="all">Hammasi</SelectItem>
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+
+        {hasActiveContactFilters(filters) ? (
           <Button
             variant="ghost"
-            size="icon-xs"
-            aria-label="Kompaniya filtrini olib tashlash"
-            onClick={() => onChange({ clientId: null })}
+            className="justify-self-start"
+            onClick={onReset}
           >
-            <XIcon />
+            <XIcon data-icon="inline-start" />
+            Tozalash
           </Button>
+        ) : null}
+      </div>
+
+      {actions ? (
+        <div className="flex shrink-0 items-center gap-2 self-end sm:self-auto">
+          {actions}
         </div>
-      ) : (
-        <CompanyPicker
-          level="all"
-          value={null}
-          onChange={(company) => onChange({ clientId: company.id })}
-          placeholder="Barcha kompaniyalar"
-          className="w-52"
-        />
-      )}
-
-      <Select
-        value={filters.archived}
-        onValueChange={(value) => onChange({ archived: value as ArchivedFilter })}
-      >
-        <SelectTrigger className="w-44" aria-label="Arxiv">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectGroup>
-            <SelectItem value="false">Joriy kontaktlar</SelectItem>
-            <SelectItem value="true">Arxivdagilar</SelectItem>
-            <SelectItem value="all">Hammasi</SelectItem>
-          </SelectGroup>
-        </SelectContent>
-      </Select>
-
-      {hasActiveContactFilters(filters) ? (
-        <Button variant="ghost" onClick={onReset}>
-          <XIcon data-icon="inline-start" />
-          Tozalash
-        </Button>
       ) : null}
-
-      {actions ? <div className="ml-auto flex items-center gap-2">{actions}</div> : null}
     </div>
   );
 }

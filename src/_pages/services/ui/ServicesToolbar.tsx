@@ -18,7 +18,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/ui/select";
-import { hasActiveServiceFilters, type ServiceFilters } from "../model/service-filters";
+import {
+  hasActiveServiceFilters,
+  type ServiceFilters,
+} from "../model/service-filters";
 import { CategorySelect } from "./CategorySelect";
 
 const SEARCH_DELAY_MS = 300;
@@ -31,7 +34,12 @@ type ServicesToolbarProps = {
   actions?: ReactNode;
 };
 
-export function ServicesToolbar({ filters, onChange, onReset, actions }: ServicesToolbarProps) {
+export function ServicesToolbar({
+  filters,
+  onChange,
+  onReset,
+  actions,
+}: ServicesToolbarProps) {
   // The search box updates the URL after a short pause, not on every key press.
   const [searchText, setSearchText] = useState(filters.search);
   const [urlSearch, setUrlSearch] = useState(filters.search);
@@ -48,64 +56,77 @@ export function ServicesToolbar({ filters, onChange, onReset, actions }: Service
   }, [searchText, filters.search, onChange]);
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <InputGroup className="w-full sm:w-72">
-        <InputGroupAddon>
-          <SearchIcon />
-        </InputGroupAddon>
-        <InputGroupInput
-          type="search"
-          className="[&::-webkit-search-cancel-button]:appearance-none"
-          placeholder="Xizmat nomi"
-          aria-label="Xizmatlarni qidirish"
-          maxLength={100}
-          value={searchText}
-          onChange={(event) => setSearchText(event.target.value)}
-        />
-        {searchText ? (
-          <InputGroupAddon align="inline-end">
-            <InputGroupButton
-              size="icon-xs"
-              aria-label="Qidiruvni tozalash"
-              onClick={() => setSearchText("")}
-            >
-              <XIcon />
-            </InputGroupButton>
+    // Filters wrap in their own box, so the page buttons stay at the top right of the first row.
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+      <div className="grid min-w-0 flex-1 grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+        <InputGroup className="col-span-2 w-full sm:w-auto sm:min-w-40 sm:flex-1 sm:max-w-72">
+          <InputGroupAddon>
+            <SearchIcon />
           </InputGroupAddon>
+          <InputGroupInput
+            type="search"
+            className="[&::-webkit-search-cancel-button]:appearance-none"
+            placeholder="Xizmat nomi"
+            aria-label="Xizmatlarni qidirish"
+            maxLength={100}
+            value={searchText}
+            onChange={(event) => setSearchText(event.target.value)}
+          />
+          {searchText ? (
+            <InputGroupAddon align="inline-end">
+              <InputGroupButton
+                size="icon-xs"
+                aria-label="Qidiruvni tozalash"
+                onClick={() => setSearchText("")}
+              >
+                <XIcon />
+              </InputGroupButton>
+            </InputGroupAddon>
+          ) : null}
+        </InputGroup>
+
+        <CategorySelect
+          value={filters.categoryId}
+          onChange={(categoryId) => onChange({ categoryId })}
+          allLabel="Barcha kategoriyalar"
+          className="w-full min-w-0 sm:w-48"
+        />
+
+        <Select
+          value={filters.archived}
+          onValueChange={(value) =>
+            onChange({ archived: value as ServiceArchivedFilter })
+          }
+        >
+          <SelectTrigger className="w-full min-w-0 sm:w-40" aria-label="Arxiv">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              <SelectItem value="false">Joriy xizmatlar</SelectItem>
+              <SelectItem value="true">Arxivdagilar</SelectItem>
+              <SelectItem value="all">Hammasi</SelectItem>
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+
+        {hasActiveServiceFilters(filters) ? (
+          <Button
+            variant="ghost"
+            className="justify-self-start"
+            onClick={onReset}
+          >
+            <XIcon data-icon="inline-start" />
+            Tozalash
+          </Button>
         ) : null}
-      </InputGroup>
+      </div>
 
-      <CategorySelect
-        value={filters.categoryId}
-        onChange={(categoryId) => onChange({ categoryId })}
-        allLabel="Barcha kategoriyalar"
-        className="w-48"
-      />
-
-      <Select
-        value={filters.archived}
-        onValueChange={(value) => onChange({ archived: value as ServiceArchivedFilter })}
-      >
-        <SelectTrigger className="w-40" aria-label="Arxiv">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectGroup>
-            <SelectItem value="false">Joriy xizmatlar</SelectItem>
-            <SelectItem value="true">Arxivdagilar</SelectItem>
-            <SelectItem value="all">Hammasi</SelectItem>
-          </SelectGroup>
-        </SelectContent>
-      </Select>
-
-      {hasActiveServiceFilters(filters) ? (
-        <Button variant="ghost" onClick={onReset}>
-          <XIcon data-icon="inline-start" />
-          Tozalash
-        </Button>
+      {actions ? (
+        <div className="flex shrink-0 items-center gap-2 self-end sm:self-auto">
+          {actions}
+        </div>
       ) : null}
-
-      {actions ? <div className="ml-auto flex items-center gap-2">{actions}</div> : null}
     </div>
   );
 }

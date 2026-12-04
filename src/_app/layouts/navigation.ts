@@ -14,6 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { settingsSections } from "@/_pages/settings";
+import type { PinnedProjectLink } from "@/features/pin-project";
 import { hasPermission, hasScopedPermission } from "@/shared/auth";
 import { clientsRoutes, routes, type AppRoute } from "@/shared/config";
 
@@ -22,6 +23,8 @@ export type NavSubItem = {
   title: string;
   href: string;
   isVisible?: (permissions: readonly string[]) => boolean;
+  /** Heading shown above the first page of a run of pages with the same `section`. */
+  section?: string;
 };
 
 export type NavItem = {
@@ -57,6 +60,8 @@ export const navigation: NavItem[] = [
     href: routes.projects,
     icon: FolderKanban,
     isVisible: can("projects.read"),
+    // The admin's pinned projects follow, added at render time (withPinnedProjects).
+    items: [{ title: "Barcha loyihalar", href: routes.projects }],
   },
   { title: "Xizmatlar", href: routes.services, icon: Briefcase, isVisible: can("services.read") },
   {
@@ -109,4 +114,27 @@ export function visibleNavigation(permissions: readonly string[]): NavItem[] {
     const items = item.items.filter((sub) => sub.isVisible?.(permissions) ?? true);
     return items.length > 0 ? [{ ...item, items }] : [];
   });
+}
+
+/** Puts the user's pinned projects under "Loyihalar", in a "Biriktirilgan" section. */
+export function withPinnedProjects(
+  items: NavItem[],
+  pinned: readonly PinnedProjectLink[],
+): NavItem[] {
+  if (pinned.length === 0) return items;
+  return items.map((item) =>
+    item.href === routes.projects && item.items
+      ? {
+          ...item,
+          items: [
+            ...item.items,
+            ...pinned.map((project) => ({
+              title: project.name,
+              href: project.href,
+              section: "Biriktirilgan",
+            })),
+          ],
+        }
+      : item,
+  );
 }
