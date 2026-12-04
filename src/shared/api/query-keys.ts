@@ -9,3 +9,6 @@ export const CLIENTS_QUERY_KEY = ["clients"] as const;
 
 /** Root query key of projects and project statuses. */
 export const PROJECTS_QUERY_KEY = ["projects"] as const;
+
+/** Root query key of the service catalogue: services and service categories. */
+export const SERVICES_QUERY_KEY = ["services"] as const;

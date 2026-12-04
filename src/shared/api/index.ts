@@ -14,6 +14,7 @@ export {
   CLIENTS_QUERY_KEY,
   EMPLOYEES_QUERY_KEY,
   PROJECTS_QUERY_KEY,
+  SERVICES_QUERY_KEY,
 } from "./query-keys";
 export {
   FORBIDDEN_TEXT,

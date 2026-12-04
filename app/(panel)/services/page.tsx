@@ -1,1 +1,1 @@
-export { ServicesPage as default } from "@/_pages/services";
+export { ServicesPage as default, metadata } from "@/_pages/services";

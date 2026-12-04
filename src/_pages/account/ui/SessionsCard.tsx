@@ -24,7 +24,7 @@ import {
   CardTitle,
 } from "@/shared/ui/card";
 import { Spinner } from "@/shared/ui/spinner";
-import { useSignOut } from "../api/sign-out";
+import { useSignOut } from "@/features/sign-out";
 
 export function SessionsCard() {
   const signOut = useSignOut();

@@ -1,13 +1,18 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRightIcon } from "lucide-react";
+import { ChevronRightIcon, LogOutIcon } from "lucide-react";
+import { toast } from "sonner";
+import { usePinnedProjectLinks } from "@/features/pin-project";
+import { useSignOut } from "@/features/sign-out";
 import { useSession } from "@/shared/api";
+import { hasPermission } from "@/shared/auth";
 import { env } from "@/shared/config";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/shared/ui/collapsible";
 import { Separator } from "@/shared/ui/separator";
+import { Spinner } from "@/shared/ui/spinner";
 import {
   Sidebar,
   SidebarContent,
@@ -27,7 +32,7 @@ import {
 } from "@/shared/ui/sidebar";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
 import { HeaderAvatar } from "./HeaderAvatar";
-import { visibleNavigation, type NavItem } from "./navigation";
+import { visibleNavigation, withPinnedProjects, type NavItem } from "./navigation";
 import { SessionGuard } from "./SessionGuard";
 
 /** App-wide layout for every signed-in screen: sidebar + top bar + content. */
@@ -42,7 +47,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { user } = useSession();
-  const items = visibleNavigation(user?.permissions ?? []);
+  const permissions = user?.permissions ?? [];
+  const pinned = usePinnedProjectLinks(hasPermission(permissions, "projects.read"));
+  const items = withPinnedProjects(visibleNavigation(permissions), pinned);
 
   return (
     <SidebarProvider>
@@ -77,6 +84,9 @@ function Shell({ children }: { children: ReactNode }) {
           </SidebarGroup>
         </SidebarContent>
         <SidebarFooter>
+          <SidebarMenu>
+            <SignOutMenuItem />
+          </SidebarMenu>
           <span className="px-2 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
             v{env.appVersion}
           </span>
@@ -94,6 +104,28 @@ function Shell({ children }: { children: ReactNode }) {
         <main className="flex-1 p-4 md:p-6">{children}</main>
       </SidebarInset>
     </SidebarProvider>
+  );
+}
+
+/** Signs out of this device straight from the sidebar, without opening the account page. */
+function SignOutMenuItem() {
+  const signOut = useSignOut();
+  return (
+    <SidebarMenuItem>
+      <SidebarMenuButton
+        tooltip="Chiqish"
+        disabled={signOut.isPending}
+        className="text-destructive hover:bg-destructive/10 hover:text-destructive active:bg-destructive/10 active:text-destructive"
+        onClick={() =>
+          signOut.mutate("this-device", {
+            onError: () => toast.error("Chiqib boʻlmadi. Qayta urinib koʻring."),
+          })
+        }
+      >
+        {signOut.isPending ? <Spinner /> : <LogOutIcon />}
+        <span>Chiqish</span>
+      </SidebarMenuButton>
+    </SidebarMenuItem>
   );
 }
 
@@ -152,14 +184,21 @@ function NavGroup({ item, pathname }: { item: NavItem; pathname: string }) {
         </CollapsibleTrigger>
         <CollapsibleContent>
           <SidebarMenuSub>
-            {pages.map((page) => (
-              <SidebarMenuSubItem key={page.href}>
-                <SidebarMenuSubButton asChild isActive={page.href === current}>
-                  <Link href={page.href}>
-                    <span>{page.title}</span>
-                  </Link>
-                </SidebarMenuSubButton>
-              </SidebarMenuSubItem>
+            {pages.map((page, index) => (
+              <Fragment key={page.href}>
+                {page.section && page.section !== pages[index - 1]?.section ? (
+                  <li className="px-2 pt-2 pb-0.5 text-xs font-medium text-sidebar-foreground/60">
+                    {page.section}
+                  </li>
+                ) : null}
+                <SidebarMenuSubItem>
+                  <SidebarMenuSubButton asChild isActive={page.href === current}>
+                    <Link href={page.href}>
+                      <span>{page.title}</span>
+                    </Link>
+                  </SidebarMenuSubButton>
+                </SidebarMenuSubItem>
+              </Fragment>
             ))}
           </SidebarMenuSub>
         </CollapsibleContent>

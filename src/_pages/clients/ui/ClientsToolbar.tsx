@@ -63,103 +63,116 @@ export function ClientsToolbar({
   }, [searchText, filters.search, onChange]);
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <InputGroup className="w-full sm:w-80">
-        <InputGroupAddon>
-          <SearchIcon />
-        </InputGroupAddon>
-        <InputGroupInput
-          type="search"
-          // The clear button below replaces the browser's own one.
-          className="[&::-webkit-search-cancel-button]:appearance-none"
-          placeholder="Nomi, kontakt, telefon yoki @username"
-          aria-label="Mijozlarni qidirish"
-          maxLength={100}
-          value={searchText}
-          onChange={(event) => setSearchText(event.target.value)}
-        />
-        {searchText ? (
-          <InputGroupAddon align="inline-end">
-            <InputGroupButton
+    // Filters wrap in their own box, so the page buttons stay at the top right of the first row.
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+      <div className="grid min-w-0 flex-1 grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+        <InputGroup className="col-span-2 w-full sm:w-auto sm:min-w-40 sm:flex-1 sm:max-w-80">
+          <InputGroupAddon>
+            <SearchIcon />
+          </InputGroupAddon>
+          <InputGroupInput
+            type="search"
+            // The clear button below replaces the browser's own one.
+            className="[&::-webkit-search-cancel-button]:appearance-none"
+            placeholder="Nomi, kontakt, telefon yoki @username"
+            aria-label="Mijozlarni qidirish"
+            maxLength={100}
+            value={searchText}
+            onChange={(event) => setSearchText(event.target.value)}
+          />
+          {searchText ? (
+            <InputGroupAddon align="inline-end">
+              <InputGroupButton
+                size="icon-xs"
+                aria-label="Qidiruvni tozalash"
+                onClick={() => setSearchText("")}
+              >
+                <XIcon />
+              </InputGroupButton>
+            </InputGroupAddon>
+          ) : null}
+        </InputGroup>
+
+        {filters.parentId ? (
+          // Listing one company's branches (its "3 ta filial" link): the type filter is implied.
+          <div className="flex h-8 min-w-0 items-center gap-1.5 rounded-lg bg-muted pr-1 pl-2.5 text-sm font-medium">
+            <CornerDownRightIcon className="size-4 text-muted-foreground" />
+            <span className="max-w-56 truncate">
+              {parentName ? `${parentName} filiallari` : "Kompaniya filiallari"}
+            </span>
+            <Button
+              variant="ghost"
               size="icon-xs"
-              aria-label="Qidiruvni tozalash"
-              onClick={() => setSearchText("")}
+              aria-label="Filtrni olib tashlash"
+              onClick={() => onChange({ parentId: null })}
             >
               <XIcon />
-            </InputGroupButton>
-          </InputGroupAddon>
-        ) : null}
-      </InputGroup>
-
-      {filters.parentId ? (
-        // Listing one company's branches (its "3 ta filial" link): the type filter is implied.
-        <div className="flex h-8 items-center gap-1.5 rounded-lg bg-muted pr-1 pl-2.5 text-sm font-medium">
-          <CornerDownRightIcon className="size-4 text-muted-foreground" />
-          <span className="max-w-56 truncate">
-            {parentName ? `${parentName} filiallari` : "Kompaniya filiallari"}
-          </span>
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            aria-label="Filtrni olib tashlash"
-            onClick={() => onChange({ parentId: null })}
+            </Button>
+          </div>
+        ) : (
+          <Select
+            value={filters.level}
+            onValueChange={(value) => onChange({ level: value as ClientLevel })}
           >
-            <XIcon />
-          </Button>
-        </div>
-      ) : (
+            <SelectTrigger className="w-full min-w-0 sm:w-42" aria-label="Turi">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectItem value="all">Barcha mijozlar</SelectItem>
+                <SelectItem value="head">Bosh kompaniyalar</SelectItem>
+                <SelectItem value="branch">Filiallar</SelectItem>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        )}
+
+        <ManagerPicker
+          value={
+            filters.managerId
+              ? (manager ?? { id: filters.managerId, fullName: "Menejer" })
+              : null
+          }
+          onChange={(manager) => onChange({ managerId: manager?.id ?? null })}
+          noneLabel="Barcha menejerlar"
+          className="w-full min-w-0 sm:w-42"
+        />
+
         <Select
-          value={filters.level}
-          onValueChange={(value) => onChange({ level: value as ClientLevel })}
+          value={filters.archived}
+          onValueChange={(value) =>
+            onChange({ archived: value as ArchivedFilter })
+          }
         >
-          <SelectTrigger className="w-44" aria-label="Turi">
+          <SelectTrigger className="w-full min-w-0 sm:w-36" aria-label="Arxiv">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              <SelectItem value="all">Barcha mijozlar</SelectItem>
-              <SelectItem value="head">Bosh kompaniyalar</SelectItem>
-              <SelectItem value="branch">Filiallar</SelectItem>
+              <SelectItem value="false">Joriy mijozlar</SelectItem>
+              <SelectItem value="true">Arxivdagilar</SelectItem>
+              <SelectItem value="all">Hammasi</SelectItem>
             </SelectGroup>
           </SelectContent>
         </Select>
-      )}
 
-      <ManagerPicker
-        value={
-          filters.managerId
-            ? (manager ?? { id: filters.managerId, fullName: "Menejer" })
-            : null
-        }
-        onChange={(manager) => onChange({ managerId: manager?.id ?? null })}
-        noneLabel="Barcha menejerlar"
-        className="w-52"
-      />
+        {hasActiveFilters(filters) ? (
+          <Button
+            variant="ghost"
+            className="justify-self-start"
+            onClick={onReset}
+          >
+            <XIcon data-icon="inline-start" />
+            Tozalash
+          </Button>
+        ) : null}
+      </div>
 
-      <Select
-        value={filters.archived}
-        onValueChange={(value) => onChange({ archived: value as ArchivedFilter })}
-      >
-        <SelectTrigger className="w-40" aria-label="Arxiv">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectGroup>
-            <SelectItem value="false">Joriy mijozlar</SelectItem>
-            <SelectItem value="true">Arxivdagilar</SelectItem>
-            <SelectItem value="all">Hammasi</SelectItem>
-          </SelectGroup>
-        </SelectContent>
-      </Select>
-
-      {hasActiveFilters(filters) ? (
-        <Button variant="ghost" onClick={onReset}>
-          <XIcon data-icon="inline-start" />
-          Tozalash
-        </Button>
+      {actions ? (
+        <div className="flex shrink-0 items-center gap-2 self-end sm:self-auto">
+          {actions}
+        </div>
       ) : null}
-
-      {actions ? <div className="ml-auto flex items-center gap-2">{actions}</div> : null}
     </div>
   );
 }

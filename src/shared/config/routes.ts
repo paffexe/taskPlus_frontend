@@ -28,9 +28,14 @@ export function clientRoute(id: number): string {
   return `${routes.clients}/${id}`;
 }
 
-/** Project card page: /projects/42. */
+/** Project page, its "Umumiy" tab: /projects/42. */
 export function projectRoute(id: number): string {
   return `${routes.projects}/${id}`;
+}
+
+/** Project page, its "Tarix" tab: /projects/42/history. */
+export function projectHistoryRoute(id: number): string {
+  return `${projectRoute(id)}/history`;
 }
 
 /**
@@ -70,6 +75,7 @@ export const settingsRoutes = {
   roles: `${routes.settings}/roles`,
   logins: `${routes.settings}/logins`,
   projectStatuses: `${routes.settings}/project-statuses`,
+  serviceCategories: `${routes.settings}/service-categories`,
 } as const;
 
 /** Saytga kirish page, searched for one employee: /settings/logins?q=ali. */

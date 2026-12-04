@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ArchiveIcon, ArchiveRestoreIcon, Trash2Icon } from "lucide-react";
 import { toast } from "sonner";
 import type { ProjectListItem } from "@/entities/project";
+import { PinProjectRowButton } from "@/features/pin-project";
 import { hasPermission } from "@/shared/auth";
 import {
   AlertDialog,
@@ -28,8 +29,8 @@ export const projectDoneMessages: Record<ProjectAction, string> = {
 };
 
 /**
- * Row buttons: archive / restore (undo from the toast) and permanent delete for archived
- * projects (asks first). Editing happens on the project card.
+ * Row buttons: pin to the sidebar (active projects), archive / restore (undo from the toast)
+ * and permanent delete for archived projects (asks first). Editing happens on the project page.
  */
 export function ProjectRowActions({
   project,
@@ -74,6 +75,7 @@ export function ProjectRowActions({
   return (
     // Above the row's stretched link, so these buttons get the clicks.
     <div className="relative z-10 flex items-center justify-end gap-0.5">
+      {archived || clientArchived ? null : <PinProjectRowButton projectId={project.id} />}
       {canArchive ? (
         archived ? (
           <ActionButton

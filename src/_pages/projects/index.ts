@@ -1,3 +1,5 @@
 export { ProjectsPage } from "./ui/ProjectsPage";
-export { ProjectCardPage } from "./ui/ProjectCardPage";
-export { metadata, projectCardMetadata } from "./config/metadata";
+export { ProjectWorkspaceLayout } from "./ui/ProjectWorkspace";
+export { ProjectOverview } from "./ui/ProjectOverview";
+export { ProjectHistory } from "./ui/ProjectHistory";
+export { metadata, projectCardMetadata, projectHistoryMetadata } from "./config/metadata";
