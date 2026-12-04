@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useId } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { joiResolver } from "@hookform/resolvers/joi";
 import { CircleAlert, InfoIcon } from "lucide-react";
@@ -53,6 +53,8 @@ export function LoginSheet({ employee, onOpenChange }: LoginSheetProps) {
 }
 
 function LoginForm({ employee, onDone }: { employee: LoginUserDto; onDone: () => void }) {
+  // Unique per form: a page kept mounted in the background may hold the same form.
+  const formId = useId();
   const setCredentials = useSetUserCredentials(employee.id);
   const {
     register,
@@ -136,7 +138,7 @@ function LoginForm({ employee, onDone }: { employee: LoginUserDto; onDone: () =>
       </SheetHeader>
 
       <form
-        id="employee-login-form"
+        id={formId}
         onSubmit={onSubmit}
         noValidate
         className="flex-1 overflow-y-auto p-4"
@@ -225,7 +227,7 @@ function LoginForm({ employee, onDone }: { employee: LoginUserDto; onDone: () =>
         <Button variant="outline" disabled={isPending} onClick={onDone}>
           Bekor qilish
         </Button>
-        <Button type="submit" form="employee-login-form" disabled={isPending}>
+        <Button type="submit" form={formId} disabled={isPending}>
           {isPending ? <Spinner data-icon="inline-start" /> : null}
           {employee.hasLogin ? "Saqlash" : "Login berish"}
         </Button>

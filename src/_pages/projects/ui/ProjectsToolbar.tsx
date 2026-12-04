@@ -1,0 +1,159 @@
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
+import { Building2Icon, SearchIcon, XIcon } from "lucide-react";
+import { CompanyPicker } from "@/entities/client";
+import { ManagerPicker, type PickedManager } from "@/entities/manager";
+import { Button } from "@/shared/ui/button";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/shared/ui/input-group";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/shared/ui/select";
+import type { ProjectArchivedFilter } from "@/entities/project";
+import { hasActiveProjectFilters, type ProjectFilters } from "../model/project-filters";
+import { StatusSelect } from "./StatusSelect";
+
+const SEARCH_DELAY_MS = 300;
+
+type ProjectsToolbarProps = {
+  filters: ProjectFilters;
+  /** Name of the client in `?client=`, once known. */
+  clientName: string | null;
+  /** The manager in `?manager=`, once known (one who left is marked so). */
+  manager: PickedManager | null;
+  onChange: (patch: Partial<ProjectFilters>) => void;
+  onReset: () => void;
+  /** Page buttons, at the end of the row. */
+  actions?: ReactNode;
+};
+
+export function ProjectsToolbar({
+  filters,
+  clientName,
+  manager,
+  onChange,
+  onReset,
+  actions,
+}: ProjectsToolbarProps) {
+  // The search box updates the URL after a short pause, not on every key press.
+  const [searchText, setSearchText] = useState(filters.search);
+  const [urlSearch, setUrlSearch] = useState(filters.search);
+  if (filters.search !== urlSearch) {
+    // Changed from outside the box (back button, "clear filters") → show it in the box.
+    setUrlSearch(filters.search);
+    if (filters.search !== searchText.trim()) setSearchText(filters.search);
+  }
+  useEffect(() => {
+    const search = searchText.trim();
+    if (search === filters.search) return;
+    const timer = setTimeout(() => onChange({ search }), SEARCH_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [searchText, filters.search, onChange]);
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <InputGroup className="w-full sm:w-72">
+        <InputGroupAddon>
+          <SearchIcon />
+        </InputGroupAddon>
+        <InputGroupInput
+          type="search"
+          className="[&::-webkit-search-cancel-button]:appearance-none"
+          placeholder="Loyiha yoki mijoz nomi"
+          aria-label="Loyihalarni qidirish"
+          maxLength={100}
+          value={searchText}
+          onChange={(event) => setSearchText(event.target.value)}
+        />
+        {searchText ? (
+          <InputGroupAddon align="inline-end">
+            <InputGroupButton
+              size="icon-xs"
+              aria-label="Qidiruvni tozalash"
+              onClick={() => setSearchText("")}
+            >
+              <XIcon />
+            </InputGroupButton>
+          </InputGroupAddon>
+        ) : null}
+      </InputGroup>
+
+      {filters.clientId ? (
+        // One client's own projects (its card's link, or picked here).
+        <div className="flex h-8 items-center gap-1.5 rounded-lg bg-muted pr-1 pl-2.5 text-sm font-medium">
+          <Building2Icon className="size-4 text-muted-foreground" />
+          <span className="max-w-56 truncate">{clientName ?? "Mijoz"}</span>
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label="Mijoz filtrini olib tashlash"
+            onClick={() => onChange({ clientId: null })}
+          >
+            <XIcon />
+          </Button>
+        </div>
+      ) : (
+        <CompanyPicker
+          level="all"
+          value={null}
+          onChange={(client) => onChange({ clientId: client.id })}
+          placeholder="Barcha mijozlar"
+          className="w-48"
+        />
+      )}
+
+      <ManagerPicker
+        value={
+          filters.managerId
+            ? (manager ?? { id: filters.managerId, fullName: "Menejer" })
+            : null
+        }
+        onChange={(manager) => onChange({ managerId: manager?.id ?? null })}
+        noneLabel="Barcha menejerlar"
+        className="w-48"
+      />
+
+      <StatusSelect
+        value={filters.statusId}
+        onChange={(statusId) => onChange({ statusId })}
+        allLabel="Barcha statuslar"
+        className="w-40"
+      />
+
+      <Select
+        value={filters.archived}
+        onValueChange={(value) => onChange({ archived: value as ProjectArchivedFilter })}
+      >
+        <SelectTrigger className="w-40" aria-label="Arxiv">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectGroup>
+            <SelectItem value="false">Joriy loyihalar</SelectItem>
+            <SelectItem value="true">Arxivdagilar</SelectItem>
+            <SelectItem value="all">Hammasi</SelectItem>
+          </SelectGroup>
+        </SelectContent>
+      </Select>
+
+      {hasActiveProjectFilters(filters) ? (
+        <Button variant="ghost" onClick={onReset}>
+          <XIcon data-icon="inline-start" />
+          Tozalash
+        </Button>
+      ) : null}
+
+      {actions ? <div className="ml-auto flex items-center gap-2">{actions}</div> : null}
+    </div>
+  );
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { CircleAlert } from "lucide-react";
@@ -22,8 +23,6 @@ import { usersQueries, type UserCardDto } from "../api/users";
 import { getEmployeeActionError } from "../model/employee-error";
 import { useEmployeeEditForm } from "../model/use-employee-edit-form";
 import { EmployeeFormFields } from "./EmployeeFormFields";
-
-const FORM_ID = "edit-employee-form";
 
 type EditEmployeeDialogProps = {
   employeeId: number;
@@ -82,6 +81,8 @@ export function EditEmployeeDialog({
 }
 
 function EditForm({ employee, onDone }: { employee: UserCardDto; onDone: () => void }) {
+  // Unique per form: a page kept mounted in the background may hold the same form.
+  const formId = useId();
   const { form, onSubmit, isPending } = useEmployeeEditForm(employee, { onSaved: onDone });
   const {
     formState: { errors, isDirty },
@@ -89,7 +90,7 @@ function EditForm({ employee, onDone }: { employee: UserCardDto; onDone: () => v
 
   return (
     <>
-      <form id={FORM_ID} onSubmit={onSubmit} noValidate>
+      <form id={formId} onSubmit={onSubmit} noValidate>
         <FieldGroup>
           {errors.root?.message ? (
             <Alert variant="destructive">
@@ -106,7 +107,7 @@ function EditForm({ employee, onDone }: { employee: UserCardDto; onDone: () => v
             Bekor qilish
           </Button>
         </DialogClose>
-        <Button type="submit" form={FORM_ID} disabled={!isDirty || isPending}>
+        <Button type="submit" form={formId} disabled={!isDirty || isPending}>
           {isPending ? <Spinner data-icon="inline-start" /> : null}
           Saqlash
         </Button>

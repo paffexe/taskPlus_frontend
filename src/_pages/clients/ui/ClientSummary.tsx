@@ -8,10 +8,12 @@ import {
   ArchiveRestoreIcon,
   Building2,
   PencilIcon,
+  RefreshCwIcon,
   Store,
   Trash2Icon,
 } from "lucide-react";
 import { toast } from "sonner";
+import { ManagerName } from "@/entities/manager";
 import { hasPermission } from "@/shared/auth";
 import { clientRoute, routes } from "@/shared/config";
 import { cn } from "@/shared/lib/cn";
@@ -36,6 +38,7 @@ import { useClientAction, type ClientAction } from "../api/client-mutations";
 import type { ClientCard } from "../api/clients";
 import { getClientActionError } from "../model/client-error";
 import { ClientFormDialog } from "./ClientFormDialog";
+import { ClientManagerDialog } from "./ClientManagerDialog";
 
 const doneMessages: Record<ClientAction, string> = {
   archive: "Mijoz arxivlandi",
@@ -97,6 +100,8 @@ export function ClientSummary({ client, permissions }: ClientSummaryProps) {
           ) : null}
         </dl>
       </CardContent>
+      <Separator />
+      <ManagerSection client={client} permissions={permissions} />
       {client.note ? (
         <>
           <Separator />
@@ -188,13 +193,48 @@ function SummaryActions({ client, permissions }: ClientSummaryProps) {
             disabled={action.isPending}
             lockedReason={null}
             title={`${client.name} butunlay oʻchirilsinmi?`}
-            description="Mijoz va uning barcha kontaktlari oʻchiriladi. Buni ortga qaytarib boʻlmaydi."
+            description="Mijoz, uning barcha kontaktlari va menejer tarixi oʻchiriladi. Loyihalari boʻlsa, avval ularni oʻchirish kerak. Buni ortga qaytarib boʻlmaydi."
             confirmLabel="Butunlay oʻchirish"
             onConfirm={() => run("delete")}
           />
         ) : null}
       </CardFooter>
     </>
+  );
+}
+
+/** The responsible manager, and "Almashtirish" (`clients.update`, not while archived). */
+function ManagerSection({ client, permissions }: ClientSummaryProps) {
+  const [open, setOpen] = useState(false);
+  const canChange = hasPermission(permissions, "clients.update") && !client.archivedAt;
+  const { manager } = client;
+
+  return (
+    <CardContent className="flex flex-col gap-2 text-sm">
+      <div className="flex items-center justify-between gap-2">
+        <div className="font-medium">Masʼul menejer</div>
+        {canChange ? (
+          <Button variant="ghost" size="xs" onClick={() => setOpen(true)}>
+            <RefreshCwIcon data-icon="inline-start" />
+            {manager ? "Almashtirish" : "Tayinlash"}
+          </Button>
+        ) : null}
+      </div>
+      <ManagerName manager={manager} emptyText="Tayinlanmagan" />
+      {manager && !manager.active ? (
+        <p className="text-xs text-muted-foreground">
+          Bu xodim endi ishlamaydi. Mijozga yangi menejer tayinlang.
+        </p>
+      ) : null}
+      {canChange ? (
+        <ClientManagerDialog
+          client={client}
+          canMoveProjects={hasPermission(permissions, "projects.update")}
+          open={open}
+          onOpenChange={setOpen}
+        />
+      ) : null}
+    </CardContent>
   );
 }
 

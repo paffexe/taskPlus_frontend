@@ -75,7 +75,7 @@ export function ClientBranchesCard({ client, permissions }: ClientBranchesCardPr
       {canAdd ? (
         <ClientFormDialog
           mode="create"
-          parent={{ id: client.id, name: client.name }}
+          parent={{ id: client.id, name: client.name, manager: client.manager }}
           open={adding}
           onOpenChange={setAdding}
           // Stay on the company: the new branch shows up in this list.

@@ -3,6 +3,7 @@ import {
   Briefcase,
   ClipboardList,
   FileClock,
+  FolderKanban,
   GitPullRequestArrow,
   LayoutDashboard,
   ListChecks,
@@ -50,6 +51,12 @@ export const navigation: NavItem[] = [
       { title: "Kompaniyalar", href: clientsRoutes.companies },
       { title: "Kontaktlar", href: clientsRoutes.contacts },
     ],
+  },
+  {
+    title: "Loyihalar",
+    href: routes.projects,
+    icon: FolderKanban,
+    isVisible: can("projects.read"),
   },
   { title: "Xizmatlar", href: routes.services, icon: Briefcase, isVisible: can("services.read") },
   {

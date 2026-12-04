@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useId } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { joiResolver } from "@hookform/resolvers/joi";
 import { Check, CircleAlert } from "lucide-react";
@@ -42,8 +42,6 @@ import {
   type CredentialsFormValues,
 } from "../model/credentials-form";
 
-const FORM_ID = "credentials-form";
-
 type CredentialsFormProps = {
   username: string;
   /** Used, like the username, to reject passwords made of the user's own name. */
@@ -51,6 +49,8 @@ type CredentialsFormProps = {
 };
 
 export function CredentialsForm({ username, fullName }: CredentialsFormProps) {
+  // Unique per form: a page kept mounted in the background may hold the same form.
+  const formId = useId();
   const updateCredentials = useUpdateCredentials();
   const {
     register,
@@ -144,7 +144,7 @@ export function CredentialsForm({ username, fullName }: CredentialsFormProps) {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form id={FORM_ID} onSubmit={onSubmit} noValidate>
+        <form id={formId} onSubmit={onSubmit} noValidate>
           <FieldGroup>
             {formError ? (
               <Alert variant="destructive">
@@ -232,7 +232,7 @@ export function CredentialsForm({ username, fullName }: CredentialsFormProps) {
         </form>
       </CardContent>
       <CardFooter className="justify-end">
-        <Button type="submit" form={FORM_ID} disabled={isPending}>
+        <Button type="submit" form={formId} disabled={isPending}>
           {isPending ? <Spinner data-icon="inline-start" /> : null}
           Saqlash
         </Button>

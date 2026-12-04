@@ -31,6 +31,11 @@ export const settingsSections: readonly SettingsSection[] = [
     href: settingsRoutes.logins,
     isVisible: canManageLogins,
   },
+  {
+    title: "Loyiha statuslari",
+    href: settingsRoutes.projectStatuses,
+    isVisible: (permissions) => hasPermission(permissions, "projects.manage_statuses"),
+  },
 ];
 
 /** The first settings page `permissions` allow, or null when there is none. */

@@ -1,5 +1,6 @@
-import { keepPreviousData, queryOptions } from "@tanstack/react-query";
-import { EMPLOYEES_QUERY_KEY, apiClient } from "@/shared/api";
+import { keepPreviousData, queryOptions, type QueryClient } from "@tanstack/react-query";
+import { managerQueries } from "@/entities/manager";
+import { CLIENTS_QUERY_KEY, EMPLOYEES_QUERY_KEY, PROJECTS_QUERY_KEY, apiClient } from "@/shared/api";
 import type { EmployeeFilters } from "../model/employee-filters";
 
 export type UserStatus = "ACTIVE" | "INACTIVE";
@@ -73,3 +74,13 @@ export const usersQueries = {
       queryFn: () => getUser(id),
     }),
 };
+
+/**
+ * After a change to an employee's roles, name, status or archive: who can be picked as a
+ * responsible manager, and the managers clients and projects show (name, "left" badge).
+ */
+export function refreshManagerViews(queryClient: QueryClient): void {
+  void queryClient.invalidateQueries({ queryKey: managerQueries.options().queryKey });
+  void queryClient.invalidateQueries({ queryKey: CLIENTS_QUERY_KEY });
+  void queryClient.invalidateQueries({ queryKey: PROJECTS_QUERY_KEY });
+}

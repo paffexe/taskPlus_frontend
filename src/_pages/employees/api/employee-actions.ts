@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/shared/api";
-import { usersQueries, type UserCardDto } from "./users";
+import { refreshManagerViews, usersQueries, type UserCardDto } from "./users";
 
 /**
  * Status and archive actions on one employee (handoff §6). Deactivating, archiving and
@@ -47,6 +47,8 @@ export async function performEmployeeAction(
   // Archive answers 204: the card is loaded again next time it is shown.
   else void queryClient.invalidateQueries({ queryKey: detailKey });
   void queryClient.invalidateQueries({ queryKey: usersQueries.lists() });
+  // Blocked or archived managers can't be picked and show as "left" on clients and projects.
+  refreshManagerViews(queryClient);
 }
 
 export function useEmployeeAction(id: number) {

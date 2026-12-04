@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { Building2Icon, SearchIcon, XIcon } from "lucide-react";
+import { CompanyPicker } from "@/entities/client";
 import { Button } from "@/shared/ui/button";
 import {
   InputGroup,
@@ -19,7 +20,6 @@ import {
 } from "@/shared/ui/select";
 import type { ArchivedFilter } from "../model/client-filters";
 import { hasActiveContactFilters, type ContactFilters } from "../model/contact-filters";
-import { CompanyPicker } from "./CompanyPicker";
 
 const SEARCH_DELAY_MS = 300;
 

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { CircleAlert, ShieldX } from "lucide-react";
+import { managerQueries } from "@/entities/manager";
 import { ApiError, useSession } from "@/shared/api";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
@@ -68,6 +69,15 @@ export function ClientsList({ actions }: { actions?: ReactNode }) {
   });
   const parentName = parentFromRows?.name ?? parentCard.data?.name ?? null;
 
+  // The manager in `?manager=`: from the rows, or from the managers one can pick.
+  const managerFromRows = data?.items.find((item) => item.manager?.id === filters.managerId)?.manager;
+  const managerOptions = useQuery({
+    ...managerQueries.options(),
+    enabled: !!filters.managerId && !managerFromRows,
+  });
+  const managerOption = managerOptions.data?.find((manager) => manager.id === filters.managerId);
+  const manager = managerFromRows ?? (managerOption ? { ...managerOption, active: true } : null);
+
   // A page past the end (old link, or the last row on it was archived) → the last page.
   const lastPage = data ? Math.max(1, Math.ceil(data.total / CLIENTS_PAGE_SIZE)) : null;
   useEffect(() => {
@@ -80,6 +90,7 @@ export function ClientsList({ actions }: { actions?: ReactNode }) {
     <ClientsToolbar
       filters={filters}
       parentName={parentName}
+      manager={manager}
       onChange={updateFilters}
       onReset={resetFilters}
       actions={actions}

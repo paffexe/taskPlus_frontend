@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { CornerDownRightIcon, SearchIcon, XIcon } from "lucide-react";
+import { ManagerPicker, type PickedManager } from "@/entities/manager";
 import { Button } from "@/shared/ui/button";
 import {
   InputGroup,
@@ -30,6 +31,8 @@ type ClientsToolbarProps = {
   filters: ClientFilters;
   /** Name of the company whose branches are listed (`?parent=`), once known. */
   parentName: string | null;
+  /** The manager in `?manager=`, once known (one who left is marked so). */
+  manager: PickedManager | null;
   onChange: (patch: Partial<ClientFilters>) => void;
   onReset: () => void;
   /** Page buttons ("Yangi mijoz"), at the end of the row. */
@@ -39,6 +42,7 @@ type ClientsToolbarProps = {
 export function ClientsToolbar({
   filters,
   parentName,
+  manager,
   onChange,
   onReset,
   actions,
@@ -120,6 +124,17 @@ export function ClientsToolbar({
           </SelectContent>
         </Select>
       )}
+
+      <ManagerPicker
+        value={
+          filters.managerId
+            ? (manager ?? { id: filters.managerId, fullName: "Menejer" })
+            : null
+        }
+        onChange={(manager) => onChange({ managerId: manager?.id ?? null })}
+        noneLabel="Barcha menejerlar"
+        className="w-52"
+      />
 
       <Select
         value={filters.archived}

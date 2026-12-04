@@ -1,11 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Controller, useFieldArray, useForm, useWatch, type FieldPath } from "react-hook-form";
 import { joiResolver } from "@hookform/resolvers/joi";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { CircleAlert, PlusIcon, XIcon } from "lucide-react";
 import { toast } from "sonner";
+import { CompanyPicker } from "@/entities/client";
+import { ManagerPicker } from "@/entities/manager";
+import { useSession } from "@/shared/api";
+import { hasPermission } from "@/shared/auth";
 import { clientRoute } from "@/shared/config";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
@@ -39,9 +44,9 @@ import {
 import { RadioGroup, RadioGroupItem } from "@/shared/ui/radio-group";
 import { Spinner } from "@/shared/ui/spinner";
 import { Textarea } from "@/shared/ui/textarea";
-import { useCreateClient, useUpdateClient } from "../api/client-mutations";
-import type { ClientCard, ClientRef } from "../api/clients";
-import { getClientFormError } from "../model/client-error";
+import { useCreateClient, useSetClientManager, useUpdateClient } from "../api/client-mutations";
+import type { ClientCard } from "../api/clients";
+import { getClientFormError, getManagerError } from "../model/client-error";
 import {
   CLIENT_NAME_MAX_LENGTH,
   CLIENT_NOTE_MAX_LENGTH,
@@ -50,17 +55,22 @@ import {
   TELEGRAM_INPUT_MAX_LENGTH,
   clientFormSchema,
   emptyContactRow,
+  inheritedManager,
+  isManagerChanged,
   newClientFormValues,
   toClientFormValues,
   toCreateClientDto,
   toUpdateClientDto,
   type ClientEditTarget,
   type ClientFormValues,
+  type NewBranchParent,
 } from "../model/client-form";
-import { useOpenCount } from "../lib/use-open-count";
-import { CompanyPicker } from "./CompanyPicker";
-
-const FORM_ID = "client-form";
+import { useOpenCount } from "@/shared/lib/use-open-count";
+import {
+  ManagerChangeFields,
+  announceManagerChange,
+  useManagerProjectCount,
+} from "./ManagerChangeFields";
 
 type ClientFormDialogProps = {
   open: boolean;
@@ -69,7 +79,7 @@ type ClientFormDialogProps = {
   | {
       mode: "create";
       /** Start as a branch of this company ("Filial qoʻshish" on a company card). */
-      parent?: ClientRef | null;
+      parent?: NewBranchParent | null;
       /** After saving; by default the new client's card opens. */
       onCreated?: (card: ClientCard) => void;
     }
@@ -125,12 +135,20 @@ type ClientFormProps = {
 } & ({ mode: "create"; navigateOnCreate: boolean } | { mode: "edit"; client: ClientEditTarget });
 
 function ClientForm(props: ClientFormProps) {
+  // Unique per form: a page kept mounted in the background may hold the same form.
+  const formId = useId();
   const { initial, onBusyChange, onDone, mode } = props;
   const editing = props.mode === "edit" ? props.client : null;
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const { user } = useSession();
+  const canMoveProjects = hasPermission(user?.permissions ?? [], "projects.update");
   const createClient = useCreateClient();
   const updateClient = useUpdateClient(editing?.id ?? 0);
-  const isPending = createClient.isPending || updateClient.isPending;
+  const setManager = useSetClientManager(editing?.id ?? 0);
+  const isPending = createClient.isPending || updateClient.isPending || setManager.isPending;
+  // After a save whose manager change failed: what is already saved, so it isn't sent again.
+  const [saved, setSaved] = useState<ClientEditTarget | null>(null);
 
   const form = useForm<ClientFormValues>({
     resolver: joiResolver(clientFormSchema),
@@ -142,10 +160,30 @@ function ClientForm(props: ClientFormProps) {
     handleSubmit,
     setError,
     setFocus,
+    setValue,
+    getFieldState,
     formState: { errors, isDirty },
   } = form;
   const contacts = useFieldArray({ control, name: "contacts" });
   const kind = useWatch({ control, name: "kind" });
+  const pickedManager = useWatch({ control, name: "manager" });
+  const moveProjects = useWatch({ control, name: "moveProjects" });
+  const managerReason = useWatch({ control, name: "managerReason" });
+
+  // Editing: once another manager is picked, offer to move the old one's projects here too.
+  const oldManager = editing?.manager ?? null;
+  const managerChanged =
+    !!editing && (pickedManager?.id ?? null) !== (oldManager?.id ?? null);
+  const oldCount = useManagerProjectCount(
+    editing?.id ?? 0,
+    oldManager?.id ?? null,
+    // Only asked once another manager is picked: opening the form sends nothing extra.
+    canMoveProjects && managerChanged,
+  );
+  const move =
+    canMoveProjects && managerChanged && oldManager && pickedManager && oldCount > 0
+      ? { from: oldManager, to: pickedManager, count: oldCount }
+      : null;
 
   useEffect(() => onBusyChange(isPending), [isPending, onBusyChange]);
 
@@ -161,20 +199,51 @@ function ClientForm(props: ClientFormProps) {
   const showError = (field: FieldPath<ClientFormValues> | undefined, message: string) =>
     setError(field ?? "root", { type: "server", message });
 
-  const onSubmit = handleSubmit((values) => {
+  const onSubmit = handleSubmit(async (values) => {
     if (editing) {
-      const dto = toUpdateClientDto(values, editing);
-      if (Object.keys(dto).length === 0) return onDone();
-      updateClient.mutate(dto, {
-        onSuccess: (card) => {
-          toast.success("Oʻzgarishlar saqlandi", { description: card.name });
-          onDone(card);
-        },
-        onError: (failure) => {
+      const base = saved ?? editing;
+      const dto = toUpdateClientDto(values, base);
+      const changeManager = isManagerChanged(values, editing);
+      const sendFields = Object.keys(dto).length > 0;
+      if (!sendFields && !changeManager) return onDone();
+
+      // Name, note and head company: PATCH /clients/:id.
+      let card: ClientCard | undefined;
+      if (sendFields) {
+        try {
+          card = await updateClient.mutateAsync(dto);
+          setSaved({ ...base, ...card, branchesCount: base.branchesCount });
+        } catch (failure) {
           const { field, message } = getClientFormError(failure);
-          showError(field, message);
-        },
-      });
+          return showError(field, message);
+        }
+      }
+      // The manager has its own request: PUT /clients/:id/manager (+ moving projects).
+      if (changeManager) {
+        const reason = values.managerReason || undefined;
+        try {
+          const result = await setManager.mutateAsync({
+            managerId: values.manager?.id ?? null,
+            reason,
+            moveProjectsFrom: move && values.moveProjects ? move.from.id : undefined,
+          });
+          onDone(result.card);
+          announceManagerChange(queryClient, result, {
+            from: oldManager,
+            reason,
+            title: sendFields ? "Oʻzgarishlar saqlandi" : undefined,
+          });
+        } catch (failure) {
+          const message = getManagerError(failure);
+          showError(
+            "manager",
+            sendFields ? `Boshqa oʻzgarishlar saqlandi, lekin menejer almashmadi. ${message}` : message,
+          );
+        }
+        return;
+      }
+      toast.success("Oʻzgarishlar saqlandi", { description: card?.name ?? editing.name });
+      onDone(card);
       return;
     }
 
@@ -215,7 +284,7 @@ function ClientForm(props: ClientFormProps) {
         </DialogDescription>
       </DialogHeader>
 
-      <form id={FORM_ID} onSubmit={onSubmit} noValidate className="overflow-y-auto p-4">
+      <form id={formId} onSubmit={onSubmit} noValidate className="overflow-y-auto p-4">
         <FieldGroup>
           {errors.root?.message ? (
             <Alert variant="destructive">
@@ -279,7 +348,13 @@ function ClientForm(props: ClientFormProps) {
                     id="client-parent"
                     ref={field.ref}
                     value={field.value}
-                    onChange={field.onChange}
+                    onChange={(company, item) => {
+                      field.onChange(company);
+                      // A new branch takes its head company's manager until one is picked.
+                      if (!editing && !getFieldState("manager").isDirty) {
+                        setValue("manager", inheritedManager(item.manager));
+                      }
+                    }}
                     excludeId={editing?.id}
                     disabled={isPending}
                     invalid={!!errors.parent}
@@ -311,6 +386,52 @@ function ClientForm(props: ClientFormProps) {
               </FieldDescription>
             )}
           </Field>
+
+          <Field data-invalid={!!errors.manager} data-disabled={isPending}>
+            <FieldLabel htmlFor="client-manager">
+              Masʼul menejer <span className="font-normal text-muted-foreground">(ixtiyoriy)</span>
+            </FieldLabel>
+            <Controller
+              control={control}
+              name="manager"
+              render={({ field }) => (
+                <ManagerPicker
+                  id="client-manager"
+                  ref={field.ref}
+                  value={field.value}
+                  onChange={(manager) => field.onChange(manager)}
+                  noneLabel="Menejersiz"
+                  disabled={isPending}
+                  invalid={!!errors.manager}
+                />
+              )}
+            />
+            {errors.manager ? (
+              <FieldError errors={[errors.manager]} />
+            ) : (
+              <FieldDescription>
+                {editing
+                  ? managerChanged && oldManager
+                    ? `Oldingi menejer: ${oldManager.fullName}${oldManager.active ? "" : " (ishdan ketgan)"}.`
+                    : "Almashtirilsa, menejer tarixida saqlanadi."
+                  : isBranch
+                    ? "Bosh kompaniyaning menejeri oʻzi tanlanadi; boshqasini ham tanlash mumkin."
+                    : "Mijoz bilan ishlaydigan xodim. Keyin almashtirish mumkin."}
+              </FieldDescription>
+            )}
+          </Field>
+
+          {managerChanged ? (
+            <ManagerChangeFields
+              idPrefix="client-edit-manager"
+              reason={managerReason}
+              onReasonChange={(reason) => setValue("managerReason", reason, { shouldDirty: true })}
+              move={move}
+              moveChecked={moveProjects}
+              onMoveCheckedChange={(checked) => setValue("moveProjects", checked)}
+              disabled={isPending}
+            />
+          ) : null}
 
           <Field data-invalid={!!errors.note} data-disabled={isPending}>
             <FieldLabel htmlFor="client-note">
@@ -432,7 +553,7 @@ function ClientForm(props: ClientFormProps) {
             Bekor qilish
           </Button>
         </DialogClose>
-        <Button type="submit" form={FORM_ID} disabled={isPending || (!!editing && !isDirty)}>
+        <Button type="submit" form={formId} disabled={isPending || (!!editing && !isDirty)}>
           {isPending ? <Spinner data-icon="inline-start" /> : null}
           {editing ? "Saqlash" : initial.parent ? "Filialni qoʻshish" : "Mijozni qoʻshish"}
         </Button>

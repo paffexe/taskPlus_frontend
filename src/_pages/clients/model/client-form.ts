@@ -6,6 +6,7 @@ import type {
   UpdateClientDto,
   UpdateContactDto,
 } from "../api/client-mutations";
+import { MANAGER_REASON_MAX_LENGTH, type ManagerRef, type PickedManager } from "@/entities/manager";
 import type { ClientRef, ContactView } from "../api/clients";
 
 /** Backend limits (handoff §7). */
@@ -29,6 +30,12 @@ export type ClientFormValues = {
   parent: ClientRef | null;
   name: string;
   note: string;
+  /** `null` = none. Editing changes it with its own request (PUT /clients/:id/manager). */
+  manager: PickedManager | null;
+  /** Editing, when the manager changes: why (kept in the manager history). */
+  managerReason: string;
+  /** Editing, when the manager changes: move the old one's projects here to the new one. */
+  moveProjects: boolean;
   /** Only when creating; rows left empty are skipped. */
   contacts: ContactFormValues[];
 };
@@ -116,20 +123,42 @@ export const clientFormSchema = Joi.object<ClientFormValues>({
     .trim()
     .max(CLIENT_NOTE_MAX_LENGTH)
     .messages({ "string.max": `Izoh ${CLIENT_NOTE_MAX_LENGTH} belgidan oshmasin` }),
+  manager: Joi.object({
+    id: Joi.number().required(),
+    fullName: Joi.string().allow(""),
+    active: Joi.boolean(),
+  }).allow(null),
+  managerReason: Joi.string()
+    .allow("")
+    .trim()
+    .max(MANAGER_REASON_MAX_LENGTH)
+    .messages({ "string.max": `Sabab ${MANAGER_REASON_MAX_LENGTH} belgidan oshmasin` }),
+  moveProjects: Joi.boolean(),
   // Empty rows are left alone (and skipped when saving); the rest must be complete.
   contacts: Joi.array()
     .max(MAX_NEW_CONTACTS)
     .items(Joi.any().when(blankRowSchema, { then: Joi.any(), otherwise: contactFormSchema })),
 });
 
-export function newClientFormValues(parent: ClientRef | null = null): ClientFormValues {
+/** The head company a new branch starts under, with its manager (the branch's default). */
+export type NewBranchParent = ClientRef & { manager?: PickedManager | null };
+
+export function newClientFormValues(parent: NewBranchParent | null = null): ClientFormValues {
   return {
     kind: parent ? "branch" : "head",
-    parent,
+    parent: parent ? { id: parent.id, name: parent.name } : null,
     name: "",
     note: "",
+    manager: inheritedManager(parent?.manager ?? null),
+    managerReason: "",
+    moveProjects: true,
     contacts: [{ ...emptyContactRow }],
   };
+}
+
+/** A head company's manager, as a new branch's default; one who left is not offered. */
+export function inheritedManager(manager: PickedManager | null): PickedManager | null {
+  return manager && manager.active !== false ? manager : null;
 }
 
 /** What the edit form needs to know about a client (a list row or a card both have it). */
@@ -140,6 +169,7 @@ export type ClientEditTarget = {
   parent: ClientRef | null;
   /** Active branches: a company that has some can't become a branch. */
   branchesCount: number;
+  manager: ManagerRef | null;
 };
 
 export function toClientFormValues(client: ClientEditTarget): ClientFormValues {
@@ -148,6 +178,9 @@ export function toClientFormValues(client: ClientEditTarget): ClientFormValues {
     parent: client.parent,
     name: client.name,
     note: client.note ?? "",
+    manager: client.manager,
+    managerReason: "",
+    moveProjects: true,
     contacts: [],
   };
 }
@@ -167,6 +200,8 @@ export function toCreateClientDto(values: ClientFormValues): {
   const dto: CreateClientDto = { name: values.name };
   if (values.kind === "branch" && values.parent) dto.parentId = values.parent.id;
   if (values.note) dto.note = values.note;
+  // Always said outright: what the form shows is what is saved (no hidden inheritance).
+  dto.managerId = values.manager?.id ?? null;
   const rowOf: number[] = [];
   const contacts: NewContactDto[] = [];
   values.contacts.forEach((row, index) => {
@@ -176,6 +211,11 @@ export function toCreateClientDto(values: ClientFormValues): {
   });
   if (contacts.length) dto.contacts = contacts;
   return { dto, rowOf };
+}
+
+/** Whether the edit form picked another manager (or none) than the client has. */
+export function isManagerChanged(values: ClientFormValues, client: ClientEditTarget): boolean {
+  return (values.manager?.id ?? null) !== (client.manager?.id ?? null);
 }
 
 /** PATCH body with only what changed, so the audit log shows just that. */

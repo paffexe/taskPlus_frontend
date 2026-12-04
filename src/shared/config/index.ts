@@ -7,6 +7,8 @@ export {
   employeeRoute,
   employeesWithRoleRoute,
   loginUrl,
+  projectRoute,
+  projectsRoute,
   routes,
   safeReturnPath,
   settingsLoginsRoute,

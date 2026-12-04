@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Controller, useForm } from "react-hook-form";
 import { joiResolver } from "@hookform/resolvers/joi";
@@ -29,8 +30,6 @@ import {
   toUpdateProfileDto,
   type ProfileFormValues,
 } from "../model/profile-form";
-
-const FORM_ID = "profile-form";
 
 /** Shown only to users with `users.read` + `users.update` (see AccountContent). */
 export function ProfileCard({ userId }: { userId: number }) {
@@ -62,6 +61,8 @@ export function ProfileCard({ userId }: { userId: number }) {
 }
 
 function ProfileForm({ userId, profile }: { userId: number; profile: ProfileDto }) {
+  // Unique per form: a page kept mounted in the background may hold the same form.
+  const formId = useId();
   const updateProfile = useUpdateProfile(userId);
   const {
     register,
@@ -88,7 +89,7 @@ function ProfileForm({ userId, profile }: { userId: number; profile: ProfileDto 
   return (
     <>
       <CardContent>
-        <form id={FORM_ID} onSubmit={onSubmit} noValidate>
+        <form id={formId} onSubmit={onSubmit} noValidate>
           <FieldGroup>
             {updateProfile.isError ? (
               <Alert variant="destructive">
@@ -134,7 +135,7 @@ function ProfileForm({ userId, profile }: { userId: number; profile: ProfileDto 
         </form>
       </CardContent>
       <CardFooter className="justify-end">
-        <Button type="submit" form={FORM_ID} disabled={!isDirty || isPending}>
+        <Button type="submit" form={formId} disabled={!isDirty || isPending}>
           {isPending ? <Spinner data-icon="inline-start" /> : null}
           Saqlash
         </Button>
