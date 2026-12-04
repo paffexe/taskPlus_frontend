@@ -1,12 +1,16 @@
-import { PageHeader } from "@/shared/ui/page-header";
+import { Suspense } from "react";
+import { ServicesList } from "./ServicesList";
+import { ServicesTableSkeleton } from "./ServicesTable";
 
+/**
+ * Service catalogue screen (handoff §9): what the company sells, by category, with an
+ * optional default price. No page title: the sidebar already names the page.
+ */
 export function ServicesPage() {
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Xizmatlar"
-        description="Xizmatlar katalogi: narx va standart ulush qoidalari."
-      />
-    </div>
+    // The list reads its filters from the URL (useSearchParams), which needs a boundary.
+    <Suspense fallback={<ServicesTableSkeleton />}>
+      <ServicesList />
+    </Suspense>
   );
 }

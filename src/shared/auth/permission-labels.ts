@@ -49,11 +49,12 @@ const permissionLabels: Record<string, string> = {
   "projects.hard_delete": "Loyihalarni butunlay oʻchirish",
   "projects.manage_statuses": "Loyiha statuslarini boshqarish",
 
-  "services.read": "Xizmatlar katalogini koʻrish",
+  "services.read": "Xizmatlar katalogi va kategoriyalarini koʻrish",
   "services.create": "Xizmat qoʻshish",
   "services.update": "Xizmatlarni tahrirlash",
-  "services.archive": "Xizmatlarni arxivlash",
-  "services.hard_delete": "Xizmatlarni butunlay oʻchirish",
+  "services.archive": "Xizmatlarni arxivlash va tiklash",
+  "services.hard_delete": "Xizmat va kategoriyalarni butunlay oʻchirish",
+  "services.manage_categories": "Xizmat kategoriyalarini boshqarish",
 
   "orders.read.all": "Barcha buyurtmalarni koʻrish",
   "orders.read.own": "Oʻziga biriktirilgan buyurtmalarni koʻrish",
@@ -198,6 +199,7 @@ const shortKeyLabels: Record<string, string> = {
   "users.update": "Tahrirlash va bloklash",
   "users.manage_access": "Rol va ruxsat berish",
   "users.manage_credentials": "Saytga kirish loginini boshqarish",
+  "services.manage_categories": "Kategoriyalarni boshqarish",
   "tasks.create.all": "Istalgan xodimga qoʻshish",
   "tasks.create.own": "Oʻziga qoʻshish",
   "deliveries.create.all": "Istalgan dasturchi ishini topshirish",
@@ -220,7 +222,7 @@ const actionOrder = [
   "read", "read.all", "read.own", "company", "employees", "export",
   "create", "create.all", "create.own", "update", "update.all", "update.own",
   "assign", "review", "comment", "approve", "reverse", "payout",
-  "manage_access", "manage_credentials",
+  "manage_access", "manage_credentials", "manage_statuses", "manage_categories",
   "archive", "archive.all", "archive.own", "hard_delete",
 ];
 

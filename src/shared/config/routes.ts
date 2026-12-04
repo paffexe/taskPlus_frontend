@@ -70,6 +70,7 @@ export const settingsRoutes = {
   roles: `${routes.settings}/roles`,
   logins: `${routes.settings}/logins`,
   projectStatuses: `${routes.settings}/project-statuses`,
+  serviceCategories: `${routes.settings}/service-categories`,
 } as const;
 
 /** Saytga kirish page, searched for one employee: /settings/logins?q=ali. */
