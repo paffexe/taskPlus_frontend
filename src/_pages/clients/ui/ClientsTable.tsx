@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Archive, Building2, CornerDownRight, SearchX, Store } from "lucide-react";
-import { ManagerName } from "@/entities/manager";
+import { hasPermission } from "@/shared/auth";
 import { clientRoute, routes } from "@/shared/config";
 import { cn } from "@/shared/lib/cn";
 import { formatDate } from "@/shared/lib/format-date";
@@ -20,12 +20,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import type { ClientListItem } from "../api/clients";
 import {
   branchesQuery,
-  defaultClientFilters,
   hasActiveFilters,
-  serializeClientFilters,
   type ClientFilters,
   type ClientSortField,
 } from "../model/client-filters";
+import { ClientManagerCell } from "./ClientManagerCell";
 import { ClientRowActions } from "./ClientRowActions";
 
 /** Screen-reader name of the last (buttons) column. */
@@ -52,6 +51,9 @@ export function ClientsTable({
   onResetFilters,
   createAction,
 }: ClientsTableProps) {
+  const canChangeManager = hasPermission(permissions, "clients.update");
+  const canMoveProjects = hasPermission(permissions, "projects.update");
+
   if (clients.length === 0) {
     return (
       <ClientsEmpty filters={filters} onResetFilters={onResetFilters} createAction={createAction} />
@@ -72,9 +74,9 @@ export function ClientsTable({
             <SortableTableHead field="name" sorting={sorting}>
               Mijoz
             </SortableTableHead>
-            <TableHead className="hidden md:table-cell">Menejer</TableHead>
+            <TableHead className="hidden sm:table-cell">Menejer</TableHead>
             <TableHead className="hidden sm:table-cell">Filiallar</TableHead>
-            <TableHead className="hidden sm:table-cell">Kontaktlar</TableHead>
+            <TableHead className="hidden md:table-cell">Kontaktlar</TableHead>
             <SortableTableHead field="createdAt" sorting={sorting} className="hidden lg:table-cell">
               Qoʻshilgan
             </SortableTableHead>
@@ -91,18 +93,12 @@ export function ClientsTable({
               <TableCell className="whitespace-normal">
                 <ClientName client={client} />
               </TableCell>
-              <TableCell className="hidden whitespace-normal md:table-cell">
-                {client.manager ? (
-                  // Above the stretched link: lists every company of this manager.
-                  <Link
-                    href={`${routes.clients}?${serializeClientFilters({ ...defaultClientFilters, managerId: client.manager.id })}`}
-                    className="relative z-10 underline decoration-transparent underline-offset-4 hover:decoration-current"
-                  >
-                    <ManagerName manager={client.manager} />
-                  </Link>
-                ) : (
-                  <Muted>—</Muted>
-                )}
+              <TableCell className="hidden whitespace-normal sm:table-cell">
+                <ClientManagerCell
+                  client={client}
+                  canChange={canChangeManager && !client.archivedAt}
+                  canMoveProjects={canMoveProjects}
+                />
               </TableCell>
               <TableCell className="hidden tabular-nums sm:table-cell">
                 {client.parent || client.branchesCount === 0 ? (
@@ -117,7 +113,7 @@ export function ClientsTable({
                   </Link>
                 )}
               </TableCell>
-              <TableCell className="hidden tabular-nums sm:table-cell">
+              <TableCell className="hidden tabular-nums md:table-cell">
                 {client.contactsCount > 0 ? client.contactsCount : <Muted>Yoʻq</Muted>}
               </TableCell>
               <TableCell className="hidden text-muted-foreground tabular-nums lg:table-cell">
@@ -173,13 +169,22 @@ function ClientName({ client }: { client: ClientListItem }) {
             </Link>
           </span>
         ) : null}
-        {/* Phones have no room for the count columns: say it under the name. */}
+        {/* Phones have no room for the count and manager columns: say it under the name. */}
         <span className="text-xs text-muted-foreground sm:hidden">
           {!client.parent && client.branchesCount
             ? `${client.branchesCount} ta filial, ${client.contactsCount ? `${client.contactsCount} ta kontakt` : "kontakt yoʻq"}`
             : client.contactsCount
               ? `${client.contactsCount} ta kontakt`
               : "Kontakt yoʻq"}
+        </span>
+        <span className="truncate text-xs text-muted-foreground sm:hidden">
+          {client.manager
+            ? `Menejer: ${client.manager.fullName}${client.manager.active ? "" : " (ketgan)"}`
+            : "Menejer yoʻq"}
+        </span>
+        {/* Tablets have the manager column but not the contacts one. */}
+        <span className="hidden text-xs text-muted-foreground sm:inline md:hidden">
+          {client.contactsCount ? `${client.contactsCount} ta kontakt` : "Kontakt yoʻq"}
         </span>
       </div>
     </div>
@@ -251,9 +256,9 @@ export function ClientsTableSkeleton({ withToolbar = true }: { withToolbar?: boo
             <TableRow>
               <TableHead className="w-0">ID</TableHead>
               <TableHead>Mijoz</TableHead>
-              <TableHead className="hidden md:table-cell">Menejer</TableHead>
+              <TableHead className="hidden sm:table-cell">Menejer</TableHead>
               <TableHead className="hidden sm:table-cell">Filiallar</TableHead>
-              <TableHead className="hidden sm:table-cell">Kontaktlar</TableHead>
+              <TableHead className="hidden md:table-cell">Kontaktlar</TableHead>
               <TableHead className="hidden lg:table-cell">Qoʻshilgan</TableHead>
               <TableHead>
                 <span className="sr-only">{ACTIONS_COLUMN}</span>
@@ -272,13 +277,13 @@ export function ClientsTableSkeleton({ withToolbar = true }: { withToolbar?: boo
                     <Skeleton className="h-3.5 w-40" />
                   </div>
                 </TableCell>
-                <TableCell className="hidden md:table-cell">
+                <TableCell className="hidden sm:table-cell">
                   <Skeleton className="h-3.5 w-28" />
                 </TableCell>
                 <TableCell className="hidden sm:table-cell">
                   <Skeleton className="h-3.5 w-16" />
                 </TableCell>
-                <TableCell className="hidden sm:table-cell">
+                <TableCell className="hidden md:table-cell">
                   <Skeleton className="h-3.5 w-6" />
                 </TableCell>
                 <TableCell className="hidden lg:table-cell">

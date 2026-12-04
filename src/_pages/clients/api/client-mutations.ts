@@ -1,7 +1,13 @@
 import { useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { reassignProjects } from "@/entities/project";
 import { PROJECTS_QUERY_KEY, apiClient } from "@/shared/api";
-import { clientsQueries, type ClientCard, type ContactView } from "./clients";
+import {
+  clientsQueries,
+  type ClientCard,
+  type ClientListItem,
+  type ClientPage,
+  type ContactView,
+} from "./clients";
 
 export type NewContactDto = { fullName: string; phone: string; telegramUsername?: string | null };
 
@@ -85,7 +91,41 @@ export type SetClientManagerResult = {
   moveError: unknown;
 };
 
-/** PUT /clients/:id/manager (needs `clients.update`), then the projects if asked. */
+/**
+ * PUT /clients/:id/manager (needs `clients.update`). Puts the answer in the card and the rows
+ * already loaded, so a table shows it at once; the lists refresh in the background. Not tied
+ * to a component: "undo" in a toast still works once the row is gone.
+ */
+export async function setClientManager(
+  queryClient: QueryClient,
+  id: number,
+  { managerId, reason }: { managerId: number | null; reason?: string },
+): Promise<ClientCard> {
+  const body: { managerId: number | null; reason?: string } = { managerId };
+  if (reason) body.reason = reason;
+  try {
+    const card = await apiClient<ClientCard>(`/clients/${id}/manager`, {
+      method: "PUT",
+      body: JSON.stringify(body),
+    });
+    queryClient.setQueryData(clientsQueries.detail(id).queryKey, card);
+    queryClient.setQueriesData<ClientPage<ClientListItem>>(
+      { queryKey: clientsQueries.lists() },
+      (page) =>
+        page && {
+          ...page,
+          items: page.items.map((item) =>
+            item.id === id ? { ...item, manager: card.manager } : item,
+          ),
+        },
+    );
+    return card;
+  } finally {
+    void refreshClientsAndProjects(queryClient);
+  }
+}
+
+/** `setClientManager`, then the projects if asked. */
 export function useSetClientManager(id: number) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -94,13 +134,7 @@ export function useSetClientManager(id: number) {
       reason,
       moveProjectsFrom,
     }: SetClientManagerInput): Promise<SetClientManagerResult> => {
-      const body: { managerId: number | null; reason?: string } = { managerId };
-      if (reason) body.reason = reason;
-      const card = await apiClient<ClientCard>(`/clients/${id}/manager`, {
-        method: "PUT",
-        body: JSON.stringify(body),
-      });
-      queryClient.setQueryData(clientsQueries.detail(id).queryKey, card);
+      const card = await setClientManager(queryClient, id, { managerId, reason });
       if (!moveProjectsFrom || managerId === null || moveProjectsFrom === managerId) {
         return { card, moved: null, moveError: null };
       }
@@ -114,10 +148,11 @@ export function useSetClientManager(id: number) {
         return { card, moved, moveError: null };
       } catch (moveError) {
         return { card, moved: null, moveError };
+      } finally {
+        // The projects list shows each project's manager.
+        void queryClient.invalidateQueries({ queryKey: PROJECTS_QUERY_KEY });
       }
     },
-    // Not awaited: the card is already set; the lists and projects refresh in the background.
-    onSettled: () => void refreshClientsAndProjects(queryClient),
   });
 }
 

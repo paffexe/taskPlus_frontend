@@ -1,14 +1,23 @@
 "use client";
 
-import { useState, type Ref } from "react";
+import { useState, type ReactNode, type Ref } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { CheckIcon, ChevronsUpDownIcon, SearchIcon, UserRoundIcon, UserRoundXIcon } from "lucide-react";
+import {
+  CheckIcon,
+  ChevronDownIcon,
+  ChevronsUpDownIcon,
+  SearchIcon,
+  UserRoundIcon,
+  UserRoundPlusIcon,
+  UserRoundXIcon,
+} from "lucide-react";
 import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/shared/ui/input-group";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { Spinner } from "@/shared/ui/spinner";
 import { managerQueries, type ManagerOption } from "../api/managers";
+import { ManagerName } from "./ManagerName";
 
 /** The picked manager; `active: false` for one who left (still shown, can't be picked again). */
 export type PickedManager = { id: number; fullName: string; active?: boolean };
@@ -22,6 +31,15 @@ type ManagerPickerProps = {
   /** People who can't be picked here (e.g. the current manager when changing it). */
   excludeId?: number;
   placeholder?: string;
+  /**
+   * `field`: a form input. `inline`: the name itself, as text in a table cell; it opens the
+   * list when clicked (`placeholder` is shown when there is no manager).
+   */
+  variant?: "field" | "inline";
+  /** Saving the pick: a spinner in the trigger (inline). */
+  busy?: boolean;
+  /** Under the list, e.g. a link; `close` closes the list. */
+  footer?: (close: () => void) => ReactNode;
   disabled?: boolean;
   invalid?: boolean;
   /** For the trigger button. */
@@ -39,7 +57,10 @@ export function ManagerPicker({
   onChange,
   noneLabel,
   excludeId,
-  placeholder = "Menejerni tanlang",
+  placeholder,
+  variant = "field",
+  busy,
+  footer,
   disabled,
   invalid,
   className,
@@ -58,10 +79,13 @@ export function ManagerPicker({
   );
   const left = value?.active === false;
 
-  const pick = (manager: ManagerOption | null) => {
-    onChange(manager);
+  const close = () => {
     setOpen(false);
     setSearch("");
+  };
+  const pick = (manager: ManagerOption | null) => {
+    close();
+    if ((manager?.id ?? null) !== (value?.id ?? null)) onChange(manager);
   };
 
   return (
@@ -73,25 +97,62 @@ export function ManagerPicker({
       }}
     >
       <PopoverTrigger asChild>
-        <Button
-          ref={ref}
-          id={id}
-          type="button"
-          variant="outline"
-          role="combobox"
-          aria-expanded={open}
-          aria-invalid={invalid || undefined}
-          disabled={disabled}
-          className={cn("w-full justify-between font-normal aria-invalid:border-destructive", className)}
-        >
-          <span className={cn("truncate", !value && "text-muted-foreground")}>
-            {value ? value.fullName : (noneLabel ?? placeholder)}
-            {left ? <span className="text-muted-foreground"> (ishdan ketgan)</span> : null}
-          </span>
-          <ChevronsUpDownIcon className="text-muted-foreground" />
-        </Button>
+        {variant === "inline" ? (
+          <Button
+            ref={ref}
+            id={id}
+            type="button"
+            variant="ghost"
+            size="sm"
+            aria-label={value ? `Menejer: ${value.fullName}. Almashtirish` : "Menejer tayinlash"}
+            aria-expanded={open}
+            disabled={disabled || busy}
+            className={cn(
+              "group/manager -mx-2 h-auto min-h-7 max-w-full justify-start py-1 text-left text-sm font-normal whitespace-normal",
+              className,
+            )}
+          >
+            {value ? (
+              <ManagerName manager={{ ...value, active: value.active ?? true }} />
+            ) : (
+              <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                <UserRoundPlusIcon />
+                {placeholder ?? "Tayinlash"}
+              </span>
+            )}
+            {busy ? (
+              <Spinner />
+            ) : (
+              <ChevronDownIcon className="text-muted-foreground opacity-0 transition-opacity group-hover/manager:opacity-100 group-focus-visible/manager:opacity-100 group-aria-expanded/manager:opacity-100" />
+            )}
+          </Button>
+        ) : (
+          <Button
+            ref={ref}
+            id={id}
+            type="button"
+            variant="outline"
+            role="combobox"
+            aria-expanded={open}
+            aria-invalid={invalid || undefined}
+            disabled={disabled}
+            className={cn("w-full justify-between font-normal aria-invalid:border-destructive", className)}
+          >
+            <span className={cn("truncate", !value && "text-muted-foreground")}>
+              {value ? value.fullName : (noneLabel ?? placeholder ?? "Menejerni tanlang")}
+              {left ? <span className="text-muted-foreground"> (ishdan ketgan)</span> : null}
+            </span>
+            <ChevronsUpDownIcon className="text-muted-foreground" />
+          </Button>
+        )}
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-(--radix-popover-trigger-width) min-w-64 p-1.5">
+      <PopoverContent
+        align="start"
+        className={cn(
+          "w-(--radix-popover-trigger-width) p-1.5",
+          variant === "inline" ? "min-w-72" : "min-w-64",
+        )}
+      >
         <InputGroup>
           <InputGroupAddon>
             <SearchIcon />
@@ -140,6 +201,7 @@ export function ManagerPicker({
             ))
           )}
         </div>
+        {footer ? <div className="mt-1 border-t pt-1">{footer(close)}</div> : null}
       </PopoverContent>
     </Popover>
   );
