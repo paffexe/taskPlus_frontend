@@ -3,13 +3,16 @@
 import { Fragment, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRightIcon } from "lucide-react";
+import { ChevronRightIcon, LogOutIcon } from "lucide-react";
+import { toast } from "sonner";
 import { usePinnedProjectLinks } from "@/features/pin-project";
+import { useSignOut } from "@/features/sign-out";
 import { useSession } from "@/shared/api";
 import { hasPermission } from "@/shared/auth";
 import { env } from "@/shared/config";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/shared/ui/collapsible";
 import { Separator } from "@/shared/ui/separator";
+import { Spinner } from "@/shared/ui/spinner";
 import {
   Sidebar,
   SidebarContent,
@@ -81,6 +84,9 @@ function Shell({ children }: { children: ReactNode }) {
           </SidebarGroup>
         </SidebarContent>
         <SidebarFooter>
+          <SidebarMenu>
+            <SignOutMenuItem />
+          </SidebarMenu>
           <span className="px-2 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
             v{env.appVersion}
           </span>
@@ -98,6 +104,28 @@ function Shell({ children }: { children: ReactNode }) {
         <main className="flex-1 p-4 md:p-6">{children}</main>
       </SidebarInset>
     </SidebarProvider>
+  );
+}
+
+/** Signs out of this device straight from the sidebar, without opening the account page. */
+function SignOutMenuItem() {
+  const signOut = useSignOut();
+  return (
+    <SidebarMenuItem>
+      <SidebarMenuButton
+        tooltip="Chiqish"
+        disabled={signOut.isPending}
+        className="text-destructive hover:bg-destructive/10 hover:text-destructive active:bg-destructive/10 active:text-destructive"
+        onClick={() =>
+          signOut.mutate("this-device", {
+            onError: () => toast.error("Chiqib boʻlmadi. Qayta urinib koʻring."),
+          })
+        }
+      >
+        {signOut.isPending ? <Spinner /> : <LogOutIcon />}
+        <span>Chiqish</span>
+      </SidebarMenuButton>
+    </SidebarMenuItem>
   );
 }
 
