@@ -13,6 +13,7 @@ import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Separator } from "@/shared/ui/separator";
 import { useCurrentOrder } from "../model/order-context";
+import { OrderPaymentsCard } from "./OrderPayments";
 import { OrderShareCard } from "./OrderShare";
 
 /** "Umumiy" tab (/orders/[id]): the note, who works on it, and every detail of the deal. */
@@ -62,12 +63,10 @@ export function OrderOverview() {
           ) : null}
         </Card>
 
+        <OrderPaymentsCard order={order} permissions={user?.permissions ?? []} />
+
         <OrderShareCard order={order} permissions={user?.permissions ?? []} />
 
-        <p className="rounded-xl border border-dashed px-4 py-3 text-sm text-muted-foreground">
-          Toʻlovlar moduli qoʻshilgach, bu yerda toʻlangan summa, qoldiq va keyingi kutilayotgan
-          toʻlov koʻrinadi.
-        </p>
       </div>
 
       <Card className="lg:sticky lg:top-6">

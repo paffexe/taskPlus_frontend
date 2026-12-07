@@ -97,7 +97,7 @@ const permissionLabels: Record<string, string> = {
   "transactions.archive": "Qoralama tranzaksiyalarni arxivlash",
   "transactions.hard_delete": "Qoralama tranzaksiyalarni butunlay oʻchirish",
   "transactions.approve": "Tranzaksiyalarni tasdiqlash (keyin oʻzgarmaydi)",
-  "transactions.reverse": "Tasdiqlangan tranzaksiyani storno bilan tuzatish",
+  "transactions.reverse": "Tasdiqlangan toʻlovni qaytarish",
   "transactions.payout": "Xodimlarga toʻlovni qayd etish",
 
   "payment_schedule.read": "Kutilayotgan toʻlovlarni koʻrish",
@@ -189,7 +189,7 @@ const shortActionLabels: Record<string, string> = {
   hard_delete: "Butunlay oʻchirish",
   assign: "Dasturchi biriktirish",
   approve: "Tasdiqlash",
-  reverse: "Storno bilan tuzatish",
+  reverse: "Toʻlovni qaytarish",
   payout: "Xodimga toʻlovni qayd etish",
   comment: "Hisobotlarga izoh yozish",
   review: "Qabul qilish yoki qaytarish",

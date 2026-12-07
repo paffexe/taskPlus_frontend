@@ -6,6 +6,7 @@ import { joiResolver } from "@hookform/resolvers/joi";
 import { useRouter } from "next/navigation";
 import { CircleAlert } from "lucide-react";
 import { toast } from "sonner";
+import { EmployeePicker } from "@/entities/employee";
 import { ManagerPicker } from "@/entities/manager";
 import {
   WORK_TYPES,
@@ -57,7 +58,6 @@ import {
 import { Spinner } from "@/shared/ui/spinner";
 import { Textarea } from "@/shared/ui/textarea";
 import { useCreateOrder, useUpdateOrder } from "../api/order-mutations";
-import { EmployeePicker } from "./EmployeePicker";
 import { getOrderFormError } from "../model/order-error";
 import {
   MODULE_NAME_MAX_LENGTH,
@@ -144,6 +144,7 @@ function OrderForm({
     register,
     handleSubmit,
     setError,
+    clearErrors,
     setFocus,
     setValue,
     getFieldState,
@@ -362,7 +363,11 @@ function OrderForm({
                     render={({ field }) => (
                       <Select
                         value={field.value}
-                        onValueChange={(value) => field.onChange(value as Currency)}
+                        onValueChange={(value) => {
+                          field.onChange(value as Currency);
+                          // The server's "currency can't change" is shown under the amount.
+                          if (errors.agreedAmount?.type === "server") clearErrors("agreedAmount");
+                        }}
                         disabled={isPending}
                       >
                         <SelectTrigger className="w-24" aria-label="Valyuta">

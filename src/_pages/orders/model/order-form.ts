@@ -1,5 +1,5 @@
 import Joi from "joi";
-import type { PickedEmployee } from "../api/employee-options";
+import type { PickedEmployee } from "@/entities/employee";
 import type { PickedManager } from "@/entities/manager";
 import type { OrderCard, WorkType } from "@/entities/order";
 import type { PickedProject } from "@/entities/project";

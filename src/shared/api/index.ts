@@ -16,6 +16,7 @@ export {
   ORDERS_QUERY_KEY,
   PROJECTS_QUERY_KEY,
   SERVICES_QUERY_KEY,
+  TRANSACTIONS_QUERY_KEY,
 } from "./query-keys";
 export {
   FORBIDDEN_TEXT,

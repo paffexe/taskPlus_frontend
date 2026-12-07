@@ -54,3 +54,13 @@ export function daysBetween(from: string, to: string): number {
   const day = (value: string) => Date.UTC(+value.slice(0, 4), +value.slice(5, 7) - 1, +value.slice(8, 10));
   return Math.round((day(to) - day(from)) / 86_400_000);
 }
+
+/** A moment as Tashkent's date and time for form fields: { date: "2026-12-05", time: "10:30" }. */
+export function toDateAndTime(value: string | number | Date): { date: string; time: string } {
+  return { date: todayDateOnly(new Date(value)), time: formatDateTime(value).slice(-5) };
+}
+
+/** The other way: Tashkent's "2026-12-05" and "10:30" → an ISO moment (UTC+5 all year). */
+export function fromDateAndTime(date: string, time: string): string {
+  return new Date(`${date}T${time}:00+05:00`).toISOString();
+}

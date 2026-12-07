@@ -1,1 +1,1 @@
-export { TransactionsPage as default } from "@/_pages/transactions";
+export { TransactionsPage as default, metadata } from "@/_pages/transactions";

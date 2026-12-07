@@ -45,7 +45,7 @@ export function OrderShareCard({ order, permissions }: OrderShareProps) {
       </CardHeader>
       <CardContent className="text-sm">
         {share ? (
-          <ShareSummary share={share} locked={access.locked} />
+          <ShareSummary share={share} />
         ) : query.isError ? (
           <div className="flex flex-wrap items-center gap-3">
             <span className="text-muted-foreground">Ulushni yuklab boʻlmadi.</span>
@@ -69,7 +69,7 @@ export function OrderShareCard({ order, permissions }: OrderShareProps) {
   );
 }
 
-function ShareSummary({ share, locked }: { share: OrderShare; locked: boolean }) {
+function ShareSummary({ share }: { share: OrderShare }) {
   const { main, detail } = shareText(share.override ?? share.managerSetting);
   return (
     <div className="flex flex-col gap-1">
@@ -81,7 +81,6 @@ function ShareSummary({ share, locked }: { share: OrderShare; locked: boolean })
         {share.override
           ? `Faqat shu buyurtma uchun. Menejerning odatdagi ulushi: ${shareLine(share.managerSetting)}.`
           : `${share.manager.fullName}: odatdagi ulushi.`}
-        {locked ? " Buyurtma ochiq emas, ulush oʻzgarmaydi." : null}
       </span>
     </div>
   );
@@ -103,10 +102,8 @@ export function OrderShareNotice({ order, permissions }: OrderShareProps) {
           <TriangleAlertIcon />
           <AlertTitle>Menejer ulushi boshqa valyutada</AlertTitle>
           <AlertDescription>
-            {warningText(warning, order)}{" "}
-            {access.locked
-              ? "Buyurtma ochiq boʻlmaguncha uni oʻzgartirib boʻlmaydi."
-              : "Toʻlovlar tasdiqlanishi uchun bu buyurtmaning ulushini belgilang."}
+            {warningText(warning, order)} Toʻlovlar tasdiqlanishi uchun bu buyurtmaning ulushini
+            belgilang.
           </AlertDescription>
           {access.canSetShare ? (
             <AlertAction>

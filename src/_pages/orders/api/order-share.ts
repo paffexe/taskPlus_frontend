@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { shareQueries, type OrderShare, type ShareBody } from "@/entities/share";
-import { apiClient } from "@/shared/api";
+import { TRANSACTIONS_QUERY_KEY, apiClient } from "@/shared/api";
 
 /**
  * An order's own share (`shares.manage`): PUT /orders/:id/manager-share, or DELETE (`null`)
@@ -19,6 +19,8 @@ export function useSetOrderShare(orderId: number) {
       return null;
     },
     onSuccess: async (share) => {
+      // Drafts on this order are split differently now.
+      void queryClient.invalidateQueries({ queryKey: TRANSACTIONS_QUERY_KEY });
       if (share) queryClient.setQueryData(queryKey, share);
       else await queryClient.invalidateQueries({ queryKey });
     },

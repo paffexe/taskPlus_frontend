@@ -16,7 +16,7 @@ import {
 import { settingsSections } from "@/_pages/settings";
 import type { PinnedProjectLink } from "@/features/pin-project";
 import { hasPermission, hasScopedPermission } from "@/shared/auth";
-import { clientsRoutes, routes, type AppRoute } from "@/shared/config";
+import { clientsRoutes, routes, transactionsRoutes, type AppRoute } from "@/shared/config";
 
 /** A page under a collapsible sidebar item. */
 export type NavSubItem = {
@@ -25,6 +25,8 @@ export type NavSubItem = {
   isVisible?: (permissions: readonly string[]) => boolean;
   /** Heading shown above the first page of a run of pages with the same `section`. */
   section?: string;
+  /** A number after the title: how many things wait there. */
+  count?: number;
 };
 
 export type NavItem = {
@@ -40,6 +42,11 @@ export type NavItem = {
 const can = (key: string) => (permissions: readonly string[]) => hasPermission(permissions, key);
 const canScope = (base: string) => (permissions: readonly string[]) =>
   hasScopedPermission(permissions, base);
+
+/** May approve drafts, and see the list they are in. */
+export const canApproveTransactions = (permissions: readonly string[]) =>
+  hasPermission(permissions, "transactions.approve") &&
+  hasScopedPermission(permissions, "transactions.read");
 
 /** Sidebar entries, in the order of the admin panel screens (TZ §4.1, handoff §5). */
 export const navigation: NavItem[] = [
@@ -86,7 +93,31 @@ export const navigation: NavItem[] = [
     title: "Tranzaksiyalar",
     href: routes.transactions,
     icon: Wallet,
-    isVisible: canScope("transactions.read"),
+    items: [
+      {
+        title: "Barchasi",
+        href: transactionsRoutes.all,
+        isVisible: canScope("transactions.read"),
+      },
+      {
+        // With how many drafts wait, added at render time (withDraftCount).
+        title: "Tasdiqlash",
+        href: transactionsRoutes.approval,
+        isVisible: canApproveTransactions,
+      },
+      {
+        title: "Xodimlar balansi",
+        href: transactionsRoutes.balances,
+        isVisible: can("earnings.read.all"),
+      },
+      {
+        // The same page shows those people only their own.
+        title: "Mening balansim",
+        href: transactionsRoutes.balances,
+        isVisible: (p) =>
+          hasPermission(p, "earnings.read.own") && !hasPermission(p, "earnings.read.all"),
+      },
+    ],
   },
   {
     title: "Hisobotlar",
@@ -114,6 +145,21 @@ export function visibleNavigation(permissions: readonly string[]): NavItem[] {
     const items = item.items.filter((sub) => sub.isVisible?.(permissions) ?? true);
     return items.length > 0 ? [{ ...item, items }] : [];
   });
+}
+
+/** Shows how many drafts wait for approval next to "Tasdiqlash". */
+export function withDraftCount(items: NavItem[], count: number): NavItem[] {
+  if (count === 0) return items;
+  return items.map((item) =>
+    item.href === routes.transactions && item.items
+      ? {
+          ...item,
+          items: item.items.map((page) =>
+            page.href === transactionsRoutes.approval ? { ...page, count } : page,
+          ),
+        }
+      : item,
+  );
 }
 
 /** Puts the user's pinned projects under "Loyihalar", in a "Biriktirilgan" section. */

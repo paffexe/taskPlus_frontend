@@ -35,3 +35,4 @@ export { OrderStatusBadge } from "./ui/OrderStatusBadge";
 export { OrderDeadline, deadlineState } from "./ui/OrderDeadline";
 export { OrderTeamAvatars } from "./ui/OrderTeamAvatars";
 export { OrdersCompactTable } from "./ui/OrdersCompactTable";
+export { OrderPicker, type PickedOrder } from "./ui/OrderPicker";

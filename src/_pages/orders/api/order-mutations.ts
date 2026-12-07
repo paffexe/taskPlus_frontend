@@ -12,6 +12,7 @@ import {
   ORDERS_QUERY_KEY,
   PROJECTS_QUERY_KEY,
   SERVICES_QUERY_KEY,
+  TRANSACTIONS_QUERY_KEY,
   apiClient,
 } from "@/shared/api";
 import type { Currency } from "@/shared/lib/money";
@@ -73,6 +74,8 @@ function refreshOrders(queryClient: QueryClient) {
 
 function keepCard(queryClient: QueryClient, card: OrderCard) {
   queryClient.setQueryData(orderQueries.detail(card.id).queryKey, card);
+  // A new amount or manager changes what is owed and how payments are split.
+  void queryClient.invalidateQueries({ queryKey: TRANSACTIONS_QUERY_KEY });
   return queryClient.invalidateQueries({ queryKey: ORDERS_QUERY_KEY });
 }
 

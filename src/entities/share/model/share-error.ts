@@ -10,8 +10,6 @@ import {
 const messages: Record<string, string> = {
   "Employee not found": "Xodim topilmadi: u arxivlangan yoki oʻchirilgan.",
   "Order not found": "Buyurtma topilmadi. Ehtimol, u oʻchirilgan.",
-  "Order is closed": "Buyurtma yopilgan: ulushini oʻzgartirib boʻlmaydi.",
-  "Reopen the order first": "Buyurtma bekor qilingan: avval uni qayta oching.",
   "Restore the order first": "Avval buyurtmani arxivdan tiklang.",
   "Restore the project first": "Loyiha arxivda: avval loyihani arxivdan tiklang.",
   "Restore the client first": "Mijoz arxivda: avval mijozni arxivdan tiklang.",

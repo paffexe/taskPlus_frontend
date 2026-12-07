@@ -58,6 +58,28 @@ export function orderHistoryRoute(id: number): string {
   return `${orderRoute(id)}/history`;
 }
 
+/** Order page, its "Toʻlovlar" tab: /orders/42/payments. */
+export function orderPaymentsRoute(id: number): string {
+  return `${orderRoute(id)}/payments`;
+}
+
+/** Money pages, each one a sub-item of "Tranzaksiyalar" in the sidebar. */
+export const transactionsRoutes = {
+  all: routes.transactions,
+  approval: `${routes.transactions}/approval`,
+  balances: `${routes.transactions}/balances`,
+} as const;
+
+/** One payment's page: /transactions/42. */
+export function transactionRoute(id: number): string {
+  return `${routes.transactions}/${id}`;
+}
+
+/** An employee's balance and its history: /transactions/balances/42. */
+export function balanceRoute(userId: number): string {
+  return `${transactionsRoutes.balances}/${userId}`;
+}
+
 /**
  * Orders list, filtered: /orders?project=7&manager=3. `create` opens the "new order" form
  * (for the project, when given).

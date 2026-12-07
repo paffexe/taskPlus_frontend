@@ -21,3 +21,27 @@ export function groupDigits(amount: string, separator = " "): string {
 export function formatMoney(amount: string, currency: Currency): string {
   return `${groupDigits(amount)} ${currency}`;
 }
+
+/** Amounts can be longer than a float keeps exactly, so they are compared as BigInt. */
+export function compareMoney(a: string, b: string): number {
+  const x = BigInt(a);
+  const y = BigInt(b);
+  return x < y ? -1 : x > y ? 1 : 0;
+}
+
+/** "-500" → "500". */
+export function absMoney(amount: string): string {
+  return amount.startsWith("-") ? amount.slice(1) : amount;
+}
+
+/** The opposite sign: "500" → "-500", "-500" → "500", "0" → "0". */
+export function negateMoney(amount: string): string {
+  if (amount.startsWith("-")) return amount.slice(1);
+  return amount === "0" ? amount : `-${amount}`;
+}
+
+/** With its sign spelled out: "+500 USD", "−500 USD", "0 USD". */
+export function formatSignedMoney(amount: string, currency: Currency): string {
+  const sign = amount.startsWith("-") ? "−" : amount === "0" ? "" : "+";
+  return `${sign}${formatMoney(absMoney(amount), currency)}`;
+}
