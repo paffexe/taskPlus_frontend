@@ -12,3 +12,4 @@ export {
   type ProjectStatus,
   type ReassignManagerDto,
 } from "./api/projects";
+export { ProjectPicker, type PickedProject } from "./ui/ProjectPicker";

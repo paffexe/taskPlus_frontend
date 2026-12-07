@@ -1,10 +1,14 @@
 "use client";
 
 import { useId, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { CircleAlert } from "lucide-react";
 import { toast } from "sonner";
 import { MANAGER_REASON_MAX_LENGTH, ManagerPicker, type PickedManager } from "@/entities/manager";
+import { OPEN_ORDER_STATUSES, orderQueries } from "@/entities/order";
 import type { ProjectCard } from "@/entities/project";
+import { useSession } from "@/shared/api";
+import { hasPermission } from "@/shared/auth";
 import { useOpenCount } from "@/shared/lib/use-open-count";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
@@ -17,10 +21,22 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/shared/ui/dialog";
-import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/shared/ui/field";
+import { Checkbox } from "@/shared/ui/checkbox";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  FieldTitle,
+} from "@/shared/ui/field";
 import { Spinner } from "@/shared/ui/spinner";
 import { Textarea } from "@/shared/ui/textarea";
-import { useReassignProjects, useSetProjectManager } from "../api/project-mutations";
+import {
+  useReassignProjectOrders,
+  useReassignProjects,
+  useSetProjectManager,
+} from "../api/project-mutations";
 import { getProjectActionError } from "../model/project-error";
 
 type Target =
@@ -80,7 +96,10 @@ function ManagerForm({
   const [manager, setManagerValue] = useState<PickedManager | null>(project ? from : null);
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const pending = setManager.isPending || reassign.isPending;
+  const moveOrders = useMovableOrders(project, from.id);
+  const reassignOrders = useReassignProjectOrders();
+  const [moveOrdersChecked, setMoveOrdersChecked] = useState(true);
+  const pending = setManager.isPending || reassign.isPending || reassignOrders.isPending;
   const changed = !!manager && manager.id !== from.id;
 
   const submit = (event: React.FormEvent) => {
@@ -98,9 +117,30 @@ function ManagerForm({
         { managerId: manager.id, reason: why },
         {
           onSuccess: (card) => {
-            onBusyChange(false);
-            toast.success("Menejer almashtirildi", { description: card.name });
-            onDone();
+            if (!(moveOrders > 0 && moveOrdersChecked)) {
+              onBusyChange(false);
+              toast.success("Menejer almashtirildi");
+              onDone();
+              return;
+            }
+            // The manager is saved either way; the orders follow in a second request.
+            reassignOrders.mutate(
+              {
+                fromManagerId: from.id,
+                toManagerId: manager.id,
+                projectId: card.id,
+                ...(why ? { reason: why } : {}),
+              },
+              {
+                onSuccess: () => toast.success("Menejer almashtirildi"),
+                onError: () =>
+                  toast.warning("Menejer almashtirildi, buyurtmalar esa oʻtkazilmadi"),
+                onSettled: () => {
+                  onBusyChange(false);
+                  onDone();
+                },
+              },
+            );
           },
           onError,
         },
@@ -112,9 +152,7 @@ function ManagerForm({
       {
         onSuccess: ({ moved }) => {
           onBusyChange(false);
-          toast.success(`${moved} ta loyiha oʻtkazildi`, {
-            description: `${from.fullName} → ${manager.fullName}`,
-          });
+          toast.success(`${moved} ta loyiha oʻtkazildi`);
           onDone();
           if (target.kind === "all") target.onMoved?.(manager);
         },
@@ -176,6 +214,26 @@ function ManagerForm({
               {project ? "Menejer tarixida saqlanadi." : "Har bir loyihaning tarixida saqlanadi."}
             </FieldDescription>
           </Field>
+          {moveOrders > 0 ? (
+            <FieldLabel htmlFor="project-manager-move-orders">
+              <Field orientation="horizontal" data-disabled={pending}>
+                <Checkbox
+                  id="project-manager-move-orders"
+                  checked={moveOrdersChecked}
+                  onCheckedChange={(value) => setMoveOrdersChecked(value === true)}
+                  disabled={pending}
+                />
+                <FieldContent>
+                  <FieldTitle>Loyihaning ochiq buyurtmalarini ham oʻtkazish</FieldTitle>
+                  <FieldDescription>
+                    {from.fullName} bu loyihadagi {moveOrders} ta ochiq buyurtmaning menejeri.
+                    {manager && changed ? ` Ular ham ${manager.fullName}ga oʻtadi.` : ""} Yopilgan
+                    va bekor qilinganlari oʻzgarmaydi.
+                  </FieldDescription>
+                </FieldContent>
+              </Field>
+            </FieldLabel>
+          ) : null}
         </FieldGroup>
       </form>
       <DialogFooter>
@@ -191,4 +249,27 @@ function ManagerForm({
       </DialogFooter>
     </>
   );
+}
+
+/**
+ * How many open orders of this project the old manager runs: the checkbox shows when there
+ * are some and the user may move them (`orders.update`). 0 for the "all projects" form.
+ */
+function useMovableOrders(project: ProjectCard | null, managerId: number): number {
+  const { user } = useSession();
+  const canMove = !!project && hasPermission(user?.permissions ?? [], "orders.update");
+  const orders = useQuery({
+    ...orderQueries.list({
+      projectId: project?.id ?? 0,
+      managerId,
+      statuses: OPEN_ORDER_STATUSES,
+      archived: "false",
+      sort: "id",
+      order: "asc",
+      page: 1,
+      pageSize: 1,
+    }),
+    enabled: canMove,
+  });
+  return canMove ? (orders.data?.total ?? 0) : 0;
 }

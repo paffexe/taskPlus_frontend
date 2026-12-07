@@ -1,0 +1,140 @@
+"use client";
+
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { ManagerName } from "@/entities/manager";
+import { OrderTeamAvatars, workTypeLabels } from "@/entities/order";
+import { orderTeamRoute, ordersRoute } from "@/shared/config";
+import { cn } from "@/shared/lib/cn";
+import { formatDate, formatDateOnly } from "@/shared/lib/format-date";
+import { formatMoney } from "@/shared/lib/money";
+import { Button } from "@/shared/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
+import { Separator } from "@/shared/ui/separator";
+import { useCurrentOrder } from "../model/order-context";
+
+/** "Umumiy" tab (/orders/[id]): the note, who works on it, and every detail of the deal. */
+export function OrderOverview() {
+  const order = useCurrentOrder();
+  const late = order.daysLate !== null && order.daysLate > 0;
+
+  return (
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
+      <div className="flex min-w-0 flex-col gap-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>Izoh</CardTitle>
+            <CardDescription>Mijozning talablari va kelishuv shartlari</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {order.note ? (
+              <p className="text-sm whitespace-pre-line">{order.note}</p>
+            ) : (
+              <p className="text-sm text-muted-foreground">Izoh yozilmagan.</p>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-start justify-between gap-3">
+            <div className="flex flex-col gap-1.5">
+              <CardTitle>Jamoa</CardTitle>
+              <CardDescription>
+                {order.team.length > 0
+                  ? `${order.team.length} kishi ishlayapti`
+                  : "Hali hech kim biriktirilmagan"}
+              </CardDescription>
+            </div>
+            <Button variant="outline" size="sm" asChild>
+              <Link href={orderTeamRoute(order.id)}>Jamoaga oʻtish</Link>
+            </Button>
+          </CardHeader>
+          {order.team.length > 0 ? (
+            <CardContent className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+              <OrderTeamAvatars team={order.team} />
+              <span className="text-muted-foreground">
+                {order.team.map((member) => member.user.fullName).join(", ")}
+              </span>
+            </CardContent>
+          ) : null}
+        </Card>
+
+        <p className="rounded-xl border border-dashed px-4 py-3 text-sm text-muted-foreground">
+          Toʻlovlar moduli qoʻshilgach, bu yerda toʻlangan summa, qoldiq va keyingi kutilayotgan
+          toʻlov koʻrinadi.
+        </p>
+      </div>
+
+      <Card className="lg:sticky lg:top-6">
+        <CardHeader>
+          <CardTitle>Maʼlumotlar</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          {order.agreedAmount && order.currency ? (
+            <div className="flex flex-col">
+              <span className="text-2xl font-semibold tracking-tight tabular-nums">
+                {formatMoney(order.agreedAmount, order.currency)}
+              </span>
+              <span className="text-sm text-muted-foreground">Kelishilgan summa</span>
+            </div>
+          ) : null}
+          <dl className="flex flex-col gap-3 text-sm">
+            <DetailRow label="Xizmat">{order.service.name}</DetailRow>
+            <DetailRow label="Ish turi">{workTypeLabels[order.workType]}</DetailRow>
+            <DetailRow label="Sotgan">
+              <span className={cn(!order.soldBy.active && "text-muted-foreground")}>
+                {order.soldBy.fullName}
+                {order.soldBy.active ? "" : " (ketgan)"}
+              </span>
+            </DetailRow>
+            <DetailRow label="Masʼul menejer">
+              <Link
+                href={ordersRoute({ managerId: order.manager.id })}
+                className="underline decoration-transparent underline-offset-4 hover:decoration-current"
+              >
+                <ManagerName manager={order.manager} className="justify-end" />
+              </Link>
+            </DetailRow>
+            <Separator />
+            <DetailRow label="Kelishilgan">{formatDateOnly(order.agreedAt)}</DetailRow>
+            <DetailRow label="Boshlangan">{dateOrDash(order.startedAt)}</DetailRow>
+            <DetailRow label="Muddat">{dateOrDash(order.deadline)}</DetailRow>
+            <DetailRow label="Topshirilgan">{dateOrDash(order.deliveredAt)}</DetailRow>
+            <DetailRow label="Qabul qilingan">{dateOrDash(order.acceptedAt)}</DetailRow>
+            {order.daysLate !== null ? (
+              <DetailRow label="Kechikish">
+                <span className={cn(late ? "text-destructive" : "text-success")}>
+                  {late ? `${order.daysLate} kun` : "Oʻz vaqtida"}
+                </span>
+              </DetailRow>
+            ) : null}
+            <Separator />
+            <DetailRow label="Qoʻshilgan">{formatDate(order.createdAt)}</DetailRow>
+            <DetailRow label="Oʻzgartirilgan">{formatDate(order.updatedAt)}</DetailRow>
+            {order.archivedAt ? (
+              <DetailRow label="Arxivlangan">{formatDate(order.archivedAt)}</DetailRow>
+            ) : null}
+          </dl>
+          {order.manager.active ? null : (
+            <p className="text-xs text-muted-foreground">
+              Masʼul menejer endi ishlamaydi. Buyurtmaga yangi menejer tayinlang.
+            </p>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function dateOrDash(value: string | null): ReactNode {
+  return value ? formatDateOnly(value) : <span className="font-normal text-muted-foreground">—</span>;
+}
+
+function DetailRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-4">
+      <dt className="shrink-0 whitespace-nowrap text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 truncate text-right font-medium tabular-nums">{children}</dd>
+    </div>
+  );
+}

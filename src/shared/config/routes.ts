@@ -38,6 +38,50 @@ export function projectHistoryRoute(id: number): string {
   return `${projectRoute(id)}/history`;
 }
 
+/** Project page, its "Buyurtmalar" tab: /projects/42/orders. */
+export function projectOrdersRoute(id: number): string {
+  return `${projectRoute(id)}/orders`;
+}
+
+/** Order page, its "Umumiy" tab: /orders/42. */
+export function orderRoute(id: number): string {
+  return `${routes.orders}/${id}`;
+}
+
+/** Order page, its "Jamoa" tab: /orders/42/team. */
+export function orderTeamRoute(id: number): string {
+  return `${orderRoute(id)}/team`;
+}
+
+/** Order page, its "Tarix" tab: /orders/42/history. */
+export function orderHistoryRoute(id: number): string {
+  return `${orderRoute(id)}/history`;
+}
+
+/**
+ * Orders list, filtered: /orders?project=7&manager=3. `create` opens the "new order" form
+ * (for the project, when given).
+ */
+export function ordersRoute(filters?: {
+  clientId?: number;
+  projectId?: number;
+  managerId?: number;
+  memberId?: number;
+  /** Every status, not only the open ones. */
+  allStatuses?: boolean;
+  create?: boolean;
+}): string {
+  const params = new URLSearchParams();
+  if (filters?.clientId) params.set("client", String(filters.clientId));
+  if (filters?.projectId) params.set("project", String(filters.projectId));
+  if (filters?.managerId) params.set("manager", String(filters.managerId));
+  if (filters?.memberId) params.set("member", String(filters.memberId));
+  if (filters?.allStatuses) params.set("status", "all");
+  if (filters?.create) params.set("new", "1");
+  const query = params.toString();
+  return query ? `${routes.orders}?${query}` : routes.orders;
+}
+
 /**
  * Projects list, filtered: /projects?client=12&manager=3. `create` opens the "new project"
  * form for that client.
@@ -76,6 +120,7 @@ export const settingsRoutes = {
   logins: `${routes.settings}/logins`,
   projectStatuses: `${routes.settings}/project-statuses`,
   serviceCategories: `${routes.settings}/service-categories`,
+  orderParts: `${routes.settings}/order-parts`,
 } as const;
 
 /** Saytga kirish page, searched for one employee: /settings/logins?q=ali. */

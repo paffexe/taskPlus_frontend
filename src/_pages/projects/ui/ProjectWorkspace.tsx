@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useRef, type ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { useParams, useSelectedLayoutSegment } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
@@ -13,14 +13,15 @@ import { hasPermission } from "@/shared/auth";
 import {
   clientRoute,
   projectHistoryRoute,
+  projectOrdersRoute,
   projectRoute,
   projectsRoute,
   routes,
 } from "@/shared/config";
-import { cn } from "@/shared/lib/cn";
 import { formatDate } from "@/shared/lib/format-date";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/shared/ui/alert";
 import { BackButton } from "@/shared/ui/back-button";
+import { RouteTabs } from "@/shared/ui/route-tabs";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import {
@@ -179,72 +180,24 @@ function ProjectMeta({ project }: { project: ProjectCard }) {
   );
 }
 
-type Tab = { label: string; segment: string | null; href?: string };
-
 /**
- * One tab per area of the project. Orders, change requests and tasks get their routes when
- * those backend modules land (handoff §10); until then their tabs are shown, but inactive.
+ * One tab per area of the project, each a route. Change requests and tasks get theirs when
+ * those backend modules land; until then their tabs are shown, but inactive.
  */
 function ProjectTabs({ projectId }: { projectId: number }) {
   // The route below /projects/[id]: null on "Umumiy", "history" on "Tarix".
   const segment = useSelectedLayoutSegment();
-  // On a narrow screen the tabs scroll sideways: keep the current one in view.
-  const activeRef = useRef<HTMLAnchorElement>(null);
-  useEffect(() => {
-    activeRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }, [segment]);
-  const tabs: Tab[] = [
-    { label: "Umumiy", segment: null, href: projectRoute(projectId) },
-    { label: "Buyurtmalar", segment: "orders" },
-    { label: "Oʻzgartirish soʻrovlari", segment: "change-requests" },
-    { label: "Vazifalar", segment: "tasks" },
-    { label: "Tarix", segment: "history", href: projectHistoryRoute(projectId) },
-  ];
-
   return (
-    <nav aria-label="Loyiha boʻlimlari" className="-mx-1 overflow-x-auto px-1">
-      <ul className="flex min-w-max gap-1 border-b">
-        {tabs.map((tab) => {
-          const base =
-            "-mb-px flex h-9 items-center gap-1.5 border-b-2 px-3 text-sm font-medium whitespace-nowrap";
-          if (!tab.href) {
-            return (
-              <li key={tab.label}>
-                <span
-                  aria-disabled
-                  title="Bu boʻlim tez orada qoʻshiladi"
-                  className={cn(base, "cursor-default border-transparent text-muted-foreground/70")}
-                >
-                  {tab.label}
-                  <Badge variant="outline" className="h-4 px-1.5 text-[0.65rem] font-normal">
-                    tez orada
-                  </Badge>
-                </span>
-              </li>
-            );
-          }
-          const active = segment === tab.segment;
-          return (
-            <li key={tab.label}>
-              <Link
-                href={tab.href}
-                ref={active ? activeRef : undefined}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  base,
-                  "rounded-t-md transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
-                  active
-                    ? "border-foreground text-foreground"
-                    : "border-transparent text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {tab.label}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+    <RouteTabs
+      label="Loyiha boʻlimlari"
+      tabs={[
+        { label: "Umumiy", href: projectRoute(projectId), active: segment === null },
+        { label: "Buyurtmalar", href: projectOrdersRoute(projectId), active: segment === "orders" },
+        { label: "Oʻzgartirish soʻrovlari" },
+        { label: "Vazifalar" },
+        { label: "Tarix", href: projectHistoryRoute(projectId), active: segment === "history" },
+      ]}
+    />
   );
 }
 
@@ -296,9 +249,9 @@ function RestoreButton({ project, permissions }: WithPermissions) {
       onClick={() =>
         action.mutate("restore", {
           onSuccess: () =>
-            toast.success(projectDoneMessages.restore, { description: project.name }),
+            toast.success(projectDoneMessages.restore),
           onError: (error) =>
-            toast.error(getProjectActionError(error), { description: project.name }),
+            toast.error(getProjectActionError(error)),
         })
       }
     >

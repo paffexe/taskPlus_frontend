@@ -13,6 +13,7 @@ export { permissionQueries, type PermissionGroupDto } from "./permissions";
 export {
   CLIENTS_QUERY_KEY,
   EMPLOYEES_QUERY_KEY,
+  ORDERS_QUERY_KEY,
   PROJECTS_QUERY_KEY,
   SERVICES_QUERY_KEY,
 } from "./query-keys";

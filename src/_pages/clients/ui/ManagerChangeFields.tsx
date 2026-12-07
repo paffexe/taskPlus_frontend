@@ -110,7 +110,7 @@ export function ManagerChangeFields({
  */
 export function announceManagerChange(
   queryClient: QueryClient,
-  { card, moved, moveError }: SetClientManagerResult,
+  { card, moveError }: SetClientManagerResult,
   {
     from,
     reason,
@@ -133,21 +133,18 @@ export function announceManagerChange(
           clientId: card.id,
           ...(reason ? { reason } : {}),
         });
-        toast.success(`${result.moved} ta loyiha oʻtkazildi`, { description: card.name });
+        toast.success(`${result.moved} ta loyiha oʻtkazildi`);
       } catch (failure) {
-        toast.error(getManagerError(failure), { description: card.name });
+        toast.error(getManagerError(failure));
       } finally {
         await queryClient.invalidateQueries({ queryKey: PROJECTS_QUERY_KEY });
       }
     };
     toast.error("Menejer almashtirildi, lekin loyihalarni oʻtkazib boʻlmadi", {
-      description: getManagerError(moveError),
       duration: 15_000,
       action: { label: "Qayta urinish", onClick: () => void retry() },
     });
     return;
   }
-  toast.success(title ?? (card.manager ? "Menejer almashtirildi" : "Menejer olib tashlandi"), {
-    description: moved !== null ? `${card.name}: ${moved} ta loyiha ham oʻtkazildi` : card.name,
-  });
+  toast.success(title ?? (card.manager ? "Menejer almashtirildi" : "Menejer olib tashlandi"));
 }

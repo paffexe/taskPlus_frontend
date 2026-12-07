@@ -129,12 +129,12 @@ function SummaryActions({ client, permissions }: ClientSummaryProps) {
   const run = (kind: ClientAction) =>
     action.mutate(kind, {
       onSuccess: () => {
-        toast.success(doneMessages[kind], { description: client.name });
+        toast.success(doneMessages[kind]);
         if (kind === "delete") {
           router.replace(client.parent ? clientRoute(client.parent.id) : routes.clients);
         }
       },
-      onError: (error) => toast.error(getClientActionError(error), { description: client.name }),
+      onError: (error) => toast.error(getClientActionError(error)),
     });
 
   const hasBranches = client.branches.length > 0;
@@ -249,9 +249,9 @@ export function ClientRestoreButton({ client, permissions }: ClientSummaryProps)
       disabled={action.isPending}
       onClick={() =>
         action.mutate("restore", {
-          onSuccess: () => toast.success(doneMessages.restore, { description: client.name }),
+          onSuccess: () => toast.success(doneMessages.restore),
           onError: (error) =>
-            toast.error(getClientActionError(error), { description: client.name }),
+            toast.error(getClientActionError(error)),
         })
       }
     >

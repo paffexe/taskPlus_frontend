@@ -177,10 +177,10 @@ function StatusesTable({
     );
   }
 
-  const run = (next: StatusChange, done: string, name: string) =>
+  const run = (next: StatusChange, done: string) =>
     change.mutate(next, {
-      onSuccess: () => toast.success(done, { description: name }),
-      onError: (error) => toast.error(getStatusError(error), { description: name }),
+      onSuccess: () => toast.success(done),
+      onError: (error) => toast.error(getStatusError(error)),
     });
   const move = (index: number, by: -1 | 1) => {
     const ids = rows.map((status) => status.id);
@@ -281,7 +281,7 @@ function StatusesTable({
                             tone="info"
                             disabled={change.isPending}
                             onClick={() =>
-                              run({ kind: "default", id: status.id }, "Standart status oʻzgardi", status.name)
+                              run({ kind: "default", id: status.id }, "Standart status oʻzgardi")
                             }
                           >
                             {busyId === status.id && change.variables?.kind === "default" ? (
@@ -303,7 +303,7 @@ function StatusesTable({
                                 : null
                           }
                           onClick={() =>
-                            run({ kind: "archive", id: status.id }, "Status arxivlandi", status.name)
+                            run({ kind: "archive", id: status.id }, "Status arxivlandi")
                           }
                         >
                           {busyId === status.id && change.variables?.kind === "archive" ? (
@@ -319,7 +319,7 @@ function StatusesTable({
                         tone="success"
                         disabled={change.isPending}
                         onClick={() =>
-                          run({ kind: "restore", id: status.id }, "Status tiklandi", status.name)
+                          run({ kind: "restore", id: status.id }, "Status tiklandi")
                         }
                       >
                         {busyId === status.id ? <Spinner /> : <ArchiveRestoreIcon />}
@@ -396,9 +396,7 @@ function NameForm({
         : { kind: "rename", id: target.status.id, name: trimmed },
       {
         onSuccess: () => {
-          toast.success(target.mode === "create" ? "Status qoʻshildi" : "Status nomi oʻzgardi", {
-            description: trimmed,
-          });
+          toast.success(target.mode === "create" ? "Status qoʻshildi" : "Status nomi oʻzgardi");
           onDone();
         },
         onError: (failure) => setError(getStatusError(failure)),

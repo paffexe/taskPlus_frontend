@@ -12,3 +12,6 @@ export const PROJECTS_QUERY_KEY = ["projects"] as const;
 
 /** Root query key of the service catalogue: services and service categories. */
 export const SERVICES_QUERY_KEY = ["services"] as const;
+
+/** Root query key of orders and order parts. */
+export const ORDERS_QUERY_KEY = ["orders"] as const;

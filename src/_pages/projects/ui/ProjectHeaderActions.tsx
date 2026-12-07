@@ -63,10 +63,10 @@ export function ProjectHeaderActions({
   const run = (kind: Confirm) =>
     action.mutate(kind, {
       onSuccess: () => {
-        toast.success(projectDoneMessages[kind], { description: project.name });
+        toast.success(projectDoneMessages[kind]);
         if (kind === "delete") router.replace(projectsRoute({ clientId: project.client.id }));
       },
-      onError: (error) => toast.error(getProjectActionError(error), { description: project.name }),
+      onError: (error) => toast.error(getProjectActionError(error)),
     });
 
   return (
