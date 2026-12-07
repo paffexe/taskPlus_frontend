@@ -15,3 +15,6 @@ export const SERVICES_QUERY_KEY = ["services"] as const;
 
 /** Root query key of orders and order parts. */
 export const ORDERS_QUERY_KEY = ["orders"] as const;
+
+/** Root query key of money: transactions, order payment summaries and earnings. */
+export const TRANSACTIONS_QUERY_KEY = ["transactions"] as const;

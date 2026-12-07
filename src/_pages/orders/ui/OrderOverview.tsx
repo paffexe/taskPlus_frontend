@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ManagerName } from "@/entities/manager";
 import { OrderTeamAvatars, workTypeLabels } from "@/entities/order";
+import { useSession } from "@/shared/api";
 import { orderTeamRoute, ordersRoute } from "@/shared/config";
 import { cn } from "@/shared/lib/cn";
 import { formatDate, formatDateOnly } from "@/shared/lib/format-date";
@@ -12,10 +13,13 @@ import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Separator } from "@/shared/ui/separator";
 import { useCurrentOrder } from "../model/order-context";
+import { OrderPaymentsCard } from "./OrderPayments";
+import { OrderShareCard } from "./OrderShare";
 
 /** "Umumiy" tab (/orders/[id]): the note, who works on it, and every detail of the deal. */
 export function OrderOverview() {
   const order = useCurrentOrder();
+  const { user } = useSession();
   const late = order.daysLate !== null && order.daysLate > 0;
 
   return (
@@ -59,10 +63,10 @@ export function OrderOverview() {
           ) : null}
         </Card>
 
-        <p className="rounded-xl border border-dashed px-4 py-3 text-sm text-muted-foreground">
-          Toʻlovlar moduli qoʻshilgach, bu yerda toʻlangan summa, qoldiq va keyingi kutilayotgan
-          toʻlov koʻrinadi.
-        </p>
+        <OrderPaymentsCard order={order} permissions={user?.permissions ?? []} />
+
+        <OrderShareCard order={order} permissions={user?.permissions ?? []} />
+
       </div>
 
       <Card className="lg:sticky lg:top-6">
@@ -97,7 +101,9 @@ export function OrderOverview() {
             </DetailRow>
             <Separator />
             <DetailRow label="Kelishilgan">{formatDateOnly(order.agreedAt)}</DetailRow>
-            <DetailRow label="Boshlangan">{dateOrDash(order.startedAt)}</DetailRow>
+            <DetailRow label={order.status === "NEW" ? "Boshlanish" : "Boshlangan"}>
+              {dateOrDash(order.startedAt)}
+            </DetailRow>
             <DetailRow label="Muddat">{dateOrDash(order.deadline)}</DetailRow>
             <DetailRow label="Topshirilgan">{dateOrDash(order.deliveredAt)}</DetailRow>
             <DetailRow label="Qabul qilingan">{dateOrDash(order.acceptedAt)}</DetailRow>

@@ -27,10 +27,13 @@ const messages: Record<string, string> = {
     "Yangi menejer ishdan ketgan yoki unda “Menejer” / “Rahbar” roli yoʻq.",
   "fromManagerId and toManagerId must differ": "Buyurtmalar allaqachon shu menejerda.",
   "agreedAmount and currency must be sent together": "Summa va valyutani birga kiriting.",
+  "currency cannot change: the order has payments":
+    "Buyurtmada toʻlov bor: valyutani oʻzgartirib boʻlmaydi, faqat summani.",
   "Order cannot move to this status":
     "Buyurtmani bu holatga oʻtkazib boʻlmaydi. Sahifani yangilab, qayta urinib koʻring.",
   "date is only used for Delivered and Accepted":
     "Sana faqat “Topshirildi” va “Qabul qilindi” uchun kiritiladi.",
+  "reason is required to move an order back": "Oldingi holatga qaytarish sababini yozing.",
   "Order is closed": "Buyurtma yopilgan: uni oʻzgartirib boʻlmaydi.",
   "Reopen the order first": "Buyurtma bekor qilingan: oʻzgartirish uchun avval qayta oching.",
   "Restore the order first": "Avval buyurtmani arxivdan tiklang.",
@@ -141,6 +144,7 @@ const messageFields: Record<string, OrderFormField> = {
   "managerId is required: the project has no active manager": "manager",
   "managerId must be an active manager or head": "manager",
   "agreedAmount and currency must be sent together": "agreedAmount",
+  "currency cannot change: the order has payments": "agreedAmount",
 };
 
 export type OrderFormError = { field?: OrderFormField; message: string };

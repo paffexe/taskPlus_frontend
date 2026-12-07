@@ -6,6 +6,7 @@ import { joiResolver } from "@hookform/resolvers/joi";
 import { useRouter } from "next/navigation";
 import { CircleAlert } from "lucide-react";
 import { toast } from "sonner";
+import { EmployeePicker } from "@/entities/employee";
 import { ManagerPicker } from "@/entities/manager";
 import {
   WORK_TYPES,
@@ -57,7 +58,6 @@ import {
 import { Spinner } from "@/shared/ui/spinner";
 import { Textarea } from "@/shared/ui/textarea";
 import { useCreateOrder, useUpdateOrder } from "../api/order-mutations";
-import { EmployeePicker } from "./EmployeePicker";
 import { getOrderFormError } from "../model/order-error";
 import {
   MODULE_NAME_MAX_LENGTH,
@@ -131,6 +131,8 @@ function OrderForm({
   const formId = useId();
   const router = useRouter();
   const creating = !order;
+  // Work hasn't started: the start date is a plan.
+  const startPlanned = !order || order.status === "NEW";
   const createOrder = useCreateOrder();
   const updateOrder = useUpdateOrder(order?.id ?? 0);
   const isPending = createOrder.isPending || updateOrder.isPending;
@@ -142,6 +144,7 @@ function OrderForm({
     register,
     handleSubmit,
     setError,
+    clearErrors,
     setFocus,
     setValue,
     getFieldState,
@@ -165,7 +168,7 @@ function OrderForm({
   });
 
   const onSubmit = handleSubmit((values) => {
-    const dateProblem = checkOrderDates(values, today);
+    const dateProblem = checkOrderDates(values, today, startPlanned);
     if (dateProblem) {
       setError(dateProblem.field, { type: "rule", message: dateProblem.message });
       setFocus(dateProblem.field);
@@ -360,7 +363,11 @@ function OrderForm({
                     render={({ field }) => (
                       <Select
                         value={field.value}
-                        onValueChange={(value) => field.onChange(value as Currency)}
+                        onValueChange={(value) => {
+                          field.onChange(value as Currency);
+                          // The server's "currency can't change" is shown under the amount.
+                          if (errors.agreedAmount?.type === "server") clearErrors("agreedAmount");
+                        }}
                         disabled={isPending}
                       >
                         <SelectTrigger className="w-24" aria-label="Valyuta">
@@ -450,16 +457,16 @@ function OrderForm({
               toYear={Number(today.slice(0, 4))}
             />
             <DateField
-              label="Boshlangan"
+              label={startPlanned ? "Boshlanish" : "Boshlangan"}
               optional
               name="startedAt"
               control={control}
               errors={errors}
               // Cleared only while the order is new; later the status keeps it.
-              clearable={creating || order?.status === "NEW" || !order?.startedAt}
+              clearable={startPlanned || !order?.startedAt}
               disabled={isPending}
-              toYear={Number(today.slice(0, 4))}
-              hint={!creating && order?.status !== "NEW" && startedAt ? "Ish boshlanganda qoʻyilgan" : undefined}
+              toYear={Number(today.slice(0, 4)) + (startPlanned ? 5 : 0)}
+              hint={!startPlanned && startedAt ? "Ish boshlanganda qoʻyilgan" : undefined}
             />
             <DateField
               label="Muddat"

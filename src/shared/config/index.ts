@@ -1,6 +1,7 @@
 export { env } from "./env";
 export {
   RETURN_TO_PARAM,
+  balanceRoute,
   clientContactsRoute,
   clientRoute,
   clientsRoutes,
@@ -8,6 +9,7 @@ export {
   employeesWithRoleRoute,
   loginUrl,
   orderHistoryRoute,
+  orderPaymentsRoute,
   orderRoute,
   orderTeamRoute,
   ordersRoute,
@@ -19,6 +21,8 @@ export {
   safeReturnPath,
   settingsLoginsRoute,
   settingsRoutes,
+  transactionRoute,
+  transactionsRoutes,
   type AppRoute,
 } from "./routes";
 export { SESSION_HINT_COOKIE } from "./session-hint";

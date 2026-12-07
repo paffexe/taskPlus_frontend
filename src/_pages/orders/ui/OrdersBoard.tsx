@@ -10,6 +10,8 @@ import {
   OrderTeamAvatars,
   canMoveOrder,
   deadlineState,
+  isBackMove,
+  orderBackMoves,
   orderQueries,
   orderStatusLabels,
   orderStatusMoves,
@@ -27,6 +29,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/shared/ui/dropdown-menu";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -41,12 +44,14 @@ type OrdersBoardProps = {
   filters: OrderFilters;
   /** `orders.update`: cards can be dragged to another status. */
   canMove: boolean;
+  /** `orders.revert_status`: also to an earlier one, with a reason. */
+  canMoveBack: boolean;
   /** Opens the table filtered to one status ("N ta yana"). */
   onShowStatus: (status: OrderStatus) => void;
 };
 
 /** One column per status the filter allows (open ones by default), each loaded on its own. */
-export function OrdersBoard({ filters, canMove, onShowStatus }: OrdersBoardProps) {
+export function OrdersBoard({ filters, canMove, canMoveBack, onShowStatus }: OrdersBoardProps) {
   const statuses = (filters.statuses.length > 0 ? filters.statuses : ORDER_STATUSES).filter(
     (status) => ORDER_STATUSES.includes(status),
   );
@@ -67,7 +72,7 @@ export function OrdersBoard({ filters, canMove, onShowStatus }: OrdersBoardProps
     ),
   });
 
-  const statusMove = useOrderStatusMove();
+  const statusMove = useOrderStatusMove({ canMoveBack });
   const [dragging, setDragging] = useState<OrderListItem | null>(null);
   const [over, setOver] = useState<OrderStatus | null>(null);
 
@@ -76,7 +81,8 @@ export function OrdersBoard({ filters, canMove, onShowStatus }: OrdersBoardProps
     !order.archivedAt &&
     !order.project.archivedAt &&
     !order.client.archivedAt &&
-    orderStatusMoves[order.status].length > 0;
+    (orderStatusMoves[order.status].length > 0 ||
+      (canMoveBack && orderBackMoves[order.status].length > 0));
 
   return (
     <div className="flex flex-col gap-2">
@@ -84,7 +90,10 @@ export function OrdersBoard({ filters, canMove, onShowStatus }: OrdersBoardProps
         {columns.map((status, index) => {
           const result = results[index];
           const items = result.data?.items ?? [];
-          const allowed = dragging ? canMoveOrder(dragging.status, status) : false;
+          const allowed = dragging
+            ? canMoveOrder(dragging.status, status) ||
+              (canMoveBack && isBackMove(dragging.status, status))
+            : false;
           return (
             <section
               key={status}
@@ -140,6 +149,7 @@ export function OrdersBoard({ filters, canMove, onShowStatus }: OrdersBoardProps
                     key={order.id}
                     order={order}
                     draggable={draggable(order)}
+                    canMoveBack={canMoveBack && orderBackMoves[order.status].length > 0}
                     busy={statusMove.busyId === order.id}
                     isDragging={dragging?.id === order.id}
                     onDragStart={() => setDragging(order)}
@@ -148,6 +158,7 @@ export function OrdersBoard({ filters, canMove, onShowStatus }: OrdersBoardProps
                       setOver(null);
                     }}
                     onMove={(to) => statusMove.request(order, to)}
+                    onMoveBack={() => statusMove.requestBack(order)}
                   />
                 ))
               )}
@@ -169,7 +180,8 @@ export function OrdersBoard({ filters, canMove, onShowStatus }: OrdersBoardProps
       {canMove ? (
         <p className="text-sm text-muted-foreground">
           Kartani boshqa ustunga sudrab holatini oʻzgartiring: faqat ruxsat etilgan ustunlar ochiq
-          qoladi. “Topshirildi” va “Qabul qilindi” sanani soʻraydi.
+          qoladi. “Topshirildi” va “Qabul qilindi” sanani soʻraydi
+          {canMoveBack ? ", oldingi holatga qaytarish esa sababini." : "."}
           {columns.includes("CLOSED") || columns.includes("CANCELLED")
             ? null
             : " Yopilgan va bekor qilinganlarni “Holat” filtridan qoʻshing."}
@@ -183,19 +195,23 @@ export function OrdersBoard({ filters, canMove, onShowStatus }: OrdersBoardProps
 function BoardCard({
   order,
   draggable,
+  canMoveBack,
   busy,
   isDragging,
   onDragStart,
   onDragEnd,
   onMove,
+  onMoveBack,
 }: {
   order: OrderListItem;
   draggable: boolean;
+  canMoveBack: boolean;
   busy: boolean;
   isDragging: boolean;
   onDragStart: () => void;
   onDragEnd: () => void;
   onMove: (to: OrderStatus) => void;
+  onMoveBack: () => void;
 }) {
   const deadline = deadlineState(order);
   const moves = draggable ? orderStatusMoves[order.status] : [];
@@ -227,7 +243,7 @@ function BoardCard({
             {order.project.name}, {order.client.name}
           </span>
         </div>
-        {moves.length > 0 ? (
+        {draggable ? (
           // The same moves without dragging (keyboard, touch).
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -254,6 +270,12 @@ function BoardCard({
                   {moveLabel(order.status, to)}
                 </DropdownMenuItem>
               ))}
+              {canMoveBack ? (
+                <>
+                  {moves.length > 0 ? <DropdownMenuSeparator /> : null}
+                  <DropdownMenuItem onSelect={onMoveBack}>Oldingi holatga qaytarish</DropdownMenuItem>
+                </>
+              ) : null}
             </DropdownMenuContent>
           </DropdownMenu>
         ) : null}

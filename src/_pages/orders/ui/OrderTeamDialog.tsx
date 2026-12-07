@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { CheckIcon, CircleAlert, XIcon } from "lucide-react";
 import { toast } from "sonner";
+import { EmployeePicker } from "@/entities/employee";
 import { orderQueries, type OrderCard, type OrderPart } from "@/entities/order";
 import { settingsRoutes } from "@/shared/config";
 import { cn } from "@/shared/lib/cn";
@@ -25,7 +26,6 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import { Spinner } from "@/shared/ui/spinner";
 import { useSetOrderTeam } from "../api/order-mutations";
 import { getOrderActionError } from "../model/order-error";
-import { EmployeePicker } from "./EmployeePicker";
 
 /** Backend limits (handoff §10). */
 const MAX_PARTS = 10;

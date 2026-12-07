@@ -37,7 +37,6 @@ const invalidFieldMessages: Record<EmployeeField, string> = {
   department: "Boʻlimni tekshiring",
   position: "Lavozimni tekshiring",
   hiredAt: "Sanani toʻgʻri kiriting",
-  defaultSharePercent: "Foiz 0 dan 100 gacha, koʻpi bilan 2 xonali kasr boʻlishi kerak",
 };
 
 /**

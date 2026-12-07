@@ -13,7 +13,6 @@ export type EmployeeFormValues = {
   department: string;
   position: string;
   hiredAt: string;
-  defaultSharePercent: string;
 };
 
 export const emptyEmployeeFormValues: EmployeeFormValues = {
@@ -23,7 +22,6 @@ export const emptyEmployeeFormValues: EmployeeFormValues = {
   department: "",
   position: "",
   hiredAt: "",
-  defaultSharePercent: "",
 };
 
 export const TEXT_MAX_LENGTH = 100;
@@ -61,17 +59,6 @@ export const employeeFormSchema = Joi.object<EmployeeFormValues>({
         : helpers.error("string.pattern.base"),
     )
     .messages({ "string.pattern.base": "Sanani toʻgʻri kiriting" }),
-  // 0–100 with at most 2 decimals; a comma is accepted as the decimal separator.
-  defaultSharePercent: Joi.string()
-    .allow("")
-    .trim()
-    .replace(",", ".")
-    .pattern(/^\d{1,3}(\.\d{1,2})?$/)
-    .custom((value: string, helpers) => (Number(value) > 100 ? helpers.error("number.max") : value))
-    .messages({
-      "string.pattern.base": "Foizni raqamda kiriting, masalan 30 yoki 12.5",
-      "number.max": "Foiz 100 dan oshmasligi kerak",
-    }),
 });
 
 /** Values are already normalized by the schema; empty fields are left out of the request. */
@@ -83,7 +70,6 @@ export function toCreateUserDto(values: EmployeeFormValues): CreateUserDto {
   if (values.department) dto.department = values.department;
   if (values.position) dto.position = values.position;
   if (values.hiredAt) dto.hiredAt = values.hiredAt;
-  if (values.defaultSharePercent) dto.defaultSharePercent = Number(values.defaultSharePercent);
   return dto;
 }
 
@@ -96,7 +82,6 @@ export function toEmployeeFormValues(card: UserCardDto): EmployeeFormValues {
     department: card.department ?? "",
     position: card.position ?? "",
     hiredAt: card.hiredAt ?? "",
-    defaultSharePercent: card.defaultSharePercent ?? "",
   };
 }
 
@@ -115,8 +100,5 @@ export function toUpdateUserDto(
   if (changed.department) dto.department = values.department || null;
   if (changed.position) dto.position = values.position || null;
   if (changed.hiredAt) dto.hiredAt = values.hiredAt || null;
-  if (changed.defaultSharePercent) {
-    dto.defaultSharePercent = values.defaultSharePercent ? Number(values.defaultSharePercent) : null;
-  }
   return dto;
 }

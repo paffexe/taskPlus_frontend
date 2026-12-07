@@ -14,7 +14,7 @@ const groupLabels: Record<string, string> = {
   tasks: "Kunlik vazifalar",
   transactions: "Tranzaksiyalar",
   payment_schedule: "Toʻlov jadvali",
-  share_rules: "Ulush qoidalari",
+  shares: "Ulushlar",
   earnings: "Daromad va balans",
   reports: "Hisobotlar",
   audit_logs: "Audit jurnali",
@@ -65,6 +65,7 @@ const permissionLabels: Record<string, string> = {
   "orders.archive": "Buyurtmalarni arxivlash",
   "orders.hard_delete": "Buyurtmalarni butunlay oʻchirish",
   "orders.manage_parts": "Buyurtma qismlarini boshqarish",
+  "orders.revert_status": "Buyurtmani oldingi holatga qaytarish (sabab bilan)",
 
   "change_requests.read.all": "Barcha oʻzgartirish soʻrovlarini koʻrish",
   "change_requests.read.own": "Oʻziga biriktirilgan soʻrovlarni koʻrish",
@@ -96,7 +97,7 @@ const permissionLabels: Record<string, string> = {
   "transactions.archive": "Qoralama tranzaksiyalarni arxivlash",
   "transactions.hard_delete": "Qoralama tranzaksiyalarni butunlay oʻchirish",
   "transactions.approve": "Tranzaksiyalarni tasdiqlash (keyin oʻzgarmaydi)",
-  "transactions.reverse": "Tasdiqlangan tranzaksiyani storno bilan tuzatish",
+  "transactions.reverse": "Tasdiqlangan toʻlovni qaytarish",
   "transactions.payout": "Xodimlarga toʻlovni qayd etish",
 
   "payment_schedule.read": "Kutilayotgan toʻlovlarni koʻrish",
@@ -105,11 +106,8 @@ const permissionLabels: Record<string, string> = {
   "payment_schedule.archive": "Kutilayotgan toʻlovlarni arxivlash",
   "payment_schedule.hard_delete": "Kutilayotgan toʻlovlarni butunlay oʻchirish",
 
-  "share_rules.read": "Ulush qoidalarini koʻrish",
-  "share_rules.create": "Ulush qoidasi yaratish",
-  "share_rules.update": "Ulush qoidalarini tahrirlash",
-  "share_rules.archive": "Ulush qoidalarini arxivlash",
-  "share_rules.hard_delete": "Ulush qoidalarini butunlay oʻchirish",
+  "shares.read": "Xodim va buyurtma ulushlarini koʻrish",
+  "shares.manage": "Xodim va buyurtma ulushlarini belgilash",
 
   "earnings.read.all": "Barcha xodimlarning ulush, toʻlov va balansini koʻrish",
   "earnings.read.own": "Oʻz ulushi, toʻlovlari va balansini koʻrish",
@@ -191,7 +189,7 @@ const shortActionLabels: Record<string, string> = {
   hard_delete: "Butunlay oʻchirish",
   assign: "Dasturchi biriktirish",
   approve: "Tasdiqlash",
-  reverse: "Storno bilan tuzatish",
+  reverse: "Toʻlovni qaytarish",
   payout: "Xodimga toʻlovni qayd etish",
   comment: "Hisobotlarga izoh yozish",
   review: "Qabul qilish yoki qaytarish",
@@ -204,6 +202,8 @@ const shortKeyLabels: Record<string, string> = {
   "services.manage_categories": "Kategoriyalarni boshqarish",
   "orders.read_amounts": "Summalarni koʻrish",
   "orders.manage_parts": "Qismlarni boshqarish (Backend, Frontend…)",
+  "orders.revert_status": "Oldingi holatga qaytarish (sabab bilan)",
+  "shares.manage": "Belgilash",
   "tasks.create.all": "Istalgan xodimga qoʻshish",
   "tasks.create.own": "Oʻziga qoʻshish",
   "deliveries.create.all": "Istalgan dasturchi ishini topshirish",
@@ -227,6 +227,7 @@ const actionOrder = [
   "create", "create.all", "create.own", "update", "update.all", "update.own",
   "assign", "review", "comment", "approve", "reverse", "payout",
   "manage_access", "manage_credentials", "manage_statuses", "manage_categories",
+  "manage_parts", "revert_status", "manage",
   "archive", "archive.all", "archive.own", "hard_delete",
 ];
 

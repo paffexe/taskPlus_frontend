@@ -25,6 +25,7 @@ import { ApiError, useSession } from "@/shared/api";
 import {
   clientRoute,
   orderHistoryRoute,
+  orderPaymentsRoute,
   orderRoute,
   orderTeamRoute,
   projectRoute,
@@ -51,8 +52,10 @@ import { orderAccess } from "../model/order-access";
 import { OrderContext } from "../model/order-context";
 import { getOrderActionError } from "../model/order-error";
 import { OrderHeaderActions } from "./OrderHeaderActions";
+import { canSeePayments } from "./OrderPayments";
 import { OrderProgress } from "./OrderProgress";
 import { orderDoneMessages } from "./OrderRowActions";
+import { OrderShareNotice } from "./OrderShare";
 
 /**
  * The order page around its tabs (/orders/[id] layout): the header with the order's
@@ -143,10 +146,11 @@ function OrderWorkspace({ children }: { children: ReactNode }) {
 
       <ArchivedNotice order={order} canRestore={access.canRestore} />
       <LateNotice order={order} />
+      <OrderShareNotice order={order} permissions={permissions} />
       <OrderProgress order={order} />
 
       <div className="flex flex-col gap-6">
-        <OrderTabs orderId={order.id} />
+        <OrderTabs orderId={order.id} showPayments={canSeePayments(permissions)} />
         <OrderContext.Provider value={order}>{children}</OrderContext.Provider>
       </div>
     </div>
@@ -194,10 +198,10 @@ function OrderMeta({ order }: { order: OrderCard }) {
 }
 
 /**
- * One tab per area of the order. Payments, deliveries and files get their routes when those
- * backend modules land (handoff §11); until then their tabs are shown, but inactive.
+ * One tab per area of the order. Deliveries and files get their routes when those backend
+ * modules land (handoff §13); until then their tabs are shown, but inactive.
  */
-function OrderTabs({ orderId }: { orderId: number }) {
+function OrderTabs({ orderId, showPayments }: { orderId: number; showPayments: boolean }) {
   // The route below /orders/[id]: null on "Umumiy", "team" on "Jamoa", "history" on "Tarix".
   const segment = useSelectedLayoutSegment();
   return (
@@ -206,7 +210,16 @@ function OrderTabs({ orderId }: { orderId: number }) {
       tabs={[
         { label: "Umumiy", href: orderRoute(orderId), active: segment === null },
         { label: "Jamoa", href: orderTeamRoute(orderId), active: segment === "team" },
-        { label: "Toʻlovlar" },
+        // Developers see neither amounts nor payments.
+        ...(showPayments
+          ? [
+              {
+                label: "Toʻlovlar",
+                href: orderPaymentsRoute(orderId),
+                active: segment === "payments",
+              },
+            ]
+          : []),
         { label: "Topshirishlar" },
         { label: "Fayllar" },
         { label: "Tarix", href: orderHistoryRoute(orderId), active: segment === "history" },

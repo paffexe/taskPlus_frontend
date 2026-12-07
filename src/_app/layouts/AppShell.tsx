@@ -3,8 +3,10 @@
 import { Fragment, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
 import { ChevronRightIcon, LogOutIcon } from "lucide-react";
 import { toast } from "sonner";
+import { transactionQueries } from "@/entities/transaction";
 import { usePinnedProjectLinks } from "@/features/pin-project";
 import { useSignOut } from "@/features/sign-out";
 import { useSession } from "@/shared/api";
@@ -32,7 +34,13 @@ import {
 } from "@/shared/ui/sidebar";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
 import { HeaderAvatar } from "./HeaderAvatar";
-import { visibleNavigation, withPinnedProjects, type NavItem } from "./navigation";
+import {
+  canApproveTransactions,
+  visibleNavigation,
+  withDraftCount,
+  withPinnedProjects,
+  type NavItem,
+} from "./navigation";
 import { SessionGuard } from "./SessionGuard";
 
 /** App-wide layout for every signed-in screen: sidebar + top bar + content. */
@@ -49,7 +57,14 @@ function Shell({ children }: { children: ReactNode }) {
   const { user } = useSession();
   const permissions = user?.permissions ?? [];
   const pinned = usePinnedProjectLinks(hasPermission(permissions, "projects.read"));
-  const items = withPinnedProjects(visibleNavigation(permissions), pinned);
+  const drafts = useQuery({
+    ...transactionQueries.draftCount(),
+    enabled: canApproveTransactions(permissions),
+  });
+  const items = withDraftCount(
+    withPinnedProjects(visibleNavigation(permissions), pinned),
+    drafts.data ?? 0,
+  );
 
   return (
     <SidebarProvider>
@@ -196,6 +211,11 @@ function NavGroup({ item, pathname }: { item: NavItem; pathname: string }) {
                   <SidebarMenuSubButton asChild isActive={page.href === current}>
                     <Link href={page.href}>
                       <span>{page.title}</span>
+                      {page.count ? (
+                        <span className="ml-auto rounded-full bg-warning/15 px-1.5 text-xs font-medium text-warning tabular-nums">
+                          {page.count}
+                        </span>
+                      ) : null}
                     </Link>
                   </SidebarMenuSubButton>
                 </SidebarMenuSubItem>

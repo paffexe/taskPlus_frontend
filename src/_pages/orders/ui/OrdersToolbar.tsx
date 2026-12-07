@@ -11,6 +11,7 @@ import {
   XIcon,
 } from "lucide-react";
 import { CompanyPicker, clientRefQuery } from "@/entities/client";
+import { EmployeePicker, employeeQueries } from "@/entities/employee";
 import { ManagerPicker, type PickedManager } from "@/entities/manager";
 import {
   OPEN_ORDER_STATUSES,
@@ -52,8 +53,6 @@ import {
   type OrderFilters,
   type OrdersView,
 } from "../model/order-filters";
-import { employeeQueries } from "../api/employee-options";
-import { EmployeePicker } from "./EmployeePicker";
 
 const SEARCH_DELAY_MS = 300;
 
