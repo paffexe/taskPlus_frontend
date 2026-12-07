@@ -24,8 +24,6 @@ export type UserListItemDto = {
 export type UserCardDto = UserListItemDto & {
   /** Digits as a string (BIGINT). */
   telegramId: string | null;
-  /** Decimal as a string, e.g. "30" or "12.5". */
-  defaultSharePercent: string | null;
   /** YYYY-MM-DD. */
   hiredAt: string | null;
   extraPermissions: string[];

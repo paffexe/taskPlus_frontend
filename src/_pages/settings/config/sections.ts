@@ -46,6 +46,11 @@ export const settingsSections: readonly SettingsSection[] = [
     href: settingsRoutes.orderParts,
     isVisible: (permissions) => hasPermission(permissions, "orders.manage_parts"),
   },
+  {
+    title: "Menejer ulushlari",
+    href: settingsRoutes.shares,
+    isVisible: (permissions) => hasPermission(permissions, "shares.read"),
+  },
 ];
 
 /** The first settings page `permissions` allow, or null when there is none. */

@@ -81,13 +81,16 @@ export const orderFormSchema = (withAmount: boolean) =>
 
 /**
  * The date rules the backend checks (handoff §10), checked before sending: what already
- * happened can't be in the future, and the dates keep their order.
+ * happened can't be in the future, and the dates keep their order. While the order is new
+ * (`startPlanned`), its start date is a plan and may be in the future.
  */
 export function checkOrderDates(
   values: OrderFormValues,
   today: string,
+  startPlanned: boolean,
 ): { field: OrderDateField; message: string } | null {
-  const past: OrderDateField[] = ["agreedAt", "startedAt", "deliveredAt", "acceptedAt"];
+  const past: OrderDateField[] = ["agreedAt", "deliveredAt", "acceptedAt"];
+  if (!startPlanned) past.push("startedAt");
   for (const field of past) {
     if (values[field] && values[field] > today) {
       return { field, message: "Kelajakdagi sana boʻlmaydi" };

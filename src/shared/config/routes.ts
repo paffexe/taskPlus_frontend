@@ -121,6 +121,7 @@ export const settingsRoutes = {
   projectStatuses: `${routes.settings}/project-statuses`,
   serviceCategories: `${routes.settings}/service-categories`,
   orderParts: `${routes.settings}/order-parts`,
+  shares: `${routes.settings}/shares`,
 } as const;
 
 /** Saytga kirish page, searched for one employee: /settings/logins?q=ali. */

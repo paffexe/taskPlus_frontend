@@ -5,6 +5,7 @@ import { CircleAlert } from "lucide-react";
 import { toast } from "sonner";
 import {
   canUndoMove,
+  isBackMove,
   moveTakesDate,
   orderStatusLabels,
   type OrderListItem,
@@ -39,7 +40,9 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/s
 import { Spinner } from "@/shared/ui/spinner";
 import { Textarea } from "@/shared/ui/textarea";
 import { useMoveOrder } from "../api/order-mutations";
+import { REASON_MAX_LENGTH } from "../config/limits";
 import { dateRuleError, getOrderActionError } from "../model/order-error";
+import { OrderMoveBackDialog } from "./OrderMoveBackDialog";
 
 /** What a status button says: the step, as the user takes it. */
 export function moveLabel(from: OrderStatus, to: OrderStatus): string {
@@ -62,18 +65,26 @@ export function moveLabel(from: OrderStatus, to: OrderStatus): string {
 }
 
 type MoveOrder = Pick<OrderListItem, "id" | "moduleName" | "status">;
-type Pending = { order: MoveOrder; to: OrderStatus };
-
-/** Longest `reason` the backend keeps. */
-const REASON_MAX_LENGTH = 500;
+/** `back`: to an earlier status, `to` being only the one offered first. */
+type Pending =
+  | { kind: "step"; order: MoveOrder; to: OrderStatus }
+  | { kind: "back"; order: MoveOrder; to?: OrderStatus };
 
 /**
  * Moves an order to another status. Delivered and Accepted ask for the date (today unless
  * changed) and cancelling asks for an optional reason. Other moves ask for confirmation when
- * they can't be taken back, and go straight away when they can.
+ * no ordinary move undoes them, and go straight away when one does. Moves back to an earlier
+ * status have their own dialog, which needs a reason.
  * Render `dialog` once; call `request` from buttons or a kanban drop.
  */
-export function useOrderStatusMove({ onMoved }: { onMoved?: (to: OrderStatus) => void } = {}) {
+export function useOrderStatusMove({
+  canMoveBack,
+  onMoved,
+}: {
+  /** `orders.revert_status`: what the dialogs say about undoing the move depends on it. */
+  canMoveBack: boolean;
+  onMoved?: (to: OrderStatus) => void;
+}) {
   const move = useMoveOrder();
   const [pending, setPending] = useState<Pending | null>(null);
   const [open, setOpen] = useState(false);
@@ -91,18 +102,36 @@ export function useOrderStatusMove({ onMoved }: { onMoved?: (to: OrderStatus) =>
     );
 
   const request = (order: MoveOrder, to: OrderStatus) => {
+    if (isBackMove(order.status, to)) {
+      requestBack(order, to);
+      return;
+    }
     if (!moveHasForm(to) && canUndoMove(order.status, to)) {
       run(order, to);
       return;
     }
-    setPending({ order, to });
+    setPending({ kind: "step", order, to });
     setOpen(true);
   };
 
-  const dialog: ReactNode = !pending ? null : moveHasForm(pending.to) ? (
+  const requestBack = (order: MoveOrder, to?: OrderStatus) => {
+    setPending({ kind: "back", order, to });
+    setOpen(true);
+  };
+
+  const dialog: ReactNode = !pending ? null : pending.kind === "back" ? (
+    <OrderMoveBackDialog
+      order={pending.order}
+      to={pending.to}
+      open={open}
+      onOpenChange={setOpen}
+      onMoved={onMoved}
+    />
+  ) : moveHasForm(pending.to) ? (
     <OrderStatusDialog
       order={pending.order}
       to={pending.to}
+      canMoveBack={canMoveBack}
       open={open}
       onOpenChange={setOpen}
       onMoved={onMoved}
@@ -111,6 +140,7 @@ export function useOrderStatusMove({ onMoved }: { onMoved?: (to: OrderStatus) =>
     <ConfirmMoveDialog
       order={pending.order}
       to={pending.to}
+      canMoveBack={canMoveBack}
       open={open}
       onOpenChange={setOpen}
       onConfirm={() => run(pending.order, pending.to)}
@@ -119,6 +149,7 @@ export function useOrderStatusMove({ onMoved }: { onMoved?: (to: OrderStatus) =>
 
   return {
     request,
+    requestBack,
     dialog,
     /** The order being moved without a form, while it saves. */
     busyId: move.isPending ? (move.variables?.id ?? null) : null,
@@ -130,16 +161,28 @@ function moveHasForm(to: OrderStatus): boolean {
   return moveTakesDate(to) || to === "CANCELLED";
 }
 
-/** "Are you sure?" before a move that can't be taken back. */
+/** What it takes to undo the move, as the dialogs say it. */
+function undoText(from: OrderStatus, to: OrderStatus, canMoveBack: boolean): string {
+  if (!isBackMove(to, from)) {
+    return `Uni toʻgʻridan-toʻgʻri “${orderStatusLabels[from]}” holatiga qaytarib boʻlmaydi.`;
+  }
+  return canMoveBack
+    ? "Adashsangiz, sababini yozib ortga qaytarishingiz mumkin."
+    : "Uni faqat maxsus ruxsati bor xodim ortga qaytara oladi.";
+}
+
+/** "Are you sure?" before a move that isn't simply taken back. */
 function ConfirmMoveDialog({
   order,
   to,
+  canMoveBack,
   open,
   onOpenChange,
   onConfirm,
 }: {
   order: MoveOrder;
   to: OrderStatus;
+  canMoveBack: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onConfirm: () => void;
@@ -151,10 +194,11 @@ function ConfirmMoveDialog({
           <AlertDialogTitle>{confirmTitle(order.status, to)}</AlertDialogTitle>
           <AlertDialogDescription>
             {to === "CLOSED"
-              ? `${order.moduleName} yopiladi. Yopilgan buyurtmani oʻzgartirib ham, qayta ochib ham boʻlmaydi.`
+              ? `${order.moduleName} yopiladi. Yopilgan buyurtmani oʻzgartirib boʻlmaydi.`
               : `${order.moduleName} “${orderStatusLabels[to]}” holatiga oʻtadi${
                   to === "RETURNED" ? ", topshirilgan sanasi oʻchiriladi" : ""
-                }. Uni toʻgʻridan-toʻgʻri “${orderStatusLabels[order.status]}” holatiga qaytarib boʻlmaydi.`}
+                }.`}{" "}
+            {undoText(order.status, to, canMoveBack)}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -183,12 +227,14 @@ function confirmTitle(from: OrderStatus, to: OrderStatus): string {
 function OrderStatusDialog({
   order,
   to,
+  canMoveBack,
   open,
   onOpenChange,
   onMoved,
 }: {
   order: MoveOrder;
   to: OrderStatus;
+  canMoveBack: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onMoved?: (to: OrderStatus) => void;
@@ -202,6 +248,7 @@ function OrderStatusDialog({
           key={formKey}
           order={order}
           to={to}
+          canMoveBack={canMoveBack}
           onBusyChange={setBusy}
           onDone={() => {
             onOpenChange(false);
@@ -222,11 +269,13 @@ const titles: Partial<Record<OrderStatus, string>> = {
 function StatusForm({
   order,
   to,
+  canMoveBack,
   onBusyChange,
   onDone,
 }: {
   order: MoveOrder;
   to: OrderStatus;
+  canMoveBack: boolean;
   onBusyChange: (busy: boolean) => void;
   onDone: () => void;
 }) {
@@ -282,7 +331,7 @@ function StatusForm({
           {to === "DELIVERED"
             ? `${order.moduleName} mijozga topshirildi.`
             : to === "ACCEPTED"
-              ? `Mijoz ${order.moduleName} ishini qabul qildi. Buni ortga qaytarib boʻlmaydi.`
+              ? `Mijoz ${order.moduleName} ishini qabul qildi. ${undoText(order.status, to, canMoveBack)}`
               : `${order.moduleName}. Bekor qilingan buyurtmani oʻzgartirib boʻlmaydi. Qayta ochilsa, “${orderStatusLabels.NEW}” holatidan boshlanadi.`}
         </DialogDescription>
       </DialogHeader>

@@ -53,6 +53,7 @@ import { getOrderActionError } from "../model/order-error";
 import { OrderHeaderActions } from "./OrderHeaderActions";
 import { OrderProgress } from "./OrderProgress";
 import { orderDoneMessages } from "./OrderRowActions";
+import { OrderShareNotice } from "./OrderShare";
 
 /**
  * The order page around its tabs (/orders/[id] layout): the header with the order's
@@ -143,6 +144,7 @@ function OrderWorkspace({ children }: { children: ReactNode }) {
 
       <ArchivedNotice order={order} canRestore={access.canRestore} />
       <LateNotice order={order} />
+      <OrderShareNotice order={order} permissions={permissions} />
       <OrderProgress order={order} />
 
       <div className="flex flex-col gap-6">
@@ -195,7 +197,7 @@ function OrderMeta({ order }: { order: OrderCard }) {
 
 /**
  * One tab per area of the order. Payments, deliveries and files get their routes when those
- * backend modules land (handoff §11); until then their tabs are shown, but inactive.
+ * backend modules land (handoff §12); until then their tabs are shown, but inactive.
  */
 function OrderTabs({ orderId }: { orderId: number }) {
   // The route below /orders/[id]: null on "Umumiy", "team" on "Jamoa", "history" on "Tarix".

@@ -10,7 +10,6 @@ export type CreateUserDto = {
   department?: string;
   position?: string;
   hiredAt?: string;
-  defaultSharePercent?: number;
 };
 
 export function createUser(dto: CreateUserDto) {

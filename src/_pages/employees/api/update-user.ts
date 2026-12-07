@@ -10,7 +10,6 @@ export type UpdateUserDto = {
   department?: string | null;
   position?: string | null;
   hiredAt?: string | null;
-  defaultSharePercent?: number | null;
 };
 
 export function updateUser(id: number, dto: UpdateUserDto) {

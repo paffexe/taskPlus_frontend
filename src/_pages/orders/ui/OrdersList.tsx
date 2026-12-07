@@ -192,6 +192,7 @@ export function OrdersList() {
         <OrdersBoard
           filters={filters}
           canMove={canUpdate}
+          canMoveBack={canUpdate && hasPermission(permissions, "orders.revert_status")}
           onShowStatus={(status) => updateFilters({ view: "table", statuses: [status] })}
         />
         {dialogs}

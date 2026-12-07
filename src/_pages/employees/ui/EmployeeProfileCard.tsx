@@ -55,9 +55,6 @@ function ProfileDetails({ employee }: { employee: UserCardDto }) {
         <DetailRow label="Ishga kirgan sana">
           {employee.hiredAt ? formatDateOnly(employee.hiredAt) : empty}
         </DetailRow>
-        <DetailRow label="Standart ulush">
-          {employee.defaultSharePercent ? `${employee.defaultSharePercent}%` : empty}
-        </DetailRow>
       </dl>
     </CardContent>
   );

@@ -31,6 +31,7 @@ const messages: Record<string, string> = {
     "Buyurtmani bu holatga oʻtkazib boʻlmaydi. Sahifani yangilab, qayta urinib koʻring.",
   "date is only used for Delivered and Accepted":
     "Sana faqat “Topshirildi” va “Qabul qilindi” uchun kiritiladi.",
+  "reason is required to move an order back": "Oldingi holatga qaytarish sababini yozing.",
   "Order is closed": "Buyurtma yopilgan: uni oʻzgartirib boʻlmaydi.",
   "Reopen the order first": "Buyurtma bekor qilingan: oʻzgartirish uchun avval qayta oching.",
   "Restore the order first": "Avval buyurtmani arxivdan tiklang.",

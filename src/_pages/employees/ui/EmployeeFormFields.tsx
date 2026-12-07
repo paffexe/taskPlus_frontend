@@ -6,7 +6,6 @@ import { numericOnChange } from "@/shared/lib/numeric-input";
 import { DatePicker } from "@/shared/ui/date-picker";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/shared/ui/field";
 import { Input } from "@/shared/ui/input";
-import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/shared/ui/input-group";
 import { PhoneInput } from "@/shared/ui/phone-input";
 import {
   TELEGRAM_ID_MAX_DIGITS,
@@ -145,28 +144,6 @@ export function EmployeeFormFields({
             )}
           />
           <FieldError errors={[errors.hiredAt]} />
-        </Field>
-        <Field data-invalid={!!errors.defaultSharePercent} data-disabled={disabled}>
-          <FieldLabel htmlFor={id("defaultSharePercent")}>Standart ulush</FieldLabel>
-          <InputGroup>
-            <InputGroupInput
-              inputMode="decimal"
-              autoComplete="off"
-              placeholder="0"
-              {...numericFieldProps("defaultSharePercent", {
-                decimals: 2,
-                maxIntegerDigits: 3,
-              })}
-            />
-            <InputGroupAddon align="inline-end">
-              <InputGroupText>%</InputGroupText>
-            </InputGroupAddon>
-          </InputGroup>
-          {errors.defaultSharePercent ? (
-            <FieldError errors={[errors.defaultSharePercent]} />
-          ) : (
-            <FieldDescription>Toʻlovlardan xodim ulushi.</FieldDescription>
-          )}
         </Field>
       </div>
     </>

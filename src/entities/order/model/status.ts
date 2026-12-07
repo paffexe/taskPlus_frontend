@@ -47,7 +47,25 @@ export function canMoveOrder(from: OrderStatus, to: OrderStatus): boolean {
   return orderStatusMoves[from].includes(to);
 }
 
-/** Whether one move puts the old status back, so a misclick is easily put right. */
+/**
+ * Moves back to an earlier step, to fix a mistake: only with `orders.revert_status` and a
+ * reason. A cancelled order has none (reopening it is an ordinary move).
+ */
+export const orderBackMoves: Record<OrderStatus, readonly OrderStatus[]> = {
+  NEW: [],
+  IN_PROGRESS: ["NEW"],
+  DELIVERED: ["IN_PROGRESS", "NEW"],
+  RETURNED: ["DELIVERED", "NEW"],
+  ACCEPTED: ["DELIVERED", "IN_PROGRESS", "NEW"],
+  CLOSED: ["ACCEPTED", "DELIVERED", "IN_PROGRESS", "NEW"],
+  CANCELLED: [],
+};
+
+export function isBackMove(from: OrderStatus, to: OrderStatus): boolean {
+  return orderBackMoves[from].includes(to);
+}
+
+/** Whether one ordinary move puts the old status back, so a misclick is easily put right. */
 export function canUndoMove(from: OrderStatus, to: OrderStatus): boolean {
   return canMoveOrder(to, from);
 }

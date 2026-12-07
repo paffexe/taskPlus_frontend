@@ -45,9 +45,11 @@ export function OrderProgress({ order }: { order: OrderCard }) {
           const hint =
             state === "todo" && index === 2 && order.deadline
               ? `Muddat: ${formatDateOnly(order.deadline)}`
-              : step.date && state !== "todo"
-                ? formatDateOnly(step.date)
-                : null;
+              : order.status === "NEW" && index === 1 && order.startedAt
+                ? `Reja: ${formatDateOnly(order.startedAt)}`
+                : step.date && state !== "todo"
+                  ? formatDateOnly(step.date)
+                  : null;
           return (
             <li
               key={step.label}

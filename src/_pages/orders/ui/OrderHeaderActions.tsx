@@ -7,6 +7,7 @@ import {
   BanIcon,
   CheckCheckIcon,
   EllipsisIcon,
+  HistoryIcon,
   LockIcon,
   PencilIcon,
   PlayIcon,
@@ -17,7 +18,7 @@ import {
   Undo2Icon,
 } from "lucide-react";
 import { toast } from "sonner";
-import { orderStatusMoves, type OrderCard, type OrderStatus } from "@/entities/order";
+import { orderBackMoves, orderStatusMoves, type OrderCard, type OrderStatus } from "@/entities/order";
 import { ordersRoute } from "@/shared/config";
 import {
   AlertDialog,
@@ -60,8 +61,8 @@ const moveIcons: Record<OrderStatus, React.ReactNode> = {
 
 /**
  * The order page's buttons: the next steps of the status flow (the main one filled), edit,
- * and the rest in a menu (change the manager, cancel, archive, delete for good). Restoring
- * is in the "arxivda" banner.
+ * and the rest in a menu (change the manager, move back, cancel, archive, delete for good).
+ * Restoring is in the "arxivda" banner.
  */
 export function OrderHeaderActions({
   order,
@@ -72,16 +73,17 @@ export function OrderHeaderActions({
 }) {
   const router = useRouter();
   const action = useOrderAction(order.id);
-  const statusMove = useOrderStatusMove();
   const [editing, setEditing] = useState(false);
   const [changingManager, setChangingManager] = useState(false);
   const [confirm, setConfirm] = useState<Confirm | null>(null);
   const access = orderAccess(order, permissions);
+  const statusMove = useOrderStatusMove({ canMoveBack: access.canMoveBack });
 
   const moves = access.canMove ? orderStatusMoves[order.status] : [];
   const steps = moves.filter((to) => to !== "CANCELLED");
   const canCancel = moves.includes("CANCELLED");
-  const hasMenu = access.canEdit || canCancel || access.canArchive || access.canDelete;
+  const canGoBack = access.canMoveBack && orderBackMoves[order.status].length > 0;
+  const hasMenu = access.canEdit || canGoBack || canCancel || access.canArchive || access.canDelete;
   const busy = statusMove.busyId === order.id;
 
   const run = (kind: Confirm) =>
@@ -126,6 +128,12 @@ export function OrderHeaderActions({
                 Menejerni almashtirish
               </DropdownMenuItem>
             ) : null}
+            {canGoBack ? (
+              <DropdownMenuItem onSelect={() => statusMove.requestBack(order)}>
+                <HistoryIcon />
+                Oldingi holatga qaytarish
+              </DropdownMenuItem>
+            ) : null}
             {canCancel ? (
               <DropdownMenuItem
                 variant="destructive"
@@ -135,7 +143,7 @@ export function OrderHeaderActions({
                 Bekor qilish
               </DropdownMenuItem>
             ) : null}
-            {(access.canEdit || canCancel) && (access.canArchive || access.canDelete) ? (
+            {(access.canEdit || canGoBack || canCancel) && (access.canArchive || access.canDelete) ? (
               <DropdownMenuSeparator />
             ) : null}
             {access.canArchive ? (
