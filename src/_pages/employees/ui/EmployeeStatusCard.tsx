@@ -65,7 +65,7 @@ export function EmployeeStatusCard({ employee, permissions, isSelf }: EmployeeSt
   const run = (kind: EmployeeAction) =>
     action.mutate(kind, {
       onSuccess: () => {
-        toast.success(successMessages[kind], { description: employee.fullName });
+        toast.success(successMessages[kind]);
         if (kind === "delete") router.replace(routes.employees);
       },
       onError: (error) => toast.error(getEmployeeActionError(error)),

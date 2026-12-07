@@ -10,3 +10,4 @@ export {
   type ServicePage,
   type ServiceSortField,
 } from "./api/services";
+export { ServicePicker, type PickedService } from "./ui/ServicePicker";

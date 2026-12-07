@@ -46,7 +46,7 @@ export function useEmployeeEditForm(
     updateUser.mutate(dto, {
       onSuccess: (saved) => {
         reset(toEmployeeFormValues(saved));
-        toast.success("Maʼlumotlar saqlandi", { description: saved.fullName });
+        toast.success("Maʼlumotlar saqlandi");
         onSaved?.(saved);
       },
       onError: (failure) => {

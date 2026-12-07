@@ -55,7 +55,7 @@ const actionMessages: Record<string, string> = {
     "Faqat arxivdagi kontaktni butunlay oʻchirish mumkin.",
   "Client not found": "Mijoz topilmadi. Ehtimol, u oʻchirilgan.",
   "Client is still used by other records":
-    "Mijozning loyihalari bor: avval ularni butunlay oʻchiring.",
+    "Mijozning loyihalari yoki buyurtmalari bor: avval ularni butunlay oʻchiring.",
   "Contact not found": "Kontakt topilmadi. Ehtimol, u oʻchirilgan.",
   ...parentMessages,
 };

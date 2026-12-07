@@ -57,7 +57,6 @@ export function RoleRowActions({ role, actor, permissions, onOpen }: RoleRowActi
       await performRoleAction(queryClient, role.id, action);
       const undo = undoRoleAction[action];
       toast.success(isUndo ? "Amal bekor qilindi" : doneMessages[action], {
-        description: label,
         action:
           !isUndo && undo
             ? {
@@ -67,7 +66,7 @@ export function RoleRowActions({ role, actor, permissions, onOpen }: RoleRowActi
             : undefined,
       });
     } catch (error) {
-      toast.error(getRoleActionError(error), { description: label });
+      toast.error(getRoleActionError(error));
     } finally {
       setPending(null);
     }

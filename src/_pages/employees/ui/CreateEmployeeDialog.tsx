@@ -77,7 +77,7 @@ export function CreateEmployeeDialog() {
   const onSubmit = handleSubmit((values) => {
     createUser.mutate(toCreateUserDto(values), {
       onSuccess: (created) => {
-        toast.success("Xodim qoʻshildi", { description: created.fullName });
+        toast.success("Xodim qoʻshildi");
         close();
         // Continue on the new employee's card (roles, login and the rest are set there).
         router.push(employeeRoute(created.id));

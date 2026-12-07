@@ -36,3 +36,21 @@ export function formatDateTime(value: string | number | Date): string {
     parts.find((p) => p.type === type)?.value ?? "";
   return `${part("day")}.${part("month")}.${part("year")} ${part("hour")}:${part("minute")}`;
 }
+
+const isoDateParts = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Tashkent",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+/** Today in Asia/Tashkent as "2026-12-05": what the backend calls "today" (handoff §2). */
+export function todayDateOnly(now: Date = new Date()): string {
+  return isoDateParts.format(now);
+}
+
+/** Whole days from date-only `from` to `to` ("2026-12-01" → "2026-12-05" = 4; negative if earlier). */
+export function daysBetween(from: string, to: string): number {
+  const day = (value: string) => Date.UTC(+value.slice(0, 4), +value.slice(5, 7) - 1, +value.slice(8, 10));
+  return Math.round((day(to) - day(from)) / 86_400_000);
+}

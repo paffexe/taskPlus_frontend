@@ -1,1 +1,1 @@
-export { OrdersPage as default } from "@/_pages/orders";
+export { OrdersPage as default, metadata } from "@/_pages/orders";

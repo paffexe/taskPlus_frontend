@@ -58,14 +58,13 @@ export function EmployeeRowActions({ user, permissions, isSelf }: EmployeeRowAct
       await performEmployeeAction(queryClient, user.id, action);
       const undo = undoAction[action];
       toast.success(isUndo ? "Amal bekor qilindi" : doneMessages[action], {
-        description: user.fullName,
         action:
           !isUndo && undo
             ? { label: "Qaytarish", onClick: () => void run(undo, { isUndo: true }) }
             : undefined,
       });
     } catch (error) {
-      toast.error(getEmployeeActionError(error), { description: user.fullName });
+      toast.error(getEmployeeActionError(error));
     } finally {
       setPending(null);
     }

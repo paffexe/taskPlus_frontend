@@ -56,13 +56,9 @@ export function LoginRowActions({ employee, isSelf, lockedReason, onEdit }: Logi
   const remove = () =>
     removeCredentials.mutate(undefined, {
       onSuccess: () =>
-        toast.success("Login olib tashlandi", {
-          description: employee.fullName,
-        }),
+        toast.success("Login olib tashlandi"),
       onError: (error) =>
-        toast.error(getLoginActionError(error), {
-          description: employee.fullName,
-        }),
+        toast.error(getLoginActionError(error)),
     });
 
   return (

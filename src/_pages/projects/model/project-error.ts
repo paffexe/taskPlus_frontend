@@ -27,6 +27,8 @@ const messages: Record<string, string> = {
   "Only archived projects can be deleted permanently":
     "Faqat arxivdagi loyihani butunlay oʻchirish mumkin.",
   "Project not found": "Loyiha topilmadi. Ehtimol, u oʻchirilgan.",
+  "Project is still used by other records":
+    "Loyihaning buyurtmalari bor (arxivdagilari ham): avval ularni butunlay oʻchiring.",
   "Status not found": "Status topilmadi. Ehtimol, u oʻchirilgan.",
 };
 

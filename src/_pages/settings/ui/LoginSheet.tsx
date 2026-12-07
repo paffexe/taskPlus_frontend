@@ -108,10 +108,8 @@ function LoginForm({ employee, onDone }: { employee: LoginUserDto; onDone: () =>
     setCredentials.mutate(
       { username: values.username, password: values.password },
       {
-        onSuccess: (card) => {
-          toast.success(employee.hasLogin ? "Login yangilandi" : "Login berildi", {
-            description: `${card.fullName}: ${card.username}. Login va parolni xodimga yetkazing.`,
-          });
+        onSuccess: () => {
+          toast.success(employee.hasLogin ? "Login yangilandi" : "Login berildi");
           onDone();
         },
         onError: (failure) => {

@@ -56,14 +56,13 @@ export function ServiceRowActions({
       const undo: ServiceAction | null =
         action === "archive" ? "restore" : action === "restore" ? "archive" : null;
       toast.success(isUndo ? "Amal bekor qilindi" : doneMessages[action], {
-        description: service.name,
         action:
           !isUndo && undo
             ? { label: "Qaytarish", onClick: () => void run(undo, { isUndo: true }) }
             : undefined,
       });
     } catch (error) {
-      toast.error(getServiceActionError(error), { description: service.name });
+      toast.error(getServiceActionError(error));
     } finally {
       setPending(null);
     }

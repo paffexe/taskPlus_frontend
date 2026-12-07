@@ -136,8 +136,8 @@ function ContactForm({
       const dto = toUpdateContactDto(values, contact);
       if (Object.keys(dto).length === 0) return onDone();
       updateContact.mutate(dto, {
-        onSuccess: (saved) => {
-          toast.success("Kontakt saqlandi", { description: saved.fullName });
+        onSuccess: () => {
+          toast.success("Kontakt saqlandi");
           onDone();
         },
         onError,
@@ -145,8 +145,8 @@ function ContactForm({
     } else {
       if (!company) return;
       createContact.mutate({ clientId: company.id, dto: toCreateContactDto(values) }, {
-        onSuccess: (saved) => {
-          toast.success("Kontakt qoʻshildi", { description: saved.fullName });
+        onSuccess: () => {
+          toast.success("Kontakt qoʻshildi");
           onDone();
         },
         onError,

@@ -68,7 +68,7 @@ export function ClientManagerCell({ client, canChange, canMoveProjects }: Client
         projects: await leftBehind,
       });
     } catch (failure) {
-      toast.error(getManagerError(failure), { description: client.name });
+      toast.error(getManagerError(failure));
     } finally {
       setSaving(undefined);
     }
@@ -157,7 +157,7 @@ function announce(
             void setClientManager(queryClient, client.id, { managerId: previous?.id ?? null })
               .then(() => toast.success("Amal bekor qilindi"))
               .catch((failure) =>
-                toast.error(getManagerError(failure), { description: client.name }),
+                toast.error(getManagerError(failure)),
               ),
         }
       : undefined;
@@ -172,7 +172,7 @@ function announce(
         });
         toast.success(`${result.moved} ta loyiha oʻtkazildi`);
       } catch (failure) {
-        toast.error(getManagerError(failure), { description: client.name });
+        toast.error(getManagerError(failure));
       } finally {
         void queryClient.invalidateQueries({ queryKey: PROJECTS_QUERY_KEY });
       }

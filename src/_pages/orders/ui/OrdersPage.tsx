@@ -1,12 +1,16 @@
-import { PageHeader } from "@/shared/ui/page-header";
+import { Suspense } from "react";
+import { OrdersList } from "./OrdersList";
+import { OrdersTableSkeleton } from "./OrdersTable";
 
+/**
+ * Orders screen (handoff §10): table or kanban, with search, filters and pages.
+ * No page title: the sidebar already names the page.
+ */
 export function OrdersPage() {
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Buyurtmalar"
-        description="Buyurtmalar (modullar): jadval va kanban koʻrinishi, filtrlar."
-      />
-    </div>
+    // The list reads its filters from the URL (useSearchParams), which needs a boundary.
+    <Suspense fallback={<OrdersTableSkeleton />}>
+      <OrdersList />
+    </Suspense>
   );
 }

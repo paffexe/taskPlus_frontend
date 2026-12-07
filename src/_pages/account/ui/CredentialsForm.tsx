@@ -108,11 +108,7 @@ export function CredentialsForm({ username, fullName }: CredentialsFormProps) {
     updateCredentials.mutate(dto, {
       onSuccess: (result) => {
         reset(toCredentialsFormValues(result.username));
-        toast.success(dto.newPassword ? "Parol yangilandi" : "Login yangilandi", {
-          description: dto.newPassword
-            ? "Boshqa qurilmalardagi sessiyalar yakunlandi."
-            : undefined,
-        });
+        toast.success(dto.newPassword ? "Parol yangilandi" : "Login yangilandi");
       },
       onError: (error) => {
         // Put the translated backend message under the field it is about.

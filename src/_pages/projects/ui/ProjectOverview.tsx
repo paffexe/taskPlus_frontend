@@ -29,8 +29,8 @@ export function ProjectOverview() {
           </CardContent>
         </Card>
         <p className="rounded-xl border border-dashed px-4 py-3 text-sm text-muted-foreground">
-          Buyurtmalar moduli qoʻshilgach, bu yerda loyihaning faol buyurtmalari va toʻlovlari
-          qisqacha koʻrinadi.
+          Toʻlovlar moduli qoʻshilgach, bu yerda loyihaning toʻlovlari qisqacha koʻrinadi.
+          Buyurtmalar — «Buyurtmalar» boʻlimida.
         </p>
       </div>
 

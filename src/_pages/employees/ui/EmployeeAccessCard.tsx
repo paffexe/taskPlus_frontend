@@ -182,7 +182,7 @@ function AccessEditor({
   const save = () =>
     setAccess.mutate(
       { roleIds: [...roleIds], permissionKeys: [...extras] },
-      { onSuccess: (card) => toast.success("Rol va ruxsatlar saqlandi", { description: card.fullName }) },
+      { onSuccess: () => toast.success("Rol va ruxsatlar saqlandi") },
     );
   const discard = () => {
     setRoleIds(savedRoleIds);

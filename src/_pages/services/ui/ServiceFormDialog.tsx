@@ -219,8 +219,8 @@ function ServiceForm({
       const dto = toUpdateServiceDto(values, service);
       if (Object.keys(dto).length === 0) return onDone();
       updateService.mutate(dto, {
-        onSuccess: (card) => {
-          toast.success("Oʻzgarishlar saqlandi", { description: card.name });
+        onSuccess: () => {
+          toast.success("Oʻzgarishlar saqlandi");
           onDone();
         },
         onError,
@@ -228,10 +228,8 @@ function ServiceForm({
       return;
     }
     createService.mutate(toCreateServiceDto(values), {
-      onSuccess: (card) => {
-        toast.success("Xizmat qoʻshildi", {
-          description: `${card.name}, ${card.category.name}`,
-        });
+      onSuccess: () => {
+        toast.success("Xizmat qoʻshildi");
         onDone();
       },
       onError,

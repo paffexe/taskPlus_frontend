@@ -56,14 +56,13 @@ export function ClientRowActions({ client, permissions }: ClientRowActionsProps)
       const undo: ClientAction | null =
         action === "archive" ? "restore" : action === "restore" ? "archive" : null;
       toast.success(isUndo ? "Amal bekor qilindi" : doneMessages[action], {
-        description: client.name,
         action:
           !isUndo && undo
             ? { label: "Qaytarish", onClick: () => void run(undo, { isUndo: true }) }
             : undefined,
       });
     } catch (error) {
-      toast.error(getClientActionError(error), { description: client.name });
+      toast.error(getClientActionError(error));
     } finally {
       setPending(null);
     }

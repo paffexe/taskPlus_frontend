@@ -242,7 +242,7 @@ function ClientForm(props: ClientFormProps) {
         }
         return;
       }
-      toast.success("Oʻzgarishlar saqlandi", { description: card?.name ?? editing.name });
+      toast.success("Oʻzgarishlar saqlandi");
       onDone(card);
       return;
     }
@@ -251,10 +251,7 @@ function ClientForm(props: ClientFormProps) {
     setRowOf(sentRows);
     createClient.mutate(dto, {
       onSuccess: (card) => {
-        const added = card.contacts.length;
-        toast.success(card.parent ? "Filial qoʻshildi" : "Mijoz qoʻshildi", {
-          description: added ? `${card.name}, ${added} ta kontakt` : card.name,
-        });
+        toast.success(card.parent ? "Filial qoʻshildi" : "Mijoz qoʻshildi");
         onDone(card);
         if (props.mode === "create" && props.navigateOnCreate) router.push(clientRoute(card.id));
       },

@@ -10,7 +10,6 @@ import { permissionQueries, type AuthUserDto, type RoleDto } from "@/shared/api"
 import {
   SUPER_ADMIN_ROLE,
   canChangePermission,
-  getRoleLabel,
   hasPermission,
   toActor,
 } from "@/shared/auth";
@@ -133,7 +132,6 @@ function RoleForm({
     setValue,
     setError,
     setFocus,
-    getValues,
     formState: { errors, dirtyFields, isDirty },
   } = useForm<RoleFormValues>({
     resolver: joiResolver(roleFormSchema),
@@ -182,10 +180,8 @@ function RoleForm({
 
     if (!role) {
       createRole.mutate(toCreateRoleDto(values, selected), {
-        onSuccess: (created) => {
-          toast.success("Rol yaratildi", {
-            description: getRoleLabel(created.key, created.name),
-          });
+        onSuccess: () => {
+          toast.success("Rol yaratildi");
           onDone();
         },
         onError,
@@ -203,9 +199,8 @@ function RoleForm({
     saveRole.mutate(
       { details, permissionKeys },
       {
-        onSuccess: (saved) => {
-          const name = saved ? getRoleLabel(saved.key, saved.name) : getValues("name");
-          toast.success("Rol saqlandi", { description: name });
+        onSuccess: () => {
+          toast.success("Rol saqlandi");
           onDone();
         },
         onError,

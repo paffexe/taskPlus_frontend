@@ -141,8 +141,8 @@ function ProjectForm({
       const dto = toUpdateProjectDto(values, project);
       if (Object.keys(dto).length === 0) return onDone();
       updateProject.mutate(dto, {
-        onSuccess: (card) => {
-          toast.success("Oʻzgarishlar saqlandi", { description: card.name });
+        onSuccess: () => {
+          toast.success("Oʻzgarishlar saqlandi");
           onDone();
         },
         onError,
@@ -151,7 +151,7 @@ function ProjectForm({
     }
     createProject.mutate(toCreateProjectDto(values), {
       onSuccess: (card) => {
-        toast.success("Loyiha qoʻshildi", { description: `${card.name}, ${card.client.name}` });
+        toast.success("Loyiha qoʻshildi");
         onDone();
         router.push(projectRoute(card.id));
       },

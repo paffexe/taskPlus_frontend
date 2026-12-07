@@ -186,10 +186,10 @@ function CategoriesTable({
     );
   }
 
-  const run = (next: CategoryChange, done: string, name: string) =>
+  const run = (next: CategoryChange, done: string) =>
     change.mutate(next, {
-      onSuccess: () => toast.success(done, { description: name }),
-      onError: (error) => toast.error(getCategoryError(error), { description: name }),
+      onSuccess: () => toast.success(done),
+      onError: (error) => toast.error(getCategoryError(error)),
     });
   const busyId = change.isPending && change.variables && "id" in change.variables
     ? change.variables.id
@@ -252,7 +252,7 @@ function CategoriesTable({
                               : null
                           }
                           onClick={() =>
-                            run({ kind: "archive", id: category.id }, "Kategoriya arxivlandi", category.name)
+                            run({ kind: "archive", id: category.id }, "Kategoriya arxivlandi")
                           }
                         >
                           {busy(category.id, "archive") ? <Spinner /> : <ArchiveIcon />}
@@ -266,7 +266,7 @@ function CategoriesTable({
                             tone="success"
                             disabled={change.isPending}
                             onClick={() =>
-                              run({ kind: "restore", id: category.id }, "Kategoriya tiklandi", category.name)
+                              run({ kind: "restore", id: category.id }, "Kategoriya tiklandi")
                             }
                           >
                             {busy(category.id, "restore") ? <Spinner /> : <ArchiveRestoreIcon />}
@@ -310,7 +310,7 @@ function CategoriesTable({
               variant="destructive"
               onClick={() =>
                 deleting &&
-                run({ kind: "delete", id: deleting.id }, "Kategoriya butunlay oʻchirildi", deleting.name)
+                run({ kind: "delete", id: deleting.id }, "Kategoriya butunlay oʻchirildi")
               }
             >
               Butunlay oʻchirish
@@ -375,10 +375,7 @@ function NameForm({
         : { kind: "rename", id: target.category.id, name: trimmed },
       {
         onSuccess: () => {
-          toast.success(
-            target.mode === "create" ? "Kategoriya qoʻshildi" : "Kategoriya nomi oʻzgardi",
-            { description: trimmed },
-          );
+          toast.success(target.mode === "create" ? "Kategoriya qoʻshildi" : "Kategoriya nomi oʻzgardi");
           onDone();
         },
         onError: (failure) => setError(getCategoryError(failure)),

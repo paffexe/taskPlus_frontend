@@ -1,0 +1,80 @@
+/** Handoff §10: the fixed status flow of an order. */
+export const ORDER_STATUSES = [
+  "NEW",
+  "IN_PROGRESS",
+  "DELIVERED",
+  "RETURNED",
+  "ACCEPTED",
+  "CLOSED",
+  "CANCELLED",
+] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+export const orderStatusLabels: Record<OrderStatus, string> = {
+  NEW: "Yangi",
+  IN_PROGRESS: "Jarayonda",
+  DELIVERED: "Topshirildi",
+  RETURNED: "Qaytarildi",
+  ACCEPTED: "Qabul qilindi",
+  CLOSED: "Yopildi",
+  CANCELLED: "Bekor qilindi",
+};
+
+/** Orders still being worked on or waiting to close: the list's default. */
+export const OPEN_ORDER_STATUSES: readonly OrderStatus[] = [
+  "NEW",
+  "IN_PROGRESS",
+  "DELIVERED",
+  "RETURNED",
+  "ACCEPTED",
+];
+
+/** Not delivered yet: the ones that can be overdue. */
+export const UNDELIVERED_ORDER_STATUSES: readonly OrderStatus[] = ["NEW", "IN_PROGRESS", "RETURNED"];
+
+/** Where each status may move (anything else → 400 `Order cannot move to this status`). */
+export const orderStatusMoves: Record<OrderStatus, readonly OrderStatus[]> = {
+  NEW: ["IN_PROGRESS", "CANCELLED"],
+  IN_PROGRESS: ["DELIVERED", "CANCELLED"],
+  DELIVERED: ["ACCEPTED", "RETURNED", "CANCELLED"],
+  RETURNED: ["IN_PROGRESS", "CANCELLED"],
+  ACCEPTED: ["CLOSED"],
+  CLOSED: [],
+  CANCELLED: ["NEW"],
+};
+
+export function canMoveOrder(from: OrderStatus, to: OrderStatus): boolean {
+  return orderStatusMoves[from].includes(to);
+}
+
+/** Whether one move puts the old status back, so a misclick is easily put right. */
+export function canUndoMove(from: OrderStatus, to: OrderStatus): boolean {
+  return canMoveOrder(to, from);
+}
+
+/** Closed and cancelled orders can't be edited (status moves and archiving still work). */
+export function isOrderLocked(status: OrderStatus): boolean {
+  return status === "CLOSED" || status === "CANCELLED";
+}
+
+/** These moves record a date: the user may say it happened earlier than today. */
+export function moveTakesDate(to: OrderStatus): to is "DELIVERED" | "ACCEPTED" {
+  return to === "DELIVERED" || to === "ACCEPTED";
+}
+
+export const WORK_TYPES = ["NEW_PROJECT", "NEW_MODULE", "CHANGE", "SUPPORT"] as const;
+export type WorkType = (typeof WORK_TYPES)[number];
+
+export const workTypeLabels: Record<WorkType, string> = {
+  NEW_PROJECT: "Yangi loyiha",
+  NEW_MODULE: "Yangi modul",
+  CHANGE: "Oʻzgartirish",
+  SUPPORT: "Texnik yordam",
+};
+
+export const workTypeHints: Record<WorkType, string> = {
+  NEW_PROJECT: "Butunlay yangi tizim",
+  NEW_MODULE: "Mavjud loyihaga qoʻshimcha",
+  CHANGE: "Bor ishni oʻzgartirish",
+  SUPPORT: "Qoʻllab-quvvatlash",
+};

@@ -70,7 +70,7 @@ export function PhoneCell({ phone }: { phone: string }) {
   const copy = () =>
     navigator.clipboard
       .writeText(phone)
-      .then(() => toast.success("Raqam nusxalandi", { description: formatPhone(phone) }))
+      .then(() => toast.success("Raqam nusxalandi"))
       .catch(() => toast.error("Nusxalab boʻlmadi"));
   return (
     <span className="inline-flex items-center gap-0.5 whitespace-nowrap tabular-nums">
@@ -122,14 +122,13 @@ export function ContactRowActions({
       const undo: ContactAction | null =
         action === "archive" ? "restore" : action === "restore" ? "archive" : null;
       toast.success(isUndo ? "Amal bekor qilindi" : doneMessages[action], {
-        description: contact.fullName,
         action:
           !isUndo && undo
             ? { label: "Qaytarish", onClick: () => void run(undo, { isUndo: true }) }
             : undefined,
       });
     } catch (error) {
-      toast.error(getClientActionError(error), { description: contact.fullName });
+      toast.error(getClientActionError(error));
     } finally {
       setPending(null);
     }

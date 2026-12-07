@@ -56,14 +56,13 @@ export function ProjectRowActions({
       const undo: ProjectAction | null =
         action === "archive" ? "restore" : action === "restore" ? "archive" : null;
       toast.success(isUndo ? "Amal bekor qilindi" : projectDoneMessages[action], {
-        description: project.name,
         action:
           !isUndo && undo
             ? { label: "Qaytarish", onClick: () => void run(undo, { isUndo: true }) }
             : undefined,
       });
     } catch (error) {
-      toast.error(getProjectActionError(error), { description: project.name });
+      toast.error(getProjectActionError(error));
     } finally {
       setPending(null);
     }
