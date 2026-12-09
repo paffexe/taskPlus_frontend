@@ -10,12 +10,9 @@ import {
   type OrderListItem,
   type OrderStatus,
 } from "@/entities/order";
-import { ApiError } from "@/shared/api";
-import { todayDateOnly } from "@/shared/lib/format-date";
 import { useOpenCount } from "@/shared/lib/use-open-count";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
-import { DatePicker } from "@/shared/ui/date-picker";
 import {
   Dialog,
   DialogClose,
@@ -39,7 +36,7 @@ import { Spinner } from "@/shared/ui/spinner";
 import { Textarea } from "@/shared/ui/textarea";
 import { useMoveOrder } from "../api/order-mutations";
 import { REASON_MAX_LENGTH } from "../config/limits";
-import { dateRuleError, getOrderActionError } from "../model/order-error";
+import { getOrderActionError } from "../model/order-error";
 
 type MoveBackProps = {
   order: Pick<OrderListItem, "id" | "moduleName" | "status">;
@@ -88,36 +85,23 @@ function MoveBackForm({
 }) {
   const formId = useId();
   const move = useMoveOrder();
-  const today = todayDateOnly();
   const targets = orderBackMoves[order.status];
   const [to, setTo] = useState<OrderStatus>(initial ?? targets[0]);
   const [reason, setReason] = useState("");
-  const [date, setDate] = useState(today);
   const [reasonError, setReasonError] = useState<string | null>(null);
-  const [dateError, setDateError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  // Returning the order erased its delivery date; other moves back keep the date they need.
-  const withDate = order.status === "RETURNED" && to === "DELIVERED";
   const erased = erasedDates(order.status, to);
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     const why = reason.trim();
     const noReason = why ? null : "Sababini yozing";
-    const badDate = !withDate
-      ? null
-      : !date
-        ? "Sanani tanlang"
-        : date > today
-          ? "Kelajakdagi sana boʻlmaydi"
-          : null;
     setReasonError(noReason);
-    setDateError(badDate);
     setError(null);
-    if (noReason || badDate) return;
+    if (noReason) return;
     onBusyChange(true);
     move.mutate(
-      { id: order.id, status: to, reason: why, ...(withDate ? { date } : {}) },
+      { id: order.id, status: to, reason: why },
       {
         onSuccess: () => {
           onBusyChange(false);
@@ -126,10 +110,7 @@ function MoveBackForm({
         },
         onError: (failure) => {
           onBusyChange(false);
-          const dateRule =
-            failure instanceof ApiError ? failure.messages.map(dateRuleError).find(Boolean) : null;
-          if (withDate && dateRule) setDateError(dateRule.message);
-          else setError(getOrderActionError(failure));
+          setError(getOrderActionError(failure));
         },
       },
     );
@@ -155,10 +136,7 @@ function MoveBackForm({
             <FieldLegend variant="label">Qaysi holatga</FieldLegend>
             <RadioGroup
               value={to}
-              onValueChange={(value) => {
-                setTo(value as OrderStatus);
-                setDateError(null);
-              }}
+              onValueChange={(value) => setTo(value as OrderStatus)}
               disabled={move.isPending}
               className="gap-2"
             >
@@ -174,27 +152,6 @@ function MoveBackForm({
             </RadioGroup>
             {erased ? <FieldDescription>{erased}</FieldDescription> : null}
           </FieldSet>
-          {withDate ? (
-            <Field data-invalid={!!dateError} data-disabled={move.isPending}>
-              <FieldLabel htmlFor={`${formId}-date`}>Topshirilgan sana</FieldLabel>
-              <DatePicker
-                id={`${formId}-date`}
-                value={date}
-                onChange={setDate}
-                fromYear={2015}
-                toYear={Number(today.slice(0, 4))}
-                disabled={move.isPending}
-                aria-invalid={!!dateError}
-              />
-              {dateError ? (
-                <FieldError>{dateError}</FieldError>
-              ) : (
-                <FieldDescription>
-                  Qaytarilganda oʻchirilgan edi: haqiqiy sanani tanlang.
-                </FieldDescription>
-              )}
-            </Field>
-          ) : null}
           <Field data-invalid={!!reasonError} data-disabled={move.isPending}>
             <FieldLabel htmlFor={`${formId}-reason`}>Sabab</FieldLabel>
             <Textarea

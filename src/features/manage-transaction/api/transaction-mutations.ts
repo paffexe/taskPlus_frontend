@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { linkIncome } from "@/entities/scheduled-payment";
 import {
   transactionQueries,
   type EnteredType,
@@ -104,4 +105,20 @@ export async function performDraftAction(
     queryClient.removeQueries({ queryKey: detailKey });
   }
   await queryClient.invalidateQueries({ queryKey: TRANSACTIONS_QUERY_KEY });
+}
+
+/**
+ * Links a saved income to a planned payment of its order (`null` unlinks). Not tied to a
+ * component: "Qayta bogʻlash" on a toast still works once the form is gone.
+ */
+export async function linkToPlanned(
+  queryClient: QueryClient,
+  transactionId: number,
+  scheduledPaymentId: number | null,
+): Promise<void> {
+  try {
+    await linkIncome(transactionId, scheduledPaymentId);
+  } finally {
+    await queryClient.invalidateQueries({ queryKey: TRANSACTIONS_QUERY_KEY });
+  }
 }

@@ -29,6 +29,8 @@ const messages: Record<string, string> = {
   "agreedAmount and currency must be sent together": "Summa va valyutani birga kiriting.",
   "currency cannot change: the order has payments":
     "Buyurtmada toʻlov bor: valyutani oʻzgartirib boʻlmaydi, faqat summani.",
+  "currency cannot change: the order has planned payments":
+    "Buyurtmaning toʻlov jadvali bor: valyutani oʻzgartirib boʻlmaydi, faqat summani.",
   "Order cannot move to this status":
     "Buyurtmani bu holatga oʻtkazib boʻlmaydi. Sahifani yangilab, qayta urinib koʻring.",
   "date is only used for Delivered and Accepted":
@@ -42,7 +44,7 @@ const messages: Record<string, string> = {
   "Only archived orders can be deleted permanently":
     "Faqat arxivdagi buyurtmani butunlay oʻchirish mumkin.",
   "Order is still used by other records":
-    "Buyurtmaga toʻlov, topshirish yoki oʻzgartirish soʻrovi bogʻlangan: uni faqat arxivda saqlash mumkin.",
+    "Buyurtmaga toʻlov, toʻlov jadvali, topshirish yoki oʻzgartirish soʻrovi bogʻlangan: uni faqat arxivda saqlash mumkin.",
   "partIds must be active parts": "Tanlangan qismlardan biri arxivda. Sahifani yangilang.",
   "You do not have permission to do this": FORBIDDEN_TEXT,
   "Order not found": "Buyurtma topilmadi. Ehtimol, u oʻchirilgan.",
@@ -145,6 +147,7 @@ const messageFields: Record<string, OrderFormField> = {
   "managerId must be an active manager or head": "manager",
   "agreedAmount and currency must be sent together": "agreedAmount",
   "currency cannot change: the order has payments": "agreedAmount",
+  "currency cannot change: the order has planned payments": "agreedAmount",
 };
 
 export type OrderFormError = { field?: OrderFormField; message: string };

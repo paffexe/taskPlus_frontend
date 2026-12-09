@@ -1,11 +1,18 @@
 "use client";
 
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronRightIcon, CircleAlert } from "lucide-react";
 import { toast } from "sonner";
 import { EmployeePicker, type PickedEmployee } from "@/entities/employee";
 import { OrderPicker, type PickedOrder } from "@/entities/order";
+import {
+  dueText,
+  linkedItemOf,
+  plannedTitle,
+  scheduleQueries,
+  type ScheduleItem,
+} from "@/entities/scheduled-payment";
 import {
   PAYMENT_METHODS,
   PAYMENT_STAGES,
@@ -30,6 +37,7 @@ import {
   groupDigits,
   type Currency,
 } from "@/shared/lib/money";
+import { formatDateOnly } from "@/shared/lib/format-date";
 import { useOpenCount } from "@/shared/lib/use-open-count";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
@@ -57,7 +65,7 @@ import {
 } from "@/shared/ui/select";
 import { Spinner } from "@/shared/ui/spinner";
 import { Textarea } from "@/shared/ui/textarea";
-import { useSaveTransaction } from "../api/transaction-mutations";
+import { linkToPlanned, useSaveTransaction } from "../api/transaction-mutations";
 import { getTransactionError } from "../model/transaction-error";
 import {
   DESCRIPTION_MAX_LENGTH,
@@ -153,7 +161,9 @@ function TransactionForm({
     !!transaction && !!(transaction.payerName || transaction.receiptRef || transaction.note),
   );
   const save = useSaveTransaction(type, transaction?.id ?? null);
-  const busy = save.isPending;
+  const queryClient = useQueryClient();
+  const [linking, setLinking] = useState(false);
+  const busy = save.isPending || linking;
 
   const set = (patch: Partial<TransactionFormValues>) => {
     setValues((current) => ({ ...current, ...patch }));
@@ -177,6 +187,41 @@ function TransactionForm({
   const stage = values.stage || suggestedStage;
   const incomeCurrency = summary.data?.currency ?? values.order?.currency;
 
+  // "Qaysi rejadagi toʻlov uchun": the order's planned payments, linked once the income is saved.
+  const canLink =
+    hasPermission(permissions, "payment_schedule.read") &&
+    hasPermission(permissions, "payment_schedule.update");
+  const schedule = useQuery({
+    ...scheduleQueries.ofOrder(orderId ?? 0),
+    enabled: canLink && orderId !== null,
+    retry: false,
+  });
+  // The draft's current link, while it stays on the same order.
+  const currentLink =
+    transaction && schedule.data && transaction.order?.id === orderId
+      ? (linkedItemOf(schedule.data, transaction.id)?.id ?? null)
+      : null;
+  // A pick is for one order: picking another order starts over.
+  const [plannedPick, setPlannedPick] = useState<{ orderId: number; id: number | null } | null>(
+    null,
+  );
+  const plannedId = plannedPick && plannedPick.orderId === orderId ? plannedPick.id : currentLink;
+  // Cancelled by hand can't take money; the one it already has stays as a choice.
+  const plannedChoices =
+    schedule.data?.items.filter((item) => item.cancelledAt === null || item.id === currentLink) ??
+    [];
+  const pickPlanned = (item: ScheduleItem | null) => {
+    if (orderId === null) return;
+    setPlannedPick({ orderId, id: item?.id ?? null });
+    // The planned payment says which payment this is, and what is left of it.
+    if (item) {
+      set({
+        stage: item.stage,
+        ...(values.amount === "" && item.left !== "0" ? { amount: item.left } : {}),
+      });
+    }
+  };
+
   const submit = async (approve: boolean) => {
     const problems = checkTransactionForm(type, values);
     setErrors(problems);
@@ -184,26 +229,50 @@ function TransactionForm({
     if (Object.keys(problems).length > 0) return;
     setApproving(approve);
     onBusyChange(true);
+    let card: TransactionCard;
     try {
       const filled = { ...values, stage };
-      await save.mutateAsync(
+      card = await save.mutateAsync(
         transaction
           ? toUpdateBody(type, filled, transaction)
           : toCreateBody(type, filled, approve),
       );
-      toast.success(
-        transaction
-          ? "Oʻzgarishlar saqlandi"
-          : approve
-            ? "Saqlandi va tasdiqlandi"
-            : "Qoralama saqlandi",
-      );
-      onDone();
     } catch (error) {
       setFailure(getTransactionError(error));
-    } finally {
       onBusyChange(false);
+      return;
     }
+    const saved = transaction
+      ? "Oʻzgarishlar saqlandi"
+      : approve
+        ? "Saqlandi va tasdiqlandi"
+        : "Qoralama saqlandi";
+    // Saved first; a failed link leaves the income saved, with a way to try again.
+    const linkChanged = plannedId !== currentLink && (plannedId !== null || !!transaction);
+    if (type === "INCOME" && canLink && linkChanged) {
+      setLinking(true);
+      try {
+        await linkToPlanned(queryClient, card.id, plannedId);
+        toast.success(saved);
+      } catch {
+        const retry = () =>
+          linkToPlanned(queryClient, card.id, plannedId).then(
+            () => toast.success("Toʻlov rejaga bogʻlandi"),
+            () =>
+              toast.error("Yana bogʻlab boʻlmadi. Buyurtmaning toʻlov jadvalidan urinib koʻring."),
+          );
+        toast.error("Kirim saqlandi, lekin rejadagi toʻlovga bogʻlanmadi", {
+          action: { label: "Qayta bogʻlash", onClick: () => void retry() },
+          duration: 10_000,
+        });
+      } finally {
+        setLinking(false);
+      }
+    } else {
+      toast.success(saved);
+    }
+    onBusyChange(false);
+    onDone();
   };
 
   const id = (name: string) => `${formId}-${name}`;
@@ -385,6 +454,42 @@ function TransactionForm({
             ) : null}
           </div>
 
+          {type === "INCOME" && canLink && plannedChoices.length > 0 ? (
+            <Field data-disabled={busy}>
+              <FieldLabel htmlFor={id("planned")}>
+                Qaysi rejadagi toʻlov uchun <Optional />
+              </FieldLabel>
+              <Select
+                value={plannedId === null ? NO_PLANNED : String(plannedId)}
+                onValueChange={(next) =>
+                  pickPlanned(
+                    next === NO_PLANNED
+                      ? null
+                      : (plannedChoices.find((item) => String(item.id) === next) ?? null),
+                  )
+                }
+                disabled={busy}
+              >
+                <SelectTrigger id={id("planned")} className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value={NO_PLANNED}>Bogʻlanmagan</SelectItem>
+                    {plannedChoices.map((item) => (
+                      <SelectItem key={item.id} value={String(item.id)}>
+                        {plannedOptionText(item)}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+              <FieldDescription>
+                Toʻlov jadvalida shu qism toʻlangan deb hisoblanadi.
+              </FieldDescription>
+            </Field>
+          ) : null}
+
           {orderId !== null ? <SplitPreview orderId={orderId} amount={values.amount} /> : null}
 
           <Collapsible open={moreOpen} onOpenChange={setMoreOpen} className="group/more">
@@ -480,6 +585,16 @@ function TransactionForm({
       </DialogFooter>
     </>
   );
+}
+
+const NO_PLANNED = "none";
+
+/** "Birinchi toʻlov: 4 000 000 UZS, 10.12.2026 (1 000 000 qoldi)". */
+function plannedOptionText(item: ScheduleItem): string {
+  // Mid-line: "qabuldan 10 kun keyin", not capitalised.
+  const when = item.dueOn ? formatDateOnly(item.dueOn) : dueText(item.due).toLowerCase();
+  const left = item.left !== "0" && item.left !== item.amount ? ` (${groupDigits(item.left)} qoldi)` : "";
+  return `${plannedTitle(item)}: ${formatMoney(item.amount, item.currency)}, ${when}${left}`;
 }
 
 /** "30 000 000 UZS dan 22 000 000 toʻlangan, 8 000 000 qoldi". */

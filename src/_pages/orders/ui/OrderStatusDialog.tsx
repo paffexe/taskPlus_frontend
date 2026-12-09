@@ -48,13 +48,11 @@ import { OrderMoveBackDialog } from "./OrderMoveBackDialog";
 export function moveLabel(from: OrderStatus, to: OrderStatus): string {
   switch (to) {
     case "IN_PROGRESS":
-      return from === "RETURNED" ? "Qayta ishlashni boshlash" : "Ishni boshlash";
+      return "Ishni boshlash";
     case "DELIVERED":
       return "Topshirildi";
     case "ACCEPTED":
       return "Qabul qilindi";
-    case "RETURNED":
-      return "Qaytarildi";
     case "CLOSED":
       return "Yopish";
     case "CANCELLED":
@@ -195,9 +193,7 @@ function ConfirmMoveDialog({
           <AlertDialogDescription>
             {to === "CLOSED"
               ? `${order.moduleName} yopiladi. Yopilgan buyurtmani oʻzgartirib boʻlmaydi.`
-              : `${order.moduleName} “${orderStatusLabels[to]}” holatiga oʻtadi${
-                  to === "RETURNED" ? ", topshirilgan sanasi oʻchiriladi" : ""
-                }.`}{" "}
+              : `${order.moduleName} “${orderStatusLabels[to]}” holatiga oʻtadi.`}{" "}
             {undoText(order.status, to, canMoveBack)}
           </AlertDialogDescription>
         </AlertDialogHeader>
@@ -214,9 +210,7 @@ function ConfirmMoveDialog({
 function confirmTitle(from: OrderStatus, to: OrderStatus): string {
   switch (to) {
     case "IN_PROGRESS":
-      return from === "RETURNED" ? "Qayta ishlash boshlansinmi?" : "Ish boshlansinmi?";
-    case "RETURNED":
-      return "Qaytarildi deb belgilansinmi?";
+      return "Ish boshlansinmi?";
     case "CLOSED":
       return "Buyurtma yopilsinmi?";
     default:

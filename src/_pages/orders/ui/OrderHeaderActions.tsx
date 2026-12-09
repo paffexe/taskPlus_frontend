@@ -15,7 +15,6 @@ import {
   RotateCcwIcon,
   SendIcon,
   Trash2Icon,
-  Undo2Icon,
 } from "lucide-react";
 import { toast } from "sonner";
 import { orderBackMoves, orderStatusMoves, type OrderCard, type OrderStatus } from "@/entities/order";
@@ -54,7 +53,6 @@ const moveIcons: Record<OrderStatus, React.ReactNode> = {
   IN_PROGRESS: <PlayIcon data-icon="inline-start" />,
   DELIVERED: <SendIcon data-icon="inline-start" />,
   ACCEPTED: <CheckCheckIcon data-icon="inline-start" />,
-  RETURNED: <Undo2Icon data-icon="inline-start" />,
   CLOSED: <LockIcon data-icon="inline-start" />,
   CANCELLED: <BanIcon data-icon="inline-start" />,
 };
