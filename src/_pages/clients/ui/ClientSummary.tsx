@@ -247,12 +247,12 @@ export function ClientRestoreButton({ client, permissions }: ClientSummaryProps)
       size="sm"
       variant="outline"
       disabled={action.isPending}
+      // Not `mutate`'s own callbacks: the card it saves hides this button before they would run.
       onClick={() =>
-        action.mutate("restore", {
-          onSuccess: () => toast.success(doneMessages.restore),
-          onError: (error) =>
-            toast.error(getClientActionError(error)),
-        })
+        action.mutateAsync("restore").then(
+          () => toast.success(doneMessages.restore),
+          (error) => toast.error(getClientActionError(error)),
+        )
       }
     >
       {action.isPending ? (

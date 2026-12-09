@@ -5,8 +5,15 @@ import {
   type ProjectCard,
   type ReassignManagerDto,
 } from "@/entities/project";
+import { reassignRequests, type ReassignRequestsDto } from "@/entities/change-request";
 import { reassignOrders, type ReassignOrdersDto } from "@/entities/order";
-import { CLIENTS_QUERY_KEY, ORDERS_QUERY_KEY, PROJECTS_QUERY_KEY, apiClient } from "@/shared/api";
+import {
+  CHANGE_REQUESTS_QUERY_KEY,
+  CLIENTS_QUERY_KEY,
+  ORDERS_QUERY_KEY,
+  PROJECTS_QUERY_KEY,
+  apiClient,
+} from "@/shared/api";
 
 /** POST /projects body. No `managerId`: the client's manager; no `statusId`: the default. */
 export type CreateProjectDto = {
@@ -84,6 +91,15 @@ export function useReassignProjectOrders() {
   return useMutation({
     mutationFn: (dto: ReassignOrdersDto & { projectId: number }) => reassignOrders(dto),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ORDERS_QUERY_KEY }),
+  });
+}
+
+/** "Also move this project's open change requests" on the manager form (handoff §13). */
+export function useReassignProjectRequests() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (dto: ReassignRequestsDto & { projectId: number }) => reassignRequests(dto),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: CHANGE_REQUESTS_QUERY_KEY }),
   });
 }
 
