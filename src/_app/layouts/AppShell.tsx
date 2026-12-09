@@ -102,7 +102,7 @@ function Shell({ children }: { children: ReactNode }) {
           <SidebarMenu>
             <SignOutMenuItem />
           </SidebarMenu>
-          <span className="px-2 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
+          <span className="px-2 text-xs text-sidebar-foreground/60 group-data-[collapsible=icon]:hidden">
             v{env.appVersion}
           </span>
         </SidebarFooter>
