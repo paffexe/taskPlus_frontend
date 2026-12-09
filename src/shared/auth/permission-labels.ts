@@ -68,10 +68,12 @@ const permissionLabels: Record<string, string> = {
   "orders.revert_status": "Buyurtmani oldingi holatga qaytarish (sabab bilan)",
 
   "change_requests.read.all": "Barcha oʻzgartirish soʻrovlarini koʻrish",
-  "change_requests.read.own": "Oʻziga biriktirilgan soʻrovlarni koʻrish",
+  "change_requests.read.own": "Oʻziga biriktirilgan yoki oʻzi boshqaradigan soʻrovlarni koʻrish",
   "change_requests.create": "Oʻzgartirish soʻrovi yaratish",
   "change_requests.update": "Soʻrovlarni tahrirlash",
   "change_requests.assign": "Soʻrovni dasturchiga biriktirish",
+  "change_requests.update_own_status":
+    "Oʻziga biriktirilgan soʻrovni “Jarayonda” yoki “Bajarildi” deb belgilash",
   "change_requests.archive": "Soʻrovlarni arxivlash",
   "change_requests.hard_delete": "Soʻrovlarni butunlay oʻchirish",
 
@@ -203,6 +205,7 @@ const shortKeyLabels: Record<string, string> = {
   "orders.read_amounts": "Summalarni koʻrish",
   "orders.manage_parts": "Qismlarni boshqarish (Backend, Frontend…)",
   "orders.revert_status": "Oldingi holatga qaytarish (sabab bilan)",
+  "change_requests.update_own_status": "Oʻz soʻrovini boshlash va bajarildi deb belgilash",
   "shares.manage": "Belgilash",
   "tasks.create.all": "Istalgan xodimga qoʻshish",
   "tasks.create.own": "Oʻziga qoʻshish",
@@ -224,7 +227,7 @@ export function getPermissionShortLabel(key: string, description?: string | null
 /** Order inside a level: all before own, create before update, archive before hard delete. */
 const actionOrder = [
   "read", "read.all", "read.own", "company", "employees", "export",
-  "create", "create.all", "create.own", "update", "update.all", "update.own",
+  "create", "create.all", "create.own", "update", "update.all", "update.own", "update_own_status",
   "assign", "review", "comment", "approve", "reverse", "payout",
   "manage_access", "manage_credentials", "manage_statuses", "manage_categories",
   "manage_parts", "revert_status", "manage",

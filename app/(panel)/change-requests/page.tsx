@@ -1,1 +1,1 @@
-export { ChangeRequestsPage as default } from "@/_pages/change-requests";
+export { ChangeRequestsPage as default, metadata } from "@/_pages/change-requests";

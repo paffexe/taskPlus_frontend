@@ -58,7 +58,7 @@ const actionMessages: Record<string, string> = {
     "Faqat arxivdagi xodimni butunlay oʻchirish mumkin.",
   "Employee not found": "Xodim topilmadi. Ehtimol, u oʻchirilgan.",
   "Employee is still used by other records":
-    "Xodim mijoz, loyiha yoki buyurtmaning masʼul menejeri, buyurtmani sotgan yoki jamoasida boʻlgan: ismi tarixda qoladi. Uni arxivlang.",
+    "Xodim mijoz, loyiha, buyurtma yoki soʻrovning masʼul menejeri, soʻrov ijrochisi, buyurtmani sotgan yoki jamoasida boʻlgan: ismi tarixda qoladi. Uni arxivlang.",
   "You do not have permission to do this": FORBIDDEN_TEXT,
   "You can't change your own access": "Oʻz rol va ruxsatlaringizni oʻzgartira olmaysiz.",
   "You can't grant permissions you don't have": GRANT_RULE_TEXT,

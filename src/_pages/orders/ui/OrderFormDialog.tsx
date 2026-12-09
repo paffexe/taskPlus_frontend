@@ -272,7 +272,7 @@ function OrderForm({
                         item.currency &&
                         !getFieldState("agreedAmount").isDirty
                       ) {
-                        setValue("agreedAmount", item.defaultPrice);
+                        setValue("agreedAmount", item.defaultPrice, { shouldValidate: true });
                         setValue("currency", item.currency);
                       }
                     }}

@@ -2,10 +2,13 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
+import { requestQueries } from "@/entities/change-request";
 import { ManagerName } from "@/entities/manager";
 import { OrderTeamAvatars, workTypeLabels } from "@/entities/order";
 import { useSession } from "@/shared/api";
-import { orderTeamRoute, ordersRoute } from "@/shared/config";
+import { hasScopedPermission } from "@/shared/auth";
+import { changeRequestRoute, orderTeamRoute, ordersRoute } from "@/shared/config";
 import { cn } from "@/shared/lib/cn";
 import { formatDate, formatDateOnly } from "@/shared/lib/format-date";
 import { formatMoney } from "@/shared/lib/money";
@@ -21,6 +24,11 @@ export function OrderOverview() {
   const order = useCurrentOrder();
   const { user } = useSession();
   const late = order.daysLate !== null && order.daysLate > 0;
+  // The change request this order was made from, if it was (any work type: it can be edited).
+  const request = useQuery({
+    ...requestQueries.ofOrder(order.id),
+    enabled: hasScopedPermission(user?.permissions ?? [], "change_requests.read"),
+  });
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
@@ -99,6 +107,17 @@ export function OrderOverview() {
                 <ManagerName manager={order.manager} className="justify-end" />
               </Link>
             </DetailRow>
+            {request.data ? (
+              <DetailRow label="Soʻrov">
+                <Link
+                  href={changeRequestRoute(request.data.id)}
+                  className="underline underline-offset-4"
+                  title={request.data.title}
+                >
+                  {request.data.title}
+                </Link>
+              </DetailRow>
+            ) : null}
             <Separator />
             <DetailRow label="Kelishilgan">{formatDateOnly(order.agreedAt)}</DetailRow>
             <DetailRow label={order.status === "NEW" ? "Boshlanish" : "Boshlangan"}>

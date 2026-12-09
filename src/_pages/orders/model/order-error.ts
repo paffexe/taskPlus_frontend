@@ -42,7 +42,7 @@ const messages: Record<string, string> = {
   "Only archived orders can be deleted permanently":
     "Faqat arxivdagi buyurtmani butunlay oʻchirish mumkin.",
   "Order is still used by other records":
-    "Buyurtmaga toʻlov yoki topshirishlar bogʻlangan: uni faqat arxivda saqlash mumkin.",
+    "Buyurtmaga toʻlov, topshirish yoki oʻzgartirish soʻrovi bogʻlangan: uni faqat arxivda saqlash mumkin.",
   "partIds must be active parts": "Tanlangan qismlardan biri arxivda. Sahifani yangilang.",
   "You do not have permission to do this": FORBIDDEN_TEXT,
   "Order not found": "Buyurtma topilmadi. Ehtimol, u oʻchirilgan.",

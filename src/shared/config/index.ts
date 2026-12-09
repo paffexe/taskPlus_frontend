@@ -2,6 +2,9 @@ export { env } from "./env";
 export {
   RETURN_TO_PARAM,
   balanceRoute,
+  changeRequestHistoryRoute,
+  changeRequestRoute,
+  changeRequestsRoute,
   clientContactsRoute,
   clientRoute,
   clientsRoutes,
@@ -15,6 +18,7 @@ export {
   ordersRoute,
   projectHistoryRoute,
   projectOrdersRoute,
+  projectRequestsRoute,
   projectRoute,
   projectsRoute,
   routes,

@@ -291,12 +291,12 @@ function RestoreButton({ order }: { order: OrderCard }) {
       size="sm"
       variant="outline"
       disabled={action.isPending}
+      // Not `mutate`'s own callbacks: the card it saves hides this button before they would run.
       onClick={() =>
-        action.mutate("restore", {
-          onSuccess: () => toast.success(orderDoneMessages.restore),
-          onError: (error) =>
-            toast.error(getOrderActionError(error)),
-        })
+        action.mutateAsync("restore").then(
+          () => toast.success(orderDoneMessages.restore),
+          (error) => toast.error(getOrderActionError(error)),
+        )
       }
     >
       {action.isPending ? (

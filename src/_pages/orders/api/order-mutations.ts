@@ -8,6 +8,7 @@ import {
   type WorkType,
 } from "@/entities/order";
 import {
+  CHANGE_REQUESTS_QUERY_KEY,
   CLIENTS_QUERY_KEY,
   ORDERS_QUERY_KEY,
   PROJECTS_QUERY_KEY,
@@ -76,6 +77,8 @@ function keepCard(queryClient: QueryClient, card: OrderCard) {
   queryClient.setQueryData(orderQueries.detail(card.id).queryKey, card);
   // A new amount or manager changes what is owed and how payments are split.
   void queryClient.invalidateQueries({ queryKey: TRANSACTIONS_QUERY_KEY });
+  // The request it was made from shows its status.
+  void queryClient.invalidateQueries({ queryKey: CHANGE_REQUESTS_QUERY_KEY });
   return queryClient.invalidateQueries({ queryKey: ORDERS_QUERY_KEY });
 }
 

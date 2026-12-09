@@ -11,6 +11,7 @@ export {
 export { getRoles, rolesQueries, type RoleArchiveFilter, type RoleDto } from "./roles";
 export { permissionQueries, type PermissionGroupDto } from "./permissions";
 export {
+  CHANGE_REQUESTS_QUERY_KEY,
   CLIENTS_QUERY_KEY,
   EMPLOYEES_QUERY_KEY,
   ORDERS_QUERY_KEY,

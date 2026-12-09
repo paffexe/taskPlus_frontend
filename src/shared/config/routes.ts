@@ -43,6 +43,41 @@ export function projectOrdersRoute(id: number): string {
   return `${projectRoute(id)}/orders`;
 }
 
+/** Project page, its "Oʻzgartirish soʻrovlari" tab: /projects/42/requests. */
+export function projectRequestsRoute(id: number): string {
+  return `${projectRoute(id)}/requests`;
+}
+
+/** Change request page, its "Umumiy" tab: /change-requests/42. */
+export function changeRequestRoute(id: number): string {
+  return `${routes.changeRequests}/${id}`;
+}
+
+/** Change request page, its "Tarix" tab: /change-requests/42/history. */
+export function changeRequestHistoryRoute(id: number): string {
+  return `${changeRequestRoute(id)}/history`;
+}
+
+/**
+ * Change requests list, filtered: /change-requests?project=7. `create` opens the "new
+ * request" form (for the project, when given).
+ */
+export function changeRequestsRoute(filters?: {
+  projectId?: number;
+  managerId?: number;
+  /** Every status, not only the open ones. */
+  allStatuses?: boolean;
+  create?: boolean;
+}): string {
+  const params = new URLSearchParams();
+  if (filters?.projectId) params.set("project", String(filters.projectId));
+  if (filters?.managerId) params.set("manager", String(filters.managerId));
+  if (filters?.allStatuses) params.set("status", "all");
+  if (filters?.create) params.set("new", "1");
+  const query = params.toString();
+  return query ? `${routes.changeRequests}?${query}` : routes.changeRequests;
+}
+
 /** Order page, its "Umumiy" tab: /orders/42. */
 export function orderRoute(id: number): string {
   return `${routes.orders}/${id}`;

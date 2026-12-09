@@ -14,6 +14,7 @@ import {
   clientRoute,
   projectHistoryRoute,
   projectOrdersRoute,
+  projectRequestsRoute,
   projectRoute,
   projectsRoute,
   routes,
@@ -181,8 +182,8 @@ function ProjectMeta({ project }: { project: ProjectCard }) {
 }
 
 /**
- * One tab per area of the project, each a route. Change requests and tasks get theirs when
- * those backend modules land; until then their tabs are shown, but inactive.
+ * One tab per area of the project, each a route. Tasks get theirs when that backend module
+ * lands; until then its tab is shown, but inactive.
  */
 function ProjectTabs({ projectId }: { projectId: number }) {
   // The route below /projects/[id]: null on "Umumiy", "history" on "Tarix".
@@ -193,7 +194,11 @@ function ProjectTabs({ projectId }: { projectId: number }) {
       tabs={[
         { label: "Umumiy", href: projectRoute(projectId), active: segment === null },
         { label: "Buyurtmalar", href: projectOrdersRoute(projectId), active: segment === "orders" },
-        { label: "Oʻzgartirish soʻrovlari" },
+        {
+          label: "Oʻzgartirish soʻrovlari",
+          href: projectRequestsRoute(projectId),
+          active: segment === "requests",
+        },
         { label: "Vazifalar" },
         { label: "Tarix", href: projectHistoryRoute(projectId), active: segment === "history" },
       ]}
@@ -246,13 +251,12 @@ function RestoreButton({ project, permissions }: WithPermissions) {
       size="sm"
       variant="outline"
       disabled={action.isPending}
+      // Not `mutate`'s own callbacks: the card it saves hides this button before they would run.
       onClick={() =>
-        action.mutate("restore", {
-          onSuccess: () =>
-            toast.success(projectDoneMessages.restore),
-          onError: (error) =>
-            toast.error(getProjectActionError(error)),
-        })
+        action.mutateAsync("restore").then(
+          () => toast.success(projectDoneMessages.restore),
+          (error) => toast.error(getProjectActionError(error)),
+        )
       }
     >
       {action.isPending ? (
