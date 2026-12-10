@@ -1,19 +1,21 @@
 import { CircleAlert, ShieldX } from "lucide-react";
-import { ApiError, NETWORK_ERROR_TEXT, SERVER_ERROR_TEXT } from "@/shared/api";
+import { ApiError, ERROR_KEYS } from "@/shared/api";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/shared/ui/empty";
 import { Skeleton } from "@/shared/ui/skeleton";
+import { useTranslations } from "next-intl";
 
 export function NoAccess() {
+  const t = useTranslations();
   return (
     <Empty className="border">
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <ShieldX />
         </EmptyMedia>
-        <EmptyTitle>Ruxsat yoʻq</EmptyTitle>
-        <EmptyDescription>Balansni koʻrish uchun ruxsatingiz yoʻq.</EmptyDescription>
+        <EmptyTitle>{t("common.ruxsatYoq")}</EmptyTitle>
+        <EmptyDescription>{t("balances.noAccess.balansniKorishUchunRuxsatingiz")}</EmptyDescription>
       </EmptyHeader>
     </Empty>
   );
@@ -28,16 +30,17 @@ export function LoadError({
   onRetry: () => void;
   busy: boolean;
 }) {
+  const t = useTranslations();
   return (
     <Alert variant="destructive">
       <CircleAlert />
-      <AlertTitle>Balansni yuklab boʻlmadi</AlertTitle>
+      <AlertTitle>{t("balances.loadError.balansniYuklabBolmadi")}</AlertTitle>
       <AlertDescription>
-        {error instanceof ApiError ? SERVER_ERROR_TEXT : NETWORK_ERROR_TEXT}
+        {error instanceof ApiError ? t(ERROR_KEYS.server) : t(ERROR_KEYS.network)}
       </AlertDescription>
       <AlertAction>
         <Button size="sm" variant="outline" onClick={onRetry} disabled={busy}>
-          Qayta urinish
+          {t("common.qaytaUrinish")}
         </Button>
       </AlertAction>
     </Alert>

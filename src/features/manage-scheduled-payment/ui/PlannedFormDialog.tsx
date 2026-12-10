@@ -41,6 +41,8 @@ import {
 } from "../model/planned-form";
 import { getDueError, getScheduleError } from "../model/schedule-error";
 import { DueInput } from "./DueInput";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
 /** The order a new planned payment is for. */
 export type ScheduleOrder = { id: number; moduleName: string; agreedAt: string };
@@ -83,6 +85,7 @@ function newValues(schedule: OrderSchedule): PlannedFormValues {
 function PlannedForm(
   props: PlannedFormProps & { onBusyChange: (busy: boolean) => void; onDone: () => void },
 ) {
+  const t = useTranslations();
   const { onBusyChange, onDone } = props;
   const formId = useId();
   const editing = props.mode === "edit" ? props.item : null;
@@ -114,7 +117,7 @@ function PlannedForm(
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    const problems = checkPlannedForm(values, { withDue: !editing, agreedAt });
+    const problems = checkPlannedForm(t, values, { withDue: !editing, agreedAt });
     setErrors(problems);
     setFailure(null);
     if (Object.keys(problems).length > 0) return;
@@ -128,7 +131,7 @@ function PlannedForm(
         if (stage !== editing.stage) dto.stage = stage;
         if (note !== (editing.note ?? "")) dto.note = note || null;
         if (Object.keys(dto).length > 0) await update.mutateAsync(dto);
-        toast.success("Oʻzgarishlar saqlandi");
+        toast.success(t("common.ozgarishlarSaqlandi"));
       } else {
         await create.mutateAsync({
           amount: values.amount,
@@ -136,13 +139,13 @@ function PlannedForm(
           ...toDueDto(values.due),
           ...(note ? { note } : {}),
         });
-        toast.success("Toʻlov rejalashtirildi");
+        toast.success(t("manageScheduledPayment.plannedForm.tolovRejalashtirildi"));
       }
       onDone();
     } catch (error) {
-      const due = getDueError(error);
+      const due = getDueError(t, error);
       if (due && !editing) setErrors({ due });
-      else setFailure(getScheduleError(error));
+      else setFailure(getScheduleError(t, error));
     } finally {
       onBusyChange(false);
     }
@@ -154,11 +157,11 @@ function PlannedForm(
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{editing ? "Rejadagi toʻlovni tahrirlash" : "Toʻlovni rejalashtirish"}</DialogTitle>
+        <DialogTitle>{editing ? t("manageScheduledPayment.plannedForm.rejadagiTolovniTahrirlash") : t("manageScheduledPayment.plannedForm.tolovniRejalashtirish")}</DialogTitle>
         <DialogDescription>
           {props.mode === "create"
-            ? `${props.order.moduleName}: mijoz qachon va qancha toʻlashi kerak.`
-            : `${props.item.order.moduleName}. Muddatni “Muddatni oʻzgartirish” orqali koʻchiring.`}
+            ? t("manageScheduledPayment.plannedForm.mijozQachonVaQancha", { moduleName: props.order.moduleName })
+            : t("manageScheduledPayment.plannedForm.muddatniMuddatniOzgartirishOrqali", { moduleName: props.item.order.moduleName })}
         </DialogDescription>
       </DialogHeader>
       <form id={formId} onSubmit={submit} noValidate>
@@ -171,7 +174,7 @@ function PlannedForm(
           ) : null}
           <div className="grid gap-4 sm:grid-cols-2">
             <Field data-invalid={!!errors.amount} data-disabled={busy}>
-              <FieldLabel htmlFor={id("amount")}>Summa, {currency}</FieldLabel>
+              <FieldLabel htmlFor={id("amount")}>{t("manageScheduledPayment.plannedForm.summa", { currency })}</FieldLabel>
               <MoneyInput
                 id={id("amount")}
                 value={values.amount}
@@ -185,25 +188,25 @@ function PlannedForm(
                 <FieldError>{errors.amount}</FieldError>
               ) : schedule ? (
                 <FieldDescription className="tabular-nums">
-                  {restText(schedule)}
+                  {restText(t, schedule)}
                 </FieldDescription>
               ) : null}
             </Field>
             <Field data-invalid={!!errors.stage} data-disabled={busy}>
-              <FieldLabel htmlFor={id("stage")}>Qaysi toʻlov</FieldLabel>
+              <FieldLabel htmlFor={id("stage")}>{t("manageScheduledPayment.plannedForm.qaysiTolov")}</FieldLabel>
               <Select
                 value={values.stage}
                 onValueChange={(stage) => set({ stage: stage as PaymentStage })}
                 disabled={busy}
               >
                 <SelectTrigger id={id("stage")} className="w-full" aria-invalid={!!errors.stage}>
-                  <SelectValue placeholder="Tanlang" />
+                  <SelectValue placeholder={t("manageScheduledPayment.plannedForm.tanlang")} />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
                     {PAYMENT_STAGES.map((stage) => (
                       <SelectItem key={stage} value={stage}>
-                        {paymentStageLabels[stage]}
+                        {paymentStageLabels(t)[stage]}
                       </SelectItem>
                     ))}
                   </SelectGroup>
@@ -222,13 +225,13 @@ function PlannedForm(
           )}
           <Field data-invalid={!!errors.note} data-disabled={busy}>
             <FieldLabel htmlFor={id("note")}>
-              Izoh <span className="font-normal text-muted-foreground">(ixtiyoriy)</span>
+              {t("common.izoh")}{" "}<span className="font-normal text-muted-foreground">{t("common.ixtiyoriy")}</span>
             </FieldLabel>
             <Textarea
               id={id("note")}
               rows={2}
               maxLength={NOTE_MAX_LENGTH}
-              placeholder="Masalan: shartnomaning 4-bandi boʻyicha"
+              placeholder={t("manageScheduledPayment.plannedForm.masalanShartnomaning4Bandi")}
               value={values.note}
               onChange={(event) => set({ note: event.target.value })}
               disabled={busy}
@@ -240,12 +243,12 @@ function PlannedForm(
       <DialogFooter>
         <DialogClose asChild>
           <Button variant="outline" disabled={busy}>
-            Bekor qilish
+            {t("common.bekorQilish")}
           </Button>
         </DialogClose>
         <Button type="submit" form={formId} disabled={busy}>
           {busy ? <Spinner data-icon="inline-start" /> : null}
-          {editing ? "Saqlash" : "Rejalashtirish"}
+          {editing ? t("common.saqlash") : t("manageScheduledPayment.plannedForm.rejalashtirish")}
         </Button>
       </DialogFooter>
     </>
@@ -253,11 +256,11 @@ function PlannedForm(
 }
 
 /** "30 000 000 UZS dan 10 000 000 hali rejalashtirilmagan". */
-function restText({ agreedAmount, unplanned, currency }: OrderSchedule): string {
+function restText(t: Translator, { agreedAmount, unplanned, currency }: OrderSchedule): string {
   const agreed = formatMoney(agreedAmount, currency);
-  if (unplanned === "0") return `${agreed} toʻliq rejalashtirilgan`;
+  if (unplanned === "0") return t("manageScheduledPayment.plannedFormDialog.toliqRejalashtirilgan", { agreed });
   if (unplanned.startsWith("-")) {
-    return `${agreed} dan ${groupDigits(unplanned.slice(1))} ortiq rejalashtirilgan`;
+    return t("manageScheduledPayment.plannedFormDialog.danOrtiqRejalashtirilgan", { agreed, value: groupDigits(unplanned.slice(1)) });
   }
-  return `${agreed} dan ${groupDigits(unplanned)} hali rejalashtirilmagan`;
+  return t("manageScheduledPayment.plannedFormDialog.danHaliRejalashtirilmagan", { agreed, unplanned: groupDigits(unplanned) });
 }

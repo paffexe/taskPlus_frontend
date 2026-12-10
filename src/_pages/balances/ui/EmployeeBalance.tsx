@@ -37,6 +37,8 @@ import {
 } from "../api/earnings";
 import { BalanceAmount } from "./BalanceAmount";
 import { LoadError, NoAccess, RowsSkeleton } from "./states";
+import type { Translator } from "@/shared/i18n";
+import { useTranslations } from "next-intl";
 
 const noFilters: EntryFilters = { currency: null, from: "", to: "", page: 1 };
 
@@ -49,6 +51,7 @@ export function EmployeeBalance({
   /** The user's own balance, opened from the sidebar: no way back to a list. */
   own?: boolean;
 }) {
+  const t = useTranslations();
   const { user: me } = useSession();
   const permissions = me?.permissions ?? [];
   const [paying, setPaying] = useState(false);
@@ -92,15 +95,15 @@ export function EmployeeBalance({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
           <h1 className="text-2xl font-semibold tracking-tight">
-            {own ? "Mening balansim" : user.fullName}
+            {own ? t("balances.employeeBalance.meningBalansim") : user.fullName}
           </h1>
-          {user.active ? null : <Badge variant="secondary">Nofaol</Badge>}
+          {user.active ? null : <Badge variant="secondary">{t("common.nofaol")}</Badge>}
         </div>
         {hasPermission(permissions, "transactions.payout") ? (
           <>
             <Button onClick={() => setPaying(true)}>
               <HandCoinsIcon data-icon="inline-start" />
-              Pul berish
+              {t("balances.employeeBalance.pulBerish")}
             </Button>
             <TransactionFormDialog
               type="PAYOUT"
@@ -123,6 +126,7 @@ export function EmployeeBalance({
 }
 
 function BalanceCards({ balances }: { balances: EmployeeEarnings["balances"] }) {
+  const t = useTranslations();
   if (balances.length === 0) return null;
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -130,7 +134,7 @@ function BalanceCards({ balances }: { balances: EmployeeEarnings["balances"] }) 
         <Card key={balance.currency}>
           <CardContent className="flex flex-col gap-3">
             <div className="flex flex-col">
-              <span className="text-sm text-muted-foreground">Balans</span>
+              <span className="text-sm text-muted-foreground">{t("common.balans")}</span>
               <BalanceAmount
                 balance={balance}
                 className="text-2xl font-semibold tracking-tight whitespace-normal"
@@ -138,11 +142,11 @@ function BalanceCards({ balances }: { balances: EmployeeEarnings["balances"] }) 
             </div>
             <dl className="flex flex-col gap-1 text-sm">
               <div className="flex justify-between gap-4">
-                <dt className="text-muted-foreground">Ishlagan</dt>
+                <dt className="text-muted-foreground">{t("balances.balanceCards.ishlagan")}</dt>
                 <dd className="tabular-nums">{formatMoney(balance.earned, balance.currency)}</dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-muted-foreground">Berilgan</dt>
+                <dt className="text-muted-foreground">{t("balances.balanceCards.berilgan")}</dt>
                 <dd className="tabular-nums">{formatMoney(balance.paidOut, balance.currency)}</dd>
               </div>
             </dl>
@@ -154,6 +158,7 @@ function BalanceCards({ balances }: { balances: EmployeeEarnings["balances"] }) 
 }
 
 function Entries({ userId, canOpen }: { userId: number; canOpen: boolean }) {
+  const t = useTranslations();
   const [filters, setFilters] = useState(noFilters);
   const change = (patch: Partial<EntryFilters>) =>
     setFilters((current) => ({ ...current, page: 1, ...patch }));
@@ -162,21 +167,21 @@ function Entries({ userId, canOpen }: { userId: number; canOpen: boolean }) {
   const filtered = !!(filters.currency || filters.from || filters.to);
 
   return (
-    <section className="flex flex-col gap-4" aria-label="Balans tarixi">
+    <section className="flex flex-col gap-4" aria-label={t("balances.entries.balansTarixi")}>
       <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-        <h2 className="col-span-2 text-base font-medium sm:mr-auto">Tarix</h2>
+        <h2 className="col-span-2 text-base font-medium sm:mr-auto">{t("common.tarix")}</h2>
         <Select
           value={filters.currency ?? "ALL"}
           onValueChange={(value) =>
             change({ currency: value === "ALL" ? null : (value as Currency) })
           }
         >
-          <SelectTrigger className="col-span-2 w-full sm:w-42" aria-label="Valyuta">
+          <SelectTrigger className="col-span-2 w-full sm:w-42" aria-label={t("common.valyuta")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              <SelectItem value="ALL">Barcha valyutalar</SelectItem>
+              <SelectItem value="ALL">{t("balances.entries.barchaValyutalar")}</SelectItem>
               {CURRENCIES.map((currency) => (
                 <SelectItem key={currency} value={currency}>
                   {currency}
@@ -186,23 +191,23 @@ function Entries({ userId, canOpen }: { userId: number; canOpen: boolean }) {
           </SelectContent>
         </Select>
         <DatePicker
-          aria-label="Qaysi sanadan"
+          aria-label={t("balances.entries.qaysiSanadan")}
           value={filters.from}
           // A start after the end would find nothing: drop the end.
           onChange={(from) =>
             change(from && filters.to && from > filters.to ? { from, to: "" } : { from })
           }
-          placeholder="Sanadan"
+          placeholder={t("balances.entries.sanadan")}
           clearable
           className="w-full sm:w-36"
         />
         <DatePicker
-          aria-label="Qaysi sanagacha"
+          aria-label={t("balances.entries.qaysiSanagacha")}
           value={filters.to}
           onChange={(to) =>
             change(to && filters.from && to < filters.from ? { to, from: "" } : { to })
           }
-          placeholder="Sanagacha"
+          placeholder={t("balances.entries.sanagacha")}
           clearable
           className="w-full sm:w-36"
         />
@@ -213,7 +218,7 @@ function Entries({ userId, canOpen }: { userId: number; canOpen: boolean }) {
             onClick={() => setFilters(noFilters)}
           >
             <XIcon data-icon="inline-start" />
-            Tozalash
+            {t("common.tozalash")}
           </Button>
         ) : null}
       </div>
@@ -230,11 +235,11 @@ function Entries({ userId, canOpen }: { userId: number; canOpen: boolean }) {
         <Empty className="border">
           <EmptyHeader>
             <EmptyMedia variant="icon">{filtered ? <SearchX /> : <HandCoinsIcon />}</EmptyMedia>
-            <EmptyTitle>{filtered ? "Hech narsa topilmadi" : "Hali hech narsa yoʻq"}</EmptyTitle>
+            <EmptyTitle>{filtered ? t("common.hechNarsaTopilmadi") : t("balances.entries.haliHechNarsaYoq")}</EmptyTitle>
             <EmptyDescription>
               {filtered
-                ? "Boshqa sana yoki valyutani tanlang."
-                : "Toʻlovlardan olingan ulush va berilgan pul shu yerda koʻrinadi."}
+                ? t("balances.entries.boshqaSanaYokiValyutani")
+                : t("balances.entries.tolovlardanOlinganUlushVa")}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
@@ -262,7 +267,8 @@ function Entries({ userId, canOpen }: { userId: number; canOpen: boolean }) {
 }
 
 function EntryRow({ entry, canOpen }: { entry: EarningEntry; canOpen: boolean }) {
-  const { title, detail } = entryText(entry);
+  const t = useTranslations();
+  const { title, detail } = entryText(t, entry);
   // As it changed the balance: a payout takes from it.
   const payout = entry.kind === "PAYOUT" || entry.kind === "PAYOUT_REVERSAL";
   const change = payout ? negateMoney(entry.amount) : entry.amount;
@@ -301,33 +307,34 @@ function EntryRow({ entry, canOpen }: { entry: EarningEntry; canOpen: boolean })
   );
 }
 
-function entryText(entry: EarningEntry): { title: string; detail: string | null } {
-  const order = entry.order?.moduleName ?? "Buyurtma";
+function entryText(t: Translator, entry: EarningEntry): { title: string; detail: string | null } {
+  const order = entry.order?.moduleName ?? t("balances.employeeBalance.buyurtma");
   switch (entry.kind) {
     case "SHARE":
       return {
-        title: `${order}: ulush`,
-        detail: entry.basis ? shareBasis(entry.basis, entry.currency) : null,
+        title: t("balances.employeeBalance.ulush", { order }),
+        detail: entry.basis ? shareBasis(t, entry.basis, entry.currency) : null,
       };
     case "SHARE_REVERSAL":
-      return { title: `${order}: ulush qaytarildi`, detail: "Mijozga pul qaytarilgan" };
+      return { title: t("balances.employeeBalance.ulushQaytarildi", { order }), detail: t("balances.employeeBalance.detail") };
     case "PAYOUT":
-      return { title: "Pul berildi", detail: null };
+      return { title: t("balances.employeeBalance.pulBerildi"), detail: null };
     case "PAYOUT_REVERSAL":
-      return { title: "Berilgan pul qaytarildi", detail: null };
+      return { title: t("balances.employeeBalance.berilganPulQaytarildi"), detail: null };
   }
 }
 
 export function EmployeeNotFound() {
+  const t = useTranslations();
   return (
     <Empty className="border">
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <UserRoundIcon />
         </EmptyMedia>
-        <EmptyTitle>Xodim topilmadi</EmptyTitle>
+        <EmptyTitle>{t("balances.employeeNotFound.xodimTopilmadi")}</EmptyTitle>
         <EmptyDescription>
-          Havola notoʻgʻri yoki bu xodimning balansini koʻrishga ruxsatingiz yoʻq.
+          {t("balances.employeeNotFound.havolaNotogriYokiBu")}
         </EmptyDescription>
       </EmptyHeader>
     </Empty>

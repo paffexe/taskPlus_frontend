@@ -7,7 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArchiveIcon, Building2, CircleAlert, ClockIcon, ShieldX } from "lucide-react";
 import { ManagerHistoryCard } from "@/entities/manager";
 import { ApiError, useSession } from "@/shared/api";
-import { clientRoute, routes } from "@/shared/config";
+import { routes } from "@/shared/config";
 import { formatDate } from "@/shared/lib/format-date";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/shared/ui/alert";
 import { BackButton } from "@/shared/ui/back-button";
@@ -21,11 +21,13 @@ import {
   EmptyTitle,
 } from "@/shared/ui/empty";
 import { Skeleton } from "@/shared/ui/skeleton";
-import { clientsQueries, type ClientCard as ClientCardDto } from "../api/clients";
+import { clientsQueries } from "../api/clients";
 import { ClientBranchesCard } from "./ClientBranchesCard";
 import { ClientContactsCard } from "./ClientContactsCard";
+import { ClientKind } from "./ClientKind";
 import { ClientProjectsCard } from "./ClientProjectsCard";
 import { ClientRestoreButton, ClientSummary } from "./ClientSummary";
+import { useTranslations } from "next-intl";
 
 /** "42" → 42; anything that is not a positive integer → null (the backend would say 400). */
 function parseId(value: string | string[] | undefined): number | null {
@@ -34,6 +36,7 @@ function parseId(value: string | string[] | undefined): number | null {
 }
 
 export function ClientCard() {
+  const t = useTranslations();
   const params = useParams<{ id: string }>();
   const id = parseId(params.id);
   const { user } = useSession();
@@ -46,14 +49,14 @@ export function ClientCard() {
     if (status === 404 || status === 400) return <NotFound />;
     if (status === 403) return <NoAccess />;
     return (
-      <CardLayout title="Mijoz">
+      <CardLayout title={t("common.mijoz")}>
         <Alert variant="destructive">
           <CircleAlert />
-          <AlertTitle>Mijoz maʼlumotlarini yuklab boʻlmadi</AlertTitle>
+          <AlertTitle>{t("clients.clientCard.mijozMalumotlariniYuklabBolmadi")}</AlertTitle>
           <AlertDescription>
             {status
-              ? "Serverda xatolik yuz berdi. Keyinroq qayta urinib koʻring."
-              : "Server bilan bogʻlanib boʻlmadi. Internet aloqasini tekshiring."}
+              ? t("shared.errors.server")
+              : t("shared.errors.network")}
           </AlertDescription>
           <AlertAction>
             <Button
@@ -62,7 +65,7 @@ export function ClientCard() {
               onClick={() => card.refetch()}
               disabled={card.isFetching}
             >
-              Qayta urinish
+              {t("common.qaytaUrinish")}
             </Button>
           </AlertAction>
         </Alert>
@@ -74,14 +77,13 @@ export function ClientCard() {
   const permissions = user?.permissions ?? [];
 
   return (
-    <CardLayout title={client.name} description={<Kind client={client} />}>
+    <CardLayout title={client.name} description={<ClientKind parent={client.parent} />}>
       {client.archivedAt ? (
         <Alert>
           <ArchiveIcon />
-          <AlertTitle>Mijoz arxivda</AlertTitle>
+          <AlertTitle>{t("common.mijozArxivda")}</AlertTitle>
           <AlertDescription>
-            {formatDate(client.archivedAt)} da arxivlangan. Oʻzgartirish uchun avval tiklang: u
-            bilan birga arxivlangan kontaktlar ham qaytadi.
+            {t("clients.clientCard.daArxivlanganOzgartirishUchun", { archivedAt: formatDate(client.archivedAt) })}
           </AlertDescription>
           <AlertAction>
             <ClientRestoreButton client={client} permissions={permissions} />
@@ -103,28 +105,11 @@ export function ClientCard() {
           />
           <p className="flex items-center gap-2 rounded-xl border border-dashed px-4 py-3 text-sm text-muted-foreground">
             <ClockIcon className="size-4 shrink-0" />
-            Buyurtmalar, qarz va “yangi / qaytgan mijoz” belgisi buyurtmalar moduli bilan
-            qoʻshiladi.
+            {t("clients.clientCard.buyurtmalarQarzVaYangi")}
           </p>
         </div>
       </div>
     </CardLayout>
-  );
-}
-
-/** "Bosh kompaniya", or "<company> filiali" with a link to the company. */
-function Kind({ client }: { client: ClientCardDto }) {
-  if (!client.parent) return <>Bosh kompaniya</>;
-  return (
-    <>
-      <Link
-        href={clientRoute(client.parent.id)}
-        className="text-foreground underline-offset-4 hover:underline"
-      >
-        {client.parent.name}
-      </Link>{" "}
-      filiali
-    </>
   );
 }
 
@@ -153,19 +138,20 @@ function CardLayout({
 }
 
 function NotFound() {
+  const t = useTranslations();
   return (
-    <CardLayout title="Mijoz">
+    <CardLayout title={t("common.mijoz")}>
       <Empty className="border">
         <EmptyHeader>
           <EmptyMedia variant="icon">
             <Building2 />
           </EmptyMedia>
-          <EmptyTitle>Mijoz topilmadi</EmptyTitle>
-          <EmptyDescription>Havola notoʻgʻri yoki mijoz butunlay oʻchirilgan.</EmptyDescription>
+          <EmptyTitle>{t("clients.notFound.mijozTopilmadi")}</EmptyTitle>
+          <EmptyDescription>{t("clients.notFound.havolaNotogriYokiMijoz")}</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           <Button variant="outline" size="sm" asChild>
-            <Link href={routes.clients}>Mijozlar roʻyxatiga</Link>
+            <Link href={routes.clients}>{t("clients.notFound.mijozlarRoyxatiga")}</Link>
           </Button>
         </EmptyContent>
       </Empty>
@@ -174,16 +160,17 @@ function NotFound() {
 }
 
 function NoAccess() {
+  const t = useTranslations();
   return (
-    <CardLayout title="Mijoz">
+    <CardLayout title={t("common.mijoz")}>
       <Empty className="border">
         <EmptyHeader>
           <EmptyMedia variant="icon">
             <ShieldX />
           </EmptyMedia>
-          <EmptyTitle>Ruxsat yoʻq</EmptyTitle>
+          <EmptyTitle>{t("common.ruxsatYoq")}</EmptyTitle>
           <EmptyDescription>
-            Mijozlar maʼlumotlarini koʻrish uchun ruxsatingiz yoʻq.
+            {t("clients.noAccess.mijozlarMalumotlariniKorishUchun")}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>

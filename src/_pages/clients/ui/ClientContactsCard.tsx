@@ -11,6 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import type { ClientCard, ContactView } from "../api/clients";
 import { ContactDialog } from "./ContactDialog";
 import { ContactPerson, ContactRowActions, PhoneCell } from "./ContactRow";
+import { useTranslations } from "next-intl";
 
 type ClientContactsCardProps = { client: ClientCard; permissions: readonly string[] };
 
@@ -19,6 +20,7 @@ type ClientContactsCardProps = { client: ClientCard; permissions: readonly strin
  * which the "Arxivdagilar" link opens filtered to this company.
  */
 export function ClientContactsCard({ client, permissions }: ClientContactsCardProps) {
+  const t = useTranslations();
   const archivedClient = !!client.archivedAt;
   const canEdit = hasPermission(permissions, "clients.update") && !archivedClient;
   const canDelete = hasPermission(permissions, "clients.hard_delete");
@@ -32,25 +34,25 @@ export function ClientContactsCard({ client, permissions }: ClientContactsCardPr
   return (
     <Card className="gap-0 pb-0">
       <CardHeader className="pb-4">
-        <CardTitle>Kontaktlar</CardTitle>
+        <CardTitle>{t("common.kontaktlar")}</CardTitle>
         <CardDescription>
           {archivedClient
-            ? "Mijoz bilan birga arxivlanganlar"
-            : "Kimga qoʻngʻiroq qilish yoki yozish"}
+            ? t("clients.clientContactsCard.mijozBilanBirgaArxivlanganlar")
+            : t("clients.clientContactsCard.kimgaQongiroqQilishYoki")}
         </CardDescription>
         <CardAction className="flex flex-wrap items-center justify-end gap-2">
           {archivedClient ? null : (
             <Button variant="ghost" size="sm" asChild>
               <Link href={clientContactsRoute({ clientId: client.id, archived: true })}>
                 <ArchiveIcon data-icon="inline-start" />
-                Arxivdagilar
+                {t("common.arxivdagilar")}
               </Link>
             </Button>
           )}
           {canEdit ? (
             <Button variant="outline" size="sm" onClick={() => openDialog(null)}>
               <PlusIcon data-icon="inline-start" />
-              Kontakt qoʻshish
+              {t("common.kontaktQoshish")}
             </Button>
           ) : null}
         </CardAction>
@@ -61,13 +63,13 @@ export function ClientContactsCard({ client, permissions }: ClientContactsCardPr
           <UsersRound className="size-5" />
           <p>
             {archivedClient
-              ? "Mijoz bilan birga arxivlangan kontakt yoʻq."
-              : "Hali kontakt yoʻq. Bu yerda kimga murojaat qilishni qoʻshing."}
+              ? t("clients.clientContactsCard.mijozBilanBirgaArxivlangan")
+              : t("clients.clientContactsCard.haliKontaktYoqBu")}
           </p>
           {canEdit ? (
             <Button variant="outline" size="sm" onClick={() => openDialog(null)}>
               <PlusIcon data-icon="inline-start" />
-              Kontakt qoʻshish
+              {t("common.kontaktQoshish")}
             </Button>
           ) : null}
         </div>
@@ -76,11 +78,11 @@ export function ClientContactsCard({ client, permissions }: ClientContactsCardPr
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-0 pl-4">ID</TableHead>
-                <TableHead>Ism-familiya</TableHead>
-                <TableHead>Telefon</TableHead>
+                <TableHead className="w-0 pl-4">{t("common.id")}</TableHead>
+                <TableHead>{t("common.ismFamiliya")}</TableHead>
+                <TableHead>{t("common.telefon")}</TableHead>
                 <TableHead className="pr-4">
-                  <span className="sr-only">Amallar</span>
+                  <span className="sr-only">{t("common.amallar")}</span>
                 </TableHead>
               </TableRow>
             </TableHeader>

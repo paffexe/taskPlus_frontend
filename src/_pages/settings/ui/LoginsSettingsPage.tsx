@@ -34,6 +34,7 @@ import {
 import { canManageLogins } from "../config/sections";
 import { LoginRowActions } from "./LoginRowActions";
 import { LoginSheet } from "./LoginSheet";
+import { useTranslations } from "next-intl";
 
 const SEARCH_DELAY_MS = 300;
 
@@ -56,6 +57,7 @@ export function LoginsSettingsPage() {
 }
 
 function LoginsList({ currentUser }: { currentUser: AuthUserDto }) {
+  const t = useTranslations();
   const urlSearch = useSearchParams().get("q")?.trim().slice(0, 100) ?? "";
   const [searchText, setSearchText] = useState(urlSearch);
   const [search, setSearch] = useState(urlSearch);
@@ -109,8 +111,8 @@ function LoginsList({ currentUser }: { currentUser: AuthUserDto }) {
       <InputGroupInput
         type="search"
         className="[&::-webkit-search-cancel-button]:appearance-none"
-        placeholder="Ism, telefon yoki login"
-        aria-label="Xodimlarni qidirish"
+        placeholder={t("settings.loginsList.ismTelefonYokiLogin")}
+        aria-label={t("common.xodimlarniQidirish")}
         maxLength={100}
         value={searchText}
         onChange={(event) => setSearchText(event.target.value)}
@@ -119,7 +121,7 @@ function LoginsList({ currentUser }: { currentUser: AuthUserDto }) {
         <InputGroupAddon align="inline-end">
           <InputGroupButton
             size="icon-xs"
-            aria-label="Qidiruvni tozalash"
+            aria-label={t("common.qidiruvniTozalash")}
             onClick={() => setSearchText("")}
           >
             <XIcon />
@@ -136,11 +138,11 @@ function LoginsList({ currentUser }: { currentUser: AuthUserDto }) {
         {searchBox}
         <Alert variant="destructive">
           <CircleAlert />
-          <AlertTitle>Xodimlarni yuklab boʻlmadi</AlertTitle>
+          <AlertTitle>{t("settings.loginsList.xodimlarniYuklabBolmadi")}</AlertTitle>
           <AlertDescription>
             {query.error instanceof ApiError
-              ? "Serverda xatolik yuz berdi. Keyinroq qayta urinib koʻring."
-              : "Server bilan bogʻlanib boʻlmadi. Internet aloqasini tekshiring."}
+              ? t("shared.errors.server")
+              : t("shared.errors.network")}
           </AlertDescription>
           <AlertAction>
             <Button
@@ -149,7 +151,7 @@ function LoginsList({ currentUser }: { currentUser: AuthUserDto }) {
               onClick={() => query.refetch()}
               disabled={query.isFetching}
             >
-              Qayta urinish
+              {t("common.qaytaUrinish")}
             </Button>
           </AlertAction>
         </Alert>
@@ -168,11 +170,11 @@ function LoginsList({ currentUser }: { currentUser: AuthUserDto }) {
             <EmptyMedia variant="icon">
               <UsersRound />
             </EmptyMedia>
-            <EmptyTitle>{search ? "Hech kim topilmadi" : "Xodimlar yoʻq"}</EmptyTitle>
+            <EmptyTitle>{search ? t("settings.loginsList.hechKimTopilmadi") : t("settings.loginsList.xodimlarYoq")}</EmptyTitle>
             <EmptyDescription>
               {search
-                ? "Boshqa ism yoki login bilan qidirib koʻring."
-                : "Avval “Xodimlar” sahifasida xodim qoʻshing."}
+                ? t("settings.loginsList.boshqaIsmYokiLogin")
+                : t("settings.loginsList.avvalXodimlarSahifasidaXodim")}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
@@ -185,13 +187,13 @@ function LoginsList({ currentUser }: { currentUser: AuthUserDto }) {
             <TableHeader>
               <TableRow>
                 <SortableTableHead field="id" sorting={sorting} className="w-0">
-                  ID
+                  {t("common.id")}
                 </SortableTableHead>
-                <TableHead>Xodim</TableHead>
-                <TableHead className="hidden md:table-cell">Rol</TableHead>
-                <TableHead>Login</TableHead>
+                <TableHead>{t("common.xodim")}</TableHead>
+                <TableHead className="hidden md:table-cell">{t("common.rol")}</TableHead>
+                <TableHead>{t("common.login")}</TableHead>
                 <TableHead>
-                  <span className="sr-only">Amallar</span>
+                  <span className="sr-only">{t("common.amallar")}</span>
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -202,7 +204,7 @@ function LoginsList({ currentUser }: { currentUser: AuthUserDto }) {
                 const lockedReason =
                   !actor.isSuperAdmin &&
                   employee.roles.some((role) => role.key === SUPER_ADMIN_ROLE)
-                    ? "super adminning loginini faqat super admin oʻzgartira oladi"
+                    ? t("settings.loginsList.superAdminningLogininiFaqat")
                     : null;
                 return (
                   <TableRow key={employee.id}>
@@ -222,9 +224,9 @@ function LoginsList({ currentUser }: { currentUser: AuthUserDto }) {
                             >
                               {employee.fullName}
                             </Link>
-                            {isSelf ? <Badge variant="outline">Siz</Badge> : null}
+                            {isSelf ? <Badge variant="outline">{t("settings.loginsList.siz")}</Badge> : null}
                             {employee.status === "INACTIVE" ? (
-                              <Badge variant="secondary">Nofaol</Badge>
+                              <Badge variant="secondary">{t("common.nofaol")}</Badge>
                             ) : null}
                           </div>
                           {job ? (
@@ -235,9 +237,9 @@ function LoginsList({ currentUser }: { currentUser: AuthUserDto }) {
                     </TableCell>
                     <TableCell className="hidden whitespace-normal md:table-cell">
                       {employee.roles.length > 0 ? (
-                        employee.roles.map((role) => getRoleLabel(role.key, role.name)).join(", ")
+                        employee.roles.map((role) => getRoleLabel(t, role.key, role.name)).join(", ")
                       ) : (
-                        <span className="text-muted-foreground">Rolsiz</span>
+                        <span className="text-muted-foreground">{t("settings.loginsList.rolsiz")}</span>
                       )}
                     </TableCell>
                     <TableCell>
@@ -246,7 +248,7 @@ function LoginsList({ currentUser }: { currentUser: AuthUserDto }) {
                           {employee.username}
                         </code>
                       ) : (
-                        <span className="text-muted-foreground">Login yoʻq</span>
+                        <span className="text-muted-foreground">{t("settings.loginsList.loginYoq")}</span>
                       )}
                     </TableCell>
                     <TableCell className="w-0 text-right">
@@ -277,7 +279,7 @@ function LoginsList({ currentUser }: { currentUser: AuthUserDto }) {
         />
       ) : null}
       <p className="text-sm text-muted-foreground">
-        Arxivdagi xodimlar bu roʻyxatda yoʻq: login berish uchun avval ularni tiklang.
+        {t("settings.loginsList.arxivdagiXodimlarBuRoyxatda")}
       </p>
       <LoginSheet employee={editing} onOpenChange={(open) => !open && setEditing(null)} />
     </div>
@@ -285,14 +287,15 @@ function LoginsList({ currentUser }: { currentUser: AuthUserDto }) {
 }
 
 function NoAccess() {
+  const t = useTranslations();
   return (
     <Empty className="border">
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <ShieldX />
         </EmptyMedia>
-        <EmptyTitle>Ruxsat yoʻq</EmptyTitle>
-        <EmptyDescription>Xodimlarga login berish uchun ruxsatingiz yoʻq.</EmptyDescription>
+        <EmptyTitle>{t("common.ruxsatYoq")}</EmptyTitle>
+        <EmptyDescription>{t("settings.noAccess.xodimlargaLoginBerishUchun")}</EmptyDescription>
       </EmptyHeader>
     </Empty>
   );

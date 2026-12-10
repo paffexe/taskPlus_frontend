@@ -1,5 +1,6 @@
 import { cn } from "@/shared/lib/cn";
 import { transactionStatusLabels, type TransactionListItem } from "../model/transaction";
+import { useTranslations } from "next-intl";
 
 /** "Qoralama" / "Tasdiqlangan" / "Arxivda" as a small coloured pill. */
 export function TransactionStatusBadge({
@@ -7,6 +8,7 @@ export function TransactionStatusBadge({
 }: {
   item: Pick<TransactionListItem, "status" | "archivedAt">;
 }) {
+  const t = useTranslations();
   return (
     <span
       className={cn(
@@ -18,7 +20,7 @@ export function TransactionStatusBadge({
             : "bg-success/10 text-success",
       )}
     >
-      {item.archivedAt ? "Arxivda" : transactionStatusLabels[item.status]}
+      {item.archivedAt ? t("common.arxivda") : transactionStatusLabels(t)[item.status]}
     </span>
   );
 }

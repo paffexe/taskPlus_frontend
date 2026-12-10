@@ -24,6 +24,7 @@ import {
   type ClientFilters,
   type ClientLevel,
 } from "../model/client-filters";
+import { useTranslations } from "next-intl";
 
 const SEARCH_DELAY_MS = 300;
 
@@ -47,6 +48,7 @@ export function ClientsToolbar({
   onReset,
   actions,
 }: ClientsToolbarProps) {
+  const t = useTranslations();
   // The search box updates the URL after a short pause, not on every key press.
   const [searchText, setSearchText] = useState(filters.search);
   const [urlSearch, setUrlSearch] = useState(filters.search);
@@ -74,8 +76,8 @@ export function ClientsToolbar({
             type="search"
             // The clear button below replaces the browser's own one.
             className="[&::-webkit-search-cancel-button]:appearance-none"
-            placeholder="Nomi, kontakt, telefon yoki @username"
-            aria-label="Mijozlarni qidirish"
+            placeholder={t("clients.clientsToolbar.nomiKontaktTelefonYoki")}
+            aria-label={t("clients.clientsToolbar.mijozlarniQidirish")}
             maxLength={100}
             value={searchText}
             onChange={(event) => setSearchText(event.target.value)}
@@ -84,7 +86,7 @@ export function ClientsToolbar({
             <InputGroupAddon align="inline-end">
               <InputGroupButton
                 size="icon-xs"
-                aria-label="Qidiruvni tozalash"
+                aria-label={t("common.qidiruvniTozalash")}
                 onClick={() => setSearchText("")}
               >
                 <XIcon />
@@ -98,12 +100,12 @@ export function ClientsToolbar({
           <div className="flex h-8 min-w-0 items-center gap-1.5 rounded-lg bg-muted pr-1 pl-2.5 text-sm font-medium">
             <CornerDownRightIcon className="size-4 text-muted-foreground" />
             <span className="max-w-56 truncate">
-              {parentName ? `${parentName} filiallari` : "Kompaniya filiallari"}
+              {parentName ? t("clients.clientsToolbar.filiallari", { parentName }) : t("clients.clientsToolbar.kompaniyaFiliallari")}
             </span>
             <Button
               variant="ghost"
               size="icon-xs"
-              aria-label="Filtrni olib tashlash"
+              aria-label={t("clients.clientsToolbar.filtrniOlibTashlash")}
               onClick={() => onChange({ parentId: null })}
             >
               <XIcon />
@@ -114,14 +116,14 @@ export function ClientsToolbar({
             value={filters.level}
             onValueChange={(value) => onChange({ level: value as ClientLevel })}
           >
-            <SelectTrigger className="w-full min-w-0 sm:w-42" aria-label="Turi">
+            <SelectTrigger className="w-full min-w-0 sm:w-42" aria-label={t("clients.clientsToolbar.turi")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                <SelectItem value="all">Barcha mijozlar</SelectItem>
-                <SelectItem value="head">Bosh kompaniyalar</SelectItem>
-                <SelectItem value="branch">Filiallar</SelectItem>
+                <SelectItem value="all">{t("common.barchaMijozlar")}</SelectItem>
+                <SelectItem value="head">{t("clients.clientsToolbar.boshKompaniyalar")}</SelectItem>
+                <SelectItem value="branch">{t("common.filiallar")}</SelectItem>
               </SelectGroup>
             </SelectContent>
           </Select>
@@ -130,11 +132,11 @@ export function ClientsToolbar({
         <ManagerPicker
           value={
             filters.managerId
-              ? (manager ?? { id: filters.managerId, fullName: "Menejer" })
+              ? (manager ?? { id: filters.managerId, fullName: t("common.menejer") })
               : null
           }
           onChange={(manager) => onChange({ managerId: manager?.id ?? null })}
-          noneLabel="Barcha menejerlar"
+          noneLabel={t("common.barchaMenejerlar")}
           className="w-full min-w-0 sm:w-42"
         />
 
@@ -144,14 +146,14 @@ export function ClientsToolbar({
             onChange({ archived: value as ArchivedFilter })
           }
         >
-          <SelectTrigger className="w-full min-w-0 sm:w-36" aria-label="Arxiv">
+          <SelectTrigger className="w-full min-w-0 sm:w-36" aria-label={t("common.arxiv")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              <SelectItem value="false">Joriy mijozlar</SelectItem>
-              <SelectItem value="true">Arxivdagilar</SelectItem>
-              <SelectItem value="all">Hammasi</SelectItem>
+              <SelectItem value="false">{t("clients.clientsToolbar.joriyMijozlar")}</SelectItem>
+              <SelectItem value="true">{t("common.arxivdagilar")}</SelectItem>
+              <SelectItem value="all">{t("common.hammasi")}</SelectItem>
             </SelectGroup>
           </SelectContent>
         </Select>
@@ -163,7 +165,7 @@ export function ClientsToolbar({
             onClick={onReset}
           >
             <XIcon data-icon="inline-start" />
-            Tozalash
+            {t("common.tozalash")}
           </Button>
         ) : null}
       </div>

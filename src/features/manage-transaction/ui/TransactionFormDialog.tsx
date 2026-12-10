@@ -80,26 +80,28 @@ import {
   type TransactionFormErrors,
   type TransactionFormValues,
 } from "../model/transaction-form";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
 const PREVIEW_DELAY_MS = 400;
 
-const titles: Record<EnteredType, { create: string; edit: string; description: string }> = {
+const titles = (t: Translator): Record<EnteredType, { create: string; edit: string; description: string }> => ({
   INCOME: {
-    create: "Yangi kirim",
-    edit: "Kirimni tahrirlash",
-    description: "Mijoz buyurtma uchun toʻlagan pul.",
+    create: t("manageTransaction.transactionFormDialog.titles.INCOME.create"),
+    edit: t("manageTransaction.transactionFormDialog.titles.INCOME.edit"),
+    description: t("manageTransaction.transactionFormDialog.titles.INCOME.description"),
   },
   EXPENSE: {
-    create: "Yangi xarajat",
-    edit: "Xarajatni tahrirlash",
-    description: "Kompaniya sarflagan pul.",
+    create: t("manageTransaction.transactionFormDialog.titles.EXPENSE.create"),
+    edit: t("manageTransaction.transactionFormDialog.titles.EXPENSE.edit"),
+    description: t("manageTransaction.transactionFormDialog.titles.EXPENSE.description"),
   },
   PAYOUT: {
-    create: "Xodimga pul berish",
-    edit: "Xodimga toʻlovni tahrirlash",
-    description: "Berilgan pul xodimning balansidan ayriladi.",
+    create: t("manageTransaction.transactionFormDialog.titles.PAYOUT.create"),
+    edit: t("manageTransaction.transactionFormDialog.titles.PAYOUT.edit"),
+    description: t("manageTransaction.transactionFormDialog.titles.PAYOUT.description"),
   },
-};
+});
 
 type TransactionFormProps = {
   type: EnteredType;
@@ -144,6 +146,7 @@ function TransactionForm({
   onBusyChange,
   onDone,
 }: TransactionFormProps & { onBusyChange: (busy: boolean) => void; onDone: () => void }) {
+  const t = useTranslations();
   // Unique per form: a page kept mounted in the background may hold the same form.
   const formId = useId();
   const { user: me } = useSession();
@@ -223,7 +226,7 @@ function TransactionForm({
   };
 
   const submit = async (approve: boolean) => {
-    const problems = checkTransactionForm(type, values);
+    const problems = checkTransactionForm(t, type, values);
     setErrors(problems);
     setFailure(null);
     if (Object.keys(problems).length > 0) return;
@@ -238,15 +241,15 @@ function TransactionForm({
           : toCreateBody(type, filled, approve),
       );
     } catch (error) {
-      setFailure(getTransactionError(error));
+      setFailure(getTransactionError(t, error));
       onBusyChange(false);
       return;
     }
     const saved = transaction
-      ? "Oʻzgarishlar saqlandi"
+      ? t("common.ozgarishlarSaqlandi")
       : approve
-        ? "Saqlandi va tasdiqlandi"
-        : "Qoralama saqlandi";
+        ? t("manageTransaction.transactionForm.saqlandiVaTasdiqlandi")
+        : t("manageTransaction.transactionForm.qoralamaSaqlandi");
     // Saved first; a failed link leaves the income saved, with a way to try again.
     const linkChanged = plannedId !== currentLink && (plannedId !== null || !!transaction);
     if (type === "INCOME" && canLink && linkChanged) {
@@ -257,12 +260,12 @@ function TransactionForm({
       } catch {
         const retry = () =>
           linkToPlanned(queryClient, card.id, plannedId).then(
-            () => toast.success("Toʻlov rejaga bogʻlandi"),
+            () => toast.success(t("manageTransaction.transactionForm.tolovRejagaBoglandi")),
             () =>
-              toast.error("Yana bogʻlab boʻlmadi. Buyurtmaning toʻlov jadvalidan urinib koʻring."),
+              toast.error(t("manageTransaction.transactionForm.yanaBoglabBolmadiBuyurtmaning")),
           );
-        toast.error("Kirim saqlandi, lekin rejadagi toʻlovga bogʻlanmadi", {
-          action: { label: "Qayta bogʻlash", onClick: () => void retry() },
+        toast.error(t("manageTransaction.transactionForm.kirimSaqlandiLekinRejadagi"), {
+          action: { label: t("manageTransaction.transactionForm.qaytaBoglash"), onClick: () => void retry() },
           duration: 10_000,
         });
       } finally {
@@ -276,7 +279,7 @@ function TransactionForm({
   };
 
   const id = (name: string) => `${formId}-${name}`;
-  const { create, edit, description } = titles[type];
+  const { create, edit, description } = titles(t)[type];
 
   return (
     <>
@@ -304,7 +307,7 @@ function TransactionForm({
 
           {type === "PAYOUT" ? (
             <Field data-invalid={!!errors.user} data-disabled={busy}>
-              <FieldLabel htmlFor={id("user")}>Xodim</FieldLabel>
+              <FieldLabel htmlFor={id("user")}>{t("common.xodim")}</FieldLabel>
               <EmployeePicker
                 id={id("user")}
                 value={values.user}
@@ -318,10 +321,10 @@ function TransactionForm({
 
           {type === "EXPENSE" ? (
             <Field data-invalid={!!errors.description} data-disabled={busy}>
-              <FieldLabel htmlFor={id("description")}>Nima uchun</FieldLabel>
+              <FieldLabel htmlFor={id("description")}>{t("manageTransaction.transactionForm.nimaUchun")}</FieldLabel>
               <Input
                 id={id("description")}
-                placeholder="Masalan: server ijarasi"
+                placeholder={t("manageTransaction.transactionForm.masalanServerIjarasi")}
                 maxLength={DESCRIPTION_MAX_LENGTH}
                 value={values.description}
                 onChange={(event) => set({ description: event.target.value })}
@@ -335,20 +338,20 @@ function TransactionForm({
           {type !== "PAYOUT" ? (
             <Field data-invalid={!!errors.order} data-disabled={busy}>
               <FieldLabel htmlFor={id("order")}>
-                Buyurtma {type === "EXPENSE" ? <Optional /> : null}
+                {t("common.buyurtma")}{" "}{type === "EXPENSE" ? <Optional /> : null}
               </FieldLabel>
               <OrderPicker
                 id={id("order")}
                 value={values.order}
                 onChange={(order) => set({ order })}
-                noneLabel={type === "EXPENSE" ? "Buyurtmaga bogʻlanmagan" : undefined}
+                noneLabel={type === "EXPENSE" ? t("manageTransaction.transactionForm.buyurtmagaBoglanmagan") : undefined}
                 disabled={busy || !!presetOrder}
                 invalid={!!errors.order}
               />
               {errors.order ? (
                 <ErrorText>{errors.order}</ErrorText>
               ) : summary.data ? (
-                <FieldDescription className="tabular-nums">{owedText(summary.data)}</FieldDescription>
+                <FieldDescription className="tabular-nums">{owedText(t, summary.data)}</FieldDescription>
               ) : null}
             </Field>
           ) : null}
@@ -356,7 +359,7 @@ function TransactionForm({
           <div className="grid gap-4 sm:grid-cols-2">
             <Field data-invalid={!!errors.amount} data-disabled={busy}>
               <FieldLabel htmlFor={id("amount")}>
-                {type === "INCOME" && incomeCurrency ? `Summa, ${incomeCurrency}` : "Summa"}
+                {type === "INCOME" && incomeCurrency ? t("manageTransaction.transactionForm.summa", { incomeCurrency }) : t("common.summa")}
               </FieldLabel>
               <div className="flex gap-2">
                 <MoneyInput
@@ -373,7 +376,7 @@ function TransactionForm({
                     onValueChange={(currency) => set({ currency: currency as Currency })}
                     disabled={busy}
                   >
-                    <SelectTrigger className="w-24" aria-label="Valyuta">
+                    <SelectTrigger className="w-24" aria-label={t("common.valyuta")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -393,7 +396,7 @@ function TransactionForm({
 
             <Field data-invalid={!!errors.paidAt} data-disabled={busy}>
               <FieldLabel htmlFor={id("date")}>
-                {type === "INCOME" ? "Pul kelgan vaqt" : "Pul berilgan vaqt"}
+                {type === "INCOME" ? t("manageTransaction.transactionForm.pulKelganVaqt") : t("manageTransaction.transactionForm.pulBerilganVaqt")}
               </FieldLabel>
               <DateTimeInput
                 id={id("date")}
@@ -407,20 +410,20 @@ function TransactionForm({
             </Field>
 
             <Field data-invalid={!!errors.method} data-disabled={busy}>
-              <FieldLabel htmlFor={id("method")}>Toʻlov usuli</FieldLabel>
+              <FieldLabel htmlFor={id("method")}>{t("manageTransaction.transactionForm.tolovUsuli")}</FieldLabel>
               <Select
                 value={values.method}
                 onValueChange={(method) => set({ method: method as PaymentMethod })}
                 disabled={busy}
               >
                 <SelectTrigger id={id("method")} className="w-full" aria-invalid={!!errors.method}>
-                  <SelectValue placeholder="Tanlang" />
+                  <SelectValue placeholder={t("manageTransaction.transactionForm.tanlang")} />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
                     {PAYMENT_METHODS.map((method) => (
                       <SelectItem key={method} value={method}>
-                        {paymentMethodLabels[method]}
+                        {paymentMethodLabels(t)[method]}
                       </SelectItem>
                     ))}
                   </SelectGroup>
@@ -431,20 +434,20 @@ function TransactionForm({
 
             {type === "INCOME" ? (
               <Field data-disabled={busy}>
-                <FieldLabel htmlFor={id("stage")}>Nechanchi toʻlov</FieldLabel>
+                <FieldLabel htmlFor={id("stage")}>{t("manageTransaction.transactionForm.nechanchiTolov")}</FieldLabel>
                 <Select
                   value={stage}
                   onValueChange={(next) => set({ stage: next as PaymentStage })}
                   disabled={busy}
                 >
                   <SelectTrigger id={id("stage")} className="w-full">
-                    <SelectValue placeholder="Oʻzi aniqlanadi" />
+                    <SelectValue placeholder={t("manageTransaction.transactionForm.oziAniqlanadi")} />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
                       {PAYMENT_STAGES.map((option) => (
                         <SelectItem key={option} value={option}>
-                          {paymentStageLabels[option]}
+                          {paymentStageLabels(t)[option]}
                         </SelectItem>
                       ))}
                     </SelectGroup>
@@ -457,7 +460,7 @@ function TransactionForm({
           {type === "INCOME" && canLink && plannedChoices.length > 0 ? (
             <Field data-disabled={busy}>
               <FieldLabel htmlFor={id("planned")}>
-                Qaysi rejadagi toʻlov uchun <Optional />
+                {t("manageTransaction.transactionForm.qaysiRejadagiTolovUchun")}{" "}<Optional />
               </FieldLabel>
               <Select
                 value={plannedId === null ? NO_PLANNED : String(plannedId)}
@@ -475,17 +478,17 @@ function TransactionForm({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
-                    <SelectItem value={NO_PLANNED}>Bogʻlanmagan</SelectItem>
+                    <SelectItem value={NO_PLANNED}>{t("manageTransaction.transactionForm.boglanmagan")}</SelectItem>
                     {plannedChoices.map((item) => (
                       <SelectItem key={item.id} value={String(item.id)}>
-                        {plannedOptionText(item)}
+                        {plannedOptionText(t, item)}
                       </SelectItem>
                     ))}
                   </SelectGroup>
                 </SelectContent>
               </Select>
               <FieldDescription>
-                Toʻlov jadvalida shu qism toʻlangan deb hisoblanadi.
+                {t("manageTransaction.transactionForm.tolovJadvalidaShuQism")}
               </FieldDescription>
             </Field>
           ) : null}
@@ -500,8 +503,8 @@ function TransactionForm({
                   className="transition-transform group-data-[state=open]/more:rotate-90 motion-reduce:transition-none"
                 />
                 {type === "INCOME"
-                  ? "Qoʻshimcha: toʻlovchi, chek, kim oldi, izoh"
-                  : "Qoʻshimcha: chek raqami, izoh"}
+                  ? t("manageTransaction.transactionForm.qoshimchaTolovchiChekKim")
+                  : t("manageTransaction.transactionForm.qoshimchaChekRaqamiIzoh")}
               </Button>
             </CollapsibleTrigger>
             <CollapsibleContent>
@@ -510,7 +513,7 @@ function TransactionForm({
                   {type === "INCOME" ? (
                     <>
                       <Field data-disabled={busy}>
-                        <FieldLabel htmlFor={id("payer")}>Kim toʻladi</FieldLabel>
+                        <FieldLabel htmlFor={id("payer")}>{t("manageTransaction.transactionForm.kimToladi")}</FieldLabel>
                         <Input
                           id={id("payer")}
                           maxLength={PAYER_MAX_LENGTH}
@@ -520,13 +523,13 @@ function TransactionForm({
                         />
                       </Field>
                       <Field data-disabled={busy}>
-                        <FieldLabel htmlFor={id("received")}>Pulni kim oldi</FieldLabel>
+                        <FieldLabel htmlFor={id("received")}>{t("manageTransaction.transactionForm.pulniKimOldi")}</FieldLabel>
                         <EmployeePicker
                           id={id("received")}
                           value={values.receivedBy}
                           onChange={(receivedBy) => set({ receivedBy })}
                           noneLabel={
-                            transaction ? "Koʻrsatilmagan" : me ? `${me.fullName} (siz)` : "Siz"
+                            transaction ? t("manageTransaction.transactionForm.korsatilmagan") : me ? t("manageTransaction.transactionForm.youWithName", { fullName: me.fullName }) : t("manageTransaction.transactionForm.you")
                           }
                           disabled={busy}
                         />
@@ -534,7 +537,7 @@ function TransactionForm({
                     </>
                   ) : null}
                   <Field data-disabled={busy}>
-                    <FieldLabel htmlFor={id("receipt")}>Chek raqami</FieldLabel>
+                    <FieldLabel htmlFor={id("receipt")}>{t("manageTransaction.transactionForm.chekRaqami")}</FieldLabel>
                     <Input
                       id={id("receipt")}
                       maxLength={RECEIPT_MAX_LENGTH}
@@ -545,7 +548,7 @@ function TransactionForm({
                   </Field>
                 </div>
                 <Field data-disabled={busy}>
-                  <FieldLabel htmlFor={id("note")}>Izoh</FieldLabel>
+                  <FieldLabel htmlFor={id("note")}>{t("common.izoh")}</FieldLabel>
                   <Textarea
                     id={id("note")}
                     rows={2}
@@ -564,7 +567,7 @@ function TransactionForm({
       <DialogFooter className="m-0 border-t p-4">
         <DialogClose asChild>
           <Button variant="ghost" disabled={busy}>
-            Bekor qilish
+            {t("common.bekorQilish")}
           </Button>
         </DialogClose>
         <Button
@@ -574,12 +577,12 @@ function TransactionForm({
           disabled={busy}
         >
           {busy && !approving ? <Spinner data-icon="inline-start" /> : null}
-          {transaction ? "Saqlash" : "Qoralama saqlash"}
+          {transaction ? t("common.saqlash") : t("manageTransaction.transactionForm.qoralamaSaqlash")}
         </Button>
         {canApprove ? (
           <Button type="button" disabled={busy} onClick={() => void submit(true)}>
             {busy && approving ? <Spinner data-icon="inline-start" /> : null}
-            Saqlash va tasdiqlash
+            {t("manageTransaction.transactionForm.saqlashVaTasdiqlash")}
           </Button>
         ) : null}
       </DialogFooter>
@@ -590,25 +593,26 @@ function TransactionForm({
 const NO_PLANNED = "none";
 
 /** "Birinchi toʻlov: 4 000 000 UZS, 10.12.2026 (1 000 000 qoldi)". */
-function plannedOptionText(item: ScheduleItem): string {
+function plannedOptionText(t: Translator, item: ScheduleItem): string {
   // Mid-line: "qabuldan 10 kun keyin", not capitalised.
-  const when = item.dueOn ? formatDateOnly(item.dueOn) : dueText(item.due).toLowerCase();
-  const left = item.left !== "0" && item.left !== item.amount ? ` (${groupDigits(item.left)} qoldi)` : "";
-  return `${plannedTitle(item)}: ${formatMoney(item.amount, item.currency)}, ${when}${left}`;
+  const when = item.dueOn ? formatDateOnly(item.dueOn) : dueText(t, item.due).toLowerCase();
+  const left = item.left !== "0" && item.left !== item.amount ? ` (${t("manageTransaction.transactionForm.left", { amount: groupDigits(item.left) })})` : "";
+  return `${plannedTitle(t, item)}: ${formatMoney(item.amount, item.currency)}, ${when}${left}`;
 }
 
 /** "30 000 000 UZS dan 22 000 000 toʻlangan, 8 000 000 qoldi". */
-function owedText({ agreedAmount, paid, owed, currency }: PaymentSummary): string {
+function owedText(t: Translator, { agreedAmount, paid, owed, currency }: PaymentSummary): string {
   const rest = owed.startsWith("-")
-    ? `${groupDigits(absMoney(owed))} ortiqcha`
+    ? t("manageTransaction.transactionFormDialog.ortiqcha", { value: groupDigits(absMoney(owed)) })
     : owed === "0"
-      ? "qarz yoʻq"
-      : `${groupDigits(owed)} qoldi`;
-  return `${formatMoney(agreedAmount, currency)} dan ${groupDigits(paid)} toʻlangan, ${rest}`;
+      ? t("manageTransaction.transactionFormDialog.qarzYoq")
+      : t("manageTransaction.transactionFormDialog.qoldi", { owed: groupDigits(owed) });
+  return t("manageTransaction.transactionFormDialog.danTolangan", { agreedAmount: formatMoney(agreedAmount, currency), paid: groupDigits(paid), rest });
 }
 
 /** How the typed amount would be split, asked from the backend after a short pause. */
 function SplitPreview({ orderId, amount }: { orderId: number; amount: string }) {
+  const t = useTranslations();
   const [settled, setSettled] = useState(amount);
   useEffect(() => {
     const timer = setTimeout(() => setSettled(amount), PREVIEW_DELAY_MS);
@@ -628,7 +632,7 @@ function SplitPreview({ orderId, amount }: { orderId: number; amount: string }) 
       data-stale={stale}
       aria-live="polite"
     >
-      <span className="text-sm font-medium">Bu pul qanday boʻlinadi</span>
+      <span className="text-sm font-medium">{t("manageTransaction.splitPreview.buPulQandayBolinadi")}</span>
       <PaymentSplit split={preview.data} currency={preview.data.currency} orderId={orderId} />
     </div>
   );
@@ -650,6 +654,7 @@ export function DateTimeInput({
   disabled?: boolean;
   invalid?: boolean;
 }) {
+  const t = useTranslations();
   return (
     <div className="flex gap-2">
       <DatePicker
@@ -663,7 +668,7 @@ export function DateTimeInput({
       />
       <Input
         type="time"
-        aria-label="Vaqt"
+        aria-label={t("manageTransaction.dateTimeInput.vaqt")}
         value={time}
         onChange={(event) => onChange({ time: event.target.value.slice(0, 5) })}
         className="w-28 shrink-0 tabular-nums"
@@ -675,7 +680,8 @@ export function DateTimeInput({
 }
 
 function Optional() {
-  return <span className="font-normal text-muted-foreground">(ixtiyoriy)</span>;
+  const t = useTranslations();
+  return <span className="font-normal text-muted-foreground">{t("common.ixtiyoriy")}</span>;
 }
 
 function ErrorText({ children }: { children?: ReactNode }) {

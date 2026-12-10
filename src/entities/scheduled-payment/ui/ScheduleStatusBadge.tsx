@@ -1,5 +1,6 @@
 import { cn } from "@/shared/lib/cn";
 import { scheduleStatusLabels, type ScheduleStatus } from "../model/status";
+import { useTranslations } from "next-intl";
 
 /** Colour by meaning: to come, waiting on acceptance, part in, late, paid, dropped. */
 const tones: Record<ScheduleStatus, string> = {
@@ -19,6 +20,7 @@ export function ScheduleStatusBadge({
   status: ScheduleStatus;
   className?: string;
 }) {
+  const t = useTranslations();
   return (
     <span
       className={cn(
@@ -28,7 +30,7 @@ export function ScheduleStatusBadge({
       )}
     >
       <span aria-hidden className="size-1.5 rounded-full bg-(--dot)" />
-      {scheduleStatusLabels[status]}
+      {scheduleStatusLabels(t)[status]}
     </span>
   );
 }

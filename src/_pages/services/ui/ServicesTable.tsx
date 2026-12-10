@@ -18,8 +18,10 @@ import { SortableTableHead, type TableSorting } from "@/shared/ui/sortable-table
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
 import { hasActiveServiceFilters, type ServiceFilters } from "../model/service-filters";
 import { ServiceRowActions } from "./ServiceRowActions";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
-const ACTIONS_COLUMN = "Amallar";
+const ACTIONS_COLUMN = (t: Translator) => t("services.servicesTable.amallar");
 
 type ServicesTableProps = {
   services: ServiceListItem[];
@@ -50,6 +52,7 @@ export function ServicesTable({
   emptyAction,
   noCategories,
 }: ServicesTableProps) {
+  const t = useTranslations();
   if (services.length === 0) {
     return (
       <ServicesEmpty
@@ -70,18 +73,18 @@ export function ServicesTable({
         <TableHeader>
           <TableRow>
             <SortableTableHead field="id" sorting={sorting} className="w-0">
-              ID
+              {t("common.id")}
             </SortableTableHead>
             <SortableTableHead field="name" sorting={sorting}>
-              Xizmat
+              {t("common.xizmat")}
             </SortableTableHead>
-            <TableHead className="hidden sm:table-cell">Kategoriya</TableHead>
-            <TableHead className="text-right">Standart narx</TableHead>
+            <TableHead className="hidden sm:table-cell">{t("common.kategoriya")}</TableHead>
+            <TableHead className="text-right">{t("common.standartNarx")}</TableHead>
             <SortableTableHead field="createdAt" sorting={sorting} className="hidden lg:table-cell">
-              Qoʻshilgan
+              {t("common.qoshilgan")}
             </SortableTableHead>
             <TableHead>
-              <span className="sr-only">{ACTIONS_COLUMN}</span>
+              <span className="sr-only">{ACTIONS_COLUMN(t)}</span>
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -97,7 +100,7 @@ export function ServicesTable({
                 <button
                   type="button"
                   className="relative z-10 text-left underline decoration-transparent underline-offset-4 outline-none hover:decoration-current focus-visible:decoration-current"
-                  title="Shu kategoriyadagi xizmatlar"
+                  title={t("services.servicesTable.shuKategoriyadagiXizmatlar")}
                   onClick={() => onFilterCategory(service.category.id)}
                 >
                   {service.category.name}
@@ -126,14 +129,16 @@ export function ServicesTable({
 
 /** "5 000 000 UZS", or that the price is agreed with each order. */
 export function Price({ service }: { service: Pick<ServiceListItem, "defaultPrice" | "currency"> }) {
+  const t = useTranslations();
   return service.defaultPrice && service.currency ? (
     <span>{formatMoney(service.defaultPrice, service.currency)}</span>
   ) : (
-    <span className="text-muted-foreground">Kelishiladi</span>
+    <span className="text-muted-foreground">{t("services.price.kelishiladi")}</span>
   );
 }
 
 function ServiceName({ service, onOpen }: { service: ServiceListItem; onOpen: () => void }) {
+  const t = useTranslations();
   return (
     <div className="flex items-center gap-3">
       <span
@@ -154,7 +159,7 @@ function ServiceName({ service, onOpen }: { service: ServiceListItem; onOpen: ()
           {service.archivedAt ? (
             <Badge variant="secondary">
               <Archive data-icon="inline-start" />
-              Arxivda
+              {t("common.arxivda")}
             </Badge>
           ) : null}
         </div>
@@ -173,6 +178,7 @@ function ServicesEmpty({
   emptyAction,
   noCategories,
 }: Pick<ServicesTableProps, "filters" | "onResetFilters" | "emptyAction" | "noCategories">) {
+  const t = useTranslations();
   const filtered = hasActiveServiceFilters(filters);
   const archiveOnly = filters.archived === "true" && !filters.search && !filters.categoryId;
 
@@ -183,22 +189,22 @@ function ServicesEmpty({
           {archiveOnly ? <Archive /> : filtered ? <SearchX /> : <Briefcase />}
         </EmptyMedia>
         <EmptyTitle>
-          {archiveOnly ? "Arxiv boʻsh" : filtered ? "Hech narsa topilmadi" : "Hali xizmatlar yoʻq"}
+          {archiveOnly ? t("common.arxivBosh") : filtered ? t("common.hechNarsaTopilmadi") : t("services.servicesEmpty.haliXizmatlarYoq")}
         </EmptyTitle>
         <EmptyDescription>
           {archiveOnly
-            ? "Arxivlangan xizmatlar shu yerda koʻrinadi."
+            ? t("services.servicesEmpty.arxivlanganXizmatlarShuYerda")
             : filtered
-              ? "Boshqa nom bilan qidirib koʻring yoki filtrlarni oʻzgartiring."
+              ? t("services.servicesEmpty.boshqaNomBilanQidirib")
               : noCategories
-                ? "Xizmat — kompaniya sotadigan ish turi: masalan, Landing page yoki Telegram bot. Har bir xizmat bitta kategoriyada boʻladi, shuning uchun avval kategoriya qoʻshing."
-                : "Xizmat — kompaniya sotadigan ish turi: masalan, Landing page yoki Telegram bot. Buyurtmalar keyin xizmatlarga bogʻlanadi."}
+                ? t("services.servicesEmpty.introNoCategories")
+                : t("services.servicesEmpty.intro")}
         </EmptyDescription>
       </EmptyHeader>
       {filtered && !archiveOnly ? (
         <EmptyContent>
           <Button variant="outline" size="sm" onClick={onResetFilters}>
-            Filtrlarni tozalash
+            {t("common.filtrlarniTozalash")}
           </Button>
         </EmptyContent>
       ) : !filtered && emptyAction ? (
@@ -210,6 +216,7 @@ function ServicesEmpty({
 
 /** Placeholder rows while the first page loads. */
 export function ServicesTableSkeleton({ withToolbar = true }: { withToolbar?: boolean }) {
+  const t = useTranslations();
   return (
     <div className="flex flex-col gap-4" aria-busy>
       {withToolbar ? (
@@ -223,13 +230,13 @@ export function ServicesTableSkeleton({ withToolbar = true }: { withToolbar?: bo
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-0">ID</TableHead>
-              <TableHead>Xizmat</TableHead>
-              <TableHead className="hidden sm:table-cell">Kategoriya</TableHead>
-              <TableHead className="text-right">Standart narx</TableHead>
-              <TableHead className="hidden lg:table-cell">Qoʻshilgan</TableHead>
+              <TableHead className="w-0">{t("common.id")}</TableHead>
+              <TableHead>{t("common.xizmat")}</TableHead>
+              <TableHead className="hidden sm:table-cell">{t("common.kategoriya")}</TableHead>
+              <TableHead className="text-right">{t("common.standartNarx")}</TableHead>
+              <TableHead className="hidden lg:table-cell">{t("common.qoshilgan")}</TableHead>
               <TableHead>
-                <span className="sr-only">{ACTIONS_COLUMN}</span>
+                <span className="sr-only">{ACTIONS_COLUMN(t)}</span>
               </TableHead>
             </TableRow>
           </TableHeader>

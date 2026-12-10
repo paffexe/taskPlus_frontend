@@ -12,6 +12,7 @@ import { Button } from "@/shared/ui/button";
 import { Card, CardAction, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Skeleton } from "@/shared/ui/skeleton";
 import type { ClientCard } from "../api/clients";
+import { useTranslations } from "next-intl";
 
 /** Projects shown on the card; the rest are on the projects page. */
 const SHOWN = 10;
@@ -20,6 +21,7 @@ type ClientProjectsCardProps = { client: ClientCard; permissions: readonly strin
 
 /** The company's own projects (not its branches'): GET /projects?clientId= (handoff §8). */
 export function ClientProjectsCard({ client, permissions }: ClientProjectsCardProps) {
+  const t = useTranslations();
   const archived = !!client.archivedAt;
   const canRead = hasPermission(permissions, "projects.read");
   const projects = useQuery({
@@ -42,14 +44,14 @@ export function ClientProjectsCard({ client, permissions }: ClientProjectsCardPr
   return (
     <Card className="gap-0 pb-0">
       <CardHeader className="pb-4">
-        <CardTitle>Loyihalar</CardTitle>
-        <CardDescription>Mijozning dasturlari va tizimlari</CardDescription>
+        <CardTitle>{t("common.loyihalar")}</CardTitle>
+        <CardDescription>{t("clients.clientProjectsCard.mijozningDasturlariVaTizimlari")}</CardDescription>
         {canAdd ? (
           <CardAction>
             <Button variant="outline" size="sm" asChild>
               <Link href={projectsRoute({ clientId: client.id, create: true })}>
                 <PlusIcon data-icon="inline-start" />
-                Loyiha qoʻshish
+                {t("clients.clientProjectsCard.loyihaQoshish")}
               </Link>
             </Button>
           </CardAction>
@@ -63,11 +65,11 @@ export function ClientProjectsCard({ client, permissions }: ClientProjectsCardPr
         </div>
       ) : projects.isError ? (
         <p className="border-t px-4 py-8 text-center text-sm text-muted-foreground">
-          Loyihalarni yuklab boʻlmadi.
+          {t("clients.clientProjectsCard.loyihalarniYuklabBolmadi")}
         </p>
       ) : data && data.items.length === 0 ? (
         <p className="border-t px-4 py-8 text-center text-sm text-muted-foreground">
-          {archived ? "Arxivda loyiha yoʻq." : "Hali loyiha yoʻq."}
+          {archived ? t("clients.clientProjectsCard.arxivdaLoyihaYoq") : t("clients.clientProjectsCard.haliLoyihaYoq")}
         </p>
       ) : (
         <ul className="border-t">
@@ -103,7 +105,7 @@ export function ClientProjectsCard({ client, permissions }: ClientProjectsCardPr
           href={projectsRoute({ clientId: client.id })}
           className="underline-offset-4 hover:text-foreground hover:underline"
         >
-          {hidden > 0 ? `Barcha loyihalar (yana ${hidden} ta)` : "Loyihalar sahifasida"}
+          {hidden > 0 ? t("clients.clientProjectsCard.barchaLoyihalarYanaTa", { hidden }) : t("clients.clientProjectsCard.loyihalarSahifasida")}
         </Link>
       </div>
     </Card>

@@ -23,9 +23,11 @@ import {
   type ContactSortField,
 } from "../model/contact-filters";
 import { ContactPerson, ContactRowActions, PhoneCell } from "./ContactRow";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
 /** Screen-reader name of the last (buttons) column. */
-const ACTIONS_COLUMN = "Amallar";
+const ACTIONS_COLUMN = (t: Translator) => t("clients.contactsTable.amallar");
 
 type ContactsTableProps = {
   contacts: ContactListItem[];
@@ -54,6 +56,7 @@ export function ContactsTable({
   onResetFilters,
   createAction,
 }: ContactsTableProps) {
+  const t = useTranslations();
   if (contacts.length === 0) {
     return (
       <ContactsEmpty filters={filters} onResetFilters={onResetFilters} createAction={createAction} />
@@ -69,19 +72,19 @@ export function ContactsTable({
         <TableHeader>
           <TableRow>
             <SortableTableHead field="id" sorting={sorting} className="w-0">
-              ID
+              {t("common.id")}
             </SortableTableHead>
             <SortableTableHead field="fullName" sorting={sorting}>
-              Kontakt
+              {t("clients.contactsTable.kontakt")}
             </SortableTableHead>
-            <TableHead>Telefon</TableHead>
-            <TableHead className="hidden md:table-cell">Kompaniya</TableHead>
+            <TableHead>{t("common.telefon")}</TableHead>
+            <TableHead className="hidden md:table-cell">{t("common.kompaniya")}</TableHead>
             <SortableTableHead field="createdAt" sorting={sorting} className="hidden lg:table-cell">
-              Qoʻshilgan
+              {t("common.qoshilgan")}
             </SortableTableHead>
             {canEdit ? (
               <TableHead>
-                <span className="sr-only">{ACTIONS_COLUMN}</span>
+                <span className="sr-only">{ACTIONS_COLUMN(t)}</span>
               </TableHead>
             ) : null}
           </TableRow>
@@ -97,7 +100,7 @@ export function ContactsTable({
                     contact.archivedAt ? (
                       <Badge variant="secondary">
                         <Archive data-icon="inline-start" />
-                        Arxivda
+                        {t("common.arxivda")}
                       </Badge>
                     ) : null
                   }
@@ -124,7 +127,7 @@ export function ContactsTable({
                     canDelete={canDelete}
                     // Archiving a company archives its contacts; they come back with it.
                     restoreLockedReason={
-                      contact.client.archivedAt ? "avval kompaniyani arxivdan tiklang" : null
+                      contact.client.archivedAt ? t("clients.contactsTable.avvalKompaniyaniArxivdanTiklang") : null
                     }
                     onEdit={() => onEdit(contact)}
                   />
@@ -140,6 +143,7 @@ export function ContactsTable({
 
 /** The contact's company (a link to its card), and the head company of a branch. */
 function CompanyCell({ company }: { company: ContactListItem["client"] }) {
+  const t = useTranslations();
   return (
     <div className="flex min-w-0 flex-col">
       <div className="flex flex-wrap items-center gap-2">
@@ -151,7 +155,7 @@ function CompanyCell({ company }: { company: ContactListItem["client"] }) {
         </Link>
         {company.archivedAt ? (
           <Badge variant="outline" className="text-muted-foreground">
-            Arxivda
+            {t("common.arxivda")}
           </Badge>
         ) : null}
       </div>
@@ -175,6 +179,7 @@ function ContactsEmpty({
   onResetFilters,
   createAction,
 }: Pick<ContactsTableProps, "filters" | "onResetFilters" | "createAction">) {
+  const t = useTranslations();
   const filtered = hasActiveContactFilters(filters);
   const archiveOnly = filters.archived === "true" && !filters.search;
 
@@ -185,20 +190,20 @@ function ContactsEmpty({
           {archiveOnly ? <Archive /> : filtered ? <SearchX /> : <UsersRound />}
         </EmptyMedia>
         <EmptyTitle>
-          {archiveOnly ? "Arxiv boʻsh" : filtered ? "Hech narsa topilmadi" : "Hali kontaktlar yoʻq"}
+          {archiveOnly ? t("common.arxivBosh") : filtered ? t("common.hechNarsaTopilmadi") : t("clients.contactsEmpty.haliKontaktlarYoq")}
         </EmptyTitle>
         <EmptyDescription>
           {archiveOnly
-            ? "Arxivlangan kontaktlar shu yerda koʻrinadi."
+            ? t("clients.contactsEmpty.arxivlanganKontaktlarShuYerda")
             : filtered
-              ? "Boshqa ism, telefon, username yoki kompaniya nomi bilan qidirib koʻring."
-              : "Mijoz kompaniyalardagi kishilar shu yerda koʻrinadi."}
+              ? t("clients.contactsEmpty.boshqaIsmTelefonUsername")
+              : t("clients.contactsEmpty.mijozKompaniyalardagiKishilarShu")}
         </EmptyDescription>
       </EmptyHeader>
       {filtered ? (
         <EmptyContent>
           <Button variant="outline" size="sm" onClick={onResetFilters}>
-            Filtrlarni tozalash
+            {t("common.filtrlarniTozalash")}
           </Button>
         </EmptyContent>
       ) : createAction ? (
@@ -210,6 +215,7 @@ function ContactsEmpty({
 
 /** Placeholder rows while the first page loads. */
 export function ContactsTableSkeleton({ withToolbar = true }: { withToolbar?: boolean }) {
+  const t = useTranslations();
   return (
     <div className="flex flex-col gap-4" aria-busy>
       {withToolbar ? (
@@ -224,11 +230,11 @@ export function ContactsTableSkeleton({ withToolbar = true }: { withToolbar?: bo
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-0">ID</TableHead>
-              <TableHead>Kontakt</TableHead>
-              <TableHead>Telefon</TableHead>
-              <TableHead className="hidden md:table-cell">Kompaniya</TableHead>
-              <TableHead className="hidden lg:table-cell">Qoʻshilgan</TableHead>
+              <TableHead className="w-0">{t("common.id")}</TableHead>
+              <TableHead>{t("clients.contactsTableSkeleton.kontakt")}</TableHead>
+              <TableHead>{t("common.telefon")}</TableHead>
+              <TableHead className="hidden md:table-cell">{t("common.kompaniya")}</TableHead>
+              <TableHead className="hidden lg:table-cell">{t("common.qoshilgan")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

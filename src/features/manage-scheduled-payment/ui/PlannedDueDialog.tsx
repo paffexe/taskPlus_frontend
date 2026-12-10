@@ -30,6 +30,7 @@ import {
 } from "../model/planned-form";
 import { getDueError, getScheduleError } from "../model/schedule-error";
 import { DueInput } from "./DueInput";
+import { useTranslations } from "next-intl";
 
 /** Moves the due date (or switches between a date and "after acceptance"), with a reason. */
 export function PlannedDueDialog({
@@ -72,6 +73,7 @@ function DueForm({
   onBusyChange: (busy: boolean) => void;
   onDone: () => void;
 }) {
+  const t = useTranslations();
   const formId = useId();
   const move = useMoveDue(item.id);
   const [due, setDue] = useState<DueValues>(() => toDueValues(item.due));
@@ -81,7 +83,7 @@ function DueForm({
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    const problem = checkDue(due, agreedAt);
+    const problem = checkDue(t, due, agreedAt);
     setDueError(problem);
     setFailure(null);
     if (problem) return;
@@ -93,12 +95,12 @@ function DueForm({
     onBusyChange(true);
     try {
       await move.mutateAsync({ ...toDueDto(due), ...(why ? { reason: why } : {}) });
-      toast.success("Muddat oʻzgartirildi");
+      toast.success(t("manageScheduledPayment.dueForm.muddatOzgartirildi"));
       onDone();
     } catch (error) {
-      const dueProblem = getDueError(error);
+      const dueProblem = getDueError(t, error);
       if (dueProblem) setDueError(dueProblem);
-      else setFailure(getScheduleError(error));
+      else setFailure(getScheduleError(t, error));
     } finally {
       onBusyChange(false);
     }
@@ -107,8 +109,8 @@ function DueForm({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Muddatni oʻzgartirish</DialogTitle>
-        <DialogDescription>Hozir: {dueText(item.due)}. Har bir oʻzgarish tarixda qoladi.</DialogDescription>
+        <DialogTitle>{t("common.muddatniOzgartirish")}</DialogTitle>
+        <DialogDescription>{t("manageScheduledPayment.dueForm.hozirHarBirOzgarish", { value: dueText(t, item.due) })}</DialogDescription>
       </DialogHeader>
       <form id={formId} onSubmit={submit} noValidate>
         <FieldGroup>
@@ -130,30 +132,30 @@ function DueForm({
           />
           <Field data-disabled={move.isPending}>
             <FieldLabel htmlFor={`${formId}-reason`}>
-              Sabab <span className="font-normal text-muted-foreground">(ixtiyoriy)</span>
+              {t("common.sabab")}{" "}<span className="font-normal text-muted-foreground">{t("common.ixtiyoriy")}</span>
             </FieldLabel>
             <Textarea
               id={`${formId}-reason`}
               rows={2}
               maxLength={REASON_MAX_LENGTH}
-              placeholder="Masalan: mijoz bilan qayta kelishildi"
+              placeholder={t("manageScheduledPayment.dueForm.masalanMijozBilanQayta")}
               value={reason}
               onChange={(event) => setReason(event.target.value)}
               disabled={move.isPending}
             />
-            <FieldDescription>Muddat tarixida saqlanadi.</FieldDescription>
+            <FieldDescription>{t("manageScheduledPayment.dueForm.muddatTarixidaSaqlanadi")}</FieldDescription>
           </Field>
         </FieldGroup>
       </form>
       <DialogFooter>
         <DialogClose asChild>
           <Button variant="outline" disabled={move.isPending}>
-            Bekor qilish
+            {t("common.bekorQilish")}
           </Button>
         </DialogClose>
         <Button type="submit" form={formId} disabled={move.isPending}>
           {move.isPending ? <Spinner data-icon="inline-start" /> : null}
-          Saqlash
+          {t("common.saqlash")}
         </Button>
       </DialogFooter>
     </>

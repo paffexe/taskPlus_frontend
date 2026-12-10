@@ -4,6 +4,7 @@ import { useId, type ReactNode } from "react";
 import { Controller, type Control, type FieldPath, type FieldValues } from "react-hook-form";
 import { DatePicker } from "@/shared/ui/date-picker";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/shared/ui/field";
+import { useTranslations } from "next-intl";
 
 /** A date of a form ("YYYY-MM-DD", "" for none) with its label and error. */
 export function DateField<T extends FieldValues>({
@@ -24,6 +25,7 @@ export function DateField<T extends FieldValues>({
   toYear: number;
   hint?: ReactNode;
 }) {
+  const t = useTranslations();
   const id = useId();
   return (
     <Controller
@@ -34,7 +36,7 @@ export function DateField<T extends FieldValues>({
           <FieldLabel htmlFor={id}>
             {label}
             {optional ? (
-              <span className="font-normal text-muted-foreground"> (ixtiyoriy)</span>
+              <span className="font-normal text-muted-foreground"> {" "}{t("common.ixtiyoriy")}</span>
             ) : null}
           </FieldLabel>
           <DatePicker
@@ -43,7 +45,7 @@ export function DateField<T extends FieldValues>({
             value={field.value}
             onChange={field.onChange}
             onBlur={field.onBlur}
-            placeholder="KK.OO.YYYY"
+            placeholder={t("common.dateFormat")}
             fromYear={2015}
             toYear={toYear}
             clearable={optional}

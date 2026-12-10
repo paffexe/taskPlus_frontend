@@ -51,6 +51,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { useCategoryChange, type CategoryChange } from "../api/service-categories";
 import { CATEGORY_NAME_MAX_LENGTH, getCategoryError } from "../model/category-error";
+import { useTranslations } from "next-intl";
 
 type View = "active" | "archived";
 
@@ -67,6 +68,7 @@ function servicesOf(categoryId: number) {
  * belongs to one.
  */
 export function ServiceCategoriesSettingsPage() {
+  const t = useTranslations();
   const { user } = useSession();
   const [view, setView] = useState<View>("active");
   const [dialog, setDialog] = useState<NameTarget | null>(null);
@@ -83,8 +85,8 @@ export function ServiceCategoriesSettingsPage() {
           <EmptyMedia variant="icon">
             <ShieldX />
           </EmptyMedia>
-          <EmptyTitle>Ruxsat yoʻq</EmptyTitle>
-          <EmptyDescription>Xizmat kategoriyalarini koʻrish uchun ruxsatingiz yoʻq.</EmptyDescription>
+          <EmptyTitle>{t("common.ruxsatYoq")}</EmptyTitle>
+          <EmptyDescription>{t("settings.serviceCategoriesSettingsPage.xizmatKategoriyalariniKorishUchun")}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     );
@@ -101,17 +103,17 @@ export function ServiceCategoriesSettingsPage() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Tabs value={view} onValueChange={(value) => setView(value as View)}>
           <TabsList>
-            <TabsTrigger value="active">Faol</TabsTrigger>
+            <TabsTrigger value="active">{t("common.faol")}</TabsTrigger>
             <TabsTrigger value="archived">
               <Archive />
-              Arxiv
+              {t("common.arxiv")}
             </TabsTrigger>
           </TabsList>
         </Tabs>
         {canManage ? (
           <Button onClick={() => openDialog({ mode: "create" })}>
             <PlusIcon data-icon="inline-start" />
-            Yangi kategoriya
+            {t("settings.serviceCategoriesSettingsPage.yangiKategoriya")}
           </Button>
         ) : null}
       </div>
@@ -139,6 +141,7 @@ function CategoriesTable({
   canDelete: boolean;
   onRename: (category: ServiceCategory) => void;
 }) {
+  const t = useTranslations();
   const categories = useQuery(serviceQueries.categories(view === "active" ? "false" : "true"));
   const change = useCategoryChange();
   const [deleting, setDeleting] = useState<ServiceCategory | null>(null);
@@ -159,11 +162,11 @@ function CategoriesTable({
     return (
       <Alert variant="destructive">
         <CircleAlert />
-        <AlertTitle>Kategoriyalarni yuklab boʻlmadi</AlertTitle>
-        <AlertDescription>{getCategoryError(categories.error)}</AlertDescription>
+        <AlertTitle>{t("settings.categoriesTable.kategoriyalarniYuklabBolmadi")}</AlertTitle>
+        <AlertDescription>{getCategoryError(t, categories.error)}</AlertDescription>
         <AlertAction>
           <Button size="sm" variant="outline" onClick={() => categories.refetch()}>
-            Qayta urinish
+            {t("common.qaytaUrinish")}
           </Button>
         </AlertAction>
       </Alert>
@@ -175,11 +178,11 @@ function CategoriesTable({
       <Empty className="border">
         <EmptyHeader>
           <EmptyMedia variant="icon">{active ? <Tags /> : <Archive />}</EmptyMedia>
-          <EmptyTitle>{active ? "Kategoriyalar yoʻq" : "Arxiv boʻsh"}</EmptyTitle>
+          <EmptyTitle>{active ? t("settings.categoriesTable.kategoriyalarYoq") : t("common.arxivBosh")}</EmptyTitle>
           <EmptyDescription>
             {active
-              ? "Xizmatlar guruhlari: masalan, Veb-saytlar, Botlar yoki Maxsus ishlab chiqish. Har bir xizmat bittasiga kiradi."
-              : "Arxivlangan kategoriyalar shu yerda koʻrinadi."}
+              ? t("settings.categoriesTable.xizmatlarGuruhlariMasalanVeb")
+              : t("settings.categoriesTable.arxivlanganKategoriyalarShuYerda")}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
@@ -189,7 +192,7 @@ function CategoriesTable({
   const run = (next: CategoryChange, done: string) =>
     change.mutate(next, {
       onSuccess: () => toast.success(done),
-      onError: (error) => toast.error(getCategoryError(error)),
+      onError: (error) => toast.error(getCategoryError(t, error)),
     });
   const busyId = change.isPending && change.variables && "id" in change.variables
     ? change.variables.id
@@ -202,11 +205,11 @@ function CategoriesTable({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Kategoriya</TableHead>
-            {active ? <TableHead>Xizmatlar</TableHead> : null}
+            <TableHead>{t("common.kategoriya")}</TableHead>
+            {active ? <TableHead>{t("common.xizmatlar")}</TableHead> : null}
             {hasActions ? (
               <TableHead>
-                <span className="sr-only">Amallar</span>
+                <span className="sr-only">{t("common.amallar")}</span>
               </TableHead>
             ) : null}
           </TableRow>
@@ -222,7 +225,7 @@ function CategoriesTable({
                       href={servicesOf(category.id)}
                       className="underline decoration-border underline-offset-4 hover:decoration-current"
                     >
-                      {category.servicesCount} ta
+                      {t("settings.categoriesTable.ta", { servicesCount: category.servicesCount })}
                     </Link>
                   ) : (
                     <span className="text-muted-foreground">—</span>
@@ -235,7 +238,7 @@ function CategoriesTable({
                     {active ? (
                       <>
                         <ActionButton
-                          label="Nomini oʻzgartirish"
+                          label={t("common.nominiOzgartirish")}
                           tone="info"
                           disabled={change.isPending}
                           onClick={() => onRename(category)}
@@ -243,16 +246,16 @@ function CategoriesTable({
                           <PencilIcon />
                         </ActionButton>
                         <ActionButton
-                          label="Arxivlash"
+                          label={t("common.arxivlash")}
                           tone="warning"
                           disabled={change.isPending}
                           lockedReason={
                             category.servicesCount > 0
-                              ? "avval xizmatlarni boshqa kategoriyaga oʻtkazing yoki arxivlang"
+                              ? t("settings.categoriesTable.avvalXizmatlarniBoshqaKategoriyaga")
                               : null
                           }
                           onClick={() =>
-                            run({ kind: "archive", id: category.id }, "Kategoriya arxivlandi")
+                            run({ kind: "archive", id: category.id }, t("settings.categoriesTable.kategoriyaArxivlandi"))
                           }
                         >
                           {busy(category.id, "archive") ? <Spinner /> : <ArchiveIcon />}
@@ -262,11 +265,11 @@ function CategoriesTable({
                       <>
                         {canManage ? (
                           <ActionButton
-                            label="Arxivdan tiklash"
+                            label={t("common.arxivdanTiklash")}
                             tone="success"
                             disabled={change.isPending}
                             onClick={() =>
-                              run({ kind: "restore", id: category.id }, "Kategoriya tiklandi")
+                              run({ kind: "restore", id: category.id }, t("settings.categoriesTable.kategoriyaTiklandi"))
                             }
                           >
                             {busy(category.id, "restore") ? <Spinner /> : <ArchiveRestoreIcon />}
@@ -274,7 +277,7 @@ function CategoriesTable({
                         ) : null}
                         {canDelete ? (
                           <ActionButton
-                            label="Butunlay oʻchirish"
+                            label={t("common.butunlayOchirish")}
                             tone="destructive"
                             disabled={change.isPending}
                             onClick={() => setDeleting(category)}
@@ -293,27 +296,27 @@ function CategoriesTable({
       </Table>
       <p className="border-t px-4 py-3 text-sm text-muted-foreground">
         {active
-          ? "Xizmatlari bor kategoriyani arxivlab boʻlmaydi: avval xizmatlarni boshqa kategoriyaga oʻtkazing yoki arxivlang."
-          : "Butunlay faqat xato qoʻshilgan, hech bir xizmatda (arxivdagisida ham) ishlatilmagan kategoriya oʻchiriladi."}
+          ? t("settings.categoriesTable.xizmatlariBorKategoriyaniArxivlab")
+          : t("settings.categoriesTable.butunlayFaqatXatoQoshilgan")}
       </p>
       <AlertDialog open={!!deleting} onOpenChange={(open) => !open && setDeleting(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{deleting?.name} butunlay oʻchirilsinmi?</AlertDialogTitle>
+            <AlertDialogTitle>{t("settings.categoriesTable.butunlayOchirilsinmi", { name: deleting?.name ?? "" })}</AlertDialogTitle>
             <AlertDialogDescription>
-              Kategoriya roʻyxatdan oʻchiriladi. Buni ortga qaytarib boʻlmaydi.
+              {t("settings.categoriesTable.kategoriyaRoyxatdanOchiriladiBuni")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Bekor qilish</AlertDialogCancel>
+            <AlertDialogCancel>{t("common.bekorQilish")}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               onClick={() =>
                 deleting &&
-                run({ kind: "delete", id: deleting.id }, "Kategoriya butunlay oʻchirildi")
+                run({ kind: "delete", id: deleting.id }, t("settings.categoriesTable.kategoriyaButunlayOchirildi"))
               }
             >
-              Butunlay oʻchirish
+              {t("common.butunlayOchirish")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -357,6 +360,7 @@ function NameForm({
   change: ReturnType<typeof useCategoryChange>;
   onDone: () => void;
 }) {
+  const t = useTranslations();
   // Unique per form: a page kept mounted in the background may hold the same form.
   const formId = useId();
   const initial = target.mode === "rename" ? target.category.name : "";
@@ -366,7 +370,7 @@ function NameForm({
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    if (!trimmed) return setError("Nomini kiriting");
+    if (!trimmed) return setError(t("common.nominiKiriting"));
     if (target.mode === "rename" && trimmed === target.category.name) return onDone();
     setError(null);
     change.mutate(
@@ -375,10 +379,10 @@ function NameForm({
         : { kind: "rename", id: target.category.id, name: trimmed },
       {
         onSuccess: () => {
-          toast.success(target.mode === "create" ? "Kategoriya qoʻshildi" : "Kategoriya nomi oʻzgardi");
+          toast.success(target.mode === "create" ? t("settings.nameForm.kategoriyaQoshildi") : t("settings.nameForm.kategoriyaNomiOzgardi"));
           onDone();
         },
-        onError: (failure) => setError(getCategoryError(failure)),
+        onError: (failure) => setError(getCategoryError(t, failure)),
       },
     );
   };
@@ -386,25 +390,25 @@ function NameForm({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{target.mode === "create" ? "Yangi kategoriya" : "Kategoriya nomi"}</DialogTitle>
+        <DialogTitle>{target.mode === "create" ? t("settings.nameForm.yangiKategoriya") : t("settings.nameForm.kategoriyaNomi")}</DialogTitle>
         <DialogDescription>
           {target.mode === "create"
-            ? "Xizmatlar guruhi: masalan, Veb-saytlar."
+            ? t("settings.nameForm.xizmatlarGuruhiMasalanVeb")
             : target.category.servicesCount > 0
-              ? `Bu kategoriyadagi ${target.category.servicesCount} ta xizmatda ham yangi nom koʻrinadi.`
-              : "Bu kategoriyada hali xizmat yoʻq."}
+              ? t("settings.nameForm.buKategoriyadagiTaXizmatda", { servicesCount: target.category.servicesCount })
+              : t("settings.nameForm.buKategoriyadaHaliXizmat")}
         </DialogDescription>
       </DialogHeader>
       <form id={formId} onSubmit={submit} noValidate>
         <FieldGroup>
           <Field data-invalid={!!error} data-disabled={change.isPending}>
-            <FieldLabel htmlFor="category-name">Nomi</FieldLabel>
+            <FieldLabel htmlFor="category-name">{t("common.nomi")}</FieldLabel>
             <Input
               id="category-name"
               autoFocus
               autoComplete="off"
               maxLength={CATEGORY_NAME_MAX_LENGTH}
-              placeholder="Masalan: Veb-saytlar"
+              placeholder={t("settings.nameForm.masalanVebSaytlar")}
               disabled={change.isPending}
               aria-invalid={!!error}
               value={name}
@@ -417,12 +421,12 @@ function NameForm({
       <DialogFooter>
         <DialogClose asChild>
           <Button variant="outline" disabled={change.isPending}>
-            Bekor qilish
+            {t("common.bekorQilish")}
           </Button>
         </DialogClose>
         <Button type="submit" form={formId} disabled={change.isPending}>
           {change.isPending ? <Spinner data-icon="inline-start" /> : null}
-          {target.mode === "create" ? "Qoʻshish" : "Saqlash"}
+          {target.mode === "create" ? t("common.qoshish") : t("common.saqlash")}
         </Button>
       </DialogFooter>
     </>

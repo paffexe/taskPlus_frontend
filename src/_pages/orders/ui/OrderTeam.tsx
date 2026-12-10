@@ -21,9 +21,11 @@ import {
 import { orderAccess } from "../model/order-access";
 import { useCurrentOrder } from "../model/order-context";
 import { OrderTeamDialog } from "./OrderTeamDialog";
+import { useTranslations } from "next-intl";
 
 /** "Jamoa" tab (/orders/[id]/team): who works on the order and which part each one does. */
 export function OrderTeam() {
+  const t = useTranslations();
   const order = useCurrentOrder();
   const { user } = useSession();
   const permissions = user?.permissions ?? [];
@@ -34,7 +36,7 @@ export function OrderTeam() {
   const editButton = canAssign ? (
     <Button variant={order.team.length === 0 ? "default" : "outline"} onClick={() => setEditing(true)}>
       <UsersIcon data-icon="inline-start" />
-      {order.team.length === 0 ? "Jamoa tuzish" : "Jamoani tahrirlash"}
+      {order.team.length === 0 ? t("orders.orderTeam.jamoaTuzish") : t("orders.orderTeam.jamoaniTahrirlash")}
     </Button>
   ) : null;
 
@@ -46,10 +48,9 @@ export function OrderTeam() {
             <EmptyMedia variant="icon">
               <UsersIcon />
             </EmptyMedia>
-            <EmptyTitle>Jamoa yoʻq</EmptyTitle>
+            <EmptyTitle>{t("orders.orderTeam.jamoaYoq")}</EmptyTitle>
             <EmptyDescription>
-              Buyurtma ustida kim ishlashini va har biri qaysi qismini (Backend, Frontend…)
-              qilishini belgilang.
+              {t("orders.orderTeam.buyurtmaUstidaKimIshlashini")}
             </EmptyDescription>
           </EmptyHeader>
           {editButton ? <EmptyContent>{editButton}</EmptyContent> : null}
@@ -58,8 +59,8 @@ export function OrderTeam() {
         <Card className="gap-0 pb-0">
           <CardHeader className="flex flex-row items-start justify-between gap-3 pb-4">
             <div className="flex flex-col gap-1.5">
-              <CardTitle>Jamoa</CardTitle>
-              <CardDescription>Kim ishlayapti va qaysi qismini qiladi</CardDescription>
+              <CardTitle>{t("common.jamoa")}</CardTitle>
+              <CardDescription>{t("orders.orderTeam.kimIshlayaptiVaQaysi")}</CardDescription>
             </div>
             {editButton}
           </CardHeader>
@@ -82,8 +83,7 @@ export function OrderTeam() {
                     {member.user.fullName}
                   </span>
                   <span className="text-xs text-muted-foreground tabular-nums">
-                    {formatDate(member.assignedAt)} dan beri
-                    {member.user.active ? "" : ", ishdan ketgan"}
+                    {t("orders.orderTeam.danBeri", { assignedAt: formatDate(member.assignedAt) })}{member.user.active ? "" : t("orders.orderTeam.ishdanKetgan")}
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-1.5">

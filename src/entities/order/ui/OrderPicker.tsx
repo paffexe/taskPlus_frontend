@@ -10,6 +10,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/shared/ui/input-
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { Spinner } from "@/shared/ui/spinner";
 import { orderQueries } from "../api/orders";
+import { useTranslations } from "next-intl";
 
 const SEARCH_DELAY_MS = 250;
 /** Orders offered at a time; more are found by typing. */
@@ -44,12 +45,14 @@ export function OrderPicker({
   value,
   onChange,
   noneLabel,
-  placeholder = "Buyurtmani tanlang",
+  placeholder: placeholderProp,
   disabled,
   invalid,
   className,
   ref,
 }: OrderPickerProps) {
+  const t = useTranslations();
+  const placeholder = placeholderProp ?? t("order.orderPicker.buyurtmaniTanlang");
   const [open, setOpen] = useState(false);
   const [searchText, setSearchText] = useState("");
   const [search, setSearch] = useState("");
@@ -122,8 +125,8 @@ export function OrderPicker({
           </InputGroupAddon>
           <InputGroupInput
             autoFocus
-            placeholder="Buyurtma, loyiha yoki mijoz"
-            aria-label="Buyurtmani qidirish"
+            placeholder={t("order.orderPicker.buyurtmaLoyihaYokiMijoz")}
+            aria-label={t("order.orderPicker.buyurtmaniQidirish")}
             maxLength={100}
             value={searchText}
             onChange={(event) => setSearchText(event.target.value)}
@@ -134,7 +137,7 @@ export function OrderPicker({
             </InputGroupAddon>
           ) : null}
         </InputGroup>
-        <div role="listbox" aria-label="Buyurtmalar" className="max-h-64 overflow-y-auto">
+        <div role="listbox" aria-label={t("common.buyurtmalar")} className="max-h-64 overflow-y-auto">
           {noneLabel && value ? (
             <button
               type="button"
@@ -147,12 +150,12 @@ export function OrderPicker({
             </button>
           ) : null}
           {orders.isError ? (
-            <Message>Roʻyxatni yuklab boʻlmadi.</Message>
+            <Message>{t("common.royxatniYuklabBolmadi")}</Message>
           ) : !orders.data ? (
-            <Message>Yuklanmoqda…</Message>
+            <Message>{t("common.yuklanmoqda")}</Message>
           ) : options.length === 0 ? (
             <Message>
-              {search ? "Bunday buyurtma topilmadi." : "Buyurtmalar yoʻq."}
+              {search ? t("order.orderPicker.bundayBuyurtmaTopilmadi") : t("order.orderPicker.buyurtmalarYoq")}
             </Message>
           ) : (
             options.map((order) => {
@@ -188,7 +191,7 @@ export function OrderPicker({
         </div>
         {orders.data && orders.data.total > options.length ? (
           <p className="px-2 pb-1 text-xs text-muted-foreground">
-            Yana {orders.data.total - options.length} ta: nomini yozib qidiring.
+            {t("common.moreSearchByName", { value: orders.data.total - options.length })}
           </p>
         ) : null}
       </PopoverContent>

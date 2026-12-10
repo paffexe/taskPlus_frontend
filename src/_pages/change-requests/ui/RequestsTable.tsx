@@ -32,6 +32,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { hasActiveRequestFilters, type RequestFilters } from "../model/request-filters";
 import { RequestRowActions } from "./RequestRowActions";
 import { useRequestMove } from "./RequestMoveDialog";
+import { useTranslations } from "next-intl";
 
 type RequestsTableProps = {
   requests: RequestListItem[];
@@ -56,6 +57,7 @@ export function RequestsTable({
   onResetFilters,
   createAction,
 }: RequestsTableProps) {
+  const t = useTranslations();
   // Here rather than in each row: a finished request leaves the list while its dialog closes.
   const move = useRequestMove({ canUpdate: hasPermission(permissions, "change_requests.update") });
 
@@ -76,24 +78,24 @@ export function RequestsTable({
             <TableHeader>
               <TableRow>
                 <SortableTableHead field="id" sorting={sorting} className="hidden w-0 sm:table-cell">
-                  ID
+                  {t("common.id")}
                 </SortableTableHead>
-                <TableHead>Soʻrov</TableHead>
-                <TableHead className="hidden sm:table-cell">Holat</TableHead>
-                <TableHead className="hidden md:table-cell">Ijrochi</TableHead>
-                <TableHead className="hidden lg:table-cell">Menejer</TableHead>
+                <TableHead>{t("common.sorov")}</TableHead>
+                <TableHead className="hidden sm:table-cell">{t("common.holat")}</TableHead>
+                <TableHead className="hidden md:table-cell">{t("common.ijrochi")}</TableHead>
+                <TableHead className="hidden lg:table-cell">{t("common.menejer")}</TableHead>
                 <SortableTableHead
                   field="receivedOn"
                   sorting={sorting}
                   className="hidden xl:table-cell"
                 >
-                  Kelgan
+                  {t("common.kelgan")}
                 </SortableTableHead>
                 <SortableTableHead field="deadline" sorting={sorting}>
-                  Muddat
+                  {t("common.muddat")}
                 </SortableTableHead>
                 <TableHead>
-                  <span className="sr-only">Amallar</span>
+                  <span className="sr-only">{t("common.amallar")}</span>
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -155,6 +157,7 @@ function RequestTitle({
   request: RequestListItem;
   permissions: readonly string[];
 }) {
+  const t = useTranslations();
   const archived = !!request.archivedAt || !!request.project.archivedAt || !!request.client.archivedAt;
   return (
     <div className="flex min-w-0 flex-col">
@@ -169,10 +172,10 @@ function RequestTitle({
           <Badge variant="secondary">
             <Archive data-icon="inline-start" />
             {request.archivedAt
-              ? "Arxivda"
+              ? t("common.arxivda")
               : request.client.archivedAt
-                ? "Mijoz arxivda"
-                : "Loyiha arxivda"}
+                ? t("common.mijozArxivda")
+                : t("common.loyihaArxivda")}
           </Badge>
         ) : null}
       </div>
@@ -215,22 +218,23 @@ function RequestsEmpty({
   onResetFilters,
   createAction,
 }: Pick<RequestsTableProps, "filters" | "onResetFilters" | "createAction">) {
+  const t = useTranslations();
   const filtered = hasActiveRequestFilters(filters);
   return (
     <Empty className="border">
       <EmptyHeader>
         <EmptyMedia variant="icon">{filtered ? <SearchX /> : <GitPullRequestArrow />}</EmptyMedia>
-        <EmptyTitle>{filtered ? "Hech narsa topilmadi" : "Ochiq soʻrovlar yoʻq"}</EmptyTitle>
+        <EmptyTitle>{filtered ? t("common.hechNarsaTopilmadi") : t("changeRequests.requestsEmpty.ochiqSorovlarYoq")}</EmptyTitle>
         <EmptyDescription>
           {filtered
-            ? "Boshqa soʻz bilan qidirib koʻring yoki filtrlarni oʻzgartiring."
-            : "Soʻrov — mijoz tayyor loyihada tuzatish yoki qoʻshishni soʻragan ish."}
+            ? t("changeRequests.requestsEmpty.boshqaSozBilanQidirib")
+            : t("changeRequests.requestsEmpty.sorovMijozTayyorLoyihada")}
         </EmptyDescription>
       </EmptyHeader>
       {filtered ? (
         <EmptyContent>
           <Button variant="outline" size="sm" onClick={onResetFilters}>
-            Filtrlarni tozalash
+            {t("common.filtrlarniTozalash")}
           </Button>
         </EmptyContent>
       ) : createAction ? (

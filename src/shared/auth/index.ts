@@ -11,7 +11,7 @@ export {
   getPermissionLabel,
   getPermissionLevel,
   getPermissionShortLabel,
-  permissionLevelLabels,
+  getPermissionLevelLabel,
   type PermissionLevel,
 } from "./permission-labels";
 export {

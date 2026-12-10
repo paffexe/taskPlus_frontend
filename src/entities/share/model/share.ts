@@ -1,4 +1,5 @@
 import { formatMoney, type Currency } from "@/shared/lib/money";
+import type { Translator } from "@/shared/i18n";
 
 /** Handoff §11: what the responsible manager gets out of an order's payments. */
 export const SHARE_KINDS = ["NONE", "PERCENT", "FIXED"] as const;
@@ -18,33 +19,33 @@ export type ShareSetting = {
   fixedMode: FixedShareMode | null;
 };
 
-export const shareKindLabels: Record<ShareKind, string> = {
-  NONE: "Ulushsiz",
-  PERCENT: "Foiz",
-  FIXED: "Belgilangan summa",
-};
+export const shareKindLabels = (t: Translator): Record<ShareKind, string> => ({
+  NONE: t("share.kind.NONE"),
+  PERCENT: t("share.kind.PERCENT"),
+  FIXED: t("share.kind.FIXED"),
+});
 
-export const fixedShareModeLabels: Record<FixedShareMode, string> = {
-  PROPORTIONAL: "Har toʻlovdan oz-ozdan",
-  FIRST_PAYMENTS: "Birinchi toʻlovdan toʻliq",
-};
+export const fixedShareModeLabels = (t: Translator): Record<FixedShareMode, string> => ({
+  PROPORTIONAL: t("share.fixedShareMode.PROPORTIONAL"),
+  FIRST_PAYMENTS: t("share.fixedShareMode.FIRST_PAYMENTS"),
+});
 
 /** The share itself ("12.5%", "1 000 000 UZS") and how it is paid; `null` detail for no share. */
-export function shareText(setting: ShareSetting): { main: string; detail: string | null } {
+export function shareText(t: Translator, setting: ShareSetting): { main: string; detail: string | null } {
   if (setting.kind === "PERCENT") {
-    return { main: `${setting.percent}%`, detail: "Har bir toʻlovdan" };
+    return { main: `${setting.percent}%`, detail: t("share.share.detail") };
   }
   if (setting.kind === "FIXED" && setting.fixedAmount && setting.currency) {
     return {
       main: formatMoney(setting.fixedAmount, setting.currency),
-      detail: fixedShareModeLabels[setting.fixedMode ?? "PROPORTIONAL"],
+      detail: fixedShareModeLabels(t)[setting.fixedMode ?? "PROPORTIONAL"],
     };
   }
-  return { main: shareKindLabels.NONE, detail: null };
+  return { main: shareKindLabels(t).NONE, detail: null };
 }
 
 /** The same in one line: "1 000 000 UZS, har toʻlovdan oz-ozdan". */
-export function shareLine(setting: ShareSetting): string {
-  const { main, detail } = shareText(setting);
+export function shareLine(t: Translator, setting: ShareSetting): string {
+  const { main, detail } = shareText(t, setting);
   return detail ? `${main}, ${detail.charAt(0).toLowerCase()}${detail.slice(1)}` : main;
 }

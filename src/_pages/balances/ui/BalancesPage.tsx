@@ -18,6 +18,7 @@ import { EARNINGS_PAGE_SIZE, earningQueries, type EmployeeEarnings } from "../ap
 import { BalanceAmount } from "./BalanceAmount";
 import { EmployeeBalance } from "./EmployeeBalance";
 import { LoadError, NoAccess, RowsSkeleton } from "./states";
+import { useTranslations } from "next-intl";
 
 /**
  * Tranzaksiyalar → Xodimlar balansi: what each employee earned, got and is still owed. Those
@@ -37,6 +38,7 @@ export function BalancesPage() {
 }
 
 function BalancesList({ canPayOut }: { canPayOut: boolean }) {
+  const t = useTranslations();
   const [page, setPage] = useState(1);
   const [paying, setPaying] = useState(false);
   const query = useQuery(earningQueries.list(page));
@@ -51,13 +53,13 @@ function BalancesList({ canPayOut }: { canPayOut: boolean }) {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
-          Xodimlar ulushdan qancha ishlagani va ularga qancha berilgani.
+          {t("balances.balancesList.xodimlarUlushdanQanchaIshlagani")}
         </p>
         {canPayOut ? (
           <>
             <Button onClick={() => setPaying(true)}>
               <HandCoinsIcon data-icon="inline-start" />
-              Pul berish
+              {t("balances.balancesList.pulBerish")}
             </Button>
             <TransactionFormDialog type="PAYOUT" open={paying} onOpenChange={setPaying} />
           </>
@@ -77,9 +79,9 @@ function BalancesList({ canPayOut }: { canPayOut: boolean }) {
             <EmptyMedia variant="icon">
               <HandCoinsIcon />
             </EmptyMedia>
-            <EmptyTitle>Balanslar yoʻq</EmptyTitle>
+            <EmptyTitle>{t("balances.balancesList.balanslarYoq")}</EmptyTitle>
             <EmptyDescription>
-              Xodim toʻlovdan ulush olgach yoki unga pul berilgach, shu yerda koʻrinadi.
+              {t("balances.balancesList.xodimTolovdanUlushOlgach")}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
@@ -91,10 +93,10 @@ function BalancesList({ canPayOut }: { canPayOut: boolean }) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Xodim</TableHead>
-                <TableHead className="hidden text-right sm:table-cell">Ishlagan</TableHead>
-                <TableHead className="hidden text-right sm:table-cell">Berilgan</TableHead>
-                <TableHead className="text-right">Balans</TableHead>
+                <TableHead>{t("common.xodim")}</TableHead>
+                <TableHead className="hidden text-right sm:table-cell">{t("balances.balancesList.ishlagan")}</TableHead>
+                <TableHead className="hidden text-right sm:table-cell">{t("balances.balancesList.berilgan")}</TableHead>
+                <TableHead className="text-right">{t("common.balans")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -123,6 +125,7 @@ function BalancesList({ canPayOut }: { canPayOut: boolean }) {
 
 /** One line per currency, so the columns line up. */
 function BalanceRow({ row }: { row: EmployeeEarnings }) {
+  const t = useTranslations();
   return (
     // The name link stretches over the whole row, so any click on it opens the history.
     <TableRow className="relative cursor-pointer">
@@ -134,7 +137,7 @@ function BalanceRow({ row }: { row: EmployeeEarnings }) {
           >
             {row.user.fullName}
           </Link>
-          {row.user.active ? null : <Badge variant="secondary">Nofaol</Badge>}
+          {row.user.active ? null : <Badge variant="secondary">{t("common.nofaol")}</Badge>}
         </div>
       </TableCell>
       <TableCell className="hidden text-right text-muted-foreground tabular-nums sm:table-cell">

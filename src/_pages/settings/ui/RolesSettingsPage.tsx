@@ -25,11 +25,14 @@ import { Tabs, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { toRoleActor, type RoleActor } from "../model/role-rules";
 import { RoleDialog, type RoleDialogTarget } from "./RoleDialog";
 import { RoleRowActions } from "./RoleRowActions";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
 type RolesView = "active" | "archived";
 
 /** Settings → roles: list (active / archived), create, edit, archive and delete (handoff §6). */
 export function RolesSettingsPage() {
+  const t = useTranslations();
   const { user } = useSession();
   const [view, setView] = useState<RolesView>("active");
   const [dialog, setDialog] = useState<RoleDialogTarget | null>(null);
@@ -49,17 +52,17 @@ export function RolesSettingsPage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Tabs value={view} onValueChange={(value) => setView(value as RolesView)}>
                 <TabsList>
-                  <TabsTrigger value="active">Faol</TabsTrigger>
+                  <TabsTrigger value="active">{t("common.faol")}</TabsTrigger>
                   <TabsTrigger value="archived">
                     <Archive />
-                    Arxiv
+                    {t("common.arxiv")}
                   </TabsTrigger>
                 </TabsList>
               </Tabs>
               {canCreate ? (
                 <Button onClick={() => setDialog({ mode: "create" })}>
                   <PlusIcon data-icon="inline-start" />
-                  Yangi rol
+                  {t("settings.rolesSettingsPage.yangiRol")}
                 </Button>
               ) : null}
             </div>
@@ -75,8 +78,8 @@ export function RolesSettingsPage() {
               <EmptyMedia variant="icon">
                 <ShieldX />
               </EmptyMedia>
-              <EmptyTitle>Ruxsat yoʻq</EmptyTitle>
-              <EmptyDescription>Rollarni koʻrish uchun ruxsatingiz yoʻq.</EmptyDescription>
+              <EmptyTitle>{t("common.ruxsatYoq")}</EmptyTitle>
+              <EmptyDescription>{t("settings.rolesSettingsPage.rollarniKorishUchunRuxsatingiz")}</EmptyDescription>
             </EmptyHeader>
           </Empty>
         )}
@@ -99,6 +102,7 @@ function RolesList({
   currentUser: AuthUserDto;
   onOpen: (role: RoleDto) => void;
 }) {
+  const t = useTranslations();
   const query = useQuery(rolesQueries.list(view === "archived" ? "true" : "false"));
 
   if (query.isPending) return <RolesTableSkeleton />;
@@ -107,9 +111,8 @@ function RolesList({
       <Alert variant="destructive">
         <CircleAlert />
         <AlertDescription className="flex flex-wrap items-center gap-2">
-          Rollarni yuklab boʻlmadi.
-          <Button variant="link" className="h-auto p-0" onClick={() => query.refetch()}>
-            Qayta urinish
+          {t("settings.rolesList.rollarniYuklabBolmadi")}<Button variant="link" className="h-auto p-0" onClick={() => query.refetch()}>
+            {t("common.qaytaUrinish")}
           </Button>
         </AlertDescription>
       </Alert>
@@ -122,11 +125,11 @@ function RolesList({
           <EmptyMedia variant="icon">
             <Archive />
           </EmptyMedia>
-          <EmptyTitle>{view === "archived" ? "Arxiv boʻsh" : "Rollar yoʻq"}</EmptyTitle>
+          <EmptyTitle>{view === "archived" ? t("common.arxivBosh") : t("settings.rolesList.rollarYoq")}</EmptyTitle>
           <EmptyDescription>
             {view === "archived"
-              ? "Arxivlangan rollar shu yerda koʻrinadi. Ularni tiklash yoki butunlay oʻchirish mumkin."
-              : "Hozircha faol rol yoʻq."}
+              ? t("settings.rolesList.arxivlanganRollarShuYerda")
+              : t("settings.rolesList.hozirchaFaolRolYoq")}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
@@ -150,13 +153,13 @@ function RolesList({
 type RoleSortField = "id" | "name" | "permissions" | "users";
 
 /** How each column compares roles: by what the cell shows (super admin has every permission). */
-const roleSortValues: Record<RoleSortField, (role: RoleDto) => string | number> = {
+const roleSortValues = (t: Translator): Record<RoleSortField, (role: RoleDto) => string | number> => ({
   id: (role) => role.id,
-  name: (role) => getRoleLabel(role.key, role.name),
+  name: (role) => getRoleLabel(t, role.key, role.name),
   permissions: (role) =>
     role.key === SUPER_ADMIN_ROLE ? Number.MAX_SAFE_INTEGER : role.permissions.length,
   users: (role) => role.activeUserCount,
-};
+});
 
 function RolesTable({
   roles,
@@ -171,10 +174,11 @@ function RolesTable({
   canSeeEmployees: boolean;
   onOpen: (role: RoleDto) => void;
 }) {
+  const t = useTranslations();
   // Every role is on the page (the list isn't paged), so the table sorts them itself.
   const [sort, setSort] = useState<SortState<RoleSortField>>(ID_ASC);
   const sorting: TableSorting<RoleSortField> = { sort, fallback: ID_ASC, onChange: setSort };
-  const rows = sortRows(roles, sort, roleSortValues);
+  const rows = sortRows(roles, sort, roleSortValues(t));
 
   return (
     <div className="rounded-lg border">
@@ -182,26 +186,26 @@ function RolesTable({
         <TableHeader>
           <TableRow>
             <SortableTableHead field="id" sorting={sorting} className="w-0">
-              ID
+              {t("common.id")}
             </SortableTableHead>
             <SortableTableHead field="name" sorting={sorting}>
-              Rol
+              {t("common.rol")}
             </SortableTableHead>
             <SortableTableHead field="permissions" sorting={sorting} className="text-right">
-              Ruxsatlar
+              {t("common.ruxsatlar")}
             </SortableTableHead>
             <SortableTableHead field="users" sorting={sorting} className="text-right">
-              Xodimlar
+              {t("common.xodimlar")}
             </SortableTableHead>
             <TableHead>
-              <span className="sr-only">Amallar</span>
+              <span className="sr-only">{t("common.amallar")}</span>
             </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {rows.map((role) => {
-            const label = getRoleLabel(role.key, role.name);
-            const description = getRoleDescription(role.key, role.description);
+            const label = getRoleLabel(t, role.key, role.name);
+            const description = getRoleDescription(t, role.key, role.description);
             const mine = actor.roleKeys.has(role.key);
             return (
               <TableRow key={role.id}>
@@ -219,8 +223,8 @@ function RolesTable({
                       <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
                         {role.key}
                       </code>
-                      {role.isSystem ? <Badge variant="secondary">Tizim</Badge> : null}
-                      {mine ? <Badge variant="outline">Sizda bor</Badge> : null}
+                      {role.isSystem ? <Badge variant="secondary">{t("settings.rolesTable.tizim")}</Badge> : null}
+                      {mine ? <Badge variant="outline">{t("settings.rolesTable.sizdaBor")}</Badge> : null}
                     </div>
                     {description ? (
                       <p className="line-clamp-2 text-sm text-muted-foreground">{description}</p>
@@ -228,7 +232,7 @@ function RolesTable({
                   </div>
                 </TableCell>
                 <TableCell className="text-right tabular-nums">
-                  {role.key === SUPER_ADMIN_ROLE ? "Barchasi" : role.permissions.length}
+                  {role.key === SUPER_ADMIN_ROLE ? t("settings.rolesTable.barchasi") : role.permissions.length}
                 </TableCell>
                 <TableCell className="text-right tabular-nums">
                   {role.activeUserCount > 0 && canSeeEmployees && !role.archivedAt ? (

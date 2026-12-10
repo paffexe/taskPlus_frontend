@@ -11,7 +11,7 @@ import {
   getPermissionLabel,
   getPermissionLevel,
   getPermissionShortLabel,
-  permissionLevelLabels,
+  getPermissionLevelLabel,
   type PermissionLevel,
 } from "@/shared/auth";
 import { cn } from "@/shared/lib/cn";
@@ -19,6 +19,8 @@ import { Button } from "@/shared/ui/button";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/shared/ui/collapsible";
 import { Skeleton } from "@/shared/ui/skeleton";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
 /**
  * One permission's checkbox: ticked, changeable, and why not. `locked` draws a lock (the
@@ -74,7 +76,8 @@ export function PermissionMatrix({
   bulk = false,
   lockedHint,
 }: PermissionMatrixProps) {
-  const sections = useMemo(() => toSections(catalogue), [catalogue]);
+  const t = useTranslations();
+  const sections = useMemo(() => toSections(t, catalogue), [t, catalogue]);
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set());
 
   // States depend on the caller's selection, so they are read on every render.
@@ -105,18 +108,17 @@ export function PermissionMatrix({
         </p>
       ) : null}
 
-      <div className="overflow-hidden rounded-lg border" role="group" aria-label="Ruxsatlar">
+      <div className="overflow-hidden rounded-lg border" role="group" aria-label={t("common.ruxsatlar")}>
         <div className="grid grid-cols-[minmax(0,1fr)] items-center border-b bg-muted/40 px-3 py-1.5 text-xs font-medium text-muted-foreground sm:grid-cols-[minmax(0,1fr)_repeat(3,8rem)]">
           <span className="flex items-center gap-2">
-            Boʻlim
-            <Button
+            {t("common.bolim")}<Button
               type="button"
               variant="ghost"
               size="sm"
               className="ml-auto h-7 px-2 text-xs font-normal text-muted-foreground sm:mr-4 sm:ml-0"
               onClick={() => setOpen(allOpen ? new Set() : new Set(sections.map((s) => s.resource)))}
             >
-              {allOpen ? "Hammasini yopish" : "Hammasini ochish"}
+              {allOpen ? t("shared.permissionMatrix.hammasiniYopish") : t("shared.permissionMatrix.hammasiniOchish")}
             </Button>
           </span>
           {PERMISSION_LEVELS.map((level) => (
@@ -129,11 +131,11 @@ export function PermissionMatrix({
               disabled={disabled}
               onChange={onChange}
               className="hidden sm:flex"
-              title={`Barcha boʻlimlarda: ${permissionLevelLabels[level].toLowerCase()}`}
+              title={t("shared.permissionMatrix.barchaBolimlarda", { value: getPermissionLevelLabel(t, level).toLowerCase() })}
               label={
                 <span className="flex items-center gap-1.5">
                   <span className={cn("size-1.5 rounded-full", levelDots[level])} aria-hidden />
-                  {permissionLevelLabels[level]}
+                  {getPermissionLevelLabel(t, level)}
                 </span>
               }
             />
@@ -183,7 +185,7 @@ export function PermissionMatrix({
                         bulk={bulk}
                         disabled={disabled}
                         onChange={onChange}
-                        label={`${section.label}: ${permissionLevelLabels[level].toLowerCase()}`}
+                        label={`${section.label}: ${getPermissionLevelLabel(t, level).toLowerCase()}`}
                         srOnlyLabel
                         className="hidden sm:flex"
                       />
@@ -322,6 +324,7 @@ function SectionToggle({
   disabled: boolean;
   onChange: (keys: string[], on: boolean) => void;
 }) {
+  const t = useTranslations();
   const { checkedCount, state, off, keys, turnOn } = bulkToggle(items, true, disabled);
   return (
     <div className="flex items-center gap-2 border-b pb-3">
@@ -329,14 +332,14 @@ function SectionToggle({
         id={id}
         checked={state}
         disabled={off}
-        aria-label={`${sectionLabel}: hammasini tanlash`}
+        aria-label={t("shared.permissionMatrix.selectAllIn", { section: sectionLabel })}
         onCheckedChange={() => onChange(keys, turnOn)}
       />
       <label
         htmlFor={id}
         className={cn("text-sm font-medium", off ? "text-muted-foreground" : "cursor-pointer")}
       >
-        Hammasini tanlash
+        {t("shared.sectionToggle.hammasiniTanlash")}
       </label>
       <span className="text-xs text-muted-foreground tabular-nums">
         {checkedCount}/{items.length}
@@ -360,12 +363,13 @@ function PermissionList({
   disabled: boolean;
   onChange: (keys: string[], on: boolean) => void;
 }) {
+  const t = useTranslations();
   const toggle = bulkToggle(items, bulk, disabled);
   const levelId = `${idPrefix}-level-${level}`;
   const heading = (
     <span className="flex items-center gap-1.5">
       <span className={cn("size-1.5 rounded-full", levelDots[level])} aria-hidden />
-      {permissionLevelLabels[level]}
+      {getPermissionLevelLabel(t, level)}
     </span>
   );
   return (
@@ -407,7 +411,7 @@ function PermissionList({
             >
               {item.label}
               {item.locked ? (
-                <LockIcon className="ml-1 inline size-3 align-[-1px]" aria-label="sizda yoʻq" />
+                <LockIcon className="ml-1 inline size-3 align-[-1px]" aria-label={t("shared.permissionList.sizdaYoq")} />
               ) : null}
               {item.note ? (
                 <span className="ml-1.5 text-xs text-muted-foreground">{item.note}</span>
@@ -420,7 +424,7 @@ function PermissionList({
   );
 }
 
-function toSections(catalogue: readonly PermissionGroupDto[]): Section[] {
+function toSections(t: Translator, catalogue: readonly PermissionGroupDto[]): Section[] {
   return [...catalogue]
     .sort((a, b) => comparePermissionGroups(a.resource, b.resource))
     .map((group) => {
@@ -429,14 +433,14 @@ function toSections(catalogue: readonly PermissionGroupDto[]): Section[] {
       for (const permission of sorted) {
         levels[getPermissionLevel(permission.key)].push({
           key: permission.key,
-          label: getPermissionShortLabel(permission.key, permission.description),
-          fullLabel: getPermissionLabel(permission.key, permission.description),
+          label: getPermissionShortLabel(t, permission.key, permission.description),
+          fullLabel: getPermissionLabel(t, permission.key, permission.description),
           checked: false,
         });
       }
       return {
         resource: group.resource,
-        label: getPermissionGroupLabel(group.resource),
+        label: getPermissionGroupLabel(t, group.resource),
         levels,
         all: PERMISSION_LEVELS.flatMap((level) => levels[level]),
       };

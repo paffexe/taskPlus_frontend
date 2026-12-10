@@ -12,9 +12,11 @@ import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 import { useCurrentPlanned } from "../model/planned-context";
+import { useTranslations } from "next-intl";
 
 /** "Umumiy" tab (/transactions/schedule/[id]): how much, when, and what came in against it. */
 export function PlannedOverview() {
+  const t = useTranslations();
   const planned = useCurrentPlanned();
   const { user } = useSession();
   const seesOrder = hasScopedPermission(user?.permissions ?? [], "orders.read");
@@ -22,23 +24,23 @@ export function PlannedOverview() {
     <div className="grid max-w-4xl gap-6 md:grid-cols-2">
       <Card>
         <CardHeader>
-          <CardTitle>Summa</CardTitle>
+          <CardTitle>{t("common.summa")}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <Progress planned={planned} />
           <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
-            <Row label="Rejada">{formatMoney(planned.amount, planned.currency)}</Row>
-            <Row label="Toʻlangan">{formatMoney(planned.paid, planned.currency)}</Row>
-            <Row label="Qoldi">{formatMoney(planned.left, planned.currency)}</Row>
+            <Row label={t("scheduledPayments.plannedOverview.rejada")}>{formatMoney(planned.amount, planned.currency)}</Row>
+            <Row label={t("scheduledPayments.plannedOverview.tolangan")}>{formatMoney(planned.paid, planned.currency)}</Row>
+            <Row label={t("scheduledPayments.plannedOverview.qoldi")}>{formatMoney(planned.left, planned.currency)}</Row>
             {planned.awaitingApproval !== "0" ? (
-              <Row label="Tasdiqlanmagan">
+              <Row label={t("scheduledPayments.plannedOverview.tasdiqlanmagan")}>
                 <span className="text-warning">
                   {formatMoney(planned.awaitingApproval, planned.currency)}
                 </span>
               </Row>
             ) : null}
             {planned.overpaid !== "0" ? (
-              <Row label="Ortiqcha">{formatMoney(planned.overpaid, planned.currency)}</Row>
+              <Row label={t("scheduledPayments.plannedOverview.ortiqcha")}>{formatMoney(planned.overpaid, planned.currency)}</Row>
             ) : null}
           </dl>
         </CardContent>
@@ -46,29 +48,29 @@ export function PlannedOverview() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Muddat</CardTitle>
+          <CardTitle>{t("common.muddat")}</CardTitle>
         </CardHeader>
         <CardContent>
           <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
-            <Row label="Rejada">{dueText(planned.due)}</Row>
+            <Row label={t("scheduledPayments.plannedOverview.rejada")}>{dueText(t, planned.due)}</Row>
             {/* A fixed date is the plan itself; "after acceptance" gets its date later. */}
             {planned.due.kind === "AFTER_ACCEPTANCE" ? (
-              <Row label="Toʻlov sanasi">
+              <Row label={t("scheduledPayments.plannedOverview.tolovSanasi")}>
                 {planned.dueOn ? (
                   formatDateOnly(planned.dueOn)
                 ) : (
-                  <Muted>Qabuldan keyin aniqlanadi</Muted>
+                  <Muted>{t("scheduledPayments.plannedOverview.qabuldanKeyinAniqlanadi")}</Muted>
                 )}
               </Row>
             ) : null}
-            <Row label="Kechikish">
+            <Row label={t("common.kechikish")}>
               {planned.daysLate ? (
-                <span className="text-destructive">{planned.daysLate} kun</span>
+                <span className="text-destructive">{t("common.daysCount", { daysLate: planned.daysLate })}</span>
               ) : (
-                <Muted>Yoʻq</Muted>
+                <Muted>{t("common.yoq")}</Muted>
               )}
             </Row>
-            <Row label="Rejalashtirilgan">{formatDate(planned.createdAt)}</Row>
+            <Row label={t("scheduledPayments.plannedOverview.rejalashtirilgan")}>{formatDate(planned.createdAt)}</Row>
           </dl>
         </CardContent>
       </Card>
@@ -76,22 +78,21 @@ export function PlannedOverview() {
       <Card className="gap-0 pb-0 md:col-span-2">
         <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 pb-4">
           <div className="flex flex-col gap-1.5">
-            <CardTitle>Bogʻlangan toʻlovlar</CardTitle>
+            <CardTitle>{t("scheduledPayments.plannedOverview.boglanganTolovlar")}</CardTitle>
             <CardDescription>
-              Shu rejadagi toʻlov uchun kelgan pul. Toʻlovlar buyurtmaning toʻlov jadvalida
-              bogʻlanadi.
+              {t("scheduledPayments.plannedOverview.shuRejadagiTolovUchun")}
             </CardDescription>
           </div>
           {seesOrder ? (
             <Button variant="outline" size="sm" asChild>
-              <Link href={orderScheduleRoute(planned.order.id)}>Buyurtma jadvali</Link>
+              <Link href={orderScheduleRoute(planned.order.id)}>{t("scheduledPayments.plannedOverview.buyurtmaJadvali")}</Link>
             </Button>
           ) : null}
         </CardHeader>
         <div className="border-t">
           {planned.payments.length === 0 ? (
             <p className="px-(--card-spacing) py-4 text-sm text-muted-foreground">
-              Hali hech qanday toʻlov bogʻlanmagan.
+              {t("scheduledPayments.plannedOverview.haliHechQandayTolov")}
             </p>
           ) : (
             <ul className="divide-y">
@@ -107,7 +108,7 @@ export function PlannedOverview() {
                     >
                       {formatDate(payment.paidAt)}
                     </Link>
-                    {payment.status === "DRAFT" ? <Badge variant="secondary">Qoralama</Badge> : null}
+                    {payment.status === "DRAFT" ? <Badge variant="secondary">{t("common.qoralama")}</Badge> : null}
                   </div>
                   <span className="text-sm font-semibold tabular-nums">
                     {formatMoney(payment.amount, planned.currency)}
@@ -122,7 +123,7 @@ export function PlannedOverview() {
       {planned.note ? (
         <Card className="md:col-span-2">
           <CardHeader>
-            <CardTitle>Izoh</CardTitle>
+            <CardTitle>{t("common.izoh")}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-sm break-words whitespace-pre-line">{planned.note}</p>
@@ -134,12 +135,13 @@ export function PlannedOverview() {
 }
 
 function Progress({ planned }: { planned: PlannedCard }) {
+  const t = useTranslations();
   // For the bar only: a float is close enough.
   const percent = Math.min(100, Math.max(0, (Number(planned.paid) / Number(planned.amount)) * 100));
   return (
     <div
       role="progressbar"
-      aria-label="Toʻlangan qismi"
+      aria-label={t("scheduledPayments.progress.tolanganQismi")}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(percent)}

@@ -1,17 +1,18 @@
 import type { PlannedListItem } from "@/entities/scheduled-payment";
 import { hasPermission } from "@/shared/auth";
+import type { Translator } from "@/shared/i18n";
 
 /** Why nothing can be changed while the order, project or client is archived; else null. */
-export function parentArchivedReason(item: PlannedListItem): string | null {
-  if (item.client.archivedAt) return "Mijoz arxivda: avval mijozni tiklang";
-  if (item.project.archivedAt) return "Loyiha arxivda: avval loyihani tiklang";
-  if (item.order.archivedAt) return "Buyurtma arxivda: avval uni tiklang";
+export function parentArchivedReason(t: Translator, item: PlannedListItem): string | null {
+  if (item.client.archivedAt) return t("manageScheduledPayment.plannedAccess.mijozArxivdaAvvalMijozni");
+  if (item.project.archivedAt) return t("manageScheduledPayment.plannedAccess.loyihaArxivdaAvvalLoyihani");
+  if (item.order.archivedAt) return t("manageScheduledPayment.plannedAccess.buyurtmaArxivdaAvvalUni");
   return null;
 }
 
 /** What the user may do with a planned payment now (handoff §14). */
-export function plannedAccess(item: PlannedListItem, permissions: readonly string[]) {
-  const parentLocked = parentArchivedReason(item) !== null;
+export function plannedAccess(t: Translator, item: PlannedListItem, permissions: readonly string[]) {
+  const parentLocked = parentArchivedReason(t, item) !== null;
   const archived = !!item.archivedAt;
   const canUpdate = hasPermission(permissions, "payment_schedule.update");
   const canArchiveKey = hasPermission(permissions, "payment_schedule.archive");

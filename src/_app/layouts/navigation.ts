@@ -17,6 +17,7 @@ import { settingsSections } from "@/_pages/settings";
 import type { PinnedProjectLink } from "@/features/pin-project";
 import { hasPermission, hasScopedPermission } from "@/shared/auth";
 import { clientsRoutes, routes, transactionsRoutes, type AppRoute } from "@/shared/config";
+import type { Translator } from "@/shared/i18n";
 
 /** A page under a collapsible sidebar item. */
 export type NavSubItem = {
@@ -49,75 +50,75 @@ export const canApproveTransactions = (permissions: readonly string[]) =>
   hasScopedPermission(permissions, "transactions.read");
 
 /** Sidebar entries, in the order of the admin panel screens (TZ §4.1, handoff §5). */
-export const navigation: NavItem[] = [
-  { title: "Boshqaruv paneli", href: routes.dashboard, icon: LayoutDashboard },
-  { title: "Xodimlar", href: routes.employees, icon: Users, isVisible: can("users.read") },
+export const navigation = (t: Translator): NavItem[] => [
+  { title: t("app.navigation.boshqaruvPaneli"), href: routes.dashboard, icon: LayoutDashboard },
+  { title: t("app.navigation.xodimlar"), href: routes.employees, icon: Users, isVisible: can("users.read") },
   {
-    title: "Mijozlar",
+    title: t("app.navigation.mijozlar"),
     href: routes.clients,
     icon: UserRound,
     isVisible: can("clients.read"),
     items: [
-      { title: "Kompaniyalar", href: clientsRoutes.companies },
-      { title: "Kontaktlar", href: clientsRoutes.contacts },
+      { title: t("app.navigation.kompaniyalar"), href: clientsRoutes.companies },
+      { title: t("app.navigation.kontaktlar"), href: clientsRoutes.contacts },
     ],
   },
   {
-    title: "Loyihalar",
+    title: t("app.navigation.loyihalar"),
     href: routes.projects,
     icon: FolderKanban,
     isVisible: can("projects.read"),
     // The admin's pinned projects follow, added at render time (withPinnedProjects).
-    items: [{ title: "Barcha loyihalar", href: routes.projects }],
+    items: [{ title: t("app.navigation.barchaLoyihalar"), href: routes.projects }],
   },
-  { title: "Xizmatlar", href: routes.services, icon: Briefcase, isVisible: can("services.read") },
+  { title: t("app.navigation.xizmatlar"), href: routes.services, icon: Briefcase, isVisible: can("services.read") },
   {
-    title: "Buyurtmalar",
+    title: t("app.navigation.buyurtmalar"),
     href: routes.orders,
     icon: ClipboardList,
     isVisible: canScope("orders.read"),
   },
   {
-    title: "Oʻzgartirish soʻrovlari",
+    title: t("app.navigation.ozgartirishSorovlari"),
     href: routes.changeRequests,
     icon: GitPullRequestArrow,
     isVisible: canScope("change_requests.read"),
   },
   {
-    title: "Kunlik vazifalar",
+    title: t("app.navigation.kunlikVazifalar"),
     href: routes.tasks,
     icon: ListChecks,
     isVisible: canScope("tasks.read"),
   },
   {
-    title: "Tranzaksiyalar",
+    title: t("app.navigation.tranzaksiyalar"),
     href: routes.transactions,
     icon: Wallet,
     items: [
       {
-        title: "Barchasi",
+        title: t("app.navigation.barchasi"),
         href: transactionsRoutes.all,
         isVisible: canScope("transactions.read"),
       },
       {
         // With how many drafts wait, added at render time (withDraftCount).
-        title: "Tasdiqlash",
+        title: t("app.navigation.tasdiqlash"),
         href: transactionsRoutes.approval,
         isVisible: canApproveTransactions,
       },
       {
-        title: "Toʻlov jadvali",
+        title: t("app.navigation.tolovJadvali"),
         href: transactionsRoutes.schedule,
         isVisible: can("payment_schedule.read"),
       },
       {
-        title: "Xodimlar balansi",
+        title: t("app.navigation.xodimlarBalansi"),
         href: transactionsRoutes.balances,
         isVisible: can("earnings.read.all"),
       },
       {
         // The same page shows those people only their own.
-        title: "Mening balansim",
+        title: t("app.navigation.meningBalansim"),
         href: transactionsRoutes.balances,
         isVisible: (p) =>
           hasPermission(p, "earnings.read.own") && !hasPermission(p, "earnings.read.all"),
@@ -125,17 +126,17 @@ export const navigation: NavItem[] = [
     ],
   },
   {
-    title: "Hisobotlar",
+    title: t("app.navigation.hisobotlar"),
     href: routes.reports,
     icon: BarChart3,
     isVisible: (p) => hasPermission(p, "reports.company") || hasPermission(p, "reports.employees"),
   },
-  { title: "Audit jurnali", href: routes.auditLog, icon: FileClock, isVisible: can("audit_logs.read") },
+  { title: t("app.navigation.auditJurnali"), href: routes.auditLog, icon: FileClock, isVisible: can("audit_logs.read") },
   {
-    title: "Sozlamalar",
+    title: t("app.navigation.sozlamalar"),
     href: routes.settings,
     icon: Settings,
-    items: settingsSections,
+    items: settingsSections(t),
   },
 ];
 
@@ -143,8 +144,8 @@ export const navigation: NavItem[] = [
  * The items `permissions` allow, each with only its allowed pages. An item with pages is
  * hidden when none of them is allowed.
  */
-export function visibleNavigation(permissions: readonly string[]): NavItem[] {
-  return navigation.flatMap((item) => {
+export function visibleNavigation(t: Translator, permissions: readonly string[]): NavItem[] {
+  return navigation(t).flatMap((item) => {
     if (item.isVisible && !item.isVisible(permissions)) return [];
     if (!item.items) return [item];
     const items = item.items.filter((sub) => sub.isVisible?.(permissions) ?? true);
@@ -168,7 +169,7 @@ export function withDraftCount(items: NavItem[], count: number): NavItem[] {
 }
 
 /** Puts the user's pinned projects under "Loyihalar", in a "Biriktirilgan" section. */
-export function withPinnedProjects(
+export function withPinnedProjects(t: Translator, 
   items: NavItem[],
   pinned: readonly PinnedProjectLink[],
 ): NavItem[] {
@@ -182,7 +183,7 @@ export function withPinnedProjects(
             ...pinned.map((project) => ({
               title: project.name,
               href: project.href,
-              section: "Biriktirilgan",
+              section: t("app.navigation.section"),
             })),
           ],
         }

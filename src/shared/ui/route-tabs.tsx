@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { cn } from "@/shared/lib/cn";
 import { Badge } from "@/shared/ui/badge";
+import { useTranslations } from "next-intl";
 
 export type RouteTab = {
   label: string;
@@ -17,6 +18,7 @@ export type RouteTab = {
  * open it directly). On a narrow screen they scroll sideways and keep the current one in view.
  */
 export function RouteTabs({ tabs, label }: { tabs: readonly RouteTab[]; label: string }) {
+  const t = useTranslations();
   const activeRef = useRef<HTMLAnchorElement>(null);
   const activeHref = tabs.find((tab) => tab.active)?.href;
   useEffect(() => {
@@ -34,12 +36,12 @@ export function RouteTabs({ tabs, label }: { tabs: readonly RouteTab[]; label: s
               <li key={tab.label}>
                 <span
                   aria-disabled
-                  title="Bu boʻlim tez orada qoʻshiladi"
+                  title={t("shared.routeTabs.buBolimTezOrada")}
                   className={cn(base, "cursor-default border-transparent text-muted-foreground/70")}
                 >
                   {tab.label}
                   <Badge variant="outline" className="h-4 px-1.5 text-[0.65rem] font-normal">
-                    tez orada
+                    {t("shared.routeTabs.tezOrada")}
                   </Badge>
                 </span>
               </li>

@@ -30,14 +30,16 @@ import { Spinner } from "@/shared/ui/spinner";
 import { useEmployeeAction, type EmployeeAction } from "../api/employee-actions";
 import type { UserCardDto } from "../api/users";
 import { getEmployeeActionError } from "../model/employee-error";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
-const successMessages: Record<EmployeeAction, string> = {
-  deactivate: "Xodim bloklandi",
-  activate: "Xodim blokdan chiqarildi",
-  archive: "Xodim arxivlandi",
-  restore: "Xodim arxivdan tiklandi",
-  delete: "Xodim butunlay oʻchirildi",
-};
+const successMessages = (t: Translator): Record<EmployeeAction, string> => ({
+  deactivate: t("employees.employeeStatusCard.deactivate"),
+  activate: t("employees.employeeStatusCard.activate"),
+  archive: t("employees.employeeStatusCard.archive"),
+  restore: t("employees.employeeStatusCard.restore"),
+  delete: t("employees.employeeStatusCard.delete"),
+});
 
 type EmployeeStatusCardProps = {
   employee: UserCardDto;
@@ -48,6 +50,7 @@ type EmployeeStatusCardProps = {
 
 /** Deactivate / activate, archive / restore and permanent delete — each by its permission. */
 export function EmployeeStatusCard({ employee, permissions, isSelf }: EmployeeStatusCardProps) {
+  const t = useTranslations();
   const router = useRouter();
   const action = useEmployeeAction(employee.id);
   const pending = action.isPending ? action.variables : null;
@@ -65,10 +68,10 @@ export function EmployeeStatusCard({ employee, permissions, isSelf }: EmployeeSt
   const run = (kind: EmployeeAction) =>
     action.mutate(kind, {
       onSuccess: () => {
-        toast.success(successMessages[kind]);
+        toast.success(successMessages(t)[kind]);
         if (kind === "delete") router.replace(routes.employees);
       },
-      onError: (error) => toast.error(getEmployeeActionError(error)),
+      onError: (error) => toast.error(getEmployeeActionError(t, error)),
     });
 
   const buttonIcon = (kind: EmployeeAction, icon: ReactNode) =>
@@ -77,11 +80,11 @@ export function EmployeeStatusCard({ employee, permissions, isSelf }: EmployeeSt
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Holat va arxiv</CardTitle>
+        <CardTitle>{t("employees.employeeStatusCard.holatVaArxiv")}</CardTitle>
         <CardDescription>
           {isSelf
-            ? "Oʻz holatingizni oʻzgartira olmaysiz — buni boshqa administrator qiladi."
-            : "Ishdan ketgan xodimni oʻchirmang: bloklang yoki arxivlang, tarixi saqlanadi."}
+            ? t("employees.employeeStatusCard.ozHolatingizniOzgartiraOlmaysiz")
+            : t("employees.employeeStatusCard.ishdanKetganXodimniOchirmang")}
         </CardDescription>
       </CardHeader>
       {isSelf ? null : (
@@ -89,27 +92,27 @@ export function EmployeeStatusCard({ employee, permissions, isSelf }: EmployeeSt
           {showStatus ? (
             employee.status === "ACTIVE" ? (
               <ActionRow
-                title="Bloklash"
-                description="Xodim tizimga kira olmaydi (holati “Nofaol” boʻladi), barcha sessiyalari yakunlanadi. Keyin blokdan chiqarish mumkin."
+                title={t("common.bloklash")}
+                description={t("employees.employeeStatusCard.xodimTizimgaKiraOlmaydi")}
               >
                 <ConfirmButton
-                  label="Bloklash"
+                  label={t("common.bloklash")}
                   icon={buttonIcon("deactivate", <BanIcon data-icon="inline-start" />)}
                   disabled={action.isPending}
-                  title="Xodim bloklansinmi?"
-                  description={`${employee.fullName} tizimga kira olmaydi va barcha qurilmalardagi sessiyalari yakunlanadi.`}
-                  confirmLabel="Bloklash"
+                  title={t("employees.employeeStatusCard.xodimBloklansinmi")}
+                  description={t("employees.employeeStatusCard.tizimgaKiraOlmaydiVa", { fullName: employee.fullName })}
+                  confirmLabel={t("common.bloklash")}
                   onConfirm={() => run("deactivate")}
                 />
               </ActionRow>
             ) : (
               <ActionRow
-                title="Blokdan chiqarish"
-                description="Xodim bloklangan: tizimga kira olmaydi. Blokdan chiqarsangiz, yana kira oladi."
+                title={t("common.blokdanChiqarish")}
+                description={t("employees.employeeStatusCard.xodimBloklanganTizimgaKira")}
               >
                 <Button variant="outline" disabled={action.isPending} onClick={() => run("activate")}>
                   {buttonIcon("activate", <UserCheckIcon data-icon="inline-start" />)}
-                  Blokdan chiqarish
+                  {t("common.blokdanChiqarish")}
                 </Button>
               </ActionRow>
             )
@@ -120,26 +123,26 @@ export function EmployeeStatusCard({ employee, permissions, isSelf }: EmployeeSt
           {showArchive ? (
             archived ? (
               <ActionRow
-                title="Arxivdan tiklash"
-                description="Xodim yana roʻyxatlarda koʻrinadi. Holati oʻzgarmaydi."
+                title={t("common.arxivdanTiklash")}
+                description={t("employees.employeeStatusCard.xodimYanaRoyxatlardaKorinadi")}
               >
                 <Button variant="outline" disabled={action.isPending} onClick={() => run("restore")}>
                   {buttonIcon("restore", <ArchiveRestoreIcon data-icon="inline-start" />)}
-                  Tiklash
+                  {t("common.tiklash")}
                 </Button>
               </ActionRow>
             ) : (
               <ActionRow
-                title="Arxivlash"
-                description="Xodim roʻyxatlardan yashiriladi va tizimga kira olmaydi. Tarixi saqlanadi, keyin tiklash mumkin."
+                title={t("common.arxivlash")}
+                description={t("employees.employeeStatusCard.xodimRoyxatlardanYashiriladiVa")}
               >
                 <ConfirmButton
-                  label="Arxivlash"
+                  label={t("common.arxivlash")}
                   icon={buttonIcon("archive", <ArchiveIcon data-icon="inline-start" />)}
                   disabled={action.isPending}
-                  title="Xodim arxivlansinmi?"
-                  description={`${employee.fullName} roʻyxatlardan yashiriladi va barcha sessiyalari yakunlanadi. Keyin arxivdan tiklash mumkin.`}
-                  confirmLabel="Arxivlash"
+                  title={t("employees.employeeStatusCard.xodimArxivlansinmi")}
+                  description={t("employees.employeeStatusCard.royxatlardanYashiriladiVaBarcha", { fullName: employee.fullName })}
+                  confirmLabel={t("common.arxivlash")}
                   onConfirm={() => run("archive")}
                 />
               </ActionRow>
@@ -150,17 +153,17 @@ export function EmployeeStatusCard({ employee, permissions, isSelf }: EmployeeSt
             <>
               <Separator />
               <ActionRow
-                title="Butunlay oʻchirish"
-                description="Xodim va uning maʼlumotlari butunlay oʻchiriladi. Buni ortga qaytarib boʻlmaydi."
+                title={t("common.butunlayOchirish")}
+                description={t("employees.employeeStatusCard.xodimVaUningMalumotlari")}
               >
                 <ConfirmButton
-                  label="Oʻchirish"
+                  label={t("common.ochirish")}
                   variant="destructive"
                   icon={buttonIcon("delete", <Trash2Icon data-icon="inline-start" />)}
                   disabled={action.isPending}
-                  title="Xodim butunlay oʻchirilsinmi?"
-                  description={`${employee.fullName} butunlay oʻchiriladi. Bu amalni ortga qaytarib boʻlmaydi.`}
-                  confirmLabel="Butunlay oʻchirish"
+                  title={t("employees.employeeStatusCard.xodimButunlayOchirilsinmi")}
+                  description={t("employees.employeeStatusCard.butunlayOchiriladiBuAmalni", { fullName: employee.fullName })}
+                  confirmLabel={t("common.butunlayOchirish")}
                   onConfirm={() => run("delete")}
                 />
               </ActionRow>
@@ -211,6 +214,7 @@ function ConfirmButton({
   confirmLabel: string;
   onConfirm: () => void;
 }) {
+  const t = useTranslations();
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
@@ -225,7 +229,7 @@ function ConfirmButton({
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Bekor qilish</AlertDialogCancel>
+          <AlertDialogCancel>{t("common.bekorQilish")}</AlertDialogCancel>
           <AlertDialogAction
             variant={variant === "destructive" ? "destructive" : "default"}
             onClick={onConfirm}

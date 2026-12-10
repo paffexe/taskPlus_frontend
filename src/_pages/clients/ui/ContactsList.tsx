@@ -23,9 +23,11 @@ import {
 import { ContactDialog } from "./ContactDialog";
 import { ContactsTable, ContactsTableSkeleton } from "./ContactsTable";
 import { ContactsToolbar } from "./ContactsToolbar";
+import { useTranslations } from "next-intl";
 
 /** Every client company's contact people, with search, filters and pages (handoff §7). */
 export function ContactsList() {
+  const t = useTranslations();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -91,7 +93,7 @@ export function ContactsList() {
   const addButton = canEdit ? (
     <Button size="sm" onClick={() => setDialog({ open: true, contact: null })}>
       <PlusIcon data-icon="inline-start" />
-      Kontakt qoʻshish
+      {t("common.kontaktQoshish")}
     </Button>
   ) : null;
 
@@ -128,8 +130,8 @@ export function ContactsList() {
             <EmptyMedia variant="icon">
               <ShieldX />
             </EmptyMedia>
-            <EmptyTitle>Ruxsat yoʻq</EmptyTitle>
-            <EmptyDescription>Kontaktlar roʻyxatini koʻrish uchun ruxsatingiz yoʻq.</EmptyDescription>
+            <EmptyTitle>{t("common.ruxsatYoq")}</EmptyTitle>
+            <EmptyDescription>{t("clients.contactsList.kontaktlarRoyxatiniKorishUchun")}</EmptyDescription>
           </EmptyHeader>
         </Empty>
       );
@@ -139,11 +141,11 @@ export function ContactsList() {
         {toolbar}
         <Alert variant="destructive">
           <CircleAlert />
-          <AlertTitle>Kontaktlarni yuklab boʻlmadi</AlertTitle>
+          <AlertTitle>{t("clients.contactsList.kontaktlarniYuklabBolmadi")}</AlertTitle>
           <AlertDescription>
             {query.error instanceof ApiError
-              ? "Serverda xatolik yuz berdi. Keyinroq qayta urinib koʻring."
-              : "Server bilan bogʻlanib boʻlmadi. Internet aloqasini tekshiring."}
+              ? t("shared.errors.server")
+              : t("shared.errors.network")}
           </AlertDescription>
           <AlertAction>
             <Button
@@ -152,7 +154,7 @@ export function ContactsList() {
               onClick={() => query.refetch()}
               disabled={query.isFetching}
             >
-              Qayta urinish
+              {t("common.qaytaUrinish")}
             </Button>
           </AlertAction>
         </Alert>

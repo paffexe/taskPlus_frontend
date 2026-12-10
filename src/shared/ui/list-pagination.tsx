@@ -1,6 +1,7 @@
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Spinner } from "@/shared/ui/spinner";
+import { useTranslations } from "next-intl";
 
 type ListPaginationProps = {
   page: number;
@@ -18,15 +19,16 @@ export function ListPagination({
   isUpdating,
   onPageChange,
 }: ListPaginationProps) {
+  const t = useTranslations();
   if (total === 0) return null;
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const from = Math.min((page - 1) * pageSize + 1, total);
   const to = Math.min(page * pageSize, total);
 
   return (
-    <nav aria-label="Sahifalar" className="flex items-center justify-between gap-4">
+    <nav aria-label={t("shared.listPagination.sahifalar")} className="flex items-center justify-between gap-4">
       <p className="flex items-center gap-2 text-sm text-muted-foreground tabular-nums">
-        {pages === 1 ? `Jami: ${total}` : from === to ? `${to} / ${total}` : `${from}–${to} / ${total}`}
+        {pages === 1 ? t("shared.listPagination.jami", { total }) : from === to ? `${to} / ${total}` : `${from}–${to} / ${total}`}
         {isUpdating ? <Spinner /> : null}
       </p>
       {pages > 1 ? (
@@ -37,7 +39,7 @@ export function ListPagination({
           <Button
             variant="outline"
             size="icon"
-            aria-label="Oldingi sahifa"
+            aria-label={t("shared.listPagination.oldingiSahifa")}
             disabled={page <= 1}
             onClick={() => onPageChange(page - 1)}
           >
@@ -46,7 +48,7 @@ export function ListPagination({
           <Button
             variant="outline"
             size="icon"
-            aria-label="Keyingi sahifa"
+            aria-label={t("shared.listPagination.keyingiSahifa")}
             disabled={page >= pages}
             onClick={() => onPageChange(page + 1)}
           >

@@ -10,6 +10,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/shared/ui/alert-dialog";
+import { useTranslations } from "next-intl";
 
 /** Asks before an archived draft is deleted for good. */
 export function DeleteDraftDialog({
@@ -21,17 +22,18 @@ export function DeleteDraftDialog({
   onOpenChange: (open: boolean) => void;
   onConfirm: () => void;
 }) {
+  const t = useTranslations();
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Qoralama butunlay oʻchirilsinmi?</AlertDialogTitle>
-          <AlertDialogDescription>Buni ortga qaytarib boʻlmaydi.</AlertDialogDescription>
+          <AlertDialogTitle>{t("manageTransaction.deleteDraftDialog.qoralamaButunlayOchirilsinmi")}</AlertDialogTitle>
+          <AlertDialogDescription>{t("manageTransaction.deleteDraftDialog.buniOrtgaQaytaribBolmaydi")}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Bekor qilish</AlertDialogCancel>
+          <AlertDialogCancel>{t("common.bekorQilish")}</AlertDialogCancel>
           <AlertDialogAction variant="destructive" onClick={onConfirm}>
-            Butunlay oʻchirish
+            {t("common.butunlayOchirish")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

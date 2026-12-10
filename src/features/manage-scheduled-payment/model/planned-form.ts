@@ -3,6 +3,7 @@ import type { PaymentStage } from "@/entities/transaction";
 import { formatDateOnly } from "@/shared/lib/format-date";
 import { MONEY_PATTERN } from "@/shared/lib/money";
 import type { DueDto } from "../api/schedule-mutations";
+import type { Translator } from "@/shared/i18n";
 
 /** Backend limits (handoff §14). */
 export const NOTE_MAX_LENGTH = 500;
@@ -38,16 +39,16 @@ export function toDueValues(due: Due | null): DueValues {
 }
 
 /** Why the due part can't be sent, or null. `agreedAt`: the order's, the earliest date. */
-export function checkDue(due: DueValues, agreedAt: string): string | null {
+export function checkDue(t: Translator, due: DueValues, agreedAt: string): string | null {
   if (due.kind === "DATE") {
-    if (!due.dueOn) return "Sanani tanlang";
+    if (!due.dueOn) return t("manageScheduledPayment.plannedForm.sananiTanlang");
     if (due.dueOn < agreedAt) {
-      return `Sana buyurtma kelishilgan kundan (${formatDateOnly(agreedAt)}) oldin boʻlmasin`;
+      return t("manageScheduledPayment.plannedForm.sanaBuyurtmaKelishilganKundan", { agreedAt: formatDateOnly(agreedAt) });
     }
     return null;
   }
   if (!/^\d{1,3}$/.test(due.days) || Number(due.days) > MAX_AFTER_ACCEPTANCE_DAYS) {
-    return `0 dan ${MAX_AFTER_ACCEPTANCE_DAYS} gacha kun kiriting`;
+    return t("manageScheduledPayment.plannedForm.n0DanGachaKun", { maxAfterAcceptanceDays: MAX_AFTER_ACCEPTANCE_DAYS });
   }
   return null;
 }
@@ -64,19 +65,19 @@ export function sameDue(values: DueValues, due: Due): boolean {
 }
 
 /** `withDue`: a new one (an edit moves the due in its own dialog). */
-export function checkPlannedForm(
+export function checkPlannedForm(t: Translator, 
   values: PlannedFormValues,
   { withDue, agreedAt }: { withDue: boolean; agreedAt: string },
 ): PlannedFormErrors {
   const errors: PlannedFormErrors = {};
-  if (!MONEY_PATTERN.test(values.amount)) errors.amount = "Summani kiriting";
-  if (!values.stage) errors.stage = "Qaysi toʻlovligini tanlang";
+  if (!MONEY_PATTERN.test(values.amount)) errors.amount = t("manageScheduledPayment.plannedForm.summaniKiriting");
+  if (!values.stage) errors.stage = t("manageScheduledPayment.plannedForm.qaysiTolovliginiTanlang");
   if (withDue) {
-    const due = checkDue(values.due, agreedAt);
+    const due = checkDue(t, values.due, agreedAt);
     if (due) errors.due = due;
   }
   if (values.note.trim().length > NOTE_MAX_LENGTH) {
-    errors.note = `Izoh ${NOTE_MAX_LENGTH} belgidan oshmasin`;
+    errors.note = t("manageScheduledPayment.plannedForm.izohBelgidanOshmasin", { noteMaxLength: NOTE_MAX_LENGTH });
   }
   return errors;
 }

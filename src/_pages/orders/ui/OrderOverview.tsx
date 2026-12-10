@@ -18,9 +18,11 @@ import { Separator } from "@/shared/ui/separator";
 import { useCurrentOrder } from "../model/order-context";
 import { OrderPaymentsCard } from "./OrderPayments";
 import { OrderShareCard } from "./OrderShare";
+import { useTranslations } from "next-intl";
 
 /** "Umumiy" tab (/orders/[id]): the note, who works on it, and every detail of the deal. */
 export function OrderOverview() {
+  const t = useTranslations();
   const order = useCurrentOrder();
   const { user } = useSession();
   const late = order.daysLate !== null && order.daysLate > 0;
@@ -35,14 +37,14 @@ export function OrderOverview() {
       <div className="flex min-w-0 flex-col gap-6">
         <Card>
           <CardHeader>
-            <CardTitle>Izoh</CardTitle>
-            <CardDescription>Mijozning talablari va kelishuv shartlari</CardDescription>
+            <CardTitle>{t("common.izoh")}</CardTitle>
+            <CardDescription>{t("orders.orderOverview.mijozningTalablariVaKelishuv")}</CardDescription>
           </CardHeader>
           <CardContent>
             {order.note ? (
               <p className="text-sm whitespace-pre-line">{order.note}</p>
             ) : (
-              <p className="text-sm text-muted-foreground">Izoh yozilmagan.</p>
+              <p className="text-sm text-muted-foreground">{t("orders.orderOverview.izohYozilmagan")}</p>
             )}
           </CardContent>
         </Card>
@@ -50,15 +52,15 @@ export function OrderOverview() {
         <Card>
           <CardHeader className="flex flex-row items-start justify-between gap-3">
             <div className="flex flex-col gap-1.5">
-              <CardTitle>Jamoa</CardTitle>
+              <CardTitle>{t("common.jamoa")}</CardTitle>
               <CardDescription>
                 {order.team.length > 0
-                  ? `${order.team.length} kishi ishlayapti`
-                  : "Hali hech kim biriktirilmagan"}
+                  ? t("orders.orderOverview.kishiIshlayapti", { length: order.team.length })
+                  : t("orders.orderOverview.haliHechKimBiriktirilmagan")}
               </CardDescription>
             </div>
             <Button variant="outline" size="sm" asChild>
-              <Link href={orderTeamRoute(order.id)}>Jamoaga oʻtish</Link>
+              <Link href={orderTeamRoute(order.id)}>{t("orders.orderOverview.jamoagaOtish")}</Link>
             </Button>
           </CardHeader>
           {order.team.length > 0 ? (
@@ -79,7 +81,7 @@ export function OrderOverview() {
 
       <Card className="lg:sticky lg:top-6">
         <CardHeader>
-          <CardTitle>Maʼlumotlar</CardTitle>
+          <CardTitle>{t("common.malumotlar")}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {order.agreedAmount && order.currency ? (
@@ -87,19 +89,19 @@ export function OrderOverview() {
               <span className="text-2xl font-semibold tracking-tight tabular-nums">
                 {formatMoney(order.agreedAmount, order.currency)}
               </span>
-              <span className="text-sm text-muted-foreground">Kelishilgan summa</span>
+              <span className="text-sm text-muted-foreground">{t("common.kelishilganSumma")}</span>
             </div>
           ) : null}
           <dl className="flex flex-col gap-3 text-sm">
-            <DetailRow label="Xizmat">{order.service.name}</DetailRow>
-            <DetailRow label="Ish turi">{workTypeLabels[order.workType]}</DetailRow>
-            <DetailRow label="Sotgan">
+            <DetailRow label={t("common.xizmat")}>{order.service.name}</DetailRow>
+            <DetailRow label={t("common.ishTuri")}>{workTypeLabels(t)[order.workType]}</DetailRow>
+            <DetailRow label={t("orders.orderOverview.sotgan")}>
               <span className={cn(!order.soldBy.active && "text-muted-foreground")}>
                 {order.soldBy.fullName}
-                {order.soldBy.active ? "" : " (ketgan)"}
+                {order.soldBy.active ? "" : ` ${t("common.leftShort")}`}
               </span>
             </DetailRow>
-            <DetailRow label="Masʼul menejer">
+            <DetailRow label={t("common.masulMenejer")}>
               <Link
                 href={ordersRoute({ managerId: order.manager.id })}
                 className="underline decoration-transparent underline-offset-4 hover:decoration-current"
@@ -108,7 +110,7 @@ export function OrderOverview() {
               </Link>
             </DetailRow>
             {request.data ? (
-              <DetailRow label="Soʻrov">
+              <DetailRow label={t("common.sorov")}>
                 <Link
                   href={changeRequestRoute(request.data.id)}
                   className="underline underline-offset-4"
@@ -119,30 +121,30 @@ export function OrderOverview() {
               </DetailRow>
             ) : null}
             <Separator />
-            <DetailRow label="Kelishilgan">{formatDateOnly(order.agreedAt)}</DetailRow>
-            <DetailRow label={order.status === "NEW" ? "Boshlanish" : "Boshlangan"}>
+            <DetailRow label={t("common.kelishilgan")}>{formatDateOnly(order.agreedAt)}</DetailRow>
+            <DetailRow label={order.status === "NEW" ? t("common.boshlanish") : t("orders.orderOverview.boshlangan")}>
               {dateOrDash(order.startedAt)}
             </DetailRow>
-            <DetailRow label="Muddat">{dateOrDash(order.deadline)}</DetailRow>
-            <DetailRow label="Topshirilgan">{dateOrDash(order.deliveredAt)}</DetailRow>
-            <DetailRow label="Qabul qilingan">{dateOrDash(order.acceptedAt)}</DetailRow>
+            <DetailRow label={t("common.muddat")}>{dateOrDash(order.deadline)}</DetailRow>
+            <DetailRow label={t("orders.orderOverview.topshirilgan")}>{dateOrDash(order.deliveredAt)}</DetailRow>
+            <DetailRow label={t("orders.orderOverview.qabulQilingan")}>{dateOrDash(order.acceptedAt)}</DetailRow>
             {order.daysLate !== null ? (
-              <DetailRow label="Kechikish">
+              <DetailRow label={t("common.kechikish")}>
                 <span className={cn(late ? "text-destructive" : "text-success")}>
-                  {late ? `${order.daysLate} kun` : "Oʻz vaqtida"}
+                  {late ? t("common.daysCount", { daysLate: order.daysLate }) : t("orders.orderOverview.ozVaqtida")}
                 </span>
               </DetailRow>
             ) : null}
             <Separator />
-            <DetailRow label="Qoʻshilgan">{formatDate(order.createdAt)}</DetailRow>
-            <DetailRow label="Oʻzgartirilgan">{formatDate(order.updatedAt)}</DetailRow>
+            <DetailRow label={t("common.qoshilgan")}>{formatDate(order.createdAt)}</DetailRow>
+            <DetailRow label={t("common.ozgartirilgan")}>{formatDate(order.updatedAt)}</DetailRow>
             {order.archivedAt ? (
-              <DetailRow label="Arxivlangan">{formatDate(order.archivedAt)}</DetailRow>
+              <DetailRow label={t("common.arxivlangan")}>{formatDate(order.archivedAt)}</DetailRow>
             ) : null}
           </dl>
           {order.manager.active ? null : (
             <p className="text-xs text-muted-foreground">
-              Masʼul menejer endi ishlamaydi. Buyurtmaga yangi menejer tayinlang.
+              {t("orders.orderOverview.masulMenejerEndiIshlamaydi")}
             </p>
           )}
         </CardContent>

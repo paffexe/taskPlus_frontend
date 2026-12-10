@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId } from "react";
+import { useEffect, useId, useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { joiResolver } from "@hookform/resolvers/joi";
 import { CircleAlert, InfoIcon } from "lucide-react";
@@ -30,7 +30,8 @@ import { Spinner } from "@/shared/ui/spinner";
 import { useSetUserCredentials } from "../api/credentials";
 import type { LoginUserDto } from "../api/logins";
 import { getLoginFormError } from "../model/login-error";
-import { loginFormSchema, toLoginFormValues, type LoginFormValues } from "../model/login-form";
+import { createLoginFormSchema, toLoginFormValues, type LoginFormValues } from "../model/login-form";
+import { useTranslations } from "next-intl";
 
 type LoginSheetProps = {
   /** The employee whose login is being given or changed; null = closed. */
@@ -53,9 +54,11 @@ export function LoginSheet({ employee, onOpenChange }: LoginSheetProps) {
 }
 
 function LoginForm({ employee, onDone }: { employee: LoginUserDto; onDone: () => void }) {
+  const t = useTranslations();
   // Unique per form: a page kept mounted in the background may hold the same form.
   const formId = useId();
   const setCredentials = useSetUserCredentials(employee.id);
+  const loginFormSchema = useMemo(() => createLoginFormSchema(t), [t]);
   const {
     register,
     handleSubmit,
@@ -85,9 +88,9 @@ function LoginForm({ employee, onDone }: { employee: LoginUserDto; onDone: () =>
   // Focus the field a server error is about once the inputs are enabled again.
   const { error } = setCredentials;
   useEffect(() => {
-    const field = error ? getLoginFormError(error).field : undefined;
+    const field = error ? getLoginFormError(t, error).field : undefined;
     if (field) setFocus(field);
-  }, [error, setFocus]);
+  }, [error, setFocus, t]);
 
   const onSubmit = handleSubmit(async (values) => {
     // Catch a weak password here instead of a round trip to the server.
@@ -98,7 +101,7 @@ function LoginForm({ employee, onDone }: { employee: LoginUserDto; onDone: () =>
         "password",
         {
           type: "weak",
-          message: translateWeakPasswordMessage(result.weakMessage),
+          message: translateWeakPasswordMessage(t, result.weakMessage),
         },
         { shouldFocus: true },
       );
@@ -109,11 +112,11 @@ function LoginForm({ employee, onDone }: { employee: LoginUserDto; onDone: () =>
       { username: values.username, password: values.password },
       {
         onSuccess: () => {
-          toast.success(employee.hasLogin ? "Login yangilandi" : "Login berildi");
+          toast.success(employee.hasLogin ? t("settings.loginForm.loginYangilandi") : t("settings.loginForm.loginBerildi"));
           onDone();
         },
         onError: (failure) => {
-          const { field, message } = getLoginFormError(failure);
+          const { field, message } = getLoginFormError(t, failure);
           setError(field ?? "root", { type: "server", message });
         },
       },
@@ -128,7 +131,7 @@ function LoginForm({ employee, onDone }: { employee: LoginUserDto; onDone: () =>
     <>
       <SheetHeader className="border-b">
         <SheetTitle>
-          {employee.hasLogin ? "Login yoki parolni oʻzgartirish" : "Login berish"}
+          {employee.hasLogin ? t("settings.loginForm.loginYokiParolniOzgartirish") : t("common.loginBerish")}
         </SheetTitle>
         <SheetDescription>
           {job ? `${employee.fullName}, ${job}` : employee.fullName}
@@ -150,7 +153,7 @@ function LoginForm({ employee, onDone }: { employee: LoginUserDto; onDone: () =>
           ) : null}
 
           <Field data-invalid={!!errors.username} data-disabled={isPending}>
-            <FieldLabel htmlFor="employee-login-username">Login</FieldLabel>
+            <FieldLabel htmlFor="employee-login-username">{t("common.login")}</FieldLabel>
             <Input
               id="employee-login-username"
               // Not the admin's own login: keep the browser from filling it in.
@@ -165,13 +168,13 @@ function LoginForm({ employee, onDone }: { employee: LoginUserDto; onDone: () =>
             {errors.username ? (
               <FieldError errors={[errors.username]} />
             ) : (
-              <FieldDescription>Lotin harflari, raqamlar va . _ - belgilari.</FieldDescription>
+              <FieldDescription>{t("settings.loginForm.lotinHarflariRaqamlarVa")}</FieldDescription>
             )}
           </Field>
 
           <Field data-invalid={!!errors.password} data-disabled={isPending}>
             <FieldLabel htmlFor="employee-login-password">
-              {employee.hasLogin ? "Yangi parol" : "Parol"}
+              {employee.hasLogin ? t("settings.loginForm.yangiParol") : t("settings.loginForm.parol")}
             </FieldLabel>
             <PasswordInput
               id="employee-login-password"
@@ -185,12 +188,12 @@ function LoginForm({ employee, onDone }: { employee: LoginUserDto; onDone: () =>
             ) : password ? (
               <PasswordStrengthMeter strength={strength} length={password.length} />
             ) : (
-              <FieldDescription>Kamida {PASSWORD_MIN_LENGTH} ta belgi.</FieldDescription>
+              <FieldDescription>{t("settings.loginForm.kamidaTaBelgi", { passwordMinLength: PASSWORD_MIN_LENGTH })}</FieldDescription>
             )}
           </Field>
 
           <Field data-invalid={!!errors.confirmPassword} data-disabled={isPending}>
-            <FieldLabel htmlFor="employee-login-confirm">Parolni takrorlang</FieldLabel>
+            <FieldLabel htmlFor="employee-login-confirm">{t("common.parolniTakrorlang")}</FieldLabel>
             <PasswordInput
               id="employee-login-confirm"
               autoComplete="new-password"
@@ -201,7 +204,7 @@ function LoginForm({ employee, onDone }: { employee: LoginUserDto; onDone: () =>
             {errors.confirmPassword ? (
               <FieldError errors={[errors.confirmPassword]} />
             ) : passwordsMatch ? (
-              <FieldDescription className="text-success">Parollar mos keladi</FieldDescription>
+              <FieldDescription className="text-success">{t("settings.loginForm.parollarMosKeladi")}</FieldDescription>
             ) : null}
           </Field>
 
@@ -209,13 +212,13 @@ function LoginForm({ employee, onDone }: { employee: LoginUserDto; onDone: () =>
             <InfoIcon />
             <AlertTitle>
               {employee.hasLogin
-                ? "Xodim qayta kirishi kerak boʻladi"
-                : "Login va parolni xodimga yetkazing"}
+                ? t("settings.loginForm.xodimQaytaKirishiKerak")
+                : t("settings.loginForm.loginVaParolniXodimga")}
             </AlertTitle>
             <AlertDescription>
               {employee.hasLogin
-                ? "Saqlangach, u barcha qurilmalardan chiqariladi. Yangi login va parolni unga oʻzingiz yetkazing."
-                : "Xodim saytga shu login va parol bilan kiradi. Keyin parolni “Mening hisobim” sahifasida oʻzi oʻzgartira oladi."}
+                ? t("settings.loginForm.saqlangachUBarchaQurilmalardan")
+                : t("settings.loginForm.xodimSaytgaShuLogin")}
             </AlertDescription>
           </Alert>
         </FieldGroup>
@@ -223,11 +226,11 @@ function LoginForm({ employee, onDone }: { employee: LoginUserDto; onDone: () =>
 
       <SheetFooter className="flex-row justify-end border-t">
         <Button variant="outline" disabled={isPending} onClick={onDone}>
-          Bekor qilish
+          {t("common.bekorQilish")}
         </Button>
         <Button type="submit" form={formId} disabled={isPending}>
           {isPending ? <Spinner data-icon="inline-start" /> : null}
-          {employee.hasLogin ? "Saqlash" : "Login berish"}
+          {employee.hasLogin ? t("common.saqlash") : t("common.loginBerish")}
         </Button>
       </SheetFooter>
     </>

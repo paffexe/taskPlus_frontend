@@ -20,12 +20,14 @@ import { IconActionButton as ActionButton } from "@/shared/ui/icon-action-button
 import { Spinner } from "@/shared/ui/spinner";
 import { performServiceAction, type ServiceAction } from "../api/service-mutations";
 import { getServiceActionError } from "../model/service-error";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
-const doneMessages: Record<ServiceAction, string> = {
-  archive: "Xizmat arxivlandi",
-  restore: "Xizmat arxivdan tiklandi",
-  delete: "Xizmat butunlay oʻchirildi",
-};
+const doneMessages = (t: Translator): Record<ServiceAction, string> => ({
+  archive: t("services.serviceRowActions.archive"),
+  restore: t("services.serviceRowActions.restore"),
+  delete: t("services.serviceRowActions.delete"),
+});
 
 /**
  * Row buttons: edit, archive / restore (undo from the toast) and permanent delete for archived
@@ -40,6 +42,7 @@ export function ServiceRowActions({
   permissions: readonly string[];
   onEdit: () => void;
 }) {
+  const t = useTranslations();
   const queryClient = useQueryClient();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [pending, setPending] = useState<ServiceAction | null>(null);
@@ -55,14 +58,14 @@ export function ServiceRowActions({
       await performServiceAction(queryClient, service.id, action);
       const undo: ServiceAction | null =
         action === "archive" ? "restore" : action === "restore" ? "archive" : null;
-      toast.success(isUndo ? "Amal bekor qilindi" : doneMessages[action], {
+      toast.success(isUndo ? t("common.amalBekorQilindi") : doneMessages(t)[action], {
         action:
           !isUndo && undo
-            ? { label: "Qaytarish", onClick: () => void run(undo, { isUndo: true }) }
+            ? { label: t("common.qaytarish"), onClick: () => void run(undo, { isUndo: true }) }
             : undefined,
       });
     } catch (error) {
-      toast.error(getServiceActionError(error));
+      toast.error(getServiceActionError(t, error));
     } finally {
       setPending(null);
     }
@@ -74,7 +77,7 @@ export function ServiceRowActions({
     // Above the row's stretched button, so these buttons get the clicks.
     <div className="relative z-10 flex items-center justify-end gap-0.5">
       {canUpdate && !archived ? (
-        <ActionButton label="Tahrirlash" tone="info" disabled={busy} onClick={onEdit}>
+        <ActionButton label={t("common.tahrirlash")} tone="info" disabled={busy} onClick={onEdit}>
           <PencilIcon />
         </ActionButton>
       ) : null}
@@ -82,11 +85,11 @@ export function ServiceRowActions({
       {canArchive ? (
         archived ? (
           <ActionButton
-            label="Arxivdan tiklash"
+            label={t("common.arxivdanTiklash")}
             tone="success"
             disabled={busy}
             lockedReason={
-              service.category.archivedAt ? "kategoriyasi arxivda, avval uni tiklang" : null
+              service.category.archivedAt ? t("services.serviceRowActions.kategoriyasiArxivdaAvvalUni") : null
             }
             onClick={() => run("restore")}
           >
@@ -94,7 +97,7 @@ export function ServiceRowActions({
           </ActionButton>
         ) : (
           <ActionButton
-            label="Arxivlash"
+            label={t("common.arxivlash")}
             tone="warning"
             disabled={busy}
             onClick={() => run("archive")}
@@ -107,7 +110,7 @@ export function ServiceRowActions({
       {canDelete && archived ? (
         <>
           <ActionButton
-            label="Butunlay oʻchirish"
+            label={t("common.butunlayOchirish")}
             tone="destructive"
             disabled={busy}
             onClick={() => setConfirmDelete(true)}
@@ -117,15 +120,15 @@ export function ServiceRowActions({
           <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>{service.name} butunlay oʻchirilsinmi?</AlertDialogTitle>
+                <AlertDialogTitle>{t("services.serviceRowActions.butunlayOchirilsinmi", { name: service.name })}</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Xizmat katalogdan oʻchiriladi. Buni ortga qaytarib boʻlmaydi.
+                  {t("services.serviceRowActions.xizmatKatalogdanOchiriladiBuni")}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Bekor qilish</AlertDialogCancel>
+                <AlertDialogCancel>{t("common.bekorQilish")}</AlertDialogCancel>
                 <AlertDialogAction variant="destructive" onClick={() => void run("delete")}>
-                  Butunlay oʻchirish
+                  {t("common.butunlayOchirish")}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>

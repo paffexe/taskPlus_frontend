@@ -41,6 +41,7 @@ import {
   sameStatuses,
   type RequestFilters,
 } from "../model/request-filters";
+import { useTranslations } from "next-intl";
 
 const SEARCH_DELAY_MS = 300;
 
@@ -63,6 +64,7 @@ export function RequestsToolbar({
   onReset,
   actions,
 }: RequestsToolbarProps) {
+  const t = useTranslations();
   // Others see only their own requests: there is no one to filter by.
   const seesAll = hasPermission(permissions, "change_requests.read.all");
 
@@ -88,7 +90,7 @@ export function RequestsToolbar({
   const assignee = filters.assigneeId
     ? (employees.data?.find((option) => option.id === filters.assigneeId) ?? {
         id: filters.assigneeId,
-        fullName: "Xodim",
+        fullName: t("common.xodim"),
       })
     : null;
 
@@ -103,8 +105,8 @@ export function RequestsToolbar({
           <InputGroupInput
             type="search"
             className="[&::-webkit-search-cancel-button]:appearance-none"
-            placeholder="Soʻrov, loyiha yoki mijoz"
-            aria-label="Soʻrovlarni qidirish"
+            placeholder={t("changeRequests.requestsToolbar.sorovLoyihaYokiMijoz")}
+            aria-label={t("changeRequests.requestsToolbar.sorovlarniQidirish")}
             maxLength={100}
             value={searchText}
             onChange={(event) => setSearchText(event.target.value)}
@@ -113,7 +115,7 @@ export function RequestsToolbar({
             <InputGroupAddon align="inline-end">
               <InputGroupButton
                 size="icon-xs"
-                aria-label="Qidiruvni tozalash"
+                aria-label={t("common.qidiruvniTozalash")}
                 onClick={() => setSearchText("")}
               >
                 <XIcon />
@@ -129,17 +131,17 @@ export function RequestsToolbar({
             <EmployeePicker
               value={assignee}
               onChange={(picked) => onChange({ assigneeId: picked?.id ?? null })}
-              noneLabel="Barcha ijrochilar"
+              noneLabel={t("changeRequests.requestsToolbar.barchaIjrochilar")}
               className="w-full min-w-0 sm:w-42"
             />
             <ManagerPicker
               value={
                 filters.managerId
-                  ? (manager ?? { id: filters.managerId, fullName: "Menejer" })
+                  ? (manager ?? { id: filters.managerId, fullName: t("common.menejer") })
                   : null
               }
               onChange={(picked) => onChange({ managerId: picked?.id ?? null })}
-              noneLabel="Barcha menejerlar"
+              noneLabel={t("common.barchaMenejerlar")}
               className="w-full min-w-0 sm:w-42"
             />
           </>
@@ -155,7 +157,7 @@ export function RequestsToolbar({
           onClick={() => onChange({ overdue: !filters.overdue })}
         >
           <ClockAlertIcon data-icon="inline-start" />
-          Kechikkanlar
+          {t("changeRequests.requestsToolbar.kechikkanlar")}
         </Button>
 
         <MoreFilters filters={filters} permissions={permissions} onChange={onChange} />
@@ -163,7 +165,7 @@ export function RequestsToolbar({
         {hasActiveRequestFilters(filters) ? (
           <Button variant="ghost" className="justify-self-start" onClick={onReset}>
             <XIcon data-icon="inline-start" />
-            Tozalash
+            {t("common.tozalash")}
           </Button>
         ) : null}
       </div>
@@ -181,14 +183,15 @@ function StatusFilter({
   value: readonly RequestStatus[];
   onChange: (value: readonly RequestStatus[]) => void;
 }) {
+  const t = useTranslations();
   const all = value.length === 0;
   const label = all
-    ? "Hammasi"
+    ? t("common.hammasi")
     : sameStatuses(value, OPEN_REQUEST_STATUSES)
-      ? "Ochiqlari"
+      ? t("common.ochiqlari")
       : value.length === 1
-        ? requestStatusLabels[value[0]]
-        : `${value.length} ta`;
+        ? requestStatusLabels(t)[value[0]]
+        : t("common.countItems", { valueCount: value.length });
   const toggle = (status: RequestStatus, checked: boolean) => {
     const current = all ? REQUEST_STATUSES : value;
     const next = checked ? [...current, status] : current.filter((s) => s !== status);
@@ -206,12 +209,12 @@ function StatusFilter({
     <Popover>
       <PopoverTrigger asChild>
         <Button variant="outline" className="w-full min-w-0 justify-start font-normal sm:w-auto">
-          <span className="text-muted-foreground">Holat:</span>
+          <span className="text-muted-foreground">{t("common.holat2")}</span>
           <span className="truncate font-medium">{label}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-60 p-1.5">
-        <div role="group" aria-label="Holatlar">
+        <div role="group" aria-label={t("common.holatlar")}>
           {REQUEST_STATUSES.map((status) => (
             <label
               key={status}
@@ -232,10 +235,10 @@ function StatusFilter({
             className="flex-1"
             onClick={() => onChange(OPEN_REQUEST_STATUSES)}
           >
-            Ochiqlari
+            {t("common.ochiqlari")}
           </Button>
           <Button size="sm" variant="ghost" className="flex-1" onClick={() => onChange([])}>
-            Hammasi
+            {t("common.hammasi")}
           </Button>
         </div>
       </PopoverContent>
@@ -253,6 +256,7 @@ function MoreFilters({
   permissions: readonly string[];
   onChange: (patch: Partial<RequestFilters>) => void;
 }) {
+  const t = useTranslations();
   const count = countMoreFilters(filters);
   // The lists to pick from need their own permissions.
   const seesClients = hasPermission(permissions, "clients.read");
@@ -274,8 +278,7 @@ function MoreFilters({
       <PopoverTrigger asChild>
         <Button variant="outline" className="w-full sm:w-auto">
           <ListFilterIcon data-icon="inline-start" />
-          Filtrlar
-          {count > 0 ? (
+          {t("common.filtrlar")}{count > 0 ? (
             <Badge className="h-4.5 min-w-4.5 rounded-full px-1 tabular-nums">{count}</Badge>
           ) : null}
         </Button>
@@ -283,24 +286,24 @@ function MoreFilters({
       <PopoverContent align="start" className="flex w-80 flex-col gap-3 p-3">
         {seesClients ? (
           <FilterRow
-            label="Mijoz"
+            label={t("common.mijoz")}
             onClear={filters.clientId ? () => onChange({ clientId: null }) : undefined}
           >
             <CompanyPicker
               level="all"
               value={
                 filters.clientId
-                  ? { id: filters.clientId, name: client.data?.name ?? "Mijoz" }
+                  ? { id: filters.clientId, name: client.data?.name ?? t("common.mijoz") }
                   : null
               }
               onChange={(picked) => onChange({ clientId: picked.id })}
-              placeholder="Barcha mijozlar"
+              placeholder={t("common.barchaMijozlar")}
             />
           </FilterRow>
         ) : null}
         {seesProjects ? (
           <FilterRow
-            label="Loyiha"
+            label={t("common.loyiha")}
             onClear={filters.projectId ? () => onChange({ projectId: null }) : undefined}
           >
             <ProjectPicker
@@ -308,28 +311,28 @@ function MoreFilters({
                 filters.projectId
                   ? project.data
                     ? { id: project.data.id, name: project.data.name, client: project.data.client }
-                    : { id: filters.projectId, name: "Loyiha", client: { id: 0, name: "" } }
+                    : { id: filters.projectId, name: t("common.loyiha"), client: { id: 0, name: "" } }
                   : null
               }
               clientId={filters.clientId ?? undefined}
               onChange={(picked) => onChange({ projectId: picked.id })}
-              placeholder="Barcha loyihalar"
+              placeholder={t("common.barchaLoyihalar")}
             />
           </FilterRow>
         ) : null}
-        <FilterRow label="Arxiv">
+        <FilterRow label={t("common.arxiv")}>
           <Select
             value={filters.archived}
             onValueChange={(value) => onChange({ archived: value as RequestArchivedFilter })}
           >
-            <SelectTrigger className="w-full" aria-label="Arxiv">
+            <SelectTrigger className="w-full" aria-label={t("common.arxiv")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                <SelectItem value="false">Joriy soʻrovlar</SelectItem>
-                <SelectItem value="true">Arxivdagilar</SelectItem>
-                <SelectItem value="all">Hammasi</SelectItem>
+                <SelectItem value="false">{t("changeRequests.moreFilters.joriySorovlar")}</SelectItem>
+                <SelectItem value="true">{t("common.arxivdagilar")}</SelectItem>
+                <SelectItem value="all">{t("common.hammasi")}</SelectItem>
               </SelectGroup>
             </SelectContent>
           </Select>
@@ -341,7 +344,7 @@ function MoreFilters({
             onClick={() => onChange({ clientId: null, projectId: null, archived: "false" })}
           >
             <XIcon data-icon="inline-start" />
-            Bu filtrlarni tozalash
+            {t("common.buFiltrlarniTozalash")}
           </Button>
         ) : null}
       </PopoverContent>
@@ -359,6 +362,7 @@ function FilterRow({
   onClear?: () => void;
   children: ReactNode;
 }) {
+  const t = useTranslations();
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-sm font-medium">{label}</span>
@@ -368,7 +372,7 @@ function FilterRow({
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={`${label} filtrini olib tashlash`}
+            aria-label={t("common.removeFilter", { label })}
             onClick={onClear}
           >
             <XIcon />

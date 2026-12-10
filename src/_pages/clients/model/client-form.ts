@@ -8,6 +8,7 @@ import type {
 } from "../api/client-mutations";
 import { MANAGER_REASON_MAX_LENGTH, type ManagerRef, type PickedManager } from "@/entities/manager";
 import type { ClientRef, ContactView } from "../api/clients";
+import type { Translator } from "@/shared/i18n";
 
 /** Backend limits (handoff §7). */
 export const CLIENT_NAME_MAX_LENGTH = 200;
@@ -49,37 +50,39 @@ export const emptyContactRow: ContactFormValues = {
 /** The backend drops these characters from a phone number before checking it. */
 const PHONE_SEPARATORS = /[\s\-().]/g;
 
-export const contactFormSchema = Joi.object<ContactFormValues>({
-  fullName: Joi.string()
-    .trim()
-    .replace(/\s+/g, " ")
-    .max(CONTACT_NAME_MAX_LENGTH)
-    .required()
-    .messages({
-      "string.empty": "Ism-familiyani kiriting",
-      "any.required": "Ism-familiyani kiriting",
-      "string.max": `Ism-familiya ${CONTACT_NAME_MAX_LENGTH} belgidan oshmasin`,
-    }),
-  phone: Joi.string()
-    .replace(PHONE_SEPARATORS, "")
-    .invalid("+", "+998")
-    .pattern(/^\+\d{7,15}$/)
-    .required()
-    .messages({
-      "string.empty": "Telefon raqamini kiriting",
-      "any.invalid": "Telefon raqamini kiriting",
-      "string.pattern.base": "Raqam + bilan boshlanib, 7–15 ta raqamdan iborat boʻlsin",
-    }),
-  telegram: Joi.string()
-    .allow("")
-    .trim()
-    .replace(/^@/, "")
-    .lowercase()
-    .pattern(/^[a-z][a-z0-9_]{4,31}$/)
-    .messages({
-      "string.pattern.base": "5–32 ta lotin harfi, raqam yoki _, birinchisi harf boʻlsin",
-    }),
-});
+export function createContactFormSchema(t: Translator) {
+  return Joi.object<ContactFormValues>({
+    fullName: Joi.string()
+      .trim()
+      .replace(/\s+/g, " ")
+      .max(CONTACT_NAME_MAX_LENGTH)
+      .required()
+      .messages({
+        "string.empty": t("clients.clientForm.ismFamiliyaniKiriting"),
+        "any.required": t("clients.clientForm.ismFamiliyaniKiriting"),
+        "string.max": t("clients.clientForm.ismFamiliyaBelgidanOshmasin", { contactNameMaxLength: CONTACT_NAME_MAX_LENGTH }),
+      }),
+    phone: Joi.string()
+      .replace(PHONE_SEPARATORS, "")
+      .invalid("+", "+998")
+      .pattern(/^\+\d{7,15}$/)
+      .required()
+      .messages({
+        "string.empty": t("clients.clientForm.telefonRaqaminiKiriting"),
+        "any.invalid": t("clients.clientForm.telefonRaqaminiKiriting"),
+        "string.pattern.base": t("clients.clientForm.phoneFormat"),
+      }),
+    telegram: Joi.string()
+      .allow("")
+      .trim()
+      .replace(/^@/, "")
+      .lowercase()
+      .pattern(/^[a-z][a-z0-9_]{4,31}$/)
+      .messages({
+        "string.pattern.base": t("clients.clientForm.n532TaLotin"),
+      }),
+  });
+}
 
 /** A row with nothing typed in it (the phone field starts filled with "+998"). */
 export function isBlankContactRow(row: ContactFormValues): boolean {
@@ -96,49 +99,51 @@ const blankRowSchema = Joi.object({
   telegram: Joi.string().trim().replace(/^@/, "").valid(""),
 });
 
-export const clientFormSchema = Joi.object<ClientFormValues>({
-  kind: Joi.string().valid("head", "branch").required(),
-  parent: Joi.when("kind", {
-    is: "branch",
-    then: Joi.object({ id: Joi.number().required(), name: Joi.string().allow("") })
+export function createClientFormSchema(t: Translator) {
+  return Joi.object<ClientFormValues>({
+    kind: Joi.string().valid("head", "branch").required(),
+    parent: Joi.when("kind", {
+      is: "branch",
+      then: Joi.object({ id: Joi.number().required(), name: Joi.string().allow("") })
+        .required()
+        .messages({
+          "any.required": t("clients.clientForm.boshKompaniyaniTanlang"),
+          "object.base": t("clients.clientForm.boshKompaniyaniTanlang"),
+        }),
+      otherwise: Joi.any(),
+    }),
+    name: Joi.string()
+      .trim()
+      .replace(/\s+/g, " ")
+      .max(CLIENT_NAME_MAX_LENGTH)
       .required()
       .messages({
-        "any.required": "Bosh kompaniyani tanlang",
-        "object.base": "Bosh kompaniyani tanlang",
+        "string.empty": t("clients.clientForm.nominiKiriting"),
+        "any.required": t("clients.clientForm.nominiKiriting"),
+        "string.max": t("clients.clientForm.nomiBelgidanOshmasin", { clientNameMaxLength: CLIENT_NAME_MAX_LENGTH }),
       }),
-    otherwise: Joi.any(),
-  }),
-  name: Joi.string()
-    .trim()
-    .replace(/\s+/g, " ")
-    .max(CLIENT_NAME_MAX_LENGTH)
-    .required()
-    .messages({
-      "string.empty": "Nomini kiriting",
-      "any.required": "Nomini kiriting",
-      "string.max": `Nomi ${CLIENT_NAME_MAX_LENGTH} belgidan oshmasin`,
-    }),
-  note: Joi.string()
-    .allow("")
-    .trim()
-    .max(CLIENT_NOTE_MAX_LENGTH)
-    .messages({ "string.max": `Izoh ${CLIENT_NOTE_MAX_LENGTH} belgidan oshmasin` }),
-  manager: Joi.object({
-    id: Joi.number().required(),
-    fullName: Joi.string().allow(""),
-    active: Joi.boolean(),
-  }).allow(null),
-  managerReason: Joi.string()
-    .allow("")
-    .trim()
-    .max(MANAGER_REASON_MAX_LENGTH)
-    .messages({ "string.max": `Sabab ${MANAGER_REASON_MAX_LENGTH} belgidan oshmasin` }),
-  moveProjects: Joi.boolean(),
-  // Empty rows are left alone (and skipped when saving); the rest must be complete.
-  contacts: Joi.array()
-    .max(MAX_NEW_CONTACTS)
-    .items(Joi.any().when(blankRowSchema, { then: Joi.any(), otherwise: contactFormSchema })),
-});
+    note: Joi.string()
+      .allow("")
+      .trim()
+      .max(CLIENT_NOTE_MAX_LENGTH)
+      .messages({ "string.max": t("clients.clientForm.izohBelgidanOshmasin", { clientNoteMaxLength: CLIENT_NOTE_MAX_LENGTH }) }),
+    manager: Joi.object({
+      id: Joi.number().required(),
+      fullName: Joi.string().allow(""),
+      active: Joi.boolean(),
+    }).allow(null),
+    managerReason: Joi.string()
+      .allow("")
+      .trim()
+      .max(MANAGER_REASON_MAX_LENGTH)
+      .messages({ "string.max": t("clients.clientForm.sababBelgidanOshmasin", { managerReasonMaxLength: MANAGER_REASON_MAX_LENGTH }) }),
+    moveProjects: Joi.boolean(),
+    // Empty rows are left alone (and skipped when saving); the rest must be complete.
+    contacts: Joi.array()
+      .max(MAX_NEW_CONTACTS)
+      .items(Joi.any().when(blankRowSchema, { then: Joi.any(), otherwise: createContactFormSchema(t) })),
+  });
+}
 
 /** The head company a new branch starts under, with its manager (the branch's default). */
 export type NewBranchParent = ClientRef & { manager?: PickedManager | null };

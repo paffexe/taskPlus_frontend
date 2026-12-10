@@ -53,6 +53,7 @@ import {
   type OrderFilters,
   type OrdersView,
 } from "../model/order-filters";
+import { useTranslations } from "next-intl";
 
 const SEARCH_DELAY_MS = 300;
 
@@ -67,6 +68,7 @@ type OrdersToolbarProps = {
 };
 
 export function OrdersToolbar({ filters, manager, onChange, onReset, actions }: OrdersToolbarProps) {
+  const t = useTranslations();
   // The search box updates the URL after a short pause, not on every key press.
   const [searchText, setSearchText] = useState(filters.search);
   const [urlSearch, setUrlSearch] = useState(filters.search);
@@ -93,8 +95,8 @@ export function OrdersToolbar({ filters, manager, onChange, onReset, actions }: 
           <InputGroupInput
             type="search"
             className="[&::-webkit-search-cancel-button]:appearance-none"
-            placeholder="Modul, loyiha yoki mijoz"
-            aria-label="Buyurtmalarni qidirish"
+            placeholder={t("orders.ordersToolbar.modulLoyihaYokiMijoz")}
+            aria-label={t("orders.ordersToolbar.buyurtmalarniQidirish")}
             maxLength={100}
             value={searchText}
             onChange={(event) => setSearchText(event.target.value)}
@@ -103,7 +105,7 @@ export function OrdersToolbar({ filters, manager, onChange, onReset, actions }: 
             <InputGroupAddon align="inline-end">
               <InputGroupButton
                 size="icon-xs"
-                aria-label="Qidiruvni tozalash"
+                aria-label={t("common.qidiruvniTozalash")}
                 onClick={() => setSearchText("")}
               >
                 <XIcon />
@@ -116,10 +118,10 @@ export function OrdersToolbar({ filters, manager, onChange, onReset, actions }: 
 
         <ManagerPicker
           value={
-            filters.managerId ? (manager ?? { id: filters.managerId, fullName: "Menejer" }) : null
+            filters.managerId ? (manager ?? { id: filters.managerId, fullName: t("common.menejer") }) : null
           }
           onChange={(picked) => onChange({ managerId: picked?.id ?? null })}
-          noneLabel="Barcha menejerlar"
+          noneLabel={t("common.barchaMenejerlar")}
           className="w-full min-w-0 sm:w-42"
         />
 
@@ -133,7 +135,7 @@ export function OrdersToolbar({ filters, manager, onChange, onReset, actions }: 
           onClick={() => onChange({ overdue: !filters.overdue })}
         >
           <ClockAlertIcon data-icon="inline-start" />
-          Kechikkanlar
+          {t("orders.ordersToolbar.kechikkanlar")}
         </Button>
 
         <MoreFilters filters={filters} onChange={onChange} />
@@ -141,7 +143,7 @@ export function OrdersToolbar({ filters, manager, onChange, onReset, actions }: 
         {hasActiveOrderFilters(filters) ? (
           <Button variant="ghost" className="justify-self-start" onClick={onReset}>
             <XIcon data-icon="inline-start" />
-            Tozalash
+            {t("common.tozalash")}
           </Button>
         ) : null}
       </div>
@@ -162,14 +164,15 @@ function StatusFilter({
   value: readonly OrderStatus[];
   onChange: (value: readonly OrderStatus[]) => void;
 }) {
+  const t = useTranslations();
   const all = value.length === 0;
   const label = all
-    ? "Hammasi"
+    ? t("common.hammasi")
     : sameStatuses(value, OPEN_ORDER_STATUSES)
-      ? "Ochiqlari"
+      ? t("common.ochiqlari")
       : value.length === 1
-        ? orderStatusLabels[value[0]]
-        : `${value.length} ta`;
+        ? orderStatusLabels(t)[value[0]]
+        : t("common.countItems", { valueCount: value.length });
   const toggle = (status: OrderStatus, checked: boolean) => {
     const current = all ? ORDER_STATUSES : value;
     const next = checked ? [...current, status] : current.filter((s) => s !== status);
@@ -181,12 +184,12 @@ function StatusFilter({
     <Popover>
       <PopoverTrigger asChild>
         <Button variant="outline" className="w-full min-w-0 justify-start font-normal sm:w-auto">
-          <span className="text-muted-foreground">Holat:</span>
+          <span className="text-muted-foreground">{t("common.holat2")}</span>
           <span className="truncate font-medium">{label}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-60 p-1.5">
-        <div role="group" aria-label="Holatlar">
+        <div role="group" aria-label={t("common.holatlar")}>
           {ORDER_STATUSES.map((status) => {
             const checked = all || value.includes(status);
             return (
@@ -210,10 +213,10 @@ function StatusFilter({
             className="flex-1"
             onClick={() => onChange(OPEN_ORDER_STATUSES)}
           >
-            Ochiqlari
+            {t("common.ochiqlari")}
           </Button>
           <Button size="sm" variant="ghost" className="flex-1" onClick={() => onChange([])}>
-            Hammasi
+            {t("common.hammasi")}
           </Button>
         </div>
       </PopoverContent>
@@ -229,6 +232,7 @@ function MoreFilters({
   filters: OrderFilters;
   onChange: (patch: Partial<OrderFilters>) => void;
 }) {
+  const t = useTranslations();
   const count = countMoreFilters(filters);
   // Names of what the URL picked: the pickers only know ids from it.
   const client = useQuery({
@@ -252,7 +256,7 @@ function MoreFilters({
   });
   const employee = (id: number | null) =>
     id
-      ? (employees.data?.find((option) => option.id === id) ?? { id, fullName: "Xodim", active: false })
+      ? (employees.data?.find((option) => option.id === id) ?? { id, fullName: t("common.xodim"), active: false })
       : null;
 
   return (
@@ -260,27 +264,26 @@ function MoreFilters({
       <PopoverTrigger asChild>
         <Button variant="outline" className="w-full sm:w-auto">
           <ListFilterIcon data-icon="inline-start" />
-          Filtrlar
-          {count > 0 ? (
+          {t("common.filtrlar")}{count > 0 ? (
             <Badge className="h-4.5 min-w-4.5 rounded-full px-1 tabular-nums">{count}</Badge>
           ) : null}
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="flex w-80 flex-col gap-3 p-3">
-        <FilterRow label="Mijoz" onClear={filters.clientId ? () => onChange({ clientId: null }) : undefined}>
+        <FilterRow label={t("common.mijoz")} onClear={filters.clientId ? () => onChange({ clientId: null }) : undefined}>
           <CompanyPicker
             level="all"
             value={
               filters.clientId
-                ? { id: filters.clientId, name: client.data?.name ?? "Mijoz" }
+                ? { id: filters.clientId, name: client.data?.name ?? t("common.mijoz") }
                 : null
             }
             onChange={(picked) => onChange({ clientId: picked.id })}
-            placeholder="Barcha mijozlar"
+            placeholder={t("common.barchaMijozlar")}
           />
         </FilterRow>
         <FilterRow
-          label="Loyiha"
+          label={t("common.loyiha")}
           onClear={filters.projectId ? () => onChange({ projectId: null }) : undefined}
         >
           <ProjectPicker
@@ -288,77 +291,77 @@ function MoreFilters({
               filters.projectId
                 ? project.data
                   ? { id: project.data.id, name: project.data.name, client: project.data.client }
-                  : { id: filters.projectId, name: "Loyiha", client: { id: 0, name: "" } }
+                  : { id: filters.projectId, name: t("common.loyiha"), client: { id: 0, name: "" } }
                 : null
             }
             clientId={filters.clientId ?? undefined}
             onChange={(picked) => onChange({ projectId: picked.id })}
-            placeholder="Barcha loyihalar"
+            placeholder={t("common.barchaLoyihalar")}
           />
         </FilterRow>
         <FilterRow
-          label="Xizmat"
+          label={t("common.xizmat")}
           onClear={filters.serviceId ? () => onChange({ serviceId: null }) : undefined}
         >
           <ServicePicker
             value={
               filters.serviceId
-                ? { id: filters.serviceId, name: service.data?.name ?? "Xizmat" }
+                ? { id: filters.serviceId, name: service.data?.name ?? t("common.xizmat") }
                 : null
             }
             onChange={(picked) => onChange({ serviceId: picked.id })}
-            placeholder="Barcha xizmatlar"
+            placeholder={t("orders.moreFilters.barchaXizmatlar")}
           />
         </FilterRow>
-        <FilterRow label="Ish turi">
+        <FilterRow label={t("common.ishTuri")}>
           <Select
             value={filters.workType ?? "all"}
             onValueChange={(value) =>
               onChange({ workType: value === "all" ? null : (value as WorkType) })
             }
           >
-            <SelectTrigger className="w-full" aria-label="Ish turi">
+            <SelectTrigger className="w-full" aria-label={t("common.ishTuri")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                <SelectItem value="all">Barcha turlar</SelectItem>
+                <SelectItem value="all">{t("orders.moreFilters.barchaTurlar")}</SelectItem>
                 {WORK_TYPES.map((type) => (
                   <SelectItem key={type} value={type}>
-                    {workTypeLabels[type]}
+                    {workTypeLabels(t)[type]}
                   </SelectItem>
                 ))}
               </SelectGroup>
             </SelectContent>
           </Select>
         </FilterRow>
-        <FilterRow label="Sotgan xodim">
+        <FilterRow label={t("common.sotganXodim")}>
           <EmployeePicker
             value={employee(filters.soldById)}
             onChange={(picked) => onChange({ soldById: picked?.id ?? null })}
-            noneLabel="Hammasi"
+            noneLabel={t("common.hammasi")}
           />
         </FilterRow>
-        <FilterRow label="Jamoa aʼzosi">
+        <FilterRow label={t("orders.moreFilters.jamoaAzosi")}>
           <EmployeePicker
             value={employee(filters.memberId)}
             onChange={(picked) => onChange({ memberId: picked?.id ?? null })}
-            noneLabel="Hammasi"
+            noneLabel={t("common.hammasi")}
           />
         </FilterRow>
-        <FilterRow label="Arxiv">
+        <FilterRow label={t("common.arxiv")}>
           <Select
             value={filters.archived}
             onValueChange={(value) => onChange({ archived: value as OrderArchivedFilter })}
           >
-            <SelectTrigger className="w-full" aria-label="Arxiv">
+            <SelectTrigger className="w-full" aria-label={t("common.arxiv")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                <SelectItem value="false">Joriy buyurtmalar</SelectItem>
-                <SelectItem value="true">Arxivdagilar</SelectItem>
-                <SelectItem value="all">Hammasi</SelectItem>
+                <SelectItem value="false">{t("orders.moreFilters.joriyBuyurtmalar")}</SelectItem>
+                <SelectItem value="true">{t("common.arxivdagilar")}</SelectItem>
+                <SelectItem value="all">{t("common.hammasi")}</SelectItem>
               </SelectGroup>
             </SelectContent>
           </Select>
@@ -380,7 +383,7 @@ function MoreFilters({
             }
           >
             <XIcon data-icon="inline-start" />
-            Bu filtrlarni tozalash
+            {t("common.buFiltrlarniTozalash")}
           </Button>
         ) : null}
       </PopoverContent>
@@ -398,6 +401,7 @@ function FilterRow({
   onClear?: () => void;
   children: ReactNode;
 }) {
+  const t = useTranslations();
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-sm font-medium">{label}</span>
@@ -407,7 +411,7 @@ function FilterRow({
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={`${label} filtrini olib tashlash`}
+            aria-label={t("common.removeFilter", { label })}
             onClick={onClear}
           >
             <XIcon />
@@ -420,12 +424,13 @@ function FilterRow({
 
 /** Table or kanban. */
 function ViewSwitch({ value, onChange }: { value: OrdersView; onChange: (view: OrdersView) => void }) {
+  const t = useTranslations();
   const options: { view: OrdersView; label: string; icon: ReactNode }[] = [
-    { view: "table", label: "Jadval", icon: <TableIcon /> },
-    { view: "kanban", label: "Kanban", icon: <KanbanIcon /> },
+    { view: "table", label: t("orders.viewSwitch.jadval"), icon: <TableIcon /> },
+    { view: "kanban", label: t("orders.viewSwitch.kanban"), icon: <KanbanIcon /> },
   ];
   return (
-    <div role="group" aria-label="Koʻrinish" className="flex rounded-lg bg-muted p-0.5">
+    <div role="group" aria-label={t("orders.viewSwitch.korinish")} className="flex rounded-lg bg-muted p-0.5">
       {options.map((option) => (
         <Tooltip key={option.view}>
           <TooltipTrigger asChild>

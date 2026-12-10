@@ -19,7 +19,7 @@ import {
   PlannedActions,
   PlannedFormDialog,
 } from "@/features/manage-scheduled-payment";
-import { ApiError, NETWORK_ERROR_TEXT, SERVER_ERROR_TEXT, useSession } from "@/shared/api";
+import { ApiError, useSession, ERROR_KEYS } from "@/shared/api";
 import { hasPermission } from "@/shared/auth";
 import { scheduledPaymentRoute, transactionRoute } from "@/shared/config";
 import { cn } from "@/shared/lib/cn";
@@ -33,12 +33,14 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { Skeleton } from "@/shared/ui/skeleton";
 import { orderAccess } from "../model/order-access";
 import { useCurrentOrder } from "../model/order-context";
+import { useTranslations } from "next-intl";
 
 /**
  * "Toʻlov jadvali" tab (/orders/[id]/schedule): when the client is expected to pay which part
  * of the price, what came in against each part, and money not matched to any part yet.
  */
 export function OrderSchedule() {
+  const t = useTranslations();
   const order = useCurrentOrder();
   const { user } = useSession();
   const permissions = user?.permissions ?? [];
@@ -53,8 +55,8 @@ export function OrderSchedule() {
     return (
       <Empty className="border">
         <EmptyHeader>
-          <EmptyTitle>Ruxsat yoʻq</EmptyTitle>
-          <EmptyDescription>Toʻlov jadvalini koʻrish uchun ruxsatingiz yoʻq.</EmptyDescription>
+          <EmptyTitle>{t("common.ruxsatYoq")}</EmptyTitle>
+          <EmptyDescription>{t("orders.orderSchedule.tolovJadvaliniKorishUchun")}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     );
@@ -64,13 +66,13 @@ export function OrderSchedule() {
     return (
       <Alert variant="destructive" className="max-w-4xl">
         <CircleAlert />
-        <AlertTitle>Toʻlov jadvalini yuklab boʻlmadi</AlertTitle>
+        <AlertTitle>{t("orders.orderSchedule.tolovJadvaliniYuklabBolmadi")}</AlertTitle>
         <AlertDescription>
-          {query.error instanceof ApiError ? SERVER_ERROR_TEXT : NETWORK_ERROR_TEXT}
+          {query.error instanceof ApiError ? t(ERROR_KEYS.server) : t(ERROR_KEYS.network)}
         </AlertDescription>
         <AlertAction>
           <Button size="sm" variant="outline" onClick={() => query.refetch()} disabled={query.isFetching}>
-            Qayta urinish
+            {t("common.qaytaUrinish")}
           </Button>
         </AlertAction>
       </Alert>
@@ -85,7 +87,7 @@ export function OrderSchedule() {
   const planButton = canPlan ? (
     <Button onClick={() => setPlanning(true)}>
       <CalendarPlusIcon data-icon="inline-start" />
-      Toʻlovni rejalashtirish
+      {t("orders.orderSchedule.tolovniRejalashtirish")}
     </Button>
   ) : null;
 
@@ -97,18 +99,16 @@ export function OrderSchedule() {
             <EmptyMedia variant="icon">
               <CalendarPlusIcon />
             </EmptyMedia>
-            <EmptyTitle>Toʻlov jadvali boʻsh</EmptyTitle>
+            <EmptyTitle>{t("orders.orderSchedule.tolovJadvaliBosh")}</EmptyTitle>
             <EmptyDescription>
-              Mijoz {formatMoney(schedule.agreedAmount, schedule.currency)} ni qachon va qancha
-              qismlarda toʻlashini rejalashtiring: aniq sanada yoki ish qabul qilingandan keyin.
-              Muddati oʻtgan toʻlovlar oʻzi belgilanadi.
+              {t("orders.orderSchedule.mijozNiQachonVa", { agreedAmount: formatMoney(schedule.agreedAmount, schedule.currency) })}
             </EmptyDescription>
           </EmptyHeader>
           {planButton || cancelled ? (
             <EmptyContent>
               {planButton ?? (
                 <span className="text-sm text-muted-foreground">
-                  Buyurtma bekor qilingan: avval uni qayta oching.
+                  {t("orders.orderSchedule.buyurtmaBekorQilinganAvval")}
                 </span>
               )}
             </EmptyContent>
@@ -157,6 +157,7 @@ export function OrderSchedule() {
 
 /** The totals: agreed, planned, paid, the next payment; a warning when the plan doesn't add up. */
 function Summary({ schedule, action }: { schedule: Schedule; action: ReactNode }) {
+  const t = useTranslations();
   const { currency, unplanned, nextExpected } = schedule;
   const next = nextExpected
     ? schedule.items.find((item) => item.id === nextExpected.id)
@@ -165,17 +166,17 @@ function Summary({ schedule, action }: { schedule: Schedule; action: ReactNode }
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1.5">
-          <CardTitle>Toʻlov rejasi</CardTitle>
-          <CardDescription>Holat va qoldiq har safar yangidan hisoblanadi.</CardDescription>
+          <CardTitle>{t("orders.summary.tolovRejasi")}</CardTitle>
+          <CardDescription>{t("orders.summary.holatVaQoldiqHar")}</CardDescription>
         </div>
         {action}
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
-          <Stat label="Kelishilgan">{formatMoney(schedule.agreedAmount, currency)}</Stat>
-          <Stat label="Rejalashtirilgan">{formatMoney(schedule.planned, currency)}</Stat>
-          <Stat label="Toʻlangan">{formatMoney(schedule.paid, currency)}</Stat>
-          <Stat label="Keyingi toʻlov">
+          <Stat label={t("common.kelishilgan")}>{formatMoney(schedule.agreedAmount, currency)}</Stat>
+          <Stat label={t("orders.summary.rejalashtirilgan")}>{formatMoney(schedule.planned, currency)}</Stat>
+          <Stat label={t("orders.summary.tolangan")}>{formatMoney(schedule.paid, currency)}</Stat>
+          <Stat label={t("orders.summary.keyingiTolov")}>
             {nextExpected && next ? (
               <span className="flex flex-col">
                 <Link
@@ -190,8 +191,8 @@ function Summary({ schedule, action }: { schedule: Schedule; action: ReactNode }
                     nextExpected.status === "OVERDUE" ? "text-destructive" : "text-muted-foreground",
                   )}
                 >
-                  {nextExpected.dueOn ? formatDateOnly(nextExpected.dueOn) : dueText(next.due)}
-                  {nextExpected.status === "OVERDUE" ? ", muddati oʻtgan" : ""}
+                  {nextExpected.dueOn ? formatDateOnly(nextExpected.dueOn) : dueText(t, next.due)}
+                  {nextExpected.status === "OVERDUE" ? t("orders.summary.muddatiOtgan") : ""}
                 </span>
               </span>
             ) : (
@@ -204,20 +205,19 @@ function Summary({ schedule, action }: { schedule: Schedule; action: ReactNode }
             <TriangleAlertIcon className="text-warning" />
             <AlertTitle className="tabular-nums">
               {unplanned.startsWith("-")
-                ? `Kelishilgandan ${formatMoney(unplanned.slice(1), currency)} koʻp rejalashtirilgan`
-                : `${formatMoney(unplanned, currency)} hali rejalashtirilmagan`}
+                ? t("orders.summary.kelishilgandanKopRejalashtirilgan", { value: formatMoney(unplanned.slice(1), currency) })
+                : t("orders.summary.haliRejalashtirilmagan", { unplanned: formatMoney(unplanned, currency) })}
             </AlertTitle>
             <AlertDescription>
               {unplanned.startsWith("-")
-                ? "Rejadagi toʻlovlar summasini yoki buyurtma narxini tekshiring."
-                : "Rejadagi toʻlovlar jami kelishilgan narxga teng boʻlishi kerak."}
+                ? t("orders.summary.rejadagiTolovlarSummasiniYoki")
+                : t("orders.summary.rejadagiTolovlarJamiKelishilgan")}
             </AlertDescription>
           </Alert>
         ) : null}
         {schedule.unmatchedPaid !== "0" ? (
           <p className="text-sm text-muted-foreground tabular-nums">
-            Toʻlanganning {formatMoney(schedule.unmatchedPaid, currency)} qismi hech qaysi rejadagi
-            toʻlovga bogʻlanmagan.
+            {t("orders.summary.tolanganningQismiHechQaysi", { unmatchedPaid: formatMoney(schedule.unmatchedPaid, currency) })}
           </p>
         ) : null}
       </CardContent>
@@ -248,10 +248,11 @@ function ItemsCard({
   canLink: boolean;
   onLink: (income: LinkedIncome) => void;
 }) {
+  const t = useTranslations();
   return (
     <Card className="gap-0 pb-0">
       <CardHeader className="pb-4">
-        <CardTitle>Rejadagi toʻlovlar</CardTitle>
+        <CardTitle>{t("orders.itemsCard.rejadagiTolovlar")}</CardTitle>
       </CardHeader>
       <ul className="divide-y border-t">
         {schedule.items.map((item) => (
@@ -268,13 +269,13 @@ function ItemsCard({
                   href={scheduledPaymentRoute(item.id)}
                   className="font-medium outline-none after:absolute after:inset-0 focus-visible:underline"
                 >
-                  {plannedTitle(item)}
+                  {plannedTitle(t, item)}
                 </Link>
                 <ScheduleStatusBadge status={item.status} />
               </div>
               {item.note ? <p className="text-sm text-muted-foreground">{item.note}</p> : null}
               {item.cancelReason ? (
-                <p className="text-sm text-muted-foreground">Bekor qilish sababi: {item.cancelReason}</p>
+                <p className="text-sm text-muted-foreground">{t("orders.itemsCard.bekorQilishSababi", { cancelReason: item.cancelReason })}</p>
               ) : null}
               <LinkedPayments item={item} currency={schedule.currency} canLink={canLink} onLink={onLink} />
             </div>
@@ -292,12 +293,13 @@ function ItemsCard({
 
 /** "4 000 000 UZS" and, under it, what was paid and what is left. */
 function Amounts({ item }: { item: ScheduleItem }) {
+  const t = useTranslations();
   const parts = [
-    item.paid !== "0" ? `${groupDigits(item.paid)} toʻlandi` : null,
-    item.awaitingApproval !== "0" ? `${groupDigits(item.awaitingApproval)} tasdiqlanmagan` : null,
-    item.overpaid !== "0" ? `${groupDigits(item.overpaid)} ortiqcha` : null,
+    item.paid !== "0" ? t("orders.amounts.tolandi", { paid: groupDigits(item.paid) }) : null,
+    item.awaitingApproval !== "0" ? t("orders.amounts.tasdiqlanmagan", { awaitingApproval: groupDigits(item.awaitingApproval) }) : null,
+    item.overpaid !== "0" ? t("orders.amounts.ortiqcha", { overpaid: groupDigits(item.overpaid) }) : null,
     item.left !== "0" && item.paid !== "0" && item.status !== "CANCELLED"
-      ? `${groupDigits(item.left)} qoldi`
+      ? t("orders.amounts.qoldi", { left: groupDigits(item.left) })
       : null,
   ].filter(Boolean);
   return (
@@ -326,6 +328,7 @@ function LinkedPayments({
   canLink: boolean;
   onLink: (income: LinkedIncome) => void;
 }) {
+  const t = useTranslations();
   if (item.payments.length === 0) return null;
   return (
     <ul className="relative z-10 flex flex-wrap gap-1.5">
@@ -336,14 +339,14 @@ function LinkedPayments({
               {formatDate(payment.paidAt)}: {formatMoney(payment.amount, currency)}
             </Link>
             {payment.status === "DRAFT" ? (
-              <span className="text-warning">qoralama</span>
+              <span className="text-warning">{t("orders.linkedPayments.qoralama")}</span>
             ) : null}
             {canLink ? (
               <button
                 type="button"
                 className="-mr-1 rounded-sm px-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-                aria-label="Boshqa rejadagi toʻlovga oʻtkazish"
-                title="Boshqa rejadagi toʻlovga oʻtkazish"
+                aria-label={t("orders.linkedPayments.boshqaRejadagiTolovgaOtkazish")}
+                title={t("orders.linkedPayments.boshqaRejadagiTolovgaOtkazish")}
                 onClick={() => onLink(payment)}
               >
                 <LinkIcon className="size-3" />
@@ -366,13 +369,13 @@ function UnmatchedCard({
   canLink: boolean;
   onLink: (income: LinkedIncome) => void;
 }) {
+  const t = useTranslations();
   return (
     <Card className="gap-0 pb-0">
       <CardHeader className="pb-4">
-        <CardTitle>Bogʻlanmagan toʻlovlar</CardTitle>
+        <CardTitle>{t("orders.unmatchedCard.boglanmaganTolovlar")}</CardTitle>
         <CardDescription>
-          Kelgan, lekin hech qaysi rejadagi toʻlovga bogʻlanmagan pul. Qaysi toʻlov uchun
-          ekanini tanlang.
+          {t("orders.unmatchedCard.kelganLekinHechQaysi")}
         </CardDescription>
       </CardHeader>
       <ul className="divide-y border-t">
@@ -389,7 +392,7 @@ function UnmatchedCard({
                 >
                   {formatMoney(payment.amount, schedule.currency)}
                 </Link>
-                {payment.status === "DRAFT" ? <Badge variant="secondary">Qoralama</Badge> : null}
+                {payment.status === "DRAFT" ? <Badge variant="secondary">{t("common.qoralama")}</Badge> : null}
               </div>
               <span className="text-xs text-muted-foreground tabular-nums">
                 {formatDate(payment.paidAt)}
@@ -403,7 +406,7 @@ function UnmatchedCard({
                 onClick={() => onLink(payment)}
               >
                 <LinkIcon data-icon="inline-start" />
-                Bogʻlash
+                {t("orders.unmatchedCard.boglash")}
               </Button>
             ) : null}
           </li>

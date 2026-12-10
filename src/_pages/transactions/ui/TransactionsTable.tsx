@@ -26,6 +26,7 @@ import {
 import { Skeleton } from "@/shared/ui/skeleton";
 import { SortableTableHead, type TableSorting } from "@/shared/ui/sortable-table-head";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
+import { useTranslations } from "next-intl";
 
 type TransactionsTableProps = {
   items: TransactionListItem[];
@@ -49,28 +50,29 @@ export function TransactionsTable({
   isUpdating,
   onResetFilters,
 }: TransactionsTableProps) {
+  const t = useTranslations();
   if (items.length === 0) {
     return filtered ? (
       <EmptyState
         icon={<SearchX />}
-        title="Hech narsa topilmadi"
-        text="Boshqa soʻz bilan qidirib koʻring yoki filtrlarni oʻzgartiring."
+        title={t("common.hechNarsaTopilmadi")}
+        text={t("transactions.transactionsTable.boshqaSozBilanQidirib")}
       >
         <Button variant="outline" size="sm" onClick={onResetFilters}>
-          Filtrlarni tozalash
+          {t("common.filtrlarniTozalash")}
         </Button>
       </EmptyState>
     ) : draftsOnly ? (
       <EmptyState
         icon={<CircleCheckBigIcon />}
-        title="Hammasi tasdiqlangan"
-        text="Yangi qoralamalar shu yerda koʻrinadi."
+        title={t("transactions.transactionsTable.hammasiTasdiqlangan")}
+        text={t("transactions.transactionsTable.yangiQoralamalarShuYerda")}
       />
     ) : (
       <EmptyState
         icon={<WalletIcon />}
-        title="Tranzaksiyalar yoʻq"
-        text="Mijozlardan kelgan pul, xarajatlar va xodimlarga berilgan pul shu yerda koʻrinadi."
+        title={t("transactions.transactionsTable.tranzaksiyalarYoq")}
+        text={t("transactions.transactionsTable.mijozlardanKelganPulXarajatlar")}
       />
     );
   }
@@ -84,19 +86,19 @@ export function TransactionsTable({
         <TableHeader>
           <TableRow>
             <SortableTableHead field="id" sorting={sorting} className="hidden w-0 sm:table-cell">
-              ID
+              {t("common.id")}
             </SortableTableHead>
-            <TableHead>Tranzaksiya</TableHead>
-            <TableHead className="hidden lg:table-cell">Usul</TableHead>
+            <TableHead>{t("transactions.transactionsTable.tranzaksiya")}</TableHead>
+            <TableHead className="hidden lg:table-cell">{t("transactions.transactionsTable.usul")}</TableHead>
             <SortableTableHead field="paidAt" sorting={sorting} className="hidden sm:table-cell">
-              Sana
+              {t("transactions.transactionsTable.sana")}
             </SortableTableHead>
-            {draftsOnly ? null : <TableHead className="hidden md:table-cell">Holat</TableHead>}
+            {draftsOnly ? null : <TableHead className="hidden md:table-cell">{t("common.holat")}</TableHead>}
             <SortableTableHead field="amount" sorting={sorting} className="text-right">
-              Summa
+              {t("common.summa")}
             </SortableTableHead>
             <TableHead>
-              <span className="sr-only">Amallar</span>
+              <span className="sr-only">{t("common.amallar")}</span>
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -113,10 +115,10 @@ export function TransactionsTable({
                     href={transactionRoute(item.id)}
                     className="font-medium break-words outline-none after:absolute after:inset-0 focus-visible:underline"
                   >
-                    {transactionTitle(item)}
+                    {transactionTitle(t, item)}
                   </Link>
                   <span className="text-xs text-muted-foreground">
-                    {transactionSubtitle(item)}
+                    {transactionSubtitle(t, item)}
                     {/* The date's own column is hidden on a phone. */}
                     <span className="tabular-nums sm:hidden">, {formatDate(item.paidAt)}</span>
                   </span>
@@ -129,7 +131,7 @@ export function TransactionsTable({
                 </div>
               </TableCell>
               <TableCell className="hidden text-muted-foreground lg:table-cell">
-                {item.method ? paymentMethodLabels[item.method] : "—"}
+                {item.method ? paymentMethodLabels(t)[item.method] : "—"}
               </TableCell>
               <TableCell
                 className="hidden text-muted-foreground tabular-nums sm:table-cell"

@@ -10,20 +10,22 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/sha
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Spinner } from "@/shared/ui/spinner";
 import { managerQueries, type ManagerChange, type ManagerRef } from "../api/managers";
+import { useTranslations } from "next-intl";
 
 /**
  * "Menejer tarixi": who managed the record, who changed it, when and why (newest first).
  * `queryKey` is the record's own key, so the history reloads with it.
  */
 export function ManagerHistoryCard({ queryKey, path }: { queryKey: QueryKey; path: string }) {
+  const t = useTranslations();
   const history = useInfiniteQuery(managerQueries.history(queryKey, path));
   const changes = history.data?.pages.flatMap((page) => page.items) ?? [];
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Menejer tarixi</CardTitle>
-        <CardDescription>Masʼul menejer kim edi, kim va nima uchun almashtirgan.</CardDescription>
+        <CardTitle>{t("manager.managerHistoryCard.menejerTarixi")}</CardTitle>
+        <CardDescription>{t("manager.managerHistoryCard.masulMenejerKimEdi")}</CardDescription>
       </CardHeader>
       <CardContent>
         {history.isPending ? (
@@ -34,17 +36,17 @@ export function ManagerHistoryCard({ queryKey, path }: { queryKey: QueryKey; pat
         ) : history.isError ? (
           <Alert variant="destructive">
             <CircleAlert />
-            <AlertDescription>Tarixni yuklab boʻlmadi.</AlertDescription>
+            <AlertDescription>{t("manager.managerHistoryCard.tarixniYuklabBolmadi")}</AlertDescription>
             <AlertAction>
               <Button size="sm" variant="outline" onClick={() => history.refetch()}>
-                Qayta urinish
+                {t("common.qaytaUrinish")}
               </Button>
             </AlertAction>
           </Alert>
         ) : changes.length === 0 ? (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
             <HistoryIcon className="size-4" />
-            Hali menejer tayinlanmagan.
+            {t("manager.managerHistoryCard.haliMenejerTayinlanmagan")}
           </p>
         ) : (
           <ol className="flex flex-col">
@@ -62,7 +64,7 @@ export function ManagerHistoryCard({ queryKey, path }: { queryKey: QueryKey; pat
             onClick={() => history.fetchNextPage()}
           >
             {history.isFetchingNextPage ? <Spinner data-icon="inline-start" /> : null}
-            Oldingilarini koʻrsatish
+            {t("manager.managerHistoryCard.oldingilariniKorsatish")}
           </Button>
         ) : null}
       </CardContent>
@@ -71,22 +73,23 @@ export function ManagerHistoryCard({ queryKey, path }: { queryKey: QueryKey; pat
 }
 
 function HistoryRow({ change }: { change: ManagerChange }) {
+  const t = useTranslations();
   return (
     <li className="flex flex-col gap-1 border-b py-3 text-sm first:pt-0 last:border-b-0 last:pb-0">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         {change.from ? (
           <>
             <Person manager={change.from} />
-            <ArrowRightIcon className="size-3.5 text-muted-foreground" aria-label="dan" />
-            {change.to ? <Person manager={change.to} /> : <span className="text-muted-foreground">menejersiz</span>}
+            <ArrowRightIcon className="size-3.5 text-muted-foreground" aria-label={t("manager.historyRow.from")} />
+            {change.to ? <Person manager={change.to} /> : <span className="text-muted-foreground">{t("manager.historyRow.menejersiz")}</span>}
           </>
         ) : change.to ? (
           <>
-            <span className="text-muted-foreground">Tayinlandi:</span>
+            <span className="text-muted-foreground">{t("manager.historyRow.tayinlandi")}</span>
             <Person manager={change.to} />
           </>
         ) : (
-          <span className="text-muted-foreground">Menejer olib tashlandi</span>
+          <span className="text-muted-foreground">{t("common.menejerOlibTashlandi")}</span>
         )}
       </div>
       {change.reason ? <p className="whitespace-pre-line">{change.reason}</p> : null}
@@ -94,18 +97,19 @@ function HistoryRow({ change }: { change: ManagerChange }) {
         {formatDateTime(change.changedAt)}
         {", "}
         {change.changedBy
-          ? (change.changedBy.fullName ?? "oʻchirilgan xodim")
-          : "tizim tomonidan"}
+          ? (change.changedBy.fullName ?? t("common.ochirilganXodim"))
+          : t("manager.historyRow.tizimTomonidan")}
       </p>
     </li>
   );
 }
 
 function Person({ manager }: { manager: ManagerRef }) {
+  const t = useTranslations();
   return (
     <span className="font-medium">
       {manager.fullName}
-      {manager.active ? null : <span className="font-normal text-muted-foreground"> (ketgan)</span>}
+      {manager.active ? null : <span className="font-normal text-muted-foreground"> {" "}{t("common.leftShort")}</span>}
     </span>
   );
 }

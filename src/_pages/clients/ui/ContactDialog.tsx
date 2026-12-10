@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { joiResolver } from "@hookform/resolvers/joi";
 import { CircleAlert } from "lucide-react";
@@ -25,7 +25,7 @@ import type { ClientRef, ContactView } from "../api/clients";
 import { getContactFormError } from "../model/client-error";
 import {
   CONTACT_NAME_MAX_LENGTH,
-  contactFormSchema,
+  createContactFormSchema,
   toContactFormValues,
   toCreateContactDto,
   toUpdateContactDto,
@@ -33,6 +33,7 @@ import {
 } from "../model/client-form";
 import { useOpenCount } from "@/shared/lib/use-open-count";
 import { TelegramInput } from "./ClientFormDialog";
+import { useTranslations } from "next-intl";
 
 const COMPANY_FIELD_ID = "contact-company";
 
@@ -55,6 +56,7 @@ export function ContactDialog({
   open,
   onOpenChange,
 }: ContactDialogProps) {
+  const t = useTranslations();
   const choosing = pickClient && !contact;
   const [busy, setBusy] = useState(false);
   const formKey = useOpenCount(open);
@@ -62,9 +64,9 @@ export function ContactDialog({
     <Dialog open={open} onOpenChange={(next) => (next || !busy) && onOpenChange(next)}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{contact ? "Kontaktni tahrirlash" : "Kontakt qoʻshish"}</DialogTitle>
+          <DialogTitle>{contact ? t("clients.contactDialog.kontaktniTahrirlash") : t("common.kontaktQoshish")}</DialogTitle>
           <DialogDescription>
-            {choosing ? "Kompaniya va u yerdagi kishi" : (client?.name ?? "")}
+            {choosing ? t("clients.contactDialog.kompaniyaVaUYerdagi") : (client?.name ?? "")}
           </DialogDescription>
         </DialogHeader>
         <ContactForm
@@ -93,6 +95,7 @@ function ContactForm({
   onBusyChange: (busy: boolean) => void;
   onDone: () => void;
 }) {
+  const t = useTranslations();
   // Unique per form: a page kept mounted in the background may hold the same form.
   const formId = useId();
   // The company lives outside the form values: it is the request path, not part of the body.
@@ -101,6 +104,7 @@ function ContactForm({
   const createContact = useCreateContact();
   const updateContact = useUpdateContact(contact?.id ?? 0);
   const isPending = createContact.isPending || updateContact.isPending;
+  const contactFormSchema = useMemo(() => createContactFormSchema(t), [t]);
   const {
     register,
     handleSubmit,
@@ -117,12 +121,12 @@ function ContactForm({
   // Focus the field a server error is about once the inputs are enabled again.
   const failure = createContact.error ?? updateContact.error;
   useEffect(() => {
-    const field = failure ? getContactFormError(failure).field : undefined;
+    const field = failure ? getContactFormError(t, failure).field : undefined;
     if (field) setFocus(field);
-  }, [failure, setFocus]);
+  }, [failure, setFocus, t]);
 
   const onError = (error: unknown) => {
-    const { field, message } = getContactFormError(error);
+    const { field, message } = getContactFormError(t, error);
     setError(field ?? "root", { type: "server", message });
   };
 
@@ -137,7 +141,7 @@ function ContactForm({
       if (Object.keys(dto).length === 0) return onDone();
       updateContact.mutate(dto, {
         onSuccess: () => {
-          toast.success("Kontakt saqlandi");
+          toast.success(t("clients.contactForm.kontaktSaqlandi"));
           onDone();
         },
         onError,
@@ -146,7 +150,7 @@ function ContactForm({
       if (!company) return;
       createContact.mutate({ clientId: company.id, dto: toCreateContactDto(values) }, {
         onSuccess: () => {
-          toast.success("Kontakt qoʻshildi");
+          toast.success(t("clients.contactForm.kontaktQoshildi"));
           onDone();
         },
         onError,
@@ -166,7 +170,7 @@ function ContactForm({
           ) : null}
           {pickClient ? (
             <Field data-invalid={companyMissing} data-disabled={isPending}>
-              <FieldLabel htmlFor={COMPANY_FIELD_ID}>Kompaniya</FieldLabel>
+              <FieldLabel htmlFor={COMPANY_FIELD_ID}>{t("common.kompaniya")}</FieldLabel>
               <CompanyPicker
                 id={COMPANY_FIELD_ID}
                 level="all"
@@ -178,11 +182,11 @@ function ContactForm({
                 disabled={isPending}
                 invalid={companyMissing}
               />
-              {companyMissing ? <FieldError>Kompaniyani tanlang</FieldError> : null}
+              {companyMissing ? <FieldError>{t("clients.contactForm.kompaniyaniTanlang")}</FieldError> : null}
             </Field>
           ) : null}
           <Field data-invalid={!!errors.fullName} data-disabled={isPending}>
-            <FieldLabel htmlFor="contact-name">Ism-familiya</FieldLabel>
+            <FieldLabel htmlFor="contact-name">{t("common.ismFamiliya")}</FieldLabel>
             <Input
               id="contact-name"
               autoComplete="off"
@@ -195,7 +199,7 @@ function ContactForm({
             <FieldError errors={[errors.fullName]} />
           </Field>
           <Field data-invalid={!!errors.phone} data-disabled={isPending}>
-            <FieldLabel htmlFor="contact-phone">Telefon</FieldLabel>
+            <FieldLabel htmlFor="contact-phone">{t("common.telefon")}</FieldLabel>
             <Input
               id="contact-phone"
               type="tel"
@@ -211,7 +215,7 @@ function ContactForm({
           </Field>
           <Field data-invalid={!!errors.telegram} data-disabled={isPending}>
             <FieldLabel htmlFor="contact-telegram">
-              Telegram <span className="font-normal text-muted-foreground">(ixtiyoriy)</span>
+              {t("clients.contactForm.telegram")}{" "}<span className="font-normal text-muted-foreground">{t("common.ixtiyoriy")}</span>
             </FieldLabel>
             <TelegramInput
               id="contact-telegram"
@@ -226,12 +230,12 @@ function ContactForm({
       <DialogFooter>
         <DialogClose asChild>
           <Button variant="outline" disabled={isPending}>
-            Bekor qilish
+            {t("common.bekorQilish")}
           </Button>
         </DialogClose>
         <Button type="submit" form={formId} disabled={isPending || (!!contact && !isDirty)}>
           {isPending ? <Spinner data-icon="inline-start" /> : null}
-          {contact ? "Saqlash" : "Qoʻshish"}
+          {contact ? t("common.saqlash") : t("common.qoshish")}
         </Button>
       </DialogFooter>
     </>

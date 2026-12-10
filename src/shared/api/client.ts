@@ -21,7 +21,9 @@ export class ApiError extends Error {
     public readonly body?: ErrorBody,
   ) {
     const messages = toMessages(body?.message);
+    // i18n-ignore
     super(messages[0] ?? `Request failed with status ${status}`);
+    // i18n-ignore
     this.name = "ApiError";
     this.messages = messages;
   }
@@ -80,10 +82,12 @@ function send(path: string, init: RequestInit): Promise<Response> {
   const headers = new Headers(init.headers);
   headers.set("X-Client-Source", "web");
   if (init.body && !(init.body instanceof FormData)) {
+    // i18n-ignore
     headers.set("Content-Type", "application/json");
   }
   const token = getAccessToken();
   if (token) {
+    // i18n-ignore
     headers.set("Authorization", `Bearer ${token}`);
   }
   return fetch(`${env.apiBaseUrl}${path}`, { ...init, headers, credentials: "include" });

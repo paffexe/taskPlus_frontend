@@ -20,6 +20,7 @@ import {
   type ClientRef,
   type PickerLevel,
 } from "../api/client-picker";
+import { useTranslations } from "next-intl";
 
 const SEARCH_DELAY_MS = 250;
 
@@ -47,12 +48,14 @@ export function CompanyPicker({
   onChange,
   level = "head",
   excludeId,
-  placeholder = "Kompaniyani tanlang",
+  placeholder: placeholderProp,
   disabled,
   invalid,
   className,
   ref,
 }: CompanyPickerProps) {
+  const t = useTranslations();
+  const placeholder = placeholderProp ?? t("client.companyPicker.kompaniyaniTanlang");
   const [open, setOpen] = useState(false);
   const [searchText, setSearchText] = useState("");
   const [search, setSearch] = useState("");
@@ -103,8 +106,8 @@ export function CompanyPicker({
           </InputGroupAddon>
           <InputGroupInput
             autoFocus
-            placeholder="Kompaniya nomi"
-            aria-label="Kompaniyani qidirish"
+            placeholder={t("client.companyPicker.kompaniyaNomi")}
+            aria-label={t("client.companyPicker.kompaniyaniQidirish")}
             maxLength={100}
             value={searchText}
             onChange={(event) => setSearchText(event.target.value)}
@@ -115,20 +118,20 @@ export function CompanyPicker({
             </InputGroupAddon>
           ) : null}
         </InputGroup>
-        <div role="listbox" aria-label="Kompaniyalar" className="max-h-64 overflow-y-auto">
+        <div role="listbox" aria-label={t("client.companyPicker.kompaniyalar")} className="max-h-64 overflow-y-auto">
           {companies.isError ? (
             <p className="px-2 py-6 text-center text-muted-foreground">
-              Roʻyxatni yuklab boʻlmadi.
+              {t("common.royxatniYuklabBolmadi")}
             </p>
           ) : !companies.data ? (
-            <p className="px-2 py-6 text-center text-muted-foreground">Yuklanmoqda…</p>
+            <p className="px-2 py-6 text-center text-muted-foreground">{t("common.yuklanmoqda")}</p>
           ) : options.length === 0 ? (
             <p className="px-2 py-6 text-center text-muted-foreground">
               {search
-                ? "Bunday kompaniya topilmadi."
+                ? t("client.companyPicker.bundayKompaniyaTopilmadi")
                 : level === "head"
-                  ? "Bosh kompaniyalar yoʻq."
-                  : "Kompaniyalar yoʻq."}
+                  ? t("client.companyPicker.boshKompaniyalarYoq")
+                  : t("client.companyPicker.kompaniyalarYoq")}
             </p>
           ) : (
             options.map((client) => {
@@ -152,7 +155,7 @@ export function CompanyPicker({
                     <span className="truncate">{client.name}</span>
                     {client.parent ? (
                       <span className="truncate text-xs text-muted-foreground">
-                        {client.parent.name} filiali
+                        {t("client.companyPicker.filiali", { name: client.parent.name })}
                       </span>
                     ) : null}
                   </span>
@@ -164,7 +167,7 @@ export function CompanyPicker({
         </div>
         {companies.data && companies.data.total > companies.data.items.length ? (
           <p className="px-2 pb-1 text-xs text-muted-foreground">
-            Yana {companies.data.total - companies.data.items.length} ta: nomini yozib qidiring.
+            {t("common.moreSearchByName", { value: companies.data.total - companies.data.items.length })}
           </p>
         ) : null}
       </PopoverContent>

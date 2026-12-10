@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState, type ChangeEvent } from "react";
+import { useEffect, useId, useState, type ChangeEvent, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { joiResolver } from "@hookform/resolvers/joi";
@@ -47,7 +47,7 @@ import {
   ROLE_KEY_MAX_LENGTH,
   ROLE_NAME_MAX_LENGTH,
   emptyRoleFormValues,
-  roleFormSchema,
+  createRoleFormSchema,
   suggestRoleKey,
   toCreateRoleDto,
   toRoleFormValues,
@@ -55,6 +55,7 @@ import {
   type RoleFormValues,
 } from "../model/role-form";
 import { rolePermissionsLockReason, toRoleActor } from "../model/role-rules";
+import { useTranslations } from "next-intl";
 
 /** What the dialog is open for: a new role, or an existing one (edited or only viewed). */
 export type RoleDialogTarget = { mode: "create" } | { mode: "edit"; role: RoleDto };
@@ -99,6 +100,7 @@ function RoleForm({
   onBusyChange: (busy: boolean) => void;
   onDone: () => void;
 }) {
+  const t = useTranslations();
   // Unique per form: a page kept mounted in the background may hold the same form.
   const formId = useId();
   const role = target.mode === "edit" ? target.role : null;
@@ -109,7 +111,7 @@ function RoleForm({
   const canEdit = role
     ? hasPermission(permissions, "roles.update") && !role.archivedAt
     : hasPermission(permissions, "roles.create");
-  const permissionsLock = role ? rolePermissionsLockReason(actor, role) : null;
+  const permissionsLock = role ? rolePermissionsLockReason(t, actor, role) : null;
   const canEditPermissions = canEdit && !permissionsLock;
   const isSuperAdminRole = role?.key === SUPER_ADMIN_ROLE;
 
@@ -126,6 +128,7 @@ function RoleForm({
 
   const catalogue = useQuery(permissionQueries.catalogue());
 
+  const roleFormSchema = useMemo(() => createRoleFormSchema(t), [t]);
   const {
     register,
     handleSubmit,
@@ -135,7 +138,7 @@ function RoleForm({
     formState: { errors, dirtyFields, isDirty },
   } = useForm<RoleFormValues>({
     resolver: joiResolver(roleFormSchema),
-    defaultValues: role ? toRoleFormValues(role) : emptyRoleFormValues,
+    defaultValues: role ? toRoleFormValues(t, role) : emptyRoleFormValues,
   });
 
   // A new role's key follows its name until the admin types a key of their own.
@@ -158,9 +161,9 @@ function RoleForm({
   // Focus the field a server error is about once the inputs are enabled again.
   const { error } = mutation;
   useEffect(() => {
-    const field = error ? getRoleFormError(error).field : undefined;
+    const field = error ? getRoleFormError(t, error).field : undefined;
     if (field) setFocus(field);
-  }, [error, setFocus]);
+  }, [error, setFocus, t]);
 
   const onChange = (keys: string[], on: boolean) =>
     setSelected((current) => {
@@ -174,14 +177,14 @@ function RoleForm({
 
   const onSubmit = handleSubmit((values) => {
     const onError = (failure: unknown) => {
-      const { field, message } = getRoleFormError(failure);
+      const { field, message } = getRoleFormError(t, failure);
       setError(field ?? "root", { type: "server", message });
     };
 
     if (!role) {
       createRole.mutate(toCreateRoleDto(values, selected), {
         onSuccess: () => {
-          toast.success("Rol yaratildi");
+          toast.success(t("settings.roleForm.rolYaratildi"));
           onDone();
         },
         onError,
@@ -200,7 +203,7 @@ function RoleForm({
       { details, permissionKeys },
       {
         onSuccess: () => {
-          toast.success("Rol saqlandi");
+          toast.success(t("settings.roleForm.rolSaqlandi"));
           onDone();
         },
         onError,
@@ -209,24 +212,24 @@ function RoleForm({
   });
 
   const changed = isDirty || (canEditPermissions && permissionsChanged);
-  const title = !role ? "Yangi rol" : canEdit ? "Rolni tahrirlash" : "Rol";
+  const title = !role ? t("settings.roleForm.yangiRol") : canEdit ? t("settings.roleForm.rolniTahrirlash") : t("common.rol");
 
   return (
     <>
       <DialogHeader>
         <DialogTitle className="flex flex-wrap items-center gap-2">
           {title}
-          {role?.isSystem ? <Badge variant="secondary">Tizim roli</Badge> : null}
-          {role?.archivedAt ? <Badge variant="outline">Arxivda</Badge> : null}
+          {role?.isSystem ? <Badge variant="secondary">{t("settings.roleForm.tizimRoli")}</Badge> : null}
+          {role?.archivedAt ? <Badge variant="outline">{t("common.arxivda")}</Badge> : null}
         </DialogTitle>
         <DialogDescription>
           {!role
-            ? "Rol bir nechta ruxsatni birdaniga beradi. Uni xodim kartasida xodimga biriktirasiz."
+            ? t("settings.roleForm.rolBirNechtaRuxsatni")
             : role.archivedAt
-              ? "Arxivdagi rolni oʻzgartirish uchun avval uni tiklang."
+              ? t("settings.roleForm.arxivdagiRolniOzgartirishUchun")
               : !canEdit
-                ? "Rollarni oʻzgartirish uchun sizda ruxsat yoʻq."
-                : `${role.activeUserCount} ta xodimda bor. Oʻzgarishlar ularning barchasiga taʼsir qiladi.`}
+                ? t("settings.roleForm.rollarniOzgartirishUchunSizda")
+                : t("settings.roleForm.taXodimdaBorOzgarishlar", { activeUserCount: role.activeUserCount })}
         </DialogDescription>
       </DialogHeader>
 
@@ -241,7 +244,7 @@ function RoleForm({
 
           <div className="grid gap-5 sm:grid-cols-2">
             <Field data-invalid={!!errors.name} data-disabled={!canEdit || isPending}>
-              <FieldLabel htmlFor="role-name">Nomi</FieldLabel>
+              <FieldLabel htmlFor="role-name">{t("common.nomi")}</FieldLabel>
               <Input
                 id="role-name"
                 autoComplete="off"
@@ -255,7 +258,7 @@ function RoleForm({
             </Field>
 
             <Field data-invalid={!!errors.key} data-disabled={!!role || isPending}>
-              <FieldLabel htmlFor="role-key">Kalit</FieldLabel>
+              <FieldLabel htmlFor="role-key">{t("settings.roleForm.kalit")}</FieldLabel>
               <Input
                 id="role-key"
                 className={cn("font-mono", role && "bg-muted text-muted-foreground")}
@@ -274,20 +277,20 @@ function RoleForm({
               ) : (
                 <FieldDescription>
                   {role
-                    ? "Tizimdagi nomi — oʻzgarmaydi."
-                    : "Tizimdagi nomi: lotin harflari, raqamlar va _ . Keyin oʻzgarmaydi."}
+                    ? t("settings.roleForm.tizimdagiNomiOzgarmaydi")
+                    : t("settings.roleForm.tizimdagiNomiLotinHarflari")}
                 </FieldDescription>
               )}
             </Field>
           </div>
 
           <Field data-invalid={!!errors.description} data-disabled={!canEdit || isPending}>
-            <FieldLabel htmlFor="role-description">Tavsif</FieldLabel>
+            <FieldLabel htmlFor="role-description">{t("common.tavsif")}</FieldLabel>
             <Textarea
               id="role-description"
               rows={2}
               maxLength={ROLE_DESCRIPTION_MAX_LENGTH}
-              placeholder="Bu rol kimlar uchun va nimalarga ruxsat beradi"
+              placeholder={t("settings.roleForm.buRolKimlarUchun")}
               disabled={!canEdit || isPending}
               aria-invalid={!!errors.description}
               {...register("description")}
@@ -299,9 +302,8 @@ function RoleForm({
 
           <FieldSet>
             <FieldLegend className="flex w-full flex-wrap items-center justify-between gap-2">
-              Ruxsatlar
-              <span className="text-sm font-normal text-muted-foreground tabular-nums">
-                {isSuperAdminRole ? "barchasi" : `${selected.size} ta tanlangan`}
+              {t("common.ruxsatlar")}<span className="text-sm font-normal text-muted-foreground tabular-nums">
+                {isSuperAdminRole ? t("settings.roleForm.all") : t("settings.roleForm.taTanlangan", { size: selected.size })}
               </span>
             </FieldLegend>
             {canEdit && permissionsLock ? (
@@ -316,9 +318,8 @@ function RoleForm({
               <Alert variant="destructive">
                 <CircleAlert />
                 <AlertDescription className="flex flex-wrap items-center gap-2">
-                  Ruxsatlar roʻyxatini yuklab boʻlmadi.
-                  <Button variant="link" className="h-auto p-0" onClick={() => catalogue.refetch()}>
-                    Qayta urinish
+                  {t("settings.roleForm.ruxsatlarRoyxatiniYuklabBolmadi")}<Button variant="link" className="h-auto p-0" onClick={() => catalogue.refetch()}>
+                    {t("common.qaytaUrinish")}
                   </Button>
                 </AlertDescription>
               </Alert>
@@ -328,7 +329,7 @@ function RoleForm({
                 idPrefix="role-permission"
                 bulk={canEditPermissions}
                 disabled={isPending}
-                lockedHint="Sizda yoʻq ruxsatni rolga qoʻsha yoki olib tashlay olmaysiz"
+                lockedHint={t("settings.roleForm.sizdaYoqRuxsatniRolga")}
                 getState={(key) => {
                   if (!canEditPermissions) {
                     return {
@@ -354,13 +355,13 @@ function RoleForm({
       <DialogFooter>
         <DialogClose asChild>
           <Button variant="outline" disabled={isPending}>
-            {canEdit ? "Bekor qilish" : "Yopish"}
+            {canEdit ? t("common.bekorQilish") : t("common.yopish")}
           </Button>
         </DialogClose>
         {canEdit ? (
           <Button type="submit" form={formId} disabled={isPending || (!!role && !changed)}>
             {isPending ? <Spinner data-icon="inline-start" /> : null}
-            {role ? "Saqlash" : "Yaratish"}
+            {role ? t("common.saqlash") : t("settings.roleForm.yaratish")}
           </Button>
         ) : null}
       </DialogFooter>

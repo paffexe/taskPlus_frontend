@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, useMemo } from "react";
 import Link from "next/link";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { joiResolver } from "@hookform/resolvers/joi";
@@ -42,13 +42,14 @@ import {
   SERVICE_DESCRIPTION_MAX_LENGTH,
   SERVICE_NAME_MAX_LENGTH,
   newServiceFormValues,
-  serviceFormSchema,
+  createServiceFormSchema,
   toCreateServiceDto,
   toServiceFormValues,
   toUpdateServiceDto,
   type ServiceFormValues,
 } from "../model/service-form";
 import { CategorySelect } from "./CategorySelect";
+import { useTranslations } from "next-intl";
 
 /** What the dialog is for. */
 export type ServiceDialogTarget =
@@ -117,6 +118,7 @@ function ExistingService({
   onBusyChange: (busy: boolean) => void;
   onDone: () => void;
 }) {
+  const t = useTranslations();
   const card = useQuery(serviceQueries.detail(item.id));
 
   if (!card.data) {
@@ -130,11 +132,11 @@ function ExistingService({
           {card.isError ? (
             <Alert variant="destructive">
               <CircleAlert />
-              <AlertTitle>Xizmatni yuklab boʻlmadi</AlertTitle>
-              <AlertDescription>{getServiceActionError(card.error)}</AlertDescription>
+              <AlertTitle>{t("services.existingService.xizmatniYuklabBolmadi")}</AlertTitle>
+              <AlertDescription>{getServiceActionError(t, card.error)}</AlertDescription>
               <AlertAction>
                 <Button size="sm" variant="outline" onClick={() => card.refetch()}>
-                  Qayta urinish
+                  {t("common.qaytaUrinish")}
                 </Button>
               </AlertAction>
             </Alert>
@@ -144,7 +146,7 @@ function ExistingService({
         </div>
         <DialogFooter className="m-0 border-t p-4">
           <DialogClose asChild>
-            <Button variant="outline">Yopish</Button>
+            <Button variant="outline">{t("common.yopish")}</Button>
           </DialogClose>
         </DialogFooter>
       </>
@@ -178,6 +180,7 @@ function ServiceForm({
   onBusyChange: (busy: boolean) => void;
   onDone: () => void;
 }) {
+  const t = useTranslations();
   // Unique per form: a page kept mounted in the background may hold the same form.
   const formId = useId();
   const creating = !service;
@@ -188,6 +191,7 @@ function ServiceForm({
   const categories = useQuery(serviceQueries.categories());
   const noCategories = creating && categories.data?.length === 0;
 
+  const serviceFormSchema = useMemo(() => createServiceFormSchema(t), [t]);
   const {
     control,
     register,
@@ -205,14 +209,14 @@ function ServiceForm({
 
   const failure = createService.error ?? updateService.error;
   useEffect(() => {
-    const field = failure ? getServiceFormError(failure).field : undefined;
+    const field = failure ? getServiceFormError(t, failure).field : undefined;
     if (field) setFocus(field);
-  }, [failure, setFocus]);
+  }, [failure, setFocus, t]);
 
   const onSubmit = handleSubmit((values) => {
     if (readOnly) return onDone();
     const onError = (error: unknown) => {
-      const { field, message } = getServiceFormError(error);
+      const { field, message } = getServiceFormError(t, error);
       setError(field ?? "root", { type: "server", message });
     };
     if (service) {
@@ -220,7 +224,7 @@ function ServiceForm({
       if (Object.keys(dto).length === 0) return onDone();
       updateService.mutate(dto, {
         onSuccess: () => {
-          toast.success("Oʻzgarishlar saqlandi");
+          toast.success(t("common.ozgarishlarSaqlandi"));
           onDone();
         },
         onError,
@@ -229,16 +233,16 @@ function ServiceForm({
     }
     createService.mutate(toCreateServiceDto(values), {
       onSuccess: () => {
-        toast.success("Xizmat qoʻshildi");
+        toast.success(t("services.serviceForm.xizmatQoshildi"));
         onDone();
       },
       onError,
     });
   });
 
-  const title = creating ? "Yangi xizmat" : readOnly ? service.name : "Xizmatni tahrirlash";
+  const title = creating ? t("services.serviceForm.yangiXizmat") : readOnly ? service.name : t("services.serviceForm.xizmatniTahrirlash");
   const subtitle = creating
-    ? "Kompaniya sotadigan ish turi: masalan, Landing page yoki Telegram bot."
+    ? t("services.serviceForm.kompaniyaSotadiganIshTuri")
     : readOnly
       ? service.category.name
       : service.name;
@@ -262,13 +266,13 @@ function ServiceForm({
             <Alert>
               <Archive />
               <AlertDescription>
-                Xizmat arxivda: buyurtmada tanlanmaydi. Tahrirlash uchun avval uni arxivdan tiklang.
+                {t("services.serviceForm.xizmatArxivdaBuyurtmadaTanlanmaydi")}
               </AlertDescription>
             </Alert>
           ) : null}
 
           <Field data-invalid={!!errors.categoryId} data-disabled={locked}>
-            <FieldLabel htmlFor="service-category">Kategoriya</FieldLabel>
+            <FieldLabel htmlFor="service-category">{t("common.kategoriya")}</FieldLabel>
             <Controller
               control={control}
               name="categoryId"
@@ -290,24 +294,23 @@ function ServiceForm({
               <FieldDescription>
                 {canManageCategories ? (
                   <>
-                    Hali kategoriya yoʻq.{" "}
-                    <Link href={settingsRoutes.serviceCategories}>Kategoriya qoʻshish</Link>
+                    {t("services.serviceForm.haliKategoriyaYoq")}{" "}<Link href={settingsRoutes.serviceCategories}>{t("services.serviceForm.kategoriyaQoshish")}</Link>
                   </>
                 ) : (
-                  "Hali kategoriya yoʻq: rahbardan qoʻshishni soʻrang."
+                  t("services.serviceForm.haliKategoriyaYoqRahbardan")
                 )}
               </FieldDescription>
             ) : null}
           </Field>
 
           <Field data-invalid={!!errors.name} data-disabled={locked}>
-            <FieldLabel htmlFor="service-name">Nomi</FieldLabel>
+            <FieldLabel htmlFor="service-name">{t("common.nomi")}</FieldLabel>
             <Input
               id="service-name"
               autoComplete="off"
               autoFocus={!readOnly && (!creating || initial.categoryId !== null)}
               maxLength={SERVICE_NAME_MAX_LENGTH}
-              placeholder="Masalan: Landing page"
+              placeholder={t("services.serviceForm.masalanLandingPage")}
               disabled={locked}
               aria-invalid={!!errors.name}
               {...register("name")}
@@ -315,13 +318,13 @@ function ServiceForm({
             {errors.name ? (
               <FieldError errors={[errors.name]} />
             ) : readOnly ? null : (
-              <FieldDescription>Katalogda bir xil nomli ikkita xizmat boʻlmaydi.</FieldDescription>
+              <FieldDescription>{t("services.serviceForm.katalogdaBirXilNomli")}</FieldDescription>
             )}
           </Field>
 
           <Field data-invalid={!!errors.price} data-disabled={locked}>
             <FieldLabel htmlFor="service-price">
-              Standart narx <span className="font-normal text-muted-foreground">(ixtiyoriy)</span>
+              {t("common.standartNarx")}{" "}<span className="font-normal text-muted-foreground">{t("common.ixtiyoriy")}</span>
             </FieldLabel>
             <div className="flex gap-2">
               <Controller
@@ -334,7 +337,7 @@ function ServiceForm({
                     value={field.value}
                     onChange={field.onChange}
                     onBlur={field.onBlur}
-                    placeholder={readOnly ? "Kelishiladi" : "Masalan: 5 000 000"}
+                    placeholder={readOnly ? t("services.serviceForm.kelishiladi") : t("services.serviceForm.priceExample")}
                     className="flex-1 tabular-nums"
                     disabled={locked}
                     aria-invalid={!!errors.price}
@@ -352,7 +355,7 @@ function ServiceForm({
                       onValueChange={(value) => field.onChange(value as Currency)}
                       disabled={locked || !hasPrice}
                     >
-                      <SelectTrigger className="w-24" aria-label="Valyuta">
+                      <SelectTrigger className="w-24" aria-label={t("common.valyuta")}>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -373,21 +376,20 @@ function ServiceForm({
               <FieldError errors={[errors.price]} />
             ) : readOnly ? null : (
               <FieldDescription>
-                Yangi buyurtmaga oldindan yoziladi. Boʻsh qolsa, narx har bir buyurtmada
-                kelishiladi. Oʻzgartirish eski buyurtmalarga taʼsir qilmaydi.
+                {t("services.serviceForm.yangiBuyurtmagaOldindanYoziladi")}
               </FieldDescription>
             )}
           </Field>
 
           <Field data-invalid={!!errors.description} data-disabled={locked}>
             <FieldLabel htmlFor="service-description">
-              Tavsif <span className="font-normal text-muted-foreground">(ixtiyoriy)</span>
+              {t("common.tavsif")}{" "}<span className="font-normal text-muted-foreground">{t("common.ixtiyoriy")}</span>
             </FieldLabel>
             <Textarea
               id="service-description"
               rows={4}
               maxLength={SERVICE_DESCRIPTION_MAX_LENGTH}
-              placeholder={readOnly ? "Tavsif yoʻq" : "Nimalar kiradi, qancha vaqt oladi…"}
+              placeholder={readOnly ? t("services.serviceForm.tavsifYoq") : t("services.serviceForm.nimalarKiradiQanchaVaqt")}
               disabled={locked}
               aria-invalid={!!errors.description}
               {...register("description")}
@@ -400,7 +402,7 @@ function ServiceForm({
       <DialogFooter className="m-0 border-t p-4">
         <DialogClose asChild>
           <Button variant="outline" disabled={isPending}>
-            {readOnly ? "Yopish" : "Bekor qilish"}
+            {readOnly ? t("common.yopish") : t("common.bekorQilish")}
           </Button>
         </DialogClose>
         {readOnly ? null : (
@@ -410,7 +412,7 @@ function ServiceForm({
             disabled={isPending || noCategories || (!creating && !isDirty)}
           >
             {isPending ? <Spinner data-icon="inline-start" /> : null}
-            {creating ? "Xizmatni qoʻshish" : "Saqlash"}
+            {creating ? t("services.serviceForm.xizmatniQoshish") : t("common.saqlash")}
           </Button>
         )}
       </DialogFooter>

@@ -26,9 +26,11 @@ import {
 } from "../model/client-filters";
 import { ClientManagerCell } from "./ClientManagerCell";
 import { ClientRowActions } from "./ClientRowActions";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
 /** Screen-reader name of the last (buttons) column. */
-const ACTIONS_COLUMN = "Amallar";
+const ACTIONS_COLUMN = (t: Translator) => t("clients.clientsTable.amallar");
 
 type ClientsTableProps = {
   clients: ClientListItem[];
@@ -51,6 +53,7 @@ export function ClientsTable({
   onResetFilters,
   createAction,
 }: ClientsTableProps) {
+  const t = useTranslations();
   const canChangeManager = hasPermission(permissions, "clients.update");
   const canMoveProjects = hasPermission(permissions, "projects.update");
 
@@ -69,19 +72,19 @@ export function ClientsTable({
         <TableHeader>
           <TableRow>
             <SortableTableHead field="id" sorting={sorting} className="w-0">
-              ID
+              {t("common.id")}
             </SortableTableHead>
             <SortableTableHead field="name" sorting={sorting}>
-              Mijoz
+              {t("common.mijoz")}
             </SortableTableHead>
-            <TableHead className="hidden sm:table-cell">Menejer</TableHead>
-            <TableHead className="hidden sm:table-cell">Filiallar</TableHead>
-            <TableHead className="hidden md:table-cell">Kontaktlar</TableHead>
+            <TableHead className="hidden sm:table-cell">{t("common.menejer")}</TableHead>
+            <TableHead className="hidden sm:table-cell">{t("common.filiallar")}</TableHead>
+            <TableHead className="hidden md:table-cell">{t("common.kontaktlar")}</TableHead>
             <SortableTableHead field="createdAt" sorting={sorting} className="hidden lg:table-cell">
-              Qoʻshilgan
+              {t("common.qoshilgan")}
             </SortableTableHead>
             <TableHead>
-              <span className="sr-only">{ACTIONS_COLUMN}</span>
+              <span className="sr-only">{ACTIONS_COLUMN(t)}</span>
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -109,12 +112,12 @@ export function ClientsTable({
                     href={`${routes.clients}?${branchesQuery(client.id)}`}
                     className="relative z-10 underline decoration-border underline-offset-4 hover:decoration-current"
                   >
-                    {client.branchesCount} ta filial
+                    {t("clients.clientsTable.taFilial", { branchesCount: client.branchesCount })}
                   </Link>
                 )}
               </TableCell>
               <TableCell className="hidden tabular-nums md:table-cell">
-                {client.contactsCount > 0 ? client.contactsCount : <Muted>Yoʻq</Muted>}
+                {client.contactsCount > 0 ? client.contactsCount : <Muted>{t("common.yoq")}</Muted>}
               </TableCell>
               <TableCell className="hidden text-muted-foreground tabular-nums lg:table-cell">
                 {formatDate(client.createdAt)}
@@ -131,6 +134,7 @@ export function ClientsTable({
 }
 
 function ClientName({ client }: { client: ClientListItem }) {
+  const t = useTranslations();
   const Icon = client.parent ? Store : Building2;
   return (
     <div className="flex items-center gap-3">
@@ -154,7 +158,7 @@ function ClientName({ client }: { client: ClientListItem }) {
           {client.archivedAt ? (
             <Badge variant="secondary">
               <Archive data-icon="inline-start" />
-              Arxivda
+              {t("common.arxivda")}
             </Badge>
           ) : null}
         </div>
@@ -172,19 +176,22 @@ function ClientName({ client }: { client: ClientListItem }) {
         {/* Phones have no room for the count and manager columns: say it under the name. */}
         <span className="text-xs text-muted-foreground sm:hidden">
           {!client.parent && client.branchesCount
-            ? `${client.branchesCount} ta filial, ${client.contactsCount ? `${client.contactsCount} ta kontakt` : "kontakt yoʻq"}`
+            ? t("clients.clientName.taFilial", { branchesCount: client.branchesCount, value: client.contactsCount ? t("clients.clientName.taKontakt", { contactsCount: client.contactsCount }) : t("clients.clientName.kontaktYoq") })
             : client.contactsCount
-              ? `${client.contactsCount} ta kontakt`
-              : "Kontakt yoʻq"}
+              ? t("clients.clientName.taKontakt", { contactsCount: client.contactsCount })
+              : t("common.kontaktYoq")}
         </span>
         <span className="truncate text-xs text-muted-foreground sm:hidden">
           {client.manager
-            ? `Menejer: ${client.manager.fullName}${client.manager.active ? "" : " (ketgan)"}`
-            : "Menejer yoʻq"}
+            ? t(
+                client.manager.active ? "clients.clientName.menejer" : "clients.clientName.menejerLeft",
+                { fullName: client.manager.fullName },
+              )
+            : t("clients.clientName.menejerYoq")}
         </span>
         {/* Tablets have the manager column but not the contacts one. */}
         <span className="hidden text-xs text-muted-foreground sm:inline md:hidden">
-          {client.contactsCount ? `${client.contactsCount} ta kontakt` : "Kontakt yoʻq"}
+          {client.contactsCount ? t("clients.clientName.taKontakt", { contactsCount: client.contactsCount }) : t("common.kontaktYoq")}
         </span>
       </div>
     </div>
@@ -200,6 +207,7 @@ function ClientsEmpty({
   onResetFilters,
   createAction,
 }: Pick<ClientsTableProps, "filters" | "onResetFilters" | "createAction">) {
+  const t = useTranslations();
   const filtered = hasActiveFilters(filters);
   const archiveOnly =
     filters.archived === "true" &&
@@ -215,20 +223,20 @@ function ClientsEmpty({
           {archiveOnly ? <Archive /> : filtered ? <SearchX /> : <Building2 />}
         </EmptyMedia>
         <EmptyTitle>
-          {archiveOnly ? "Arxiv boʻsh" : filtered ? "Hech narsa topilmadi" : "Hali mijozlar yoʻq"}
+          {archiveOnly ? t("common.arxivBosh") : filtered ? t("common.hechNarsaTopilmadi") : t("clients.clientsEmpty.haliMijozlarYoq")}
         </EmptyTitle>
         <EmptyDescription>
           {archiveOnly
-            ? "Arxivlangan mijozlar shu yerda koʻrinadi."
+            ? t("clients.clientsEmpty.arxivlanganMijozlarShuYerda")
             : filtered
-              ? "Boshqa nom, telefon yoki username bilan qidirib koʻring."
-              : "Birinchi kompaniyani qoʻshing: nomi va u yerda kimga murojaat qilish."}
+              ? t("clients.clientsEmpty.boshqaNomTelefonYoki")
+              : t("clients.clientsEmpty.birinchiKompaniyaniQoshingNomi")}
         </EmptyDescription>
       </EmptyHeader>
       {filtered ? (
         <EmptyContent>
           <Button variant="outline" size="sm" onClick={onResetFilters}>
-            Filtrlarni tozalash
+            {t("common.filtrlarniTozalash")}
           </Button>
         </EmptyContent>
       ) : createAction ? (
@@ -240,6 +248,7 @@ function ClientsEmpty({
 
 /** Placeholder rows while the first page loads. */
 export function ClientsTableSkeleton({ withToolbar = true }: { withToolbar?: boolean }) {
+  const t = useTranslations();
   return (
     <div className="flex flex-col gap-4" aria-busy>
       {withToolbar ? (
@@ -254,14 +263,14 @@ export function ClientsTableSkeleton({ withToolbar = true }: { withToolbar?: boo
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-0">ID</TableHead>
-              <TableHead>Mijoz</TableHead>
-              <TableHead className="hidden sm:table-cell">Menejer</TableHead>
-              <TableHead className="hidden sm:table-cell">Filiallar</TableHead>
-              <TableHead className="hidden md:table-cell">Kontaktlar</TableHead>
-              <TableHead className="hidden lg:table-cell">Qoʻshilgan</TableHead>
+              <TableHead className="w-0">{t("common.id")}</TableHead>
+              <TableHead>{t("common.mijoz")}</TableHead>
+              <TableHead className="hidden sm:table-cell">{t("common.menejer")}</TableHead>
+              <TableHead className="hidden sm:table-cell">{t("common.filiallar")}</TableHead>
+              <TableHead className="hidden md:table-cell">{t("common.kontaktlar")}</TableHead>
+              <TableHead className="hidden lg:table-cell">{t("common.qoshilgan")}</TableHead>
               <TableHead>
-                <span className="sr-only">{ACTIONS_COLUMN}</span>
+                <span className="sr-only">{ACTIONS_COLUMN(t)}</span>
               </TableHead>
             </TableRow>
           </TableHeader>

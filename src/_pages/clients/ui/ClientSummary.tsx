@@ -39,17 +39,20 @@ import type { ClientCard } from "../api/clients";
 import { getClientActionError } from "../model/client-error";
 import { ClientFormDialog } from "./ClientFormDialog";
 import { ClientManagerDialog } from "./ClientManagerDialog";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
-const doneMessages: Record<ClientAction, string> = {
-  archive: "Mijoz arxivlandi",
-  restore: "Mijoz arxivdan tiklandi",
-  delete: "Mijoz butunlay oʻchirildi",
-};
+const doneMessages = (t: Translator): Record<ClientAction, string> => ({
+  archive: t("clients.clientSummary.archive"),
+  restore: t("clients.clientSummary.restore"),
+  delete: t("clients.clientSummary.delete"),
+});
 
 type ClientSummaryProps = { client: ClientCard; permissions: readonly string[] };
 
 /** Who the client is at a glance, with edit / archive / delete underneath. */
 export function ClientSummary({ client, permissions }: ClientSummaryProps) {
+  const t = useTranslations();
   const Icon = client.parent ? Store : Building2;
   const archived = !!client.archivedAt;
 
@@ -67,11 +70,11 @@ export function ClientSummary({ client, permissions }: ClientSummaryProps) {
         </span>
         <div className="text-lg font-semibold">{client.name}</div>
         <div className="flex flex-wrap justify-center gap-2">
-          <Badge variant="secondary">{client.parent ? "Filial" : "Bosh kompaniya"}</Badge>
+          <Badge variant="secondary">{client.parent ? t("clients.clientSummary.filial") : t("common.boshKompaniya")}</Badge>
           {archived ? (
             <Badge variant="secondary">
               <ArchiveIcon data-icon="inline-start" />
-              Arxivda
+              {t("common.arxivda")}
             </Badge>
           ) : null}
         </div>
@@ -79,9 +82,9 @@ export function ClientSummary({ client, permissions }: ClientSummaryProps) {
       <Separator />
       <CardContent>
         <dl className="flex flex-col gap-3 text-sm">
-          <DetailRow label="Mijoz ID">{client.id}</DetailRow>
+          <DetailRow label={t("clients.clientSummary.mijozId")}>{client.id}</DetailRow>
           {client.parent ? (
-            <DetailRow label="Bosh kompaniya">
+            <DetailRow label={t("common.boshKompaniya")}>
               <Link
                 href={clientRoute(client.parent.id)}
                 className="underline-offset-4 hover:underline"
@@ -90,13 +93,13 @@ export function ClientSummary({ client, permissions }: ClientSummaryProps) {
               </Link>
             </DetailRow>
           ) : (
-            <DetailRow label="Filiallar">{client.branches.length}</DetailRow>
+            <DetailRow label={t("common.filiallar")}>{client.branches.length}</DetailRow>
           )}
-          <DetailRow label="Kontaktlar">{client.contacts.length}</DetailRow>
-          <DetailRow label="Qoʻshilgan">{formatDate(client.createdAt)}</DetailRow>
-          <DetailRow label="Oʻzgartirilgan">{formatDate(client.updatedAt)}</DetailRow>
+          <DetailRow label={t("common.kontaktlar")}>{client.contacts.length}</DetailRow>
+          <DetailRow label={t("common.qoshilgan")}>{formatDate(client.createdAt)}</DetailRow>
+          <DetailRow label={t("common.ozgartirilgan")}>{formatDate(client.updatedAt)}</DetailRow>
           {client.archivedAt ? (
-            <DetailRow label="Arxivlangan">{formatDate(client.archivedAt)}</DetailRow>
+            <DetailRow label={t("common.arxivlangan")}>{formatDate(client.archivedAt)}</DetailRow>
           ) : null}
         </dl>
       </CardContent>
@@ -106,7 +109,7 @@ export function ClientSummary({ client, permissions }: ClientSummaryProps) {
         <>
           <Separator />
           <CardContent className="flex flex-col gap-1 text-sm">
-            <div className="font-medium">Izoh</div>
+            <div className="font-medium">{t("common.izoh")}</div>
             <p className="whitespace-pre-line text-muted-foreground">{client.note}</p>
           </CardContent>
         </>
@@ -117,6 +120,7 @@ export function ClientSummary({ client, permissions }: ClientSummaryProps) {
 }
 
 function SummaryActions({ client, permissions }: ClientSummaryProps) {
+  const t = useTranslations();
   const router = useRouter();
   const action = useClientAction(client.id);
   const [editing, setEditing] = useState(false);
@@ -129,12 +133,12 @@ function SummaryActions({ client, permissions }: ClientSummaryProps) {
   const run = (kind: ClientAction) =>
     action.mutate(kind, {
       onSuccess: () => {
-        toast.success(doneMessages[kind]);
+        toast.success(doneMessages(t)[kind]);
         if (kind === "delete") {
           router.replace(client.parent ? clientRoute(client.parent.id) : routes.clients);
         }
       },
-      onError: (error) => toast.error(getClientActionError(error)),
+      onError: (error) => toast.error(getClientActionError(t, error)),
     });
 
   const hasBranches = client.branches.length > 0;
@@ -147,7 +151,7 @@ function SummaryActions({ client, permissions }: ClientSummaryProps) {
           <>
             <Button variant="outline" className="flex-1" onClick={() => setEditing(true)}>
               <PencilIcon data-icon="inline-start" />
-              Tahrirlash
+              {t("common.tahrirlash")}
             </Button>
             <ClientFormDialog
               mode="edit"
@@ -159,7 +163,7 @@ function SummaryActions({ client, permissions }: ClientSummaryProps) {
         ) : null}
         {canArchive ? (
           <ConfirmButton
-            label="Arxivlash"
+            label={t("common.arxivlash")}
             icon={
               pending === "archive" ? (
                 <Spinner data-icon="inline-start" />
@@ -168,20 +172,20 @@ function SummaryActions({ client, permissions }: ClientSummaryProps) {
               )
             }
             disabled={action.isPending}
-            lockedReason={hasBranches ? "Avval kompaniyaning filiallarini arxivlang" : null}
-            title={`${client.name} arxivlansinmi?`}
+            lockedReason={hasBranches ? t("clients.summaryActions.avvalKompaniyaningFiliallariniArxivlang") : null}
+            title={t("clients.summaryActions.arxivlansinmi", { name: client.name })}
             description={`${
               client.contacts.length
-                ? `Uning ${client.contacts.length} ta kontakti ham arxivga oʻtadi. `
+                ? `${t("clients.summaryActions.contactsArchivedToo", { count: client.contacts.length })} `
                 : ""
-            }Mijoz roʻyxatdan yashiriladi, keyin arxivdan tiklash mumkin.`}
-            confirmLabel="Arxivlash"
+            }${t("clients.summaryActions.archiveHint")}`}
+            confirmLabel={t("common.arxivlash")}
             onConfirm={() => run("archive")}
           />
         ) : null}
         {canDelete ? (
           <ConfirmButton
-            label="Butunlay oʻchirish"
+            label={t("common.butunlayOchirish")}
             destructive
             icon={
               pending === "delete" ? (
@@ -192,9 +196,9 @@ function SummaryActions({ client, permissions }: ClientSummaryProps) {
             }
             disabled={action.isPending}
             lockedReason={null}
-            title={`${client.name} butunlay oʻchirilsinmi?`}
-            description="Mijoz, uning barcha kontaktlari va menejer tarixi oʻchiriladi. Loyihalari boʻlsa, avval ularni oʻchirish kerak. Buni ortga qaytarib boʻlmaydi."
-            confirmLabel="Butunlay oʻchirish"
+            title={t("common.deleteForever", { name: client.name })}
+            description={t("clients.summaryActions.mijozUningBarchaKontaktlari")}
+            confirmLabel={t("common.butunlayOchirish")}
             onConfirm={() => run("delete")}
           />
         ) : null}
@@ -205,6 +209,7 @@ function SummaryActions({ client, permissions }: ClientSummaryProps) {
 
 /** The responsible manager, and "Almashtirish" (`clients.update`, not while archived). */
 function ManagerSection({ client, permissions }: ClientSummaryProps) {
+  const t = useTranslations();
   const [open, setOpen] = useState(false);
   const canChange = hasPermission(permissions, "clients.update") && !client.archivedAt;
   const { manager } = client;
@@ -212,18 +217,18 @@ function ManagerSection({ client, permissions }: ClientSummaryProps) {
   return (
     <CardContent className="flex flex-col gap-2 text-sm">
       <div className="flex items-center justify-between gap-2">
-        <div className="font-medium">Masʼul menejer</div>
+        <div className="font-medium">{t("common.masulMenejer")}</div>
         {canChange ? (
           <Button variant="ghost" size="xs" onClick={() => setOpen(true)}>
             <RefreshCwIcon data-icon="inline-start" />
-            {manager ? "Almashtirish" : "Tayinlash"}
+            {manager ? t("clients.managerSection.almashtirish") : t("clients.managerSection.tayinlash")}
           </Button>
         ) : null}
       </div>
-      <ManagerName manager={manager} emptyText="Tayinlanmagan" />
+      <ManagerName manager={manager} emptyText={t("clients.managerSection.tayinlanmagan")} />
       {manager && !manager.active ? (
         <p className="text-xs text-muted-foreground">
-          Bu xodim endi ishlamaydi. Mijozga yangi menejer tayinlang.
+          {t("clients.managerSection.buXodimEndiIshlamaydi")}
         </p>
       ) : null}
       {canChange ? (
@@ -240,6 +245,7 @@ function ManagerSection({ client, permissions }: ClientSummaryProps) {
 
 /** "Tiklash" in the archived-client banner (`clients.archive`). */
 export function ClientRestoreButton({ client, permissions }: ClientSummaryProps) {
+  const t = useTranslations();
   const action = useClientAction(client.id);
   if (!hasPermission(permissions, "clients.archive")) return null;
   return (
@@ -250,8 +256,8 @@ export function ClientRestoreButton({ client, permissions }: ClientSummaryProps)
       // Not `mutate`'s own callbacks: the card it saves hides this button before they would run.
       onClick={() =>
         action.mutateAsync("restore").then(
-          () => toast.success(doneMessages.restore),
-          (error) => toast.error(getClientActionError(error)),
+          () => toast.success(doneMessages(t).restore),
+          (error) => toast.error(getClientActionError(t, error)),
         )
       }
     >
@@ -260,7 +266,7 @@ export function ClientRestoreButton({ client, permissions }: ClientSummaryProps)
       ) : (
         <ArchiveRestoreIcon data-icon="inline-start" />
       )}
-      Tiklash
+      {t("common.tiklash")}
     </Button>
   );
 }
@@ -296,6 +302,7 @@ function ConfirmButton({
   confirmLabel: string;
   onConfirm: () => void;
 }) {
+  const t = useTranslations();
   const [open, setOpen] = useState(false);
   const button = (
     <Button
@@ -328,7 +335,7 @@ function ConfirmButton({
             <AlertDialogDescription>{description}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Bekor qilish</AlertDialogCancel>
+            <AlertDialogCancel>{t("common.bekorQilish")}</AlertDialogCancel>
             <AlertDialogAction
               variant={destructive ? "destructive" : "default"}
               onClick={onConfirm}

@@ -23,6 +23,7 @@ import { Textarea } from "@/shared/ui/textarea";
 import { useCancelPlanned } from "../api/schedule-mutations";
 import { REASON_MAX_LENGTH } from "../model/planned-form";
 import { getScheduleError } from "../model/schedule-error";
+import { useTranslations } from "next-intl";
 
 /** Cancels a planned payment by hand; it needs a reason, and can be reopened later. */
 export function PlannedCancelDialog({
@@ -59,6 +60,7 @@ function CancelForm({
   onBusyChange: (busy: boolean) => void;
   onDone: () => void;
 }) {
+  const t = useTranslations();
   const formId = useId();
   const cancel = useCancelPlanned(item.id);
   const [reason, setReason] = useState("");
@@ -68,16 +70,16 @@ function CancelForm({
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     const why = reason.trim();
-    setReasonError(why ? null : "Sababini yozing");
+    setReasonError(why ? null : t("common.sababiniYozing"));
     setFailure(null);
     if (!why) return;
     onBusyChange(true);
     try {
       await cancel.mutateAsync({ reason: why });
-      toast.success("Rejadagi toʻlov bekor qilindi");
+      toast.success(t("manageScheduledPayment.cancelForm.rejadagiTolovBekorQilindi"));
       onDone();
     } catch (error) {
-      setFailure(getScheduleError(error));
+      setFailure(getScheduleError(t, error));
     } finally {
       onBusyChange(false);
     }
@@ -87,12 +89,10 @@ function CancelForm({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Rejadagi toʻlov bekor qilinsinmi?</DialogTitle>
+        <DialogTitle>{t("manageScheduledPayment.cancelForm.rejadagiTolovBekorQilinsinmi")}</DialogTitle>
         <DialogDescription>
-          {plannedTitle(item)} ({formatMoney(item.amount, item.currency)}) endi kutilmaydi va
-          rejalashtirilgan summaga kirmaydi.
-          {paidSomething ? " Unga bogʻlangan toʻlovlar saqlanib qoladi." : ""} Keyin qayta ochish
-          mumkin.
+          {t("manageScheduledPayment.cancelForm.endiKutilmaydiVaRejalashtirilgan", { value: plannedTitle(t, item), amount: formatMoney(item.amount, item.currency) })}{paidSomething ? ` ${t("manageScheduledPayment.cancelForm.paymentsKept")}` : ""}{" "}
+          {t("manageScheduledPayment.cancelForm.keyinQaytaOchishMumkin")}
         </DialogDescription>
       </DialogHeader>
       <form id={formId} onSubmit={submit} noValidate>
@@ -104,13 +104,13 @@ function CancelForm({
             </Alert>
           ) : null}
           <Field data-invalid={!!reasonError} data-disabled={cancel.isPending}>
-            <FieldLabel htmlFor={`${formId}-reason`}>Sabab</FieldLabel>
+            <FieldLabel htmlFor={`${formId}-reason`}>{t("common.sabab")}</FieldLabel>
             <Textarea
               id={`${formId}-reason`}
               rows={3}
               autoFocus
               maxLength={REASON_MAX_LENGTH}
-              placeholder="Masalan: mijoz bilan bu qismdan voz kechildi"
+              placeholder={t("manageScheduledPayment.cancelForm.masalanMijozBilanBu")}
               value={reason}
               onChange={(event) => {
                 setReason(event.target.value);
@@ -122,7 +122,7 @@ function CancelForm({
             {reasonError ? (
               <FieldError>{reasonError}</FieldError>
             ) : (
-              <FieldDescription>Rejadagi toʻlov sahifasida koʻrinadi.</FieldDescription>
+              <FieldDescription>{t("manageScheduledPayment.cancelForm.rejadagiTolovSahifasidaKorinadi")}</FieldDescription>
             )}
           </Field>
         </FieldGroup>
@@ -131,12 +131,12 @@ function CancelForm({
         {/* Not "Bekor qilish": here that means cancelling the planned payment. */}
         <DialogClose asChild>
           <Button variant="outline" disabled={cancel.isPending}>
-            Ortga
+            {t("common.ortga")}
           </Button>
         </DialogClose>
         <Button type="submit" form={formId} variant="destructive" disabled={cancel.isPending}>
           {cancel.isPending ? <Spinner data-icon="inline-start" /> : null}
-          Bekor qilish
+          {t("common.bekorQilish")}
         </Button>
       </DialogFooter>
     </>

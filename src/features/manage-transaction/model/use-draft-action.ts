@@ -5,15 +5,18 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { performDraftAction, type DraftAction } from "../api/transaction-mutations";
 import { getTransactionError } from "./transaction-error";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
-const doneMessages: Record<DraftAction, string> = {
-  archive: "Qoralama arxivlandi",
-  restore: "Qoralama tiklandi",
-  delete: "Qoralama butunlay oʻchirildi",
-};
+const doneMessages = (t: Translator): Record<DraftAction, string> => ({
+  archive: t("manageTransaction.useDraftAction.archive"),
+  restore: t("manageTransaction.useDraftAction.restore"),
+  delete: t("manageTransaction.useDraftAction.delete"),
+});
 
 /** Archive / restore (undo from the toast) and permanent delete of a draft. */
 export function useDraftAction(id: number) {
+  const t = useTranslations();
   const queryClient = useQueryClient();
   const [pending, setPending] = useState<DraftAction | null>(null);
 
@@ -24,15 +27,15 @@ export function useDraftAction(id: number) {
       await performDraftAction(queryClient, id, action);
       const undo: DraftAction | null =
         action === "archive" ? "restore" : action === "restore" ? "archive" : null;
-      toast.success(isUndo ? "Amal bekor qilindi" : doneMessages[action], {
+      toast.success(isUndo ? t("common.amalBekorQilindi") : doneMessages(t)[action], {
         action:
           !isUndo && undo
-            ? { label: "Qaytarish", onClick: () => void run(undo, { isUndo: true }) }
+            ? { label: t("common.qaytarish"), onClick: () => void run(undo, { isUndo: true }) }
             : undefined,
       });
       return true;
     } catch (error) {
-      toast.error(getTransactionError(error));
+      toast.error(getTransactionError(t, error));
       return false;
     } finally {
       setPending(null);

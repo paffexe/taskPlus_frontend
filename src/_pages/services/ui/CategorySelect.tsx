@@ -10,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/ui/select";
+import { useTranslations } from "next-intl";
 
 /** Radix Select items can't have an empty value. */
 const ALL = "all";
@@ -40,18 +41,19 @@ export function CategorySelect({
   className,
   ref,
 }: CategorySelectProps) {
+  const t = useTranslations();
   const categories = useQuery(serviceQueries.categories());
   const items = categories.data ?? [];
   const archivedCurrent =
     current && !items.some((category) => category.id === current.id) ? current : null;
   const selected = value ? String(value) : allLabel ? ALL : "";
   const placeholder = categories.isError
-    ? "Kategoriyalarni yuklab boʻlmadi"
+    ? t("services.categorySelect.kategoriyalarniYuklabBolmadi")
     : !categories.data
-      ? "Yuklanmoqda…"
+      ? t("common.yuklanmoqda")
       : items.length === 0
-        ? "Kategoriyalar yoʻq"
-        : "Kategoriyani tanlang";
+        ? t("services.categorySelect.kategoriyalarYoq")
+        : t("common.kategoriyaniTanlang");
 
   return (
     <Select
@@ -62,7 +64,7 @@ export function CategorySelect({
       <SelectTrigger
         ref={ref}
         id={id}
-        aria-label={allLabel ? "Kategoriya" : undefined}
+        aria-label={allLabel ? t("common.kategoriya") : undefined}
         aria-invalid={invalid || undefined}
         className={className}
       >
@@ -78,13 +80,13 @@ export function CategorySelect({
           ))}
           {archivedCurrent ? (
             <SelectItem value={String(archivedCurrent.id)} disabled>
-              {archivedCurrent.name} (arxivda)
+              {t("services.categorySelect.arxivda", { name: archivedCurrent.name })}
             </SelectItem>
           ) : null}
           {/* A filter for a category that is no longer listed (old link) still shows a name. */}
           {allLabel && value && categories.data && !items.some((category) => category.id === value) ? (
             <SelectItem value={String(value)} disabled>
-              Arxivdagi kategoriya
+              {t("services.categorySelect.arxivdagiKategoriya")}
             </SelectItem>
           ) : null}
         </SelectGroup>

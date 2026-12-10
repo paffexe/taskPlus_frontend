@@ -13,6 +13,8 @@ import { setClientManager } from "../api/client-mutations";
 import type { ClientListItem } from "../api/clients";
 import { getManagerError } from "../model/client-error";
 import { defaultClientFilters, serializeClientFilters } from "../model/client-filters";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
 type ClientManagerCellProps = {
   client: ClientListItem;
@@ -33,6 +35,7 @@ function managerClientsHref(managerId: number) {
  * still runs projects of this client, to move them too.
  */
 export function ClientManagerCell({ client, canChange, canMoveProjects }: ClientManagerCellProps) {
+  const t = useTranslations();
   const queryClient = useQueryClient();
   // The pick being saved: shown in place of the current manager until the answer comes.
   const [saving, setSaving] = useState<ManagerOption | null | undefined>(undefined);
@@ -61,14 +64,14 @@ export function ClientManagerCell({ client, canChange, canMoveProjects }: Client
         : Promise.resolve(0);
     try {
       await setClientManager(queryClient, client.id, { managerId: next?.id ?? null });
-      announce(queryClient, {
+      announce(t, queryClient, {
         client,
         previous,
         next,
         projects: await leftBehind,
       });
     } catch (failure) {
-      toast.error(getManagerError(failure));
+      toast.error(getManagerError(t, failure));
     } finally {
       setSaving(undefined);
     }
@@ -81,7 +84,7 @@ export function ClientManagerCell({ client, canChange, canMoveProjects }: Client
       <ManagerPicker
         value={shown}
         onChange={(next) => void change(next)}
-        noneLabel="Menejersiz"
+        noneLabel={t("common.menejersiz")}
         variant="inline"
         busy={saving !== undefined}
         footer={
@@ -93,7 +96,7 @@ export function ClientManagerCell({ client, canChange, canMoveProjects }: Client
                   className="flex items-center gap-2 rounded-md px-2 py-1.5 text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:bg-muted"
                 >
                   <ListFilterIcon className="size-4 shrink-0" />
-                  <span className="truncate">{client.manager!.fullName}ning barcha mijozlari</span>
+                  <span className="truncate">{t("clients.clientManagerCell.ningBarchaMijozlari", { fullName: client.manager!.fullName })}</span>
                 </Link>
               )
             : undefined
@@ -128,7 +131,7 @@ async function countProjects(
 }
 
 /** The toast after a change from the table: undo, and moving the old manager's projects. */
-function announce(
+function announce(t: Translator, 
   queryClient: QueryClient,
   {
     client,
@@ -143,21 +146,21 @@ function announce(
   },
 ) {
   const title = !previous
-    ? "Menejer tayinlandi"
+    ? t("clients.clientManagerCell.menejerTayinlandi")
     : next
-      ? "Menejer almashtirildi"
-      : "Menejer olib tashlandi";
+      ? t("clients.clientManagerCell.menejerAlmashtirildi")
+      : t("clients.clientManagerCell.menejerOlibTashlandi");
 
   // One who left can't be picked again, so there is nothing to undo to.
   const undo =
     !previous || previous.active
       ? {
-          label: "Qaytarish",
+          label: t("clients.clientManagerCell.qaytarish"),
           onClick: () =>
             void setClientManager(queryClient, client.id, { managerId: previous?.id ?? null })
-              .then(() => toast.success("Amal bekor qilindi"))
+              .then(() => toast.success(t("clients.clientManagerCell.amalBekorQilindi")))
               .catch((failure) =>
-                toast.error(getManagerError(failure)),
+                toast.error(getManagerError(t, failure)),
               ),
         }
       : undefined;
@@ -170,9 +173,9 @@ function announce(
           toManagerId: next.id,
           clientId: client.id,
         });
-        toast.success(`${result.moved} ta loyiha oʻtkazildi`);
+        toast.success(t("common.projectsMoved", { moved: result.moved }));
       } catch (failure) {
-        toast.error(getManagerError(failure));
+        toast.error(getManagerError(t, failure));
       } finally {
         void queryClient.invalidateQueries({ queryKey: PROJECTS_QUERY_KEY });
       }
@@ -180,7 +183,7 @@ function announce(
     // One button only: a second one squeezes the text. Undoing is one more pick in the cell.
     toast.success(title, {
       duration: 15_000,
-      action: { label: "Loyihalarni oʻtkazish", onClick: () => void move() },
+      action: { label: t("clients.clientManagerCell.loyihalarniOtkazish"), onClick: () => void move() },
     });
     return;
   }

@@ -25,6 +25,7 @@ import {
   type ArchivedFilter,
   type EmployeeFilters,
 } from "../model/employee-filters";
+import { useTranslations } from "next-intl";
 
 const SEARCH_DELAY_MS = 300;
 /** Radix Select items cannot have an empty value. */
@@ -47,6 +48,7 @@ export function EmployeesToolbar({
   onReset,
   actions,
 }: EmployeesToolbarProps) {
+  const t = useTranslations();
   const roles = useQuery({ ...rolesQueries.list(), enabled: canFilterByRole });
 
   // The search box updates the URL after a short pause, not on every key press.
@@ -76,8 +78,8 @@ export function EmployeesToolbar({
             type="search"
             // The clear button below replaces the browser's own one.
             className="[&::-webkit-search-cancel-button]:appearance-none"
-            placeholder="Ism, telefon yoki login"
-            aria-label="Xodimlarni qidirish"
+            placeholder={t("employees.employeesToolbar.ismTelefonYokiLogin")}
+            aria-label={t("common.xodimlarniQidirish")}
             maxLength={100}
             value={searchText}
             onChange={(event) => setSearchText(event.target.value)}
@@ -86,7 +88,7 @@ export function EmployeesToolbar({
             <InputGroupAddon align="inline-end">
               <InputGroupButton
                 size="icon-xs"
-                aria-label="Qidiruvni tozalash"
+                aria-label={t("common.qidiruvniTozalash")}
                 onClick={() => setSearchText("")}
               >
                 <XIcon />
@@ -103,14 +105,14 @@ export function EmployeesToolbar({
             })
           }
         >
-          <SelectTrigger className="w-full min-w-0 sm:w-36" aria-label="Holat">
+          <SelectTrigger className="w-full min-w-0 sm:w-36" aria-label={t("common.holat")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              <SelectItem value={ANY}>Barcha holatlar</SelectItem>
-              <SelectItem value="ACTIVE">Faol</SelectItem>
-              <SelectItem value="INACTIVE">Nofaol</SelectItem>
+              <SelectItem value={ANY}>{t("employees.employeesToolbar.barchaHolatlar")}</SelectItem>
+              <SelectItem value="ACTIVE">{t("common.faol")}</SelectItem>
+              <SelectItem value="INACTIVE">{t("common.nofaol")}</SelectItem>
             </SelectGroup>
           </SelectContent>
         </Select>
@@ -123,15 +125,15 @@ export function EmployeesToolbar({
             }
             disabled={!roles.data}
           >
-            <SelectTrigger className="w-full min-w-0 sm:w-40" aria-label="Rol">
-              <SelectValue placeholder="Barcha rollar" />
+            <SelectTrigger className="w-full min-w-0 sm:w-40" aria-label={t("common.rol")}>
+              <SelectValue placeholder={t("employees.employeesToolbar.barchaRollar")} />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                <SelectItem value={ANY}>Barcha rollar</SelectItem>
+                <SelectItem value={ANY}>{t("employees.employeesToolbar.barchaRollar")}</SelectItem>
                 {roles.data?.map((role) => (
                   <SelectItem key={role.id} value={String(role.id)}>
-                    {getRoleLabel(role.key, role.name)}
+                    {getRoleLabel(t, role.key, role.name)}
                   </SelectItem>
                 ))}
               </SelectGroup>
@@ -145,14 +147,14 @@ export function EmployeesToolbar({
             onChange({ archived: value as ArchivedFilter })
           }
         >
-          <SelectTrigger className="w-full min-w-0 sm:w-40" aria-label="Arxiv">
+          <SelectTrigger className="w-full min-w-0 sm:w-40" aria-label={t("common.arxiv")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              <SelectItem value="false">Joriy xodimlar</SelectItem>
-              <SelectItem value="true">Arxivdagilar</SelectItem>
-              <SelectItem value="all">Hammasi</SelectItem>
+              <SelectItem value="false">{t("employees.employeesToolbar.joriyXodimlar")}</SelectItem>
+              <SelectItem value="true">{t("common.arxivdagilar")}</SelectItem>
+              <SelectItem value="all">{t("common.hammasi")}</SelectItem>
             </SelectGroup>
           </SelectContent>
         </Select>
@@ -164,7 +166,7 @@ export function EmployeesToolbar({
             onClick={onReset}
           >
             <XIcon data-icon="inline-start" />
-            Tozalash
+            {t("common.tozalash")}
           </Button>
         ) : null}
       </div>

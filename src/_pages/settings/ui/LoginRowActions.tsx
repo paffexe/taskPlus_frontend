@@ -21,6 +21,7 @@ import { Spinner } from "@/shared/ui/spinner";
 import { useRemoveUserCredentials } from "../api/credentials";
 import type { LoginUserDto } from "../api/logins";
 import { getLoginActionError } from "../model/login-error";
+import { useTranslations } from "next-intl";
 
 type LoginRowActionsProps = {
   employee: LoginUserDto;
@@ -32,6 +33,7 @@ type LoginRowActionsProps = {
 
 /** Give a login, change it or take it away; your own row points to your account page. */
 export function LoginRowActions({ employee, isSelf, lockedReason, onEdit }: LoginRowActionsProps) {
+  const t = useTranslations();
   const [confirmRemove, setConfirmRemove] = useState(false);
   const removeCredentials = useRemoveUserCredentials(employee.id);
 
@@ -39,7 +41,7 @@ export function LoginRowActions({ employee, isSelf, lockedReason, onEdit }: Logi
   if (isSelf) {
     return (
       <Button variant="link" size="sm" className="h-auto px-0 text-muted-foreground" asChild>
-        <Link href={routes.account}>Hisobimda oʻzgartirish</Link>
+        <Link href={routes.account}>{t("settings.loginRowActions.hisobimdaOzgartirish")}</Link>
       </Button>
     );
   }
@@ -48,7 +50,7 @@ export function LoginRowActions({ employee, isSelf, lockedReason, onEdit }: Logi
     return (
       <Button variant="outline" size="sm" onClick={onEdit}>
         <LogInIcon data-icon="inline-start" />
-        Login berish
+        {t("common.loginBerish")}
       </Button>
     );
   }
@@ -56,15 +58,15 @@ export function LoginRowActions({ employee, isSelf, lockedReason, onEdit }: Logi
   const remove = () =>
     removeCredentials.mutate(undefined, {
       onSuccess: () =>
-        toast.success("Login olib tashlandi"),
+        toast.success(t("settings.loginRowActions.loginOlibTashlandi")),
       onError: (error) =>
-        toast.error(getLoginActionError(error)),
+        toast.error(getLoginActionError(t, error)),
     });
 
   return (
     <div className="flex items-center justify-end gap-0.5">
       <IconActionButton
-        label={employee.hasLogin ? "Login yoki parolni oʻzgartirish" : "Login berish"}
+        label={employee.hasLogin ? t("settings.loginRowActions.loginYokiParolniOzgartirish") : t("common.loginBerish")}
         tone="info"
         lockedReason={lockedReason}
         disabled={removeCredentials.isPending}
@@ -75,7 +77,7 @@ export function LoginRowActions({ employee, isSelf, lockedReason, onEdit }: Logi
       {employee.hasLogin ? (
         <>
           <IconActionButton
-            label="Loginni olib tashlash"
+            label={t("settings.loginRowActions.loginniOlibTashlash")}
             tone="destructive"
             lockedReason={lockedReason}
             disabled={removeCredentials.isPending}
@@ -87,17 +89,16 @@ export function LoginRowActions({ employee, isSelf, lockedReason, onEdit }: Logi
             <AlertDialogContent>
               <AlertDialogHeader>
                 <AlertDialogTitle>
-                  {employee.fullName}ning logini olib tashlansinmi?
+                  {t("settings.loginRowActions.ningLoginiOlibTashlansinmi", { fullName: employee.fullName })}
                 </AlertDialogTitle>
                 <AlertDialogDescription>
-                  Xodim saytga kira olmaydi va barcha qurilmalardan chiqariladi. Keyin yangi login
-                  berish mumkin.
+                  {t("settings.loginRowActions.xodimSaytgaKiraOlmaydi")}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Bekor qilish</AlertDialogCancel>
+                <AlertDialogCancel>{t("common.bekorQilish")}</AlertDialogCancel>
                 <AlertDialogAction variant="destructive" onClick={remove}>
-                  Loginni olib tashlash
+                  {t("settings.loginRowActions.loginniOlibTashlash")}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>

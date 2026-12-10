@@ -5,13 +5,15 @@ import {
   type PasswordScore,
   type PasswordStrength,
 } from "@/shared/lib/password-strength";
+import { useTranslations } from "next-intl";
+import type { MessageKey } from "@/shared/i18n";
 
-const levels: Record<PasswordScore, { label: string; bars: number; color: string }> = {
-  0: { label: "Juda oddiy", bars: 1, color: "bg-destructive" },
-  1: { label: "Oddiy", bars: 1, color: "bg-destructive" },
-  2: { label: "Oʻrtacha", bars: 2, color: "bg-warning" },
-  3: { label: "Yaxshi", bars: 3, color: "bg-success" },
-  4: { label: "Kuchli", bars: 4, color: "bg-success" },
+const levels: Record<PasswordScore, { label: MessageKey; bars: number; color: string }> = {
+  0: { label: "shared.passwordStrengthMeter.levels.veryWeak", bars: 1, color: "bg-destructive" },
+  1: { label: "shared.passwordStrengthMeter.levels.weak", bars: 1, color: "bg-destructive" },
+  2: { label: "shared.passwordStrengthMeter.levels.fair", bars: 2, color: "bg-warning" },
+  3: { label: "shared.passwordStrengthMeter.levels.good", bars: 3, color: "bg-success" },
+  4: { label: "shared.passwordStrengthMeter.levels.strong", bars: 4, color: "bg-success" },
 };
 
 type PasswordStrengthMeterProps = {
@@ -22,12 +24,13 @@ type PasswordStrengthMeterProps = {
 
 /** Four-bar strength meter with the level and, for a weak password, the reason. */
 export function PasswordStrengthMeter({ strength, length }: PasswordStrengthMeterProps) {
+  const t = useTranslations();
   const level = strength ? levels[strength.score] : null;
   const hint =
     length < PASSWORD_MIN_LENGTH
-      ? `Kamida ${PASSWORD_MIN_LENGTH} ta belgi`
+      ? t("shared.passwordStrengthMeter.minLength", { min: PASSWORD_MIN_LENGTH })
       : strength?.weakMessage
-        ? translateWeakPasswordMessage(strength.weakMessage)
+        ? translateWeakPasswordMessage(t, strength.weakMessage)
         : null;
 
   return (
@@ -45,11 +48,13 @@ export function PasswordStrengthMeter({ strength, length }: PasswordStrengthMete
           ))}
         </div>
         <span className="w-20 shrink-0 text-right text-xs font-medium text-muted-foreground">
-          {level ? level.label : "Tekshirilmoqda…"}
+          {level ? t(level.label) : t("shared.passwordStrengthMeter.tekshirilmoqda")}
         </span>
       </div>
       {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
-      <span className="sr-only">Parol darajasi: {level?.label ?? "tekshirilmoqda"}</span>
+      <span className="sr-only">{t("shared.passwordStrengthMeter.parolDarajasi", {
+          value: level ? t(level.label) : t("shared.passwordStrengthMeter.checkingLower"),
+        })}</span>
     </div>
   );
 }

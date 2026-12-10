@@ -23,6 +23,7 @@ import {
   hasActiveContactFilters,
   type ContactFilters,
 } from "../model/contact-filters";
+import { useTranslations } from "next-intl";
 
 const SEARCH_DELAY_MS = 300;
 
@@ -43,6 +44,7 @@ export function ContactsToolbar({
   onReset,
   actions,
 }: ContactsToolbarProps) {
+  const t = useTranslations();
   // The search box updates the URL after a short pause, not on every key press.
   const [searchText, setSearchText] = useState(filters.search);
   const [urlSearch, setUrlSearch] = useState(filters.search);
@@ -70,8 +72,8 @@ export function ContactsToolbar({
             type="search"
             // The clear button below replaces the browser's own one.
             className="[&::-webkit-search-cancel-button]:appearance-none"
-            placeholder="Ism, telefon, @username yoki kompaniya"
-            aria-label="Kontaktlarni qidirish"
+            placeholder={t("clients.contactsToolbar.ismTelefonUsernameYoki")}
+            aria-label={t("clients.contactsToolbar.kontaktlarniQidirish")}
             maxLength={100}
             value={searchText}
             onChange={(event) => setSearchText(event.target.value)}
@@ -80,7 +82,7 @@ export function ContactsToolbar({
             <InputGroupAddon align="inline-end">
               <InputGroupButton
                 size="icon-xs"
-                aria-label="Qidiruvni tozalash"
+                aria-label={t("common.qidiruvniTozalash")}
                 onClick={() => setSearchText("")}
               >
                 <XIcon />
@@ -94,12 +96,12 @@ export function ContactsToolbar({
           <div className="flex h-8 min-w-0 items-center gap-1.5 rounded-lg bg-muted pr-1 pl-2.5 text-sm font-medium">
             <Building2Icon className="size-4 text-muted-foreground" />
             <span className="max-w-56 truncate">
-              {companyName ?? "Kompaniya"}
+              {companyName ?? t("common.kompaniya")}
             </span>
             <Button
               variant="ghost"
               size="icon-xs"
-              aria-label="Kompaniya filtrini olib tashlash"
+              aria-label={t("clients.contactsToolbar.kompaniyaFiltriniOlibTashlash")}
               onClick={() => onChange({ clientId: null })}
             >
               <XIcon />
@@ -110,7 +112,7 @@ export function ContactsToolbar({
             level="all"
             value={null}
             onChange={(company) => onChange({ clientId: company.id })}
-            placeholder="Barcha kompaniyalar"
+            placeholder={t("clients.contactsToolbar.barchaKompaniyalar")}
             className="w-full min-w-0 sm:w-52"
           />
         )}
@@ -121,14 +123,14 @@ export function ContactsToolbar({
             onChange({ archived: value as ArchivedFilter })
           }
         >
-          <SelectTrigger className="w-full min-w-0 sm:w-44" aria-label="Arxiv">
+          <SelectTrigger className="w-full min-w-0 sm:w-44" aria-label={t("common.arxiv")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              <SelectItem value="false">Joriy kontaktlar</SelectItem>
-              <SelectItem value="true">Arxivdagilar</SelectItem>
-              <SelectItem value="all">Hammasi</SelectItem>
+              <SelectItem value="false">{t("clients.contactsToolbar.joriyKontaktlar")}</SelectItem>
+              <SelectItem value="true">{t("common.arxivdagilar")}</SelectItem>
+              <SelectItem value="all">{t("common.hammasi")}</SelectItem>
             </SelectGroup>
           </SelectContent>
         </Select>
@@ -140,7 +142,7 @@ export function ContactsToolbar({
             onClick={onReset}
           >
             <XIcon data-icon="inline-start" />
-            Tozalash
+            {t("common.tozalash")}
           </Button>
         ) : null}
       </div>

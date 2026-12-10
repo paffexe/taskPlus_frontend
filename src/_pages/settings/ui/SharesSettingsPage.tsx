@@ -37,6 +37,7 @@ import { SortableTableHead } from "@/shared/ui/sortable-table-head";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { useSetEmployeeShare } from "../api/shares";
+import { useTranslations } from "next-intl";
 
 const SEARCH_DELAY_MS = 300;
 
@@ -62,6 +63,7 @@ function SharesList({
   canManage: boolean;
   canOpenEmployees: boolean;
 }) {
+  const t = useTranslations();
   const [searchText, setSearchText] = useState("");
   const [search, setSearch] = useState("");
   const [kind, setKind] = useState<ShareKind | null>(null);
@@ -105,8 +107,7 @@ function SharesList({
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm text-muted-foreground">
-        Masʼul menejer oʻz buyurtmalarining toʻlovlaridan qancha olishi. Ayrim buyurtma uchun
-        boshqa ulushni buyurtma sahifasida belgilash mumkin.
+        {t("settings.sharesList.masulMenejerOzBuyurtmalarining")}
       </p>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <InputGroup className="w-full sm:w-72">
@@ -116,8 +117,8 @@ function SharesList({
           <InputGroupInput
             type="search"
             className="[&::-webkit-search-cancel-button]:appearance-none"
-            placeholder="Ism boʻyicha qidirish"
-            aria-label="Xodimlarni qidirish"
+            placeholder={t("settings.sharesList.ismBoyichaQidirish")}
+            aria-label={t("common.xodimlarniQidirish")}
             maxLength={100}
             value={searchText}
             onChange={(event) => setSearchText(event.target.value)}
@@ -126,7 +127,7 @@ function SharesList({
             <InputGroupAddon align="inline-end">
               <InputGroupButton
                 size="icon-xs"
-                aria-label="Qidiruvni tozalash"
+                aria-label={t("common.qidiruvniTozalash")}
                 onClick={() => setSearchText("")}
               >
                 <XIcon />
@@ -142,11 +143,11 @@ function SharesList({
           }}
           className="max-w-full overflow-x-auto overflow-y-hidden"
         >
-          <TabsList aria-label="Ulush turi">
-            <TabsTrigger value="ALL">Hammasi</TabsTrigger>
+          <TabsList aria-label={t("settings.sharesList.ulushTuri")}>
+            <TabsTrigger value="ALL">{t("common.hammasi")}</TabsTrigger>
             {SHARE_KINDS.map((option) => (
               <TabsTrigger key={option} value={option}>
-                {shareKindLabels[option]}
+                {shareKindLabels(t)[option]}
               </TabsTrigger>
             ))}
           </TabsList>
@@ -156,11 +157,11 @@ function SharesList({
       {query.isError && !data ? (
         <Alert variant="destructive">
           <CircleAlert />
-          <AlertTitle>Ulushlarni yuklab boʻlmadi</AlertTitle>
+          <AlertTitle>{t("settings.sharesList.ulushlarniYuklabBolmadi")}</AlertTitle>
           <AlertDescription>
             {query.error instanceof ApiError
-              ? "Serverda xatolik yuz berdi. Keyinroq qayta urinib koʻring."
-              : "Server bilan bogʻlanib boʻlmadi. Internet aloqasini tekshiring."}
+              ? t("shared.errors.server")
+              : t("shared.errors.network")}
           </AlertDescription>
           <AlertAction>
             <Button
@@ -169,7 +170,7 @@ function SharesList({
               onClick={() => query.refetch()}
               disabled={query.isFetching}
             >
-              Qayta urinish
+              {t("common.qaytaUrinish")}
             </Button>
           </AlertAction>
         </Alert>
@@ -185,9 +186,9 @@ function SharesList({
             <EmptyMedia variant="icon">
               <UsersRound />
             </EmptyMedia>
-            <EmptyTitle>Hech kim topilmadi</EmptyTitle>
+            <EmptyTitle>{t("settings.sharesList.hechKimTopilmadi")}</EmptyTitle>
             <EmptyDescription>
-              {search ? "Boshqa ism bilan qidirib koʻring." : "Bunday ulushli xodim yoʻq."}
+              {search ? t("settings.sharesList.boshqaIsmBilanQidirib") : t("settings.sharesList.bundayUlushliXodimYoq")}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
@@ -200,22 +201,22 @@ function SharesList({
             <TableHeader>
               <TableRow>
                 <SortableTableHead field="id" sorting={sorting} className="w-0">
-                  ID
+                  {t("common.id")}
                 </SortableTableHead>
                 <SortableTableHead field="fullName" sorting={sorting}>
-                  Xodim
+                  {t("common.xodim")}
                 </SortableTableHead>
-                <TableHead>Ulushi</TableHead>
+                <TableHead>{t("settings.sharesList.ulushi")}</TableHead>
                 {canManage ? (
                   <TableHead>
-                    <span className="sr-only">Amallar</span>
+                    <span className="sr-only">{t("common.amallar")}</span>
                   </TableHead>
                 ) : null}
               </TableRow>
             </TableHeader>
             <TableBody>
               {data.items.map((employee) => {
-                const share = shareText(employee.setting);
+                const share = shareText(t, employee.setting);
                 return (
                   <TableRow key={employee.id}>
                     <TableCell className="text-muted-foreground tabular-nums">
@@ -233,7 +234,7 @@ function SharesList({
                         ) : (
                           <span className="font-medium">{employee.fullName}</span>
                         )}
-                        {employee.active ? null : <Badge variant="secondary">Nofaol</Badge>}
+                        {employee.active ? null : <Badge variant="secondary">{t("common.nofaol")}</Badge>}
                       </div>
                     </TableCell>
                     <TableCell className="whitespace-normal">
@@ -243,7 +244,7 @@ function SharesList({
                         <div className="flex flex-col">
                           <span className="tabular-nums">{share.main}</span>
                           <span className="text-xs text-muted-foreground">
-                            {employee.setting.kind === "FIXED" ? "Har bir buyurtma uchun. " : null}
+                            {employee.setting.kind === "FIXED" ? `${t("settings.sharesSettings.perOrder")} ` : null}
                             {share.detail}
                           </span>
                         </div>
@@ -252,7 +253,7 @@ function SharesList({
                     {canManage ? (
                       <TableCell className="w-0 text-right">
                         <IconActionButton
-                          label="Ulushini oʻzgartirish"
+                          label={t("settings.sharesList.ulushiniOzgartirish")}
                           tone="info"
                           onClick={() => {
                             setEditing(employee);
@@ -287,7 +288,7 @@ function SharesList({
           open={open}
           onOpenChange={setOpen}
           title={editing.fullName}
-          description="Buyurtma toʻlovlaridan odatdagi ulushi. Yangi ulush keyingi toʻlovlardan boshlab hisoblanadi."
+          description={t("settings.sharesList.buyurtmaTolovlaridanOdatdagiUlushi")}
           setting={editing.setting}
           order={null}
           onSave={async (values) => {
@@ -306,14 +307,15 @@ function SharesList({
 }
 
 function NoAccess() {
+  const t = useTranslations();
   return (
     <Empty className="border">
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <ShieldX />
         </EmptyMedia>
-        <EmptyTitle>Ruxsat yoʻq</EmptyTitle>
-        <EmptyDescription>Menejer ulushlarini koʻrish uchun ruxsatingiz yoʻq.</EmptyDescription>
+        <EmptyTitle>{t("common.ruxsatYoq")}</EmptyTitle>
+        <EmptyDescription>{t("settings.noAccess.menejerUlushlariniKorishUchun")}</EmptyDescription>
       </EmptyHeader>
     </Empty>
   );

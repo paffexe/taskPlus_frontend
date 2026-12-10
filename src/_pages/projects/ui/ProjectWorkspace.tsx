@@ -40,6 +40,7 @@ import { ProjectContext } from "../model/project-context";
 import { getProjectActionError } from "../model/project-error";
 import { ProjectHeaderActions } from "./ProjectHeaderActions";
 import { projectDoneMessages } from "./ProjectRowActions";
+import { useTranslations } from "next-intl";
 
 /**
  * The project page around its tabs (/projects/[id] layout): the header with the project's
@@ -62,6 +63,7 @@ function parseId(value: string | string[] | undefined): number | null {
 }
 
 function ProjectWorkspace({ children }: { children: ReactNode }) {
+  const t = useTranslations();
   const params = useParams<{ id: string }>();
   const id = parseId(params.id);
   const { user } = useSession();
@@ -77,11 +79,11 @@ function ProjectWorkspace({ children }: { children: ReactNode }) {
       <PlainLayout>
         <Alert variant="destructive">
           <CircleAlert />
-          <AlertTitle>Loyiha maʼlumotlarini yuklab boʻlmadi</AlertTitle>
+          <AlertTitle>{t("projects.projectWorkspace.loyihaMalumotlariniYuklabBolmadi")}</AlertTitle>
           <AlertDescription>
             {status
-              ? "Serverda xatolik yuz berdi. Keyinroq qayta urinib koʻring."
-              : "Server bilan bogʻlanib boʻlmadi. Internet aloqasini tekshiring."}
+              ? t("shared.errors.server")
+              : t("shared.errors.network")}
           </AlertDescription>
           <AlertAction>
             <Button
@@ -90,7 +92,7 @@ function ProjectWorkspace({ children }: { children: ReactNode }) {
               onClick={() => card.refetch()}
               disabled={card.isFetching}
             >
-              Qayta urinish
+              {t("common.qaytaUrinish")}
             </Button>
           </AlertAction>
         </Alert>
@@ -115,7 +117,7 @@ function ProjectWorkspace({ children }: { children: ReactNode }) {
               {project.archivedAt || project.client.archivedAt ? (
                 <Badge variant="outline">
                   <ArchiveIcon data-icon="inline-start" />
-                  Arxivda
+                  {t("common.arxivda")}
                 </Badge>
               ) : null}
             </div>
@@ -137,10 +139,11 @@ function ProjectWorkspace({ children }: { children: ReactNode }) {
 
 /** Under the title: whose project it is, who is responsible, its id and age. */
 function ProjectMeta({ project }: { project: ProjectCard }) {
+  const t = useTranslations();
   return (
     <dl className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
       <div className="flex min-w-0 gap-1.5">
-        <dt>Mijoz</dt>
+        <dt>{t("common.mijoz")}</dt>
         <dd className="min-w-0 font-medium text-foreground">
           <Link
             href={clientRoute(project.client.id)}
@@ -150,14 +153,13 @@ function ProjectMeta({ project }: { project: ProjectCard }) {
           </Link>
           {project.client.parent ? (
             <span className="font-normal text-muted-foreground">
-              {" "}
-              ({project.client.parent.name} filiali)
+              {" "}{t("common.branchOf", { name: project.client.parent.name })}
             </span>
           ) : null}
         </dd>
       </div>
       <div className="flex min-w-0 gap-1.5">
-        <dt>Menejer</dt>
+        <dt>{t("common.menejer")}</dt>
         <dd className="min-w-0 font-medium text-foreground">
           <Link
             href={projectsRoute({ managerId: project.manager.id })}
@@ -168,11 +170,11 @@ function ProjectMeta({ project }: { project: ProjectCard }) {
         </dd>
       </div>
       <div className="flex gap-1.5">
-        <dt>ID</dt>
+        <dt>{t("common.id")}</dt>
         <dd className="font-medium text-foreground tabular-nums">{project.id}</dd>
       </div>
       <div className="flex gap-1.5">
-        <dt>Qoʻshilgan</dt>
+        <dt>{t("common.qoshilgan")}</dt>
         <dd className="font-medium text-foreground tabular-nums">
           {formatDate(project.createdAt)}
         </dd>
@@ -186,21 +188,22 @@ function ProjectMeta({ project }: { project: ProjectCard }) {
  * lands; until then its tab is shown, but inactive.
  */
 function ProjectTabs({ projectId }: { projectId: number }) {
+  const t = useTranslations();
   // The route below /projects/[id]: null on "Umumiy", "history" on "Tarix".
   const segment = useSelectedLayoutSegment();
   return (
     <RouteTabs
-      label="Loyiha boʻlimlari"
+      label={t("projects.projectTabs.loyihaBolimlari")}
       tabs={[
-        { label: "Umumiy", href: projectRoute(projectId), active: segment === null },
-        { label: "Buyurtmalar", href: projectOrdersRoute(projectId), active: segment === "orders" },
+        { label: t("common.umumiy"), href: projectRoute(projectId), active: segment === null },
+        { label: t("common.buyurtmalar"), href: projectOrdersRoute(projectId), active: segment === "orders" },
         {
-          label: "Oʻzgartirish soʻrovlari",
+          label: t("common.ozgartirishSorovlari"),
           href: projectRequestsRoute(projectId),
           active: segment === "requests",
         },
-        { label: "Vazifalar" },
-        { label: "Tarix", href: projectHistoryRoute(projectId), active: segment === "history" },
+        { label: t("projects.projectTabs.vazifalar") },
+        { label: t("common.tarix"), href: projectHistoryRoute(projectId), active: segment === "history" },
       ]}
     />
   );
@@ -210,18 +213,18 @@ type WithPermissions = { project: ProjectCard; permissions: readonly string[] };
 
 /** Why the project is read-only, and the way back. */
 function ArchivedNotice({ project, permissions }: WithPermissions) {
+  const t = useTranslations();
   if (project.client.archivedAt) {
     return (
       <Alert>
         <ArchiveIcon />
-        <AlertTitle>Mijoz arxivda</AlertTitle>
+        <AlertTitle>{t("common.mijozArxivda")}</AlertTitle>
         <AlertDescription>
-          Loyihani oʻzgartirish uchun avval mijozni arxivdan tiklang: uning loyihalari ham u bilan
-          qaytadi.
+          {t("projects.archivedNotice.loyihaniOzgartirishUchunAvval")}
         </AlertDescription>
         <AlertAction>
           <Button size="sm" variant="outline" asChild>
-            <Link href={clientRoute(project.client.id)}>Mijozga oʻtish</Link>
+            <Link href={clientRoute(project.client.id)}>{t("common.mijozgaOtish")}</Link>
           </Button>
         </AlertAction>
       </Alert>
@@ -231,9 +234,9 @@ function ArchivedNotice({ project, permissions }: WithPermissions) {
   return (
     <Alert>
       <ArchiveIcon />
-      <AlertTitle>Loyiha arxivda</AlertTitle>
+      <AlertTitle>{t("common.loyihaArxivda")}</AlertTitle>
       <AlertDescription>
-        {formatDate(project.archivedAt)} da arxivlangan. Oʻzgartirish uchun avval tiklang.
+        {t("projects.archivedNotice.daArxivlanganOzgartirishUchun", { archivedAt: formatDate(project.archivedAt) })}
       </AlertDescription>
       <AlertAction>
         <RestoreButton project={project} permissions={permissions} />
@@ -244,6 +247,7 @@ function ArchivedNotice({ project, permissions }: WithPermissions) {
 
 /** "Tiklash" in the archived-project banner (`projects.archive`). */
 function RestoreButton({ project, permissions }: WithPermissions) {
+  const t = useTranslations();
   const action = useProjectAction(project.id);
   if (!hasPermission(permissions, "projects.archive")) return null;
   return (
@@ -254,8 +258,8 @@ function RestoreButton({ project, permissions }: WithPermissions) {
       // Not `mutate`'s own callbacks: the card it saves hides this button before they would run.
       onClick={() =>
         action.mutateAsync("restore").then(
-          () => toast.success(projectDoneMessages.restore),
-          (error) => toast.error(getProjectActionError(error)),
+          () => toast.success(projectDoneMessages(t).restore),
+          (error) => toast.error(getProjectActionError(t, error)),
         )
       }
     >
@@ -264,18 +268,19 @@ function RestoreButton({ project, permissions }: WithPermissions) {
       ) : (
         <ArchiveRestoreIcon data-icon="inline-start" />
       )}
-      Tiklash
+      {t("common.tiklash")}
     </Button>
   );
 }
 
 /** Not-found, no-access and error states: the back button and a "Loyiha" title. */
 function PlainLayout({ children }: { children: ReactNode }) {
+  const t = useTranslations();
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
         <BackButton fallbackHref={routes.projects} />
-        <h1 className="text-2xl font-semibold tracking-tight">Loyiha</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{t("common.loyiha")}</h1>
       </div>
       {children}
     </div>
@@ -283,6 +288,7 @@ function PlainLayout({ children }: { children: ReactNode }) {
 }
 
 function NotFound() {
+  const t = useTranslations();
   return (
     <PlainLayout>
       <Empty className="border">
@@ -290,12 +296,12 @@ function NotFound() {
           <EmptyMedia variant="icon">
             <FolderKanban />
           </EmptyMedia>
-          <EmptyTitle>Loyiha topilmadi</EmptyTitle>
-          <EmptyDescription>Havola notoʻgʻri yoki loyiha butunlay oʻchirilgan.</EmptyDescription>
+          <EmptyTitle>{t("projects.notFound.loyihaTopilmadi")}</EmptyTitle>
+          <EmptyDescription>{t("projects.notFound.havolaNotogriYokiLoyiha")}</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           <Button variant="outline" size="sm" asChild>
-            <Link href={routes.projects}>Loyihalar roʻyxatiga</Link>
+            <Link href={routes.projects}>{t("projects.notFound.loyihalarRoyxatiga")}</Link>
           </Button>
         </EmptyContent>
       </Empty>
@@ -304,6 +310,7 @@ function NotFound() {
 }
 
 function NoAccess() {
+  const t = useTranslations();
   return (
     <PlainLayout>
       <Empty className="border">
@@ -311,8 +318,8 @@ function NoAccess() {
           <EmptyMedia variant="icon">
             <ShieldX />
           </EmptyMedia>
-          <EmptyTitle>Ruxsat yoʻq</EmptyTitle>
-          <EmptyDescription>Loyihalarni koʻrish uchun ruxsatingiz yoʻq.</EmptyDescription>
+          <EmptyTitle>{t("common.ruxsatYoq")}</EmptyTitle>
+          <EmptyDescription>{t("projects.noAccess.loyihalarniKorishUchunRuxsatingiz")}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     </PlainLayout>

@@ -10,6 +10,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/shared/ui/input-
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { Spinner } from "@/shared/ui/spinner";
 import { serviceQueries, type ServiceListItem } from "../api/services";
+import { useTranslations } from "next-intl";
 
 const SEARCH_DELAY_MS = 250;
 /** Services offered at a time; more are found by typing. */
@@ -36,12 +37,14 @@ export function ServicePicker({
   id,
   value,
   onChange,
-  placeholder = "Xizmatni tanlang",
+  placeholder: placeholderProp,
   disabled,
   invalid,
   className,
   ref,
 }: ServicePickerProps) {
+  const t = useTranslations();
+  const placeholder = placeholderProp ?? t("common.chooseService");
   const [open, setOpen] = useState(false);
   const [searchText, setSearchText] = useState("");
   const [search, setSearch] = useState("");
@@ -103,8 +106,8 @@ export function ServicePicker({
           </InputGroupAddon>
           <InputGroupInput
             autoFocus
-            placeholder="Xizmat nomi"
-            aria-label="Xizmatni qidirish"
+            placeholder={t("service.servicePicker.xizmatNomi")}
+            aria-label={t("service.servicePicker.xizmatniQidirish")}
             maxLength={100}
             value={searchText}
             onChange={(event) => setSearchText(event.target.value)}
@@ -115,13 +118,13 @@ export function ServicePicker({
             </InputGroupAddon>
           ) : null}
         </InputGroup>
-        <div role="listbox" aria-label="Xizmatlar" className="max-h-64 overflow-y-auto">
+        <div role="listbox" aria-label={t("common.xizmatlar")} className="max-h-64 overflow-y-auto">
           {services.isError ? (
-            <Message>Roʻyxatni yuklab boʻlmadi.</Message>
+            <Message>{t("common.royxatniYuklabBolmadi")}</Message>
           ) : !services.data ? (
-            <Message>Yuklanmoqda…</Message>
+            <Message>{t("common.yuklanmoqda")}</Message>
           ) : options.length === 0 ? (
-            <Message>{search ? "Bunday xizmat topilmadi." : "Faol xizmatlar yoʻq."}</Message>
+            <Message>{search ? t("service.servicePicker.bundayXizmatTopilmadi") : t("service.servicePicker.faolXizmatlarYoq")}</Message>
           ) : (
             options.map((service) => {
               const selected = service.id === value?.id;
@@ -156,7 +159,7 @@ export function ServicePicker({
         </div>
         {services.data && services.data.total > options.length ? (
           <p className="px-2 pb-1 text-xs text-muted-foreground">
-            Yana {services.data.total - options.length} ta: nomini yozib qidiring.
+            {t("common.moreSearchByName", { value: services.data.total - options.length })}
           </p>
         ) : null}
       </PopoverContent>

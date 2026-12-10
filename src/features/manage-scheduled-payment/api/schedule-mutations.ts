@@ -7,6 +7,7 @@ import {
 } from "@/entities/scheduled-payment";
 import type { PaymentStage } from "@/entities/transaction";
 import { TRANSACTIONS_QUERY_KEY, apiClient } from "@/shared/api";
+import type { Translator } from "@/shared/i18n";
 
 /** When it is due: exactly one of the two (handoff §14). */
 export type DueDto = { dueOn: string } | { afterAcceptanceDays: number };
@@ -98,11 +99,11 @@ export function useLinkIncome() {
 /** Archive, restore, or delete for good (archived only). */
 export type PlannedAction = "archive" | "restore" | "delete";
 
-export const plannedDoneMessages: Record<PlannedAction, string> = {
-  archive: "Rejadagi toʻlov arxivlandi",
-  restore: "Rejadagi toʻlov arxivdan tiklandi",
-  delete: "Rejadagi toʻlov butunlay oʻchirildi",
-};
+export const plannedDoneMessages = (t: Translator): Record<PlannedAction, string> => ({
+  archive: t("manageScheduledPayment.scheduleMutations.archive"),
+  restore: t("manageScheduledPayment.scheduleMutations.restore"),
+  delete: t("manageScheduledPayment.scheduleMutations.delete"),
+});
 
 /** Not tied to a component: also works from a row that disappears once the list reloads. */
 export async function performPlannedAction(

@@ -26,6 +26,7 @@ import {
   type ShareFormValues,
 } from "../model/share-form";
 import { ShareFields, type ShareOrder } from "./ShareFields";
+import { useTranslations } from "next-intl";
 
 type ShareFormProps = {
   title: string;
@@ -74,6 +75,7 @@ function ShareForm({
   onBusyChange: (busy: boolean) => void;
   onDone: () => void;
 }) {
+  const t = useTranslations();
   // Unique per form: a page kept mounted in the background may hold the same form.
   const formId = useId();
   const [values, setValues] = useState(() => toShareFormValues(setting));
@@ -82,17 +84,17 @@ function ShareForm({
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    const problems = checkShareForm(values);
+    const problems = checkShareForm(t, values);
     setErrors(problems);
     setFailure(null);
     if (Object.keys(problems).length > 0) return;
     onBusyChange(true);
     try {
       await onSave(values);
-      toast.success("Ulush saqlandi");
+      toast.success(t("share.shareForm.ulushSaqlandi"));
       onDone();
     } catch (error) {
-      setFailure(getShareError(error));
+      setFailure(getShareError(t, error));
     } finally {
       onBusyChange(false);
     }
@@ -128,12 +130,12 @@ function ShareForm({
       <DialogFooter className="m-0 border-t p-4">
         <DialogClose asChild>
           <Button variant="outline" disabled={busy}>
-            Bekor qilish
+            {t("common.bekorQilish")}
           </Button>
         </DialogClose>
         <Button type="submit" form={formId} disabled={busy}>
           {busy ? <Spinner data-icon="inline-start" /> : null}
-          Saqlash
+          {t("common.saqlash")}
         </Button>
       </DialogFooter>
     </>

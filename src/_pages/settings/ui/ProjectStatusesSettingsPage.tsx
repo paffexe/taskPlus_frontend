@@ -53,6 +53,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { useStatusChange, type StatusChange } from "../api/project-statuses";
 import { STATUS_NAME_MAX_LENGTH, getStatusError } from "../model/status-error";
+import { useTranslations } from "next-intl";
 
 type View = "active" | "archived";
 
@@ -64,6 +65,7 @@ type NameTarget = { mode: "create" } | { mode: "rename"; status: ProjectStatus }
  * projects get it); the order here is the order everywhere.
  */
 export function ProjectStatusesSettingsPage() {
+  const t = useTranslations();
   const { user } = useSession();
   const [view, setView] = useState<View>("active");
   const [dialog, setDialog] = useState<NameTarget | null>(null);
@@ -79,8 +81,8 @@ export function ProjectStatusesSettingsPage() {
           <EmptyMedia variant="icon">
             <ShieldX />
           </EmptyMedia>
-          <EmptyTitle>Ruxsat yoʻq</EmptyTitle>
-          <EmptyDescription>Loyiha statuslarini koʻrish uchun ruxsatingiz yoʻq.</EmptyDescription>
+          <EmptyTitle>{t("common.ruxsatYoq")}</EmptyTitle>
+          <EmptyDescription>{t("settings.projectStatusesSettingsPage.loyihaStatuslariniKorishUchun")}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     );
@@ -97,17 +99,17 @@ export function ProjectStatusesSettingsPage() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Tabs value={view} onValueChange={(value) => setView(value as View)}>
           <TabsList>
-            <TabsTrigger value="active">Faol</TabsTrigger>
+            <TabsTrigger value="active">{t("common.faol")}</TabsTrigger>
             <TabsTrigger value="archived">
               <Archive />
-              Arxiv
+              {t("common.arxiv")}
             </TabsTrigger>
           </TabsList>
         </Tabs>
         {canManage ? (
           <Button onClick={() => openDialog({ mode: "create" })}>
             <PlusIcon data-icon="inline-start" />
-            Yangi status
+            {t("settings.projectStatusesSettingsPage.yangiStatus")}
           </Button>
         ) : null}
       </div>
@@ -132,6 +134,7 @@ function StatusesTable({
   canManage: boolean;
   onRename: (status: ProjectStatus) => void;
 }) {
+  const t = useTranslations();
   const statuses = useQuery(projectQueries.statuses(view === "active" ? "false" : "true"));
   const change = useStatusChange();
   const active = view === "active";
@@ -149,11 +152,11 @@ function StatusesTable({
     return (
       <Alert variant="destructive">
         <CircleAlert />
-        <AlertTitle>Statuslarni yuklab boʻlmadi</AlertTitle>
-        <AlertDescription>{getStatusError(statuses.error)}</AlertDescription>
+        <AlertTitle>{t("settings.statusesTable.statuslarniYuklabBolmadi")}</AlertTitle>
+        <AlertDescription>{getStatusError(t, statuses.error)}</AlertDescription>
         <AlertAction>
           <Button size="sm" variant="outline" onClick={() => statuses.refetch()}>
-            Qayta urinish
+            {t("common.qaytaUrinish")}
           </Button>
         </AlertAction>
       </Alert>
@@ -166,11 +169,11 @@ function StatusesTable({
       <Empty className="border">
         <EmptyHeader>
           <EmptyMedia variant="icon">{active ? <Tags /> : <Archive />}</EmptyMedia>
-          <EmptyTitle>{active ? "Statuslar yoʻq" : "Arxiv boʻsh"}</EmptyTitle>
+          <EmptyTitle>{active ? t("settings.statusesTable.statuslarYoq") : t("common.arxivBosh")}</EmptyTitle>
           <EmptyDescription>
             {active
-              ? "Loyihaning holatini koʻrsatadigan nomlar: masalan, Faol yoki Toʻxtatilgan."
-              : "Arxivlangan statuslar shu yerda koʻrinadi."}
+              ? t("settings.statusesTable.loyihaningHolatiniKorsatadiganNomlar")
+              : t("settings.statusesTable.arxivlanganStatuslarShuYerda")}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
@@ -180,14 +183,14 @@ function StatusesTable({
   const run = (next: StatusChange, done: string) =>
     change.mutate(next, {
       onSuccess: () => toast.success(done),
-      onError: (error) => toast.error(getStatusError(error)),
+      onError: (error) => toast.error(getStatusError(t, error)),
     });
   const move = (index: number, by: -1 | 1) => {
     const ids = rows.map((status) => status.id);
     [ids[index], ids[index + by]] = [ids[index + by], ids[index]];
     change.mutate(
       { kind: "order", ids },
-      { onError: (error) => toast.error(getStatusError(error)) },
+      { onError: (error) => toast.error(getStatusError(t, error)) },
     );
   };
   const busyId =
@@ -200,14 +203,14 @@ function StatusesTable({
           <TableRow>
             {active && canManage ? (
               <TableHead className="w-0">
-                <span className="sr-only">Tartib</span>
+                <span className="sr-only">{t("settings.statusesTable.tartib")}</span>
               </TableHead>
             ) : null}
-            <TableHead>Status</TableHead>
-            <TableHead>Loyihalar</TableHead>
+            <TableHead>{t("common.status")}</TableHead>
+            <TableHead>{t("common.loyihalar")}</TableHead>
             {canManage ? (
               <TableHead>
-                <span className="sr-only">Amallar</span>
+                <span className="sr-only">{t("common.amallar")}</span>
               </TableHead>
             ) : null}
           </TableRow>
@@ -221,7 +224,7 @@ function StatusesTable({
                     <Button
                       variant="ghost"
                       size="icon-sm"
-                      aria-label={`${status.name}: yuqoriga`}
+                      aria-label={t("settings.statusesTable.yuqoriga", { name: status.name })}
                       disabled={index === 0 || change.isPending}
                       onClick={() => move(index, -1)}
                     >
@@ -230,7 +233,7 @@ function StatusesTable({
                     <Button
                       variant="ghost"
                       size="icon-sm"
-                      aria-label={`${status.name}: pastga`}
+                      aria-label={t("settings.statusesTable.pastga", { name: status.name })}
                       disabled={index === rows.length - 1 || change.isPending}
                       onClick={() => move(index, 1)}
                     >
@@ -245,7 +248,7 @@ function StatusesTable({
                   {status.isDefault ? (
                     <Badge variant="secondary">
                       <StarIcon data-icon="inline-start" />
-                      Standart
+                      {t("settings.statusesTable.standart")}
                     </Badge>
                   ) : null}
                 </div>
@@ -256,7 +259,7 @@ function StatusesTable({
                     href={`${routes.projects}?${new URLSearchParams({ status: String(status.id) })}`}
                     className="underline decoration-border underline-offset-4 hover:decoration-current"
                   >
-                    {status.projectsCount} ta
+                    {t("settings.statusesTable.ta", { projectsCount: status.projectsCount })}
                   </Link>
                 ) : (
                   <span className="text-muted-foreground">—</span>
@@ -268,7 +271,7 @@ function StatusesTable({
                     {active ? (
                       <>
                         <ActionButton
-                          label="Nomini oʻzgartirish"
+                          label={t("common.nominiOzgartirish")}
                           tone="info"
                           disabled={change.isPending}
                           onClick={() => onRename(status)}
@@ -277,11 +280,11 @@ function StatusesTable({
                         </ActionButton>
                         {status.isDefault ? null : (
                           <ActionButton
-                            label="Standart qilish"
+                            label={t("settings.statusesTable.standartQilish")}
                             tone="info"
                             disabled={change.isPending}
                             onClick={() =>
-                              run({ kind: "default", id: status.id }, "Standart status oʻzgardi")
+                              run({ kind: "default", id: status.id }, t("settings.statusesTable.standartStatusOzgardi"))
                             }
                           >
                             {busyId === status.id && change.variables?.kind === "default" ? (
@@ -292,18 +295,18 @@ function StatusesTable({
                           </ActionButton>
                         )}
                         <ActionButton
-                          label="Arxivlash"
+                          label={t("common.arxivlash")}
                           tone="warning"
                           disabled={change.isPending}
                           lockedReason={
                             status.isDefault
-                              ? "avval boshqasini standart qiling"
+                              ? t("settings.statusesTable.avvalBoshqasiniStandartQiling")
                               : status.projectsCount > 0
-                                ? "avval loyihalarni boshqa statusga oʻtkazing"
+                                ? t("settings.statusesTable.avvalLoyihalarniBoshqaStatusga")
                                 : null
                           }
                           onClick={() =>
-                            run({ kind: "archive", id: status.id }, "Status arxivlandi")
+                            run({ kind: "archive", id: status.id }, t("settings.statusesTable.statusArxivlandi"))
                           }
                         >
                           {busyId === status.id && change.variables?.kind === "archive" ? (
@@ -315,11 +318,11 @@ function StatusesTable({
                       </>
                     ) : (
                       <ActionButton
-                        label="Arxivdan tiklash"
+                        label={t("common.arxivdanTiklash")}
                         tone="success"
                         disabled={change.isPending}
                         onClick={() =>
-                          run({ kind: "restore", id: status.id }, "Status tiklandi")
+                          run({ kind: "restore", id: status.id }, t("settings.statusesTable.statusTiklandi"))
                         }
                       >
                         {busyId === status.id ? <Spinner /> : <ArchiveRestoreIcon />}
@@ -334,8 +337,7 @@ function StatusesTable({
       </Table>
       {active ? (
         <p className="border-t px-4 py-3 text-sm text-muted-foreground">
-          Yangi loyihaga standart status beriladi. Tartib roʻyxatlar va tanlovlarda ham shunday
-          koʻrinadi.
+          {t("settings.statusesTable.yangiLoyihagaStandartStatus")}
         </p>
       ) : null}
     </div>
@@ -377,6 +379,7 @@ function NameForm({
   change: ReturnType<typeof useStatusChange>;
   onDone: () => void;
 }) {
+  const t = useTranslations();
   // Unique per form: a page kept mounted in the background may hold the same form.
   const formId = useId();
   const initial = target.mode === "rename" ? target.status.name : "";
@@ -387,7 +390,7 @@ function NameForm({
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    if (!trimmed) return setError("Nomini kiriting");
+    if (!trimmed) return setError(t("common.nominiKiriting"));
     if (target.mode === "rename" && trimmed === target.status.name) return onDone();
     setError(null);
     change.mutate(
@@ -396,10 +399,10 @@ function NameForm({
         : { kind: "rename", id: target.status.id, name: trimmed },
       {
         onSuccess: () => {
-          toast.success(target.mode === "create" ? "Status qoʻshildi" : "Status nomi oʻzgardi");
+          toast.success(target.mode === "create" ? t("settings.nameForm.statusQoshildi") : t("settings.nameForm.statusNomiOzgardi"));
           onDone();
         },
-        onError: (failure) => setError(getStatusError(failure)),
+        onError: (failure) => setError(getStatusError(t, failure)),
       },
     );
   };
@@ -407,23 +410,23 @@ function NameForm({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{target.mode === "create" ? "Yangi status" : "Status nomi"}</DialogTitle>
+        <DialogTitle>{target.mode === "create" ? t("settings.nameForm.yangiStatus") : t("settings.nameForm.statusNomi")}</DialogTitle>
         <DialogDescription>
           {target.mode === "create"
-            ? "Roʻyxat oxiriga qoʻshiladi."
-            : `Bu statusdagi ${target.status.projectsCount} ta loyihada ham yangi nom koʻrinadi.`}
+            ? t("settings.nameForm.royxatOxirigaQoshiladi")
+            : t("settings.nameForm.buStatusdagiTaLoyihada", { projectsCount: target.status.projectsCount })}
         </DialogDescription>
       </DialogHeader>
       <form id={formId} onSubmit={submit} noValidate>
         <FieldGroup>
           <Field data-invalid={!!error} data-disabled={change.isPending}>
-            <FieldLabel htmlFor="status-name">Nomi</FieldLabel>
+            <FieldLabel htmlFor="status-name">{t("common.nomi")}</FieldLabel>
             <Input
               id="status-name"
               autoFocus
               autoComplete="off"
               maxLength={STATUS_NAME_MAX_LENGTH}
-              placeholder="Masalan: Qoʻllab-quvvatlashda"
+              placeholder={t("settings.nameForm.masalanQollabQuvvatlashda")}
               disabled={change.isPending}
               aria-invalid={!!error}
               value={name}
@@ -441,8 +444,8 @@ function NameForm({
                   disabled={change.isPending}
                 />
                 <FieldContent>
-                  <FieldTitle>Standart status</FieldTitle>
-                  <FieldDescription>Yangi loyihalarga shu status beriladi.</FieldDescription>
+                  <FieldTitle>{t("settings.nameForm.standartStatus")}</FieldTitle>
+                  <FieldDescription>{t("settings.nameForm.yangiLoyihalargaShuStatus")}</FieldDescription>
                 </FieldContent>
               </Field>
             </FieldLabel>
@@ -452,12 +455,12 @@ function NameForm({
       <DialogFooter>
         <DialogClose asChild>
           <Button variant="outline" disabled={change.isPending}>
-            Bekor qilish
+            {t("common.bekorQilish")}
           </Button>
         </DialogClose>
         <Button type="submit" form={formId} disabled={change.isPending}>
           {change.isPending ? <Spinner data-icon="inline-start" /> : null}
-          {target.mode === "create" ? "Qoʻshish" : "Saqlash"}
+          {target.mode === "create" ? t("common.qoshish") : t("common.saqlash")}
         </Button>
       </DialogFooter>
     </>

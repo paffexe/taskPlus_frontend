@@ -20,6 +20,7 @@ import type { UserCardDto } from "../api/users";
 import { useEmployeeEditForm } from "../model/use-employee-edit-form";
 import { EmployeeFormFields } from "./EmployeeFormFields";
 import { DetailRow } from "./EmployeeSummary";
+import { useTranslations } from "next-intl";
 
 type EmployeeProfileCardProps = {
   employee: UserCardDto;
@@ -29,11 +30,12 @@ type EmployeeProfileCardProps = {
 
 /** Name, contacts and job details: a form with `users.update`, read-only otherwise. */
 export function EmployeeProfileCard({ employee, canEdit }: EmployeeProfileCardProps) {
+  const t = useTranslations();
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Shaxsiy maʼlumotlar</CardTitle>
-        <CardDescription>Ism, aloqa va ish maʼlumotlari.</CardDescription>
+        <CardTitle>{t("employees.employeeProfileCard.shaxsiyMalumotlar")}</CardTitle>
+        <CardDescription>{t("employees.employeeProfileCard.ismAloqaVaIsh")}</CardDescription>
       </CardHeader>
       {canEdit ? <ProfileForm employee={employee} /> : <ProfileDetails employee={employee} />}
     </Card>
@@ -41,18 +43,19 @@ export function EmployeeProfileCard({ employee, canEdit }: EmployeeProfileCardPr
 }
 
 function ProfileDetails({ employee }: { employee: UserCardDto }) {
+  const t = useTranslations();
   const empty = <span className="font-normal text-muted-foreground">—</span>;
   return (
     <CardContent>
       <dl className="flex flex-col gap-3 text-sm">
-        <DetailRow label="F.I.Sh.">{employee.fullName}</DetailRow>
-        <DetailRow label="Telefon raqami">
+        <DetailRow label={t("employees.employeeFormFields.fullName")}>{employee.fullName}</DetailRow>
+        <DetailRow label={t("common.telefonRaqami")}>
           {employee.phone ? formatPhone(employee.phone) : empty}
         </DetailRow>
-        <DetailRow label="Telegram ID">{employee.telegramId ?? empty}</DetailRow>
-        <DetailRow label="Boʻlim">{employee.department ?? empty}</DetailRow>
-        <DetailRow label="Lavozim">{employee.position ?? empty}</DetailRow>
-        <DetailRow label="Ishga kirgan sana">
+        <DetailRow label={t("employees.profileDetails.telegramId")}>{employee.telegramId ?? empty}</DetailRow>
+        <DetailRow label={t("common.bolim")}>{employee.department ?? empty}</DetailRow>
+        <DetailRow label={t("common.lavozim")}>{employee.position ?? empty}</DetailRow>
+        <DetailRow label={t("employees.profileDetails.ishgaKirganSana")}>
           {employee.hiredAt ? formatDateOnly(employee.hiredAt) : empty}
         </DetailRow>
       </dl>
@@ -61,6 +64,7 @@ function ProfileDetails({ employee }: { employee: UserCardDto }) {
 }
 
 function ProfileForm({ employee }: { employee: UserCardDto }) {
+  const t = useTranslations();
   // Unique per form: a page kept mounted in the background may hold the same form.
   const formId = useId();
   const { form, onSubmit, discard, isPending } = useEmployeeEditForm(employee);
@@ -90,12 +94,12 @@ function ProfileForm({ employee }: { employee: UserCardDto }) {
             disabled={isPending}
             onClick={discard}
           >
-            Bekor qilish
+            {t("common.bekorQilish")}
           </Button>
         ) : null}
         <Button type="submit" form={formId} disabled={!isDirty || isPending}>
           {isPending ? <Spinner data-icon="inline-start" /> : null}
-          Saqlash
+          {t("common.saqlash")}
         </Button>
       </CardFooter>
     </>

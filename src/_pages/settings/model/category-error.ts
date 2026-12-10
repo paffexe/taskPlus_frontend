@@ -1,37 +1,33 @@
-import {
-  ApiError,
-  FORBIDDEN_TEXT,
-  NETWORK_ERROR_TEXT,
-  SERVER_ERROR_TEXT,
-  TOO_MANY_REQUESTS_TEXT,
-} from "@/shared/api";
+import { ApiError, ERROR_KEYS } from "@/shared/api";
+import type { Translator } from "@/shared/i18n";
 
 /** Exact English messages (handoff §9) → Uzbek. */
-const messages: Record<string, string> = {
+const messages = (t: Translator): Record<string, string> => ({
   "Move the services to another category first":
-    "Bu kategoriyada xizmatlar bor: avval ularni boshqa kategoriyaga oʻtkazing yoki arxivlang.",
-  "Restore the category first": "Avval kategoriyani arxivdan tiklang.",
-  "Category is already archived": "Kategoriya allaqachon arxivda.",
-  "Category is not archived": "Kategoriya arxivda emas.",
+    t("settings.categoryError.hasServices"),
+  "Restore the category first": t("settings.categoryError.avvalKategoriyaniArxivdanTiklang"),
+  "Category is already archived": t("settings.categoryError.kategoriyaAllaqachonArxivda"),
+  "Category is not archived": t("settings.categoryError.kategoriyaArxivdaEmas"),
   "Only archived categories can be deleted permanently":
-    "Faqat arxivdagi kategoriyani butunlay oʻchirish mumkin.",
+    t("settings.categoryError.faqatArxivdagiKategoriyaniButunlay"),
   "Category is still used by other records":
-    "Bu kategoriyada xizmatlar bor (arxivdagilari ham): uni butunlay oʻchirib boʻlmaydi.",
-  "Category not found": "Kategoriya topilmadi. Ehtimol, u oʻchirilgan.",
-  "name is already taken": "Shu nomli kategoriya allaqachon bor.",
-};
+    t("settings.categoryError.hasServicesIncludingArchived"),
+  "Category not found": t("settings.categoryError.kategoriyaTopilmadiEhtimolU"),
+  "name is already taken": t("settings.categoryError.shuNomliKategoriyaAllaqachon"),
+});
 
-export function getCategoryError(error: unknown): string {
-  if (!(error instanceof ApiError)) return NETWORK_ERROR_TEXT;
-  const known = messages[error.message];
+export function getCategoryError(t: Translator, error: unknown): string {
+  if (!(error instanceof ApiError)) return t(ERROR_KEYS.network);
+  const known = messages(t)[error.message];
   if (known) return known;
   if (error.status === 400 && error.messages.some((text) => text.startsWith("name"))) {
-    return `Nomi 1–${CATEGORY_NAME_MAX_LENGTH} belgi boʻlsin.`;
+    return t("settings.categoryError.nomi1BelgiBolsin", { categoryNameMaxLength: CATEGORY_NAME_MAX_LENGTH });
   }
-  if (error.status === 404) return messages["Category not found"];
-  if (error.status === 403) return FORBIDDEN_TEXT;
-  if (error.status === 429) return TOO_MANY_REQUESTS_TEXT;
-  return SERVER_ERROR_TEXT;
+  // i18n-ignore
+  if (error.status === 404) return messages(t)["Category not found"];
+  if (error.status === 403) return t(ERROR_KEYS.forbidden);
+  if (error.status === 429) return t(ERROR_KEYS.tooManyRequests);
+  return t(ERROR_KEYS.server);
 }
 
 /** Backend limit. */

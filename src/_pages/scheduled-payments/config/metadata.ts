@@ -1,7 +1,17 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
-export const metadata: Metadata = { title: "Toʻlov jadvali" };
+export async function metadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return { title: t("scheduledPayments.metadata.title") };
+}
 
-export const plannedCardMetadata: Metadata = { title: "Rejadagi toʻlov" };
+export async function plannedCardMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return { title: t("scheduledPayments.metadata.plannedCard") };
+}
 
-export const plannedHistoryMetadata: Metadata = { title: "Muddat tarixi" };
+export async function plannedHistoryMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return { title: t("scheduledPayments.metadata.plannedHistory") };
+}

@@ -35,7 +35,7 @@ import {
   TransactionFormDialog,
   useDraftAction,
 } from "@/features/manage-transaction";
-import { ApiError, NETWORK_ERROR_TEXT, SERVER_ERROR_TEXT, useSession } from "@/shared/api";
+import { ApiError, useSession, ERROR_KEYS } from "@/shared/api";
 import { hasPermission, hasScopedPermission } from "@/shared/auth";
 import { clientRoute, employeeRoute, orderPaymentsRoute, routes, transactionRoute } from "@/shared/config";
 import { formatDate, formatDateTime } from "@/shared/lib/format-date";
@@ -47,6 +47,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/shared/ui/empty";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Spinner } from "@/shared/ui/spinner";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
 /** One transaction: /transactions/[id]. */
 export function TransactionCardPage() {
@@ -59,6 +61,7 @@ export function TransactionCardPage() {
 }
 
 function TransactionDetails() {
+  const t = useTranslations();
   const params = useParams<{ id: string }>();
   const id = /^[1-9]\d{0,9}$/.test(params.id) ? Number(params.id) : null;
   const { user } = useSession();
@@ -74,8 +77,8 @@ function TransactionDetails() {
       return (
         <Message
           icon={<ShieldX />}
-          title="Ruxsat yoʻq"
-          text="Tranzaksiyalarni koʻrish uchun ruxsatingiz yoʻq."
+          title={t("common.ruxsatYoq")}
+          text={t("transactions.transactionDetails.tranzaksiyalarniKorishUchunRuxsatingiz")}
         />
       );
     }
@@ -83,8 +86,8 @@ function TransactionDetails() {
       <PageFrame>
         <Alert variant="destructive">
           <CircleAlert />
-          <AlertTitle>Tranzaksiyani yuklab boʻlmadi</AlertTitle>
-          <AlertDescription>{status ? SERVER_ERROR_TEXT : NETWORK_ERROR_TEXT}</AlertDescription>
+          <AlertTitle>{t("transactions.transactionDetails.tranzaksiyaniYuklabBolmadi")}</AlertTitle>
+          <AlertDescription>{status ? t(ERROR_KEYS.server) : t(ERROR_KEYS.network)}</AlertDescription>
           <AlertAction>
             <Button
               size="sm"
@@ -92,7 +95,7 @@ function TransactionDetails() {
               onClick={() => card.refetch()}
               disabled={card.isFetching}
             >
-              Qayta urinish
+              {t("common.qaytaUrinish")}
             </Button>
           </AlertAction>
         </Alert>
@@ -111,7 +114,7 @@ function TransactionDetails() {
           </h1>
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-muted-foreground">
             <span className="tabular-nums">
-              {transactionTypeLabels[item.type]}, {formatDateTime(item.paidAt)}
+              {transactionTypeLabels(t)[item.type]}, {formatDateTime(item.paidAt)}
             </span>
             <TransactionStatusBadge item={item} />
           </div>
@@ -122,7 +125,7 @@ function TransactionDetails() {
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <Card>
           <CardHeader>
-            <CardTitle>Maʼlumotlar</CardTitle>
+            <CardTitle>{t("common.malumotlar")}</CardTitle>
           </CardHeader>
           <CardContent>
             <Details item={item} permissions={permissions} />
@@ -132,7 +135,7 @@ function TransactionDetails() {
           {hasSplit(item) ? (
             <Card>
               <CardHeader>
-                <CardTitle>{item.status === "DRAFT" ? "Qanday boʻlinadi" : "Taqsimlangan"}</CardTitle>
+                <CardTitle>{item.status === "DRAFT" ? t("transactions.transactionDetails.qandayBolinadi") : t("transactions.transactionDetails.taqsimlangan")}</CardTitle>
               </CardHeader>
               <CardContent>
                 <PaymentSplit
@@ -146,7 +149,7 @@ function TransactionDetails() {
           {item.reversals.length > 0 ? (
             <Card>
               <CardHeader>
-                <CardTitle>Qaytarilgan</CardTitle>
+                <CardTitle>{t("transactions.transactionDetails.qaytarilgan")}</CardTitle>
               </CardHeader>
               <CardContent className="flex flex-col gap-1.5 text-sm">
                 {item.reversals.map((reversal) => (
@@ -167,7 +170,7 @@ function TransactionDetails() {
                 ))}
                 {item.leftToReverse !== null ? (
                   <div className="mt-1 flex items-baseline justify-between gap-4 border-t pt-2.5">
-                    <span className="text-muted-foreground">Qaytarish mumkin</span>
+                    <span className="text-muted-foreground">{t("transactions.transactionDetails.qaytarishMumkin")}</span>
                     <span className="font-medium whitespace-nowrap tabular-nums">
                       {formatMoney(item.leftToReverse, item.currency)}
                     </span>
@@ -184,6 +187,7 @@ function TransactionDetails() {
 
 /** Edit, approve, archive a draft; reverse an approved one. */
 function Actions({ item, permissions }: { item: TransactionCard; permissions: readonly string[] }) {
+  const t = useTranslations();
   const router = useRouter();
   const access = transactionAccess(item, permissions);
   const { pending, run } = useDraftAction(item.id);
@@ -204,7 +208,7 @@ function Actions({ item, permissions }: { item: TransactionCard; permissions: re
           ) : (
             <ArchiveIcon data-icon="inline-start" />
           )}
-          Arxivlash
+          {t("common.arxivlash")}
         </Button>
       ) : null}
       {access.canRestore ? (
@@ -214,7 +218,7 @@ function Actions({ item, permissions }: { item: TransactionCard; permissions: re
           ) : (
             <ArchiveRestoreIcon data-icon="inline-start" />
           )}
-          Tiklash
+          {t("common.tiklash")}
         </Button>
       ) : null}
       {access.canDelete ? (
@@ -225,7 +229,7 @@ function Actions({ item, permissions }: { item: TransactionCard; permissions: re
             ) : (
               <Trash2Icon data-icon="inline-start" />
             )}
-            Butunlay oʻchirish
+            {t("common.butunlayOchirish")}
           </Button>
           <DeleteDraftDialog
             {...dialogProps("delete")}
@@ -239,7 +243,7 @@ function Actions({ item, permissions }: { item: TransactionCard; permissions: re
         <>
           <Button variant="outline" disabled={busy} onClick={() => setDialog("edit")}>
             <PencilIcon data-icon="inline-start" />
-            Tahrirlash
+            {t("common.tahrirlash")}
           </Button>
           <TransactionFormDialog type={item.type} transaction={item} {...dialogProps("edit")} />
         </>
@@ -248,7 +252,7 @@ function Actions({ item, permissions }: { item: TransactionCard; permissions: re
         <>
           <Button disabled={busy} onClick={() => setDialog("approve")}>
             <CheckIcon data-icon="inline-start" />
-            Tasdiqlash
+            {t("common.tasdiqlash")}
           </Button>
           <ApproveDialog transaction={item} {...dialogProps("approve")} />
         </>
@@ -257,7 +261,7 @@ function Actions({ item, permissions }: { item: TransactionCard; permissions: re
         <>
           <Button variant="outline" onClick={() => setDialog("reverse")}>
             <Undo2Icon data-icon="inline-start" />
-            Qaytarish
+            {t("common.qaytarish")}
           </Button>
           <ReverseDialog transaction={item} {...dialogProps("reverse")} />
         </>
@@ -267,22 +271,23 @@ function Actions({ item, permissions }: { item: TransactionCard; permissions: re
 }
 
 function Details({ item, permissions }: { item: TransactionCard; permissions: readonly string[] }) {
+  const t = useTranslations();
   const canOpenEmployees = hasPermission(permissions, "users.read");
   const canOpenOrders = hasScopedPermission(permissions, "orders.read");
   const canOpenClients = hasPermission(permissions, "clients.read");
   return (
     <dl className="flex flex-col gap-3 text-sm">
       {item.reversed ? (
-        <Row label="Nima qaytarilgan">
+        <Row label={t("transactions.details.nimaQaytarilgan")}>
           <TextLink href={transactionRoute(item.reversed.id)}>
-            {transactionTypeLabels[item.reversed.type]} {item.reversed.id}
+            {transactionTypeLabels(t)[item.reversed.type]} {item.reversed.id}
           </TextLink>
         </Row>
       ) : null}
-      {item.reason ? <Row label="Sabab">{item.reason}</Row> : null}
-      {item.description ? <Row label="Nima uchun">{item.description}</Row> : null}
+      {item.reason ? <Row label={t("common.sabab")}>{item.reason}</Row> : null}
+      {item.description ? <Row label={t("transactions.details.nimaUchun")}>{item.description}</Row> : null}
       {item.user ? (
-        <Row label="Kimga">
+        <Row label={t("transactions.details.kimga")}>
           <TextLink href={canOpenEmployees ? employeeRoute(item.user.id) : null}>
             {item.user.fullName}
           </TextLink>
@@ -290,38 +295,38 @@ function Details({ item, permissions }: { item: TransactionCard; permissions: re
       ) : null}
       {item.order ? (
         <>
-          <Row label="Buyurtma">
+          <Row label={t("common.buyurtma")}>
             <TextLink href={canOpenOrders ? orderPaymentsRoute(item.order.id) : null}>
               {item.order.moduleName}
             </TextLink>
           </Row>
-          <Row label="Mijoz">
+          <Row label={t("common.mijoz")}>
             <TextLink href={canOpenClients ? clientRoute(item.order.client.id) : null}>
               {item.order.client.name}
             </TextLink>
           </Row>
         </>
       ) : null}
-      {item.method ? <Row label="Toʻlov usuli">{paymentMethodLabels[item.method]}</Row> : null}
-      {item.stage ? <Row label="Nechanchi toʻlov">{paymentStageLabels[item.stage]}</Row> : null}
-      {item.payerName ? <Row label="Kim toʻladi">{item.payerName}</Row> : null}
-      {item.receivedBy ? <Row label="Pulni kim oldi">{item.receivedBy.fullName}</Row> : null}
-      {item.receiptRef ? <Row label="Chek raqami">{item.receiptRef}</Row> : null}
-      {item.note ? <Row label="Izoh">{item.note}</Row> : null}
-      <Row label="Kiritdi">
-        {withDate(item.createdBy?.fullName ?? null, item.createdAt)}
+      {item.method ? <Row label={t("transactions.details.tolovUsuli")}>{paymentMethodLabels(t)[item.method]}</Row> : null}
+      {item.stage ? <Row label={t("transactions.details.nechanchiTolov")}>{paymentStageLabels(t)[item.stage]}</Row> : null}
+      {item.payerName ? <Row label={t("transactions.details.kimToladi")}>{item.payerName}</Row> : null}
+      {item.receivedBy ? <Row label={t("transactions.details.pulniKimOldi")}>{item.receivedBy.fullName}</Row> : null}
+      {item.receiptRef ? <Row label={t("transactions.details.chekRaqami")}>{item.receiptRef}</Row> : null}
+      {item.note ? <Row label={t("common.izoh")}>{item.note}</Row> : null}
+      <Row label={t("transactions.details.kiritdi")}>
+        {withDate(t, item.createdBy?.fullName ?? null, item.createdAt)}
       </Row>
       {item.approvedAt ? (
-        <Row label="Tasdiqladi">{withDate(item.approvedBy?.fullName ?? null, item.approvedAt)}</Row>
+        <Row label={t("transactions.details.tasdiqladi")}>{withDate(t, item.approvedBy?.fullName ?? null, item.approvedAt)}</Row>
       ) : null}
-      <Row label="ID">{item.id}</Row>
+      <Row label={t("common.id")}>{item.id}</Row>
     </dl>
   );
 }
 
 /** "Abdulaziz, 21.11.2026 14:25"; a deleted user's name is gone. */
-function withDate(name: string | null, date: string): string {
-  return `${name ?? "Oʻchirilgan xodim"}, ${formatDateTime(date)}`;
+function withDate(t: Translator, name: string | null, date: string): string {
+  return `${name ?? t("transactions.transactionCardPage.ochirilganXodim")}, ${formatDateTime(date)}`;
 }
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
@@ -355,11 +360,12 @@ function PageFrame({ children }: { children: ReactNode }) {
 }
 
 function NotFound() {
+  const t = useTranslations();
   return (
     <Message
       icon={<WalletIcon />}
-      title="Tranzaksiya topilmadi"
-      text="Havola notoʻgʻri, qoralama butunlay oʻchirilgan yoki uni koʻrishga ruxsatingiz yoʻq."
+      title={t("transactions.notFound.tranzaksiyaTopilmadi")}
+      text={t("transactions.notFound.havolaNotogriQoralamaButunlay")}
     />
   );
 }

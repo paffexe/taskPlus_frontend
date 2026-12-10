@@ -1,137 +1,145 @@
+import type { MessageKey, Translator } from "@/shared/i18n";
+
 /**
  * Uzbek names for permission keys and their groups (handoff §5). The backend sends English
  * descriptions; a key not listed here (added on the backend later) falls back to that text.
  */
-const groupLabels: Record<string, string> = {
-  users: "Xodimlar",
-  roles: "Rollar",
-  clients: "Mijozlar",
-  projects: "Loyihalar",
-  services: "Xizmatlar",
-  orders: "Buyurtmalar",
-  change_requests: "Oʻzgartirish soʻrovlari",
-  deliveries: "Ish topshirish",
-  tasks: "Kunlik vazifalar",
-  transactions: "Tranzaksiyalar",
-  payment_schedule: "Toʻlov jadvali",
-  shares: "Ulushlar",
-  earnings: "Daromad va balans",
-  reports: "Hisobotlar",
-  audit_logs: "Audit jurnali",
-  settings: "Sozlamalar",
+const groupLabels: Record<string, MessageKey> = {
+  users: "shared.permissionLabels.groups.users",
+  roles: "shared.permissionLabels.groups.roles",
+  clients: "shared.permissionLabels.groups.clients",
+  projects: "shared.permissionLabels.groups.projects",
+  services: "shared.permissionLabels.groups.services",
+  orders: "shared.permissionLabels.groups.orders",
+  change_requests: "shared.permissionLabels.groups.changeRequests",
+  deliveries: "shared.permissionLabels.groups.deliveries",
+  tasks: "shared.permissionLabels.groups.tasks",
+  transactions: "shared.permissionLabels.groups.transactions",
+  payment_schedule: "shared.permissionLabels.groups.paymentSchedule",
+  shares: "shared.permissionLabels.groups.shares",
+  earnings: "shared.permissionLabels.groups.earnings",
+  reports: "shared.permissionLabels.groups.reports",
+  audit_logs: "shared.permissionLabels.groups.auditLogs",
+  settings: "shared.permissionLabels.groups.settings",
 };
 
-const permissionLabels: Record<string, string> = {
-  "users.read": "Xodimlarni koʻrish",
-  "users.create": "Xodim qoʻshish",
-  "users.update": "Xodimlarni tahrirlash va bloklash",
-  "users.archive": "Xodimlarni arxivlash",
-  "users.hard_delete": "Xodimlarni butunlay oʻchirish",
-  "users.manage_access": "Xodimlarga rol va ruxsat berish",
-  "users.manage_credentials": "Xodimlarning saytga kirish loginini boshqarish",
+const permissionLabels: Record<string, MessageKey> = {
+  "users.read": "shared.permissionLabels.full.usersRead",
+  "users.create": "shared.permissionLabels.full.usersCreate",
+  "users.update": "shared.permissionLabels.full.usersUpdate",
+  "users.archive": "shared.permissionLabels.full.usersArchive",
+  "users.hard_delete": "shared.permissionLabels.full.usersHardDelete",
+  "users.manage_access": "shared.permissionLabels.full.usersManageAccess",
+  "users.manage_credentials": "shared.permissionLabels.full.usersManageCredentials",
 
-  "roles.read": "Rollar va ularning ruxsatlarini koʻrish",
-  "roles.create": "Rol yaratish",
-  "roles.update": "Rollar va ularning ruxsatlarini tahrirlash",
-  "roles.archive": "Rollarni arxivlash",
-  "roles.hard_delete": "Rollarni butunlay oʻchirish",
+  "roles.read": "shared.permissionLabels.full.rolesRead",
+  "roles.create": "shared.permissionLabels.full.rolesCreate",
+  "roles.update": "shared.permissionLabels.full.rolesUpdate",
+  "roles.archive": "shared.permissionLabels.full.rolesArchive",
+  "roles.hard_delete": "shared.permissionLabels.full.rolesHardDelete",
 
-  "clients.read": "Mijozlarni koʻrish",
-  "clients.create": "Mijoz qoʻshish",
-  "clients.update": "Mijozlarni tahrirlash",
-  "clients.archive": "Mijozlarni arxivlash",
-  "clients.hard_delete": "Mijozlarni butunlay oʻchirish",
+  "clients.read": "shared.permissionLabels.full.clientsRead",
+  "clients.create": "shared.permissionLabels.full.clientsCreate",
+  "clients.update": "shared.permissionLabels.full.clientsUpdate",
+  "clients.archive": "shared.permissionLabels.full.clientsArchive",
+  "clients.hard_delete": "shared.permissionLabels.full.clientsHardDelete",
 
-  "projects.read": "Mijoz loyihalarini koʻrish",
-  "projects.create": "Loyiha qoʻshish",
-  "projects.update": "Loyihalarni tahrirlash",
-  "projects.archive": "Loyihalarni arxivlash",
-  "projects.hard_delete": "Loyihalarni butunlay oʻchirish",
-  "projects.manage_statuses": "Loyiha statuslarini boshqarish",
+  "projects.read": "shared.permissionLabels.full.projectsRead",
+  "projects.create": "shared.permissionLabels.full.projectsCreate",
+  "projects.update": "shared.permissionLabels.full.projectsUpdate",
+  "projects.archive": "shared.permissionLabels.full.projectsArchive",
+  "projects.hard_delete": "shared.permissionLabels.full.projectsHardDelete",
+  "projects.manage_statuses": "shared.permissionLabels.full.projectsManageStatuses",
 
-  "services.read": "Xizmatlar katalogi va kategoriyalarini koʻrish",
-  "services.create": "Xizmat qoʻshish",
-  "services.update": "Xizmatlarni tahrirlash",
-  "services.archive": "Xizmatlarni arxivlash va tiklash",
-  "services.hard_delete": "Xizmat va kategoriyalarni butunlay oʻchirish",
-  "services.manage_categories": "Xizmat kategoriyalarini boshqarish",
+  "services.read": "shared.permissionLabels.full.servicesRead",
+  "services.create": "shared.permissionLabels.full.servicesCreate",
+  "services.update": "shared.permissionLabels.full.servicesUpdate",
+  "services.archive": "shared.permissionLabels.full.servicesArchive",
+  "services.hard_delete": "shared.permissionLabels.full.servicesHardDelete",
+  "services.manage_categories": "shared.permissionLabels.full.servicesManageCategories",
 
-  "orders.read.all": "Barcha buyurtmalarni koʻrish",
-  "orders.read.own": "Oʻzi ishlayotgan, boshqaradigan yoki sotgan buyurtmalarni koʻrish",
-  "orders.read_amounts": "Buyurtma summalarini koʻrish",
-  "orders.create": "Buyurtma yaratish",
-  "orders.update": "Buyurtmalarni tahrirlash",
-  "orders.assign": "Buyurtma jamoasini tuzish",
-  "orders.archive": "Buyurtmalarni arxivlash",
-  "orders.hard_delete": "Buyurtmalarni butunlay oʻchirish",
-  "orders.manage_parts": "Buyurtma qismlarini boshqarish",
-  "orders.revert_status": "Buyurtmani oldingi holatga qaytarish (sabab bilan)",
+  "orders.read.all": "shared.permissionLabels.full.ordersReadAll",
+  "orders.read.own": "shared.permissionLabels.full.ordersReadOwn",
+  "orders.read_amounts": "shared.permissionLabels.full.ordersReadAmounts",
+  "orders.create": "shared.permissionLabels.full.ordersCreate",
+  "orders.update": "shared.permissionLabels.full.ordersUpdate",
+  "orders.assign": "shared.permissionLabels.full.ordersAssign",
+  "orders.archive": "shared.permissionLabels.full.ordersArchive",
+  "orders.hard_delete": "shared.permissionLabels.full.ordersHardDelete",
+  "orders.manage_parts": "shared.permissionLabels.full.ordersManageParts",
+  "orders.revert_status": "shared.permissionLabels.full.ordersRevertStatus",
 
-  "change_requests.read.all": "Barcha oʻzgartirish soʻrovlarini koʻrish",
-  "change_requests.read.own": "Oʻziga biriktirilgan yoki oʻzi boshqaradigan soʻrovlarni koʻrish",
-  "change_requests.create": "Oʻzgartirish soʻrovi yaratish",
-  "change_requests.update": "Soʻrovlarni tahrirlash",
-  "change_requests.assign": "Soʻrovni dasturchiga biriktirish",
+  "change_requests.read.all": "shared.permissionLabels.full.changeRequestsReadAll",
+  "change_requests.read.own": "shared.permissionLabels.full.changeRequestsReadOwn",
+  "change_requests.create": "shared.permissionLabels.full.changeRequestsCreate",
+  "change_requests.update": "shared.permissionLabels.full.changeRequestsUpdate",
+  "change_requests.assign": "shared.permissionLabels.full.changeRequestsAssign",
   "change_requests.update_own_status":
-    "Oʻziga biriktirilgan soʻrovni “Jarayonda” yoki “Bajarildi” deb belgilash",
-  "change_requests.archive": "Soʻrovlarni arxivlash",
-  "change_requests.hard_delete": "Soʻrovlarni butunlay oʻchirish",
+    "shared.permissionLabels.full.changeRequestsUpdateOwnStatus",
+  "change_requests.archive": "shared.permissionLabels.full.changeRequestsArchive",
+  "change_requests.hard_delete": "shared.permissionLabels.full.changeRequestsHardDelete",
 
-  "deliveries.create.all": "Istalgan dasturchi ishini topshirilgan deb belgilash",
-  "deliveries.create.own": "Oʻz ishini topshirish («Modul topshirildi»)",
-  "deliveries.review": "Topshirilgan ishni qabul qilish yoki qaytarish",
+  "deliveries.create.all": "shared.permissionLabels.full.deliveriesCreateAll",
+  "deliveries.create.own": "shared.permissionLabels.full.deliveriesCreateOwn",
+  "deliveries.review": "shared.permissionLabels.full.deliveriesReview",
 
-  "tasks.read.all": "Barcha xodimlarning vazifa va kunlik hisobotlarini koʻrish",
-  "tasks.read.own": "Oʻz vazifalarini koʻrish",
-  "tasks.create.all": "Istalgan xodimga vazifa qoʻshish",
-  "tasks.create.own": "Oʻziga vazifa qoʻshish",
-  "tasks.update.all": "Istalgan xodim vazifasini tahrirlash",
-  "tasks.update.own": "Oʻz vazifalarini tahrirlash",
-  "tasks.archive.all": "Istalgan xodim vazifasini arxivlash",
-  "tasks.archive.own": "Oʻz vazifalarini arxivlash",
-  "tasks.hard_delete": "Vazifalarni butunlay oʻchirish",
-  "tasks.comment": "Kunlik hisobotlarga izoh yozish",
+  "tasks.read.all": "shared.permissionLabels.full.tasksReadAll",
+  "tasks.read.own": "shared.permissionLabels.full.tasksReadOwn",
+  "tasks.create.all": "shared.permissionLabels.full.tasksCreateAll",
+  "tasks.create.own": "shared.permissionLabels.full.tasksCreateOwn",
+  "tasks.update.all": "shared.permissionLabels.full.tasksUpdateAll",
+  "tasks.update.own": "shared.permissionLabels.full.tasksUpdateOwn",
+  "tasks.archive.all": "shared.permissionLabels.full.tasksArchiveAll",
+  "tasks.archive.own": "shared.permissionLabels.full.tasksArchiveOwn",
+  "tasks.hard_delete": "shared.permissionLabels.full.tasksHardDelete",
+  "tasks.comment": "shared.permissionLabels.full.tasksComment",
 
-  "transactions.read.all": "Barcha tranzaksiyalarni koʻrish",
-  "transactions.read.own": "Oʻzi kiritgan yoki oʻz buyurtmalaridagi tranzaksiyalarni koʻrish",
-  "transactions.create": "Kirim va xarajat kiritish (qoralama)",
-  "transactions.update": "Qoralama tranzaksiyalarni tahrirlash",
-  "transactions.archive": "Qoralama tranzaksiyalarni arxivlash",
-  "transactions.hard_delete": "Qoralama tranzaksiyalarni butunlay oʻchirish",
-  "transactions.approve": "Tranzaksiyalarni tasdiqlash (keyin oʻzgarmaydi)",
-  "transactions.reverse": "Tasdiqlangan toʻlovni qaytarish",
-  "transactions.payout": "Xodimlarga toʻlovni qayd etish",
+  "transactions.read.all": "shared.permissionLabels.full.transactionsReadAll",
+  "transactions.read.own": "shared.permissionLabels.full.transactionsReadOwn",
+  "transactions.create": "shared.permissionLabels.full.transactionsCreate",
+  "transactions.update": "shared.permissionLabels.full.transactionsUpdate",
+  "transactions.archive": "shared.permissionLabels.full.transactionsArchive",
+  "transactions.hard_delete": "shared.permissionLabels.full.transactionsHardDelete",
+  "transactions.approve": "shared.permissionLabels.full.transactionsApprove",
+  "transactions.reverse": "shared.permissionLabels.full.transactionsReverse",
+  "transactions.payout": "shared.permissionLabels.full.transactionsPayout",
 
-  "payment_schedule.read": "Kutilayotgan toʻlovlarni koʻrish",
-  "payment_schedule.create": "Kutilayotgan toʻlovni rejalashtirish",
-  "payment_schedule.update": "Kutilayotgan toʻlovlarni tahrirlash",
-  "payment_schedule.archive": "Kutilayotgan toʻlovlarni arxivlash",
-  "payment_schedule.hard_delete": "Kutilayotgan toʻlovlarni butunlay oʻchirish",
+  "payment_schedule.read": "shared.permissionLabels.full.paymentScheduleRead",
+  "payment_schedule.create": "shared.permissionLabels.full.paymentScheduleCreate",
+  "payment_schedule.update": "shared.permissionLabels.full.paymentScheduleUpdate",
+  "payment_schedule.archive": "shared.permissionLabels.full.paymentScheduleArchive",
+  "payment_schedule.hard_delete": "shared.permissionLabels.full.paymentScheduleHardDelete",
 
-  "shares.read": "Xodim va buyurtma ulushlarini koʻrish",
-  "shares.manage": "Xodim va buyurtma ulushlarini belgilash",
+  "shares.read": "shared.permissionLabels.full.sharesRead",
+  "shares.manage": "shared.permissionLabels.full.sharesManage",
 
-  "earnings.read.all": "Barcha xodimlarning ulush, toʻlov va balansini koʻrish",
-  "earnings.read.own": "Oʻz ulushi, toʻlovlari va balansini koʻrish",
+  "earnings.read.all": "shared.permissionLabels.full.earningsReadAll",
+  "earnings.read.own": "shared.permissionLabels.full.earningsReadOwn",
 
-  "reports.company": "Kompaniya moliyaviy hisobotlarini koʻrish",
-  "reports.employees": "Xodimlar faoliyati hisobotlarini koʻrish",
-  "reports.export": "Hisobotlarni Excel / PDF ga yuklab olish",
+  "reports.company": "shared.permissionLabels.full.reportsCompany",
+  "reports.employees": "shared.permissionLabels.full.reportsEmployees",
+  "reports.export": "shared.permissionLabels.full.reportsExport",
 
-  "audit_logs.read": "Audit jurnalini koʻrish",
+  "audit_logs.read": "shared.permissionLabels.full.auditLogsRead",
 
-  "settings.read": "Tizim sozlamalarini koʻrish",
-  "settings.update": "Tizim sozlamalarini oʻzgartirish",
+  "settings.read": "shared.permissionLabels.full.settingsRead",
+  "settings.update": "shared.permissionLabels.full.settingsUpdate",
 };
 
 /** Uzbek name of a permission; else the backend's description, else the key itself. */
-export function getPermissionLabel(key: string, description?: string | null): string {
-  return permissionLabels[key] ?? description ?? key;
+export function getPermissionLabel(
+  t: Translator,
+  key: string,
+  description?: string | null,
+): string {
+  const label = permissionLabels[key];
+  return label ? t(label) : (description ?? key);
 }
 
 /** Uzbek name of a permission group ("users" → "Xodimlar"). */
-export function getPermissionGroupLabel(resource: string): string {
-  return groupLabels[resource] ?? resource;
+export function getPermissionGroupLabel(t: Translator, resource: string): string {
+  const label = groupLabels[resource];
+  return label ? t(label) : resource;
 }
 
 /** Groups in the order of the admin panel sections; unknown groups go last. */
@@ -152,11 +160,16 @@ export type PermissionLevel = "read" | "write" | "delete";
 
 export const PERMISSION_LEVELS: readonly PermissionLevel[] = ["read", "write", "delete"];
 
-export const permissionLevelLabels: Record<PermissionLevel, string> = {
-  read: "Koʻrish",
-  write: "Oʻzgartirish",
-  delete: "Oʻchirish",
+const permissionLevelLabels: Record<PermissionLevel, MessageKey> = {
+  read: "shared.permissionLabels.levels.read",
+  write: "shared.permissionLabels.levels.write",
+  delete: "shared.permissionLabels.levels.delete",
 };
+
+/** "Koʻrish" / "Oʻzgartirish" / "Oʻchirish" for a level. */
+export function getPermissionLevelLabel(t: Translator, level: PermissionLevel): string {
+  return t(permissionLevelLabels[level]);
+}
 
 /** Resources whose every permission only shows data (reports, logs, earnings). */
 const readOnlyResources = new Set(["reports", "audit_logs", "earnings"]);
@@ -177,51 +190,56 @@ export function getPermissionLevel(key: string): PermissionLevel {
 }
 
 /** Short names for use inside a group, where the group already names the thing. */
-const shortActionLabels: Record<string, string> = {
-  read: "Koʻrish",
-  "read.all": "Hammasini koʻrish",
-  "read.own": "Faqat oʻzinikini koʻrish",
-  create: "Qoʻshish",
-  update: "Tahrirlash",
-  "update.all": "Istalganini tahrirlash",
-  "update.own": "Oʻzinikini tahrirlash",
-  archive: "Arxivlash",
-  "archive.all": "Istalganini arxivlash",
-  "archive.own": "Oʻzinikini arxivlash",
-  hard_delete: "Butunlay oʻchirish",
-  assign: "Dasturchi biriktirish",
-  approve: "Tasdiqlash",
-  reverse: "Toʻlovni qaytarish",
-  payout: "Xodimga toʻlovni qayd etish",
-  comment: "Hisobotlarga izoh yozish",
-  review: "Qabul qilish yoki qaytarish",
+const shortActionLabels: Record<string, MessageKey> = {
+  read: "shared.permissionLabels.shortActions.read",
+  "read.all": "shared.permissionLabels.shortActions.readAll",
+  "read.own": "shared.permissionLabels.shortActions.readOwn",
+  create: "shared.permissionLabels.shortActions.create",
+  update: "shared.permissionLabels.shortActions.update",
+  "update.all": "shared.permissionLabels.shortActions.updateAll",
+  "update.own": "shared.permissionLabels.shortActions.updateOwn",
+  archive: "shared.permissionLabels.shortActions.archive",
+  "archive.all": "shared.permissionLabels.shortActions.archiveAll",
+  "archive.own": "shared.permissionLabels.shortActions.archiveOwn",
+  hard_delete: "shared.permissionLabels.shortActions.hardDelete",
+  assign: "shared.permissionLabels.shortActions.assign",
+  approve: "shared.permissionLabels.shortActions.approve",
+  reverse: "shared.permissionLabels.shortActions.reverse",
+  payout: "shared.permissionLabels.shortActions.payout",
+  comment: "shared.permissionLabels.shortActions.comment",
+  review: "shared.permissionLabels.shortActions.review",
 };
 
-const shortKeyLabels: Record<string, string> = {
-  "users.update": "Tahrirlash va bloklash",
-  "users.manage_access": "Rol va ruxsat berish",
-  "users.manage_credentials": "Saytga kirish loginini boshqarish",
-  "services.manage_categories": "Kategoriyalarni boshqarish",
-  "orders.read_amounts": "Summalarni koʻrish",
-  "orders.manage_parts": "Qismlarni boshqarish (Backend, Frontend…)",
-  "orders.revert_status": "Oldingi holatga qaytarish (sabab bilan)",
-  "change_requests.update_own_status": "Oʻz soʻrovini boshlash va bajarildi deb belgilash",
-  "shares.manage": "Belgilash",
-  "tasks.create.all": "Istalgan xodimga qoʻshish",
-  "tasks.create.own": "Oʻziga qoʻshish",
-  "deliveries.create.all": "Istalgan dasturchi ishini topshirish",
-  "deliveries.create.own": "Oʻz ishini topshirish",
-  "transactions.create": "Kirim va xarajat kiritish",
-  "reports.company": "Kompaniya moliyaviy hisobotlari",
-  "reports.employees": "Xodimlar faoliyati hisobotlari",
-  "reports.export": "Excel / PDF ga yuklab olish",
-  "earnings.read.all": "Barcha xodimlarniki",
-  "earnings.read.own": "Faqat oʻziniki",
+const shortKeyLabels: Record<string, MessageKey> = {
+  "users.update": "shared.permissionLabels.shortKeys.usersUpdate",
+  "users.manage_access": "shared.permissionLabels.shortKeys.usersManageAccess",
+  "users.manage_credentials": "shared.permissionLabels.shortKeys.usersManageCredentials",
+  "services.manage_categories": "shared.permissionLabels.shortKeys.servicesManageCategories",
+  "orders.read_amounts": "shared.permissionLabels.shortKeys.ordersReadAmounts",
+  "orders.manage_parts": "shared.permissionLabels.shortKeys.ordersManageParts",
+  "orders.revert_status": "shared.permissionLabels.shortKeys.ordersRevertStatus",
+  "change_requests.update_own_status": "shared.permissionLabels.shortKeys.changeRequestsUpdateOwnStatus",
+  "shares.manage": "shared.permissionLabels.shortKeys.sharesManage",
+  "tasks.create.all": "shared.permissionLabels.shortKeys.tasksCreateAll",
+  "tasks.create.own": "shared.permissionLabels.shortKeys.tasksCreateOwn",
+  "deliveries.create.all": "shared.permissionLabels.shortKeys.deliveriesCreateAll",
+  "deliveries.create.own": "shared.permissionLabels.shortKeys.deliveriesCreateOwn",
+  "transactions.create": "shared.permissionLabels.shortKeys.transactionsCreate",
+  "reports.company": "shared.permissionLabels.shortKeys.reportsCompany",
+  "reports.employees": "shared.permissionLabels.shortKeys.reportsEmployees",
+  "reports.export": "shared.permissionLabels.shortKeys.reportsExport",
+  "earnings.read.all": "shared.permissionLabels.shortKeys.earningsReadAll",
+  "earnings.read.own": "shared.permissionLabels.shortKeys.earningsReadOwn",
 };
 
 /** Short label of a permission inside its group; the full label when there is none. */
-export function getPermissionShortLabel(key: string, description?: string | null): string {
-  return shortKeyLabels[key] ?? shortActionLabels[actionOf(key)] ?? getPermissionLabel(key, description);
+export function getPermissionShortLabel(
+  t: Translator,
+  key: string,
+  description?: string | null,
+): string {
+  const label = shortKeyLabels[key] ?? shortActionLabels[actionOf(key)];
+  return label ? t(label) : getPermissionLabel(t, key, description);
 }
 
 /** Order inside a level: all before own, create before update, archive before hard delete. */

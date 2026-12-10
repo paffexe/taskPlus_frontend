@@ -2,6 +2,7 @@ import Joi from "joi";
 import type { ServiceCard } from "@/entities/service";
 import { CURRENCIES, MONEY_PATTERN, type Currency } from "@/shared/lib/money";
 import type { CreateServiceDto, UpdateServiceDto } from "../api/service-mutations";
+import type { Translator } from "@/shared/i18n";
 
 /** Backend limits (handoff §9). */
 export const SERVICE_NAME_MAX_LENGTH = 200;
@@ -16,32 +17,34 @@ export type ServiceFormValues = {
   currency: Currency;
 };
 
-export const serviceFormSchema = Joi.object<ServiceFormValues>({
-  categoryId: Joi.number().required().messages({
-    "any.required": "Kategoriyani tanlang",
-    "number.base": "Kategoriyani tanlang",
-  }),
-  name: Joi.string()
-    .trim()
-    .replace(/\s+/g, " ")
-    .max(SERVICE_NAME_MAX_LENGTH)
-    .required()
-    .messages({
-      "string.empty": "Nomini kiriting",
-      "any.required": "Nomini kiriting",
-      "string.max": `Nomi ${SERVICE_NAME_MAX_LENGTH} belgidan oshmasin`,
+export function createServiceFormSchema(t: Translator) {
+  return Joi.object<ServiceFormValues>({
+    categoryId: Joi.number().required().messages({
+      "any.required": t("services.serviceForm.kategoriyaniTanlang"),
+      "number.base": t("services.serviceForm.kategoriyaniTanlang"),
     }),
-  description: Joi.string()
-    .allow("")
-    .trim()
-    .max(SERVICE_DESCRIPTION_MAX_LENGTH)
-    .messages({ "string.max": `Tavsif ${SERVICE_DESCRIPTION_MAX_LENGTH} belgidan oshmasin` }),
-  price: Joi.string()
-    .allow("")
-    .pattern(MONEY_PATTERN)
-    .messages({ "string.pattern.base": "Narx 1 dan 999 999 999 999 999 gacha butun son boʻlsin" }),
-  currency: Joi.string().valid(...CURRENCIES).required(),
-});
+    name: Joi.string()
+      .trim()
+      .replace(/\s+/g, " ")
+      .max(SERVICE_NAME_MAX_LENGTH)
+      .required()
+      .messages({
+        "string.empty": t("services.serviceForm.nominiKiriting"),
+        "any.required": t("services.serviceForm.nominiKiriting"),
+        "string.max": t("services.serviceForm.nomiBelgidanOshmasin", { serviceNameMaxLength: SERVICE_NAME_MAX_LENGTH }),
+      }),
+    description: Joi.string()
+      .allow("")
+      .trim()
+      .max(SERVICE_DESCRIPTION_MAX_LENGTH)
+      .messages({ "string.max": t("services.serviceForm.tavsifBelgidanOshmasin", { serviceDescriptionMaxLength: SERVICE_DESCRIPTION_MAX_LENGTH }) }),
+    price: Joi.string()
+      .allow("")
+      .pattern(MONEY_PATTERN)
+      .messages({ "string.pattern.base": t("services.serviceForm.priceRange") }),
+    currency: Joi.string().valid(...CURRENCIES).required(),
+  });
+}
 
 /** `categoryId`: the category filtered in the list, to start with. */
 export function newServiceFormValues(categoryId: number | null = null): ServiceFormValues {

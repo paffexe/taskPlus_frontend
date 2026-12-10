@@ -35,6 +35,7 @@ import { ConfirmPlannedAction } from "./ConfirmPlannedAction";
 import { PlannedCancelDialog } from "./PlannedCancelDialog";
 import { PlannedDueDialog } from "./PlannedDueDialog";
 import { PlannedFormDialog } from "./PlannedFormDialog";
+import { useTranslations } from "next-intl";
 
 type Dialog = "edit" | "due" | "cancel";
 
@@ -58,13 +59,14 @@ export function PlannedActions({
   /** After a permanent delete (a page of its own leaves then). */
   onDeleted?: () => void;
 }) {
+  const t = useTranslations();
   const queryClient = useQueryClient();
-  const access = plannedAccess(item, permissions);
+  const access = plannedAccess(t, item, permissions);
   const reopen = useCancelPlanned(item.id);
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [confirm, setConfirm] = useState<"archive" | "delete" | null>(null);
   const [pending, setPending] = useState<PlannedAction | null>(null);
-  const title = `${plannedTitle(item)}, ${item.order.moduleName}`;
+  const title = `${plannedTitle(t, item)}, ${item.order.moduleName}`;
 
   const run = async (action: PlannedAction, { isUndo = false } = {}) => {
     setPending(action);
@@ -72,15 +74,15 @@ export function PlannedActions({
       await performPlannedAction(queryClient, item.id, action);
       const undo: PlannedAction | null =
         action === "archive" ? "restore" : action === "restore" ? "archive" : null;
-      toast.success(isUndo ? "Amal bekor qilindi" : plannedDoneMessages[action], {
+      toast.success(isUndo ? t("common.amalBekorQilindi") : plannedDoneMessages(t)[action], {
         action:
           !isUndo && undo
-            ? { label: "Qaytarish", onClick: () => void run(undo, { isUndo: true }) }
+            ? { label: t("common.qaytarish"), onClick: () => void run(undo, { isUndo: true }) }
             : undefined,
       });
       if (action === "delete") onDeleted?.();
     } catch (error) {
-      toast.error(getScheduleError(error));
+      toast.error(getScheduleError(t, error));
     } finally {
       setPending(null);
     }
@@ -88,8 +90,8 @@ export function PlannedActions({
 
   const doReopen = () =>
     reopen.mutateAsync(null).then(
-      () => toast.success("Rejadagi toʻlov qayta ochildi"),
-      (error) => toast.error(getScheduleError(error)),
+      () => toast.success(t("manageScheduledPayment.plannedActions.rejadagiTolovQaytaOchildi")),
+      (error) => toast.error(getScheduleError(t, error)),
     );
 
   const header = variant === "header";
@@ -106,13 +108,13 @@ export function PlannedActions({
       {header && access.canEdit ? (
         <Button variant="outline" onClick={() => setDialog("edit")}>
           <PencilIcon data-icon="inline-start" />
-          Tahrirlash
+          {t("common.tahrirlash")}
         </Button>
       ) : null}
       {header && access.canMoveDue ? (
         <Button variant="outline" onClick={() => setDialog("due")}>
           <CalendarClockIcon data-icon="inline-start" />
-          Muddatni oʻzgartirish
+          {t("common.muddatniOzgartirish")}
         </Button>
       ) : null}
       {firstGroup || secondGroup ? (
@@ -121,7 +123,7 @@ export function PlannedActions({
             <Button
               variant={header ? "outline" : "ghost"}
               size={header ? "icon" : "icon-sm"}
-              aria-label="Amallar"
+              aria-label={t("common.amallar")}
               disabled={busy}
             >
               {busy ? <Spinner /> : <EllipsisIcon />}
@@ -131,44 +133,44 @@ export function PlannedActions({
             {inMenu.edit ? (
               <DropdownMenuItem onSelect={() => setDialog("edit")}>
                 <PencilIcon />
-                Tahrirlash
+                {t("common.tahrirlash")}
               </DropdownMenuItem>
             ) : null}
             {inMenu.due ? (
               <DropdownMenuItem onSelect={() => setDialog("due")}>
                 <CalendarClockIcon />
-                Muddatni oʻzgartirish
+                {t("common.muddatniOzgartirish")}
               </DropdownMenuItem>
             ) : null}
             {access.canReopen ? (
               <DropdownMenuItem onSelect={() => void doReopen()}>
                 <RotateCcwIcon />
-                Qayta ochish
+                {t("common.qaytaOchish")}
               </DropdownMenuItem>
             ) : null}
             {access.canCancel ? (
               <DropdownMenuItem variant="destructive" onSelect={() => setDialog("cancel")}>
                 <BanIcon />
-                Bekor qilish
+                {t("common.bekorQilish")}
               </DropdownMenuItem>
             ) : null}
             {firstGroup && secondGroup ? <DropdownMenuSeparator /> : null}
             {access.canArchive ? (
               <DropdownMenuItem onSelect={() => setConfirm("archive")}>
                 <ArchiveIcon />
-                Arxivlash
+                {t("common.arxivlash")}
               </DropdownMenuItem>
             ) : null}
             {access.canRestore ? (
               <DropdownMenuItem onSelect={() => void run("restore")}>
                 <ArchiveRestoreIcon />
-                Arxivdan tiklash
+                {t("common.arxivdanTiklash")}
               </DropdownMenuItem>
             ) : null}
             {access.canDelete ? (
               <DropdownMenuItem variant="destructive" onSelect={() => setConfirm("delete")}>
                 <Trash2Icon />
-                Butunlay oʻchirish
+                {t("common.butunlayOchirish")}
               </DropdownMenuItem>
             ) : null}
           </DropdownMenuContent>

@@ -1,55 +1,50 @@
-import {
-  ApiError,
-  FORBIDDEN_TEXT,
-  NETWORK_ERROR_TEXT as NETWORK_ERROR,
-  SERVER_ERROR_TEXT as SERVER_ERROR,
-  TOO_MANY_REQUESTS_TEXT as TOO_MANY_REQUESTS,
-} from "@/shared/api";
+import { ApiError, ERROR_KEYS } from "@/shared/api";
+import type { Translator } from "@/shared/i18n";
 
 const MANAGER_CANT =
-  "Bu xodim menejer boʻla olmaydi: u ishdan ketgan yoki unda “Menejer” / “Rahbar” roli yoʻq.";
+  (t: Translator) => t("orders.orderError.buXodimMenejerBola");
 
 /** Exact English messages (handoff §10) → Uzbek. */
-const messages: Record<string, string> = {
-  "Project not found": "Loyiha topilmadi yoki oʻchirilgan. Boshqasini tanlang.",
-  "Restore the client first": "Mijoz arxivda: avval mijozni arxivdan tiklang.",
-  "Restore the project first": "Loyiha arxivda: avval loyihani arxivdan tiklang.",
+const messages = (t: Translator): Record<string, string> => ({
+  "Project not found": t("orders.orderError.loyihaTopilmadiYokiOchirilgan"),
+  "Restore the client first": t("orders.orderError.mijozArxivdaAvvalMijozni"),
+  "Restore the project first": t("orders.orderError.loyihaArxivdaAvvalLoyihani"),
   "projectId must be a project of the same client":
-    "Buyurtmani faqat shu mijozning boshqa loyihasiga oʻtkazish mumkin.",
-  "serviceId must be an active service": "Bu xizmat arxivda yoki oʻchirilgan. Boshqasini tanlang.",
-  "soldById must be an active employee": "Sotgan xodim ishdan ketgan yoki arxivda. Boshqasini tanlang.",
+    t("orders.orderError.buyurtmaniFaqatShuMijozning"),
+  "serviceId must be an active service": t("orders.orderError.buXizmatArxivdaYoki"),
+  "soldById must be an active employee": t("orders.orderError.sotganXodimIshdanKetgan"),
   "userId must be an active employee":
-    "Jamoaga qoʻshilgan xodimlardan biri ishdan ketgan yoki arxivda.",
+    t("orders.orderError.jamoagaQoshilganXodimlardanBiri"),
   "managerId is required: the project has no active manager":
-    "Loyihaning faol menejeri yoʻq: masʼul menejerni tanlang.",
-  "managerId must be an active manager or head": MANAGER_CANT,
+    t("orders.orderError.loyihaningFaolMenejeriYoq"),
+  "managerId must be an active manager or head": MANAGER_CANT(t),
   "toManagerId must be an active manager or head":
-    "Yangi menejer ishdan ketgan yoki unda “Menejer” / “Rahbar” roli yoʻq.",
-  "fromManagerId and toManagerId must differ": "Buyurtmalar allaqachon shu menejerda.",
-  "agreedAmount and currency must be sent together": "Summa va valyutani birga kiriting.",
+    t("orders.orderError.yangiMenejerIshdanKetgan"),
+  "fromManagerId and toManagerId must differ": t("orders.orderError.buyurtmalarAllaqachonShuMenejerda"),
+  "agreedAmount and currency must be sent together": t("orders.orderError.summaVaValyutaniBirga"),
   "currency cannot change: the order has payments":
-    "Buyurtmada toʻlov bor: valyutani oʻzgartirib boʻlmaydi, faqat summani.",
+    t("orders.orderError.buyurtmadaTolovBorValyutani"),
   "currency cannot change: the order has planned payments":
-    "Buyurtmaning toʻlov jadvali bor: valyutani oʻzgartirib boʻlmaydi, faqat summani.",
+    t("orders.orderError.buyurtmaningTolovJadvaliBor"),
   "Order cannot move to this status":
-    "Buyurtmani bu holatga oʻtkazib boʻlmaydi. Sahifani yangilab, qayta urinib koʻring.",
+    t("orders.orderError.buyurtmaniBuHolatgaOtkazib"),
   "date is only used for Delivered and Accepted":
-    "Sana faqat “Topshirildi” va “Qabul qilindi” uchun kiritiladi.",
-  "reason is required to move an order back": "Oldingi holatga qaytarish sababini yozing.",
-  "Order is closed": "Buyurtma yopilgan: uni oʻzgartirib boʻlmaydi.",
-  "Reopen the order first": "Buyurtma bekor qilingan: oʻzgartirish uchun avval qayta oching.",
-  "Restore the order first": "Avval buyurtmani arxivdan tiklang.",
-  "Order is already archived": "Buyurtma allaqachon arxivda.",
-  "Order is not archived": "Buyurtma arxivda emas.",
+    t("orders.orderError.sanaFaqatTopshirildiVa"),
+  "reason is required to move an order back": t("orders.orderError.oldingiHolatgaQaytarishSababini"),
+  "Order is closed": t("orders.orderError.buyurtmaYopilganUniOzgartirib"),
+  "Reopen the order first": t("orders.orderError.buyurtmaBekorQilinganOzgartirish"),
+  "Restore the order first": t("orders.orderError.avvalBuyurtmaniArxivdanTiklang"),
+  "Order is already archived": t("orders.orderError.buyurtmaAllaqachonArxivda"),
+  "Order is not archived": t("orders.orderError.buyurtmaArxivdaEmas"),
   "Only archived orders can be deleted permanently":
-    "Faqat arxivdagi buyurtmani butunlay oʻchirish mumkin.",
+    t("orders.orderError.faqatArxivdagiBuyurtmaniButunlay"),
   "Order is still used by other records":
-    "Buyurtmaga toʻlov, toʻlov jadvali, topshirish yoki oʻzgartirish soʻrovi bogʻlangan: uni faqat arxivda saqlash mumkin.",
-  "partIds must be active parts": "Tanlangan qismlardan biri arxivda. Sahifani yangilang.",
-  "You do not have permission to do this": FORBIDDEN_TEXT,
-  "Order not found": "Buyurtma topilmadi. Ehtimol, u oʻchirilgan.",
-  "Part not found": "Qism topilmadi. Ehtimol, u oʻchirilgan.",
-};
+    t("orders.orderError.buyurtmagaTolovTolovJadvali"),
+  "partIds must be active parts": t("orders.orderError.tanlanganQismlardanBiriArxivda"),
+  "You do not have permission to do this": t(ERROR_KEYS.forbidden),
+  "Order not found": t("orders.orderError.buyurtmaTopilmadiEhtimolU"),
+  "Part not found": t("orders.orderError.qismTopilmadiEhtimolU"),
+});
 
 /** The dates an order records, as the backend names them in its messages. */
 export const ORDER_DATE_FIELDS = [
@@ -61,13 +56,13 @@ export const ORDER_DATE_FIELDS = [
 ] as const;
 export type OrderDateField = (typeof ORDER_DATE_FIELDS)[number];
 
-export const orderDateLabels: Record<OrderDateField, string> = {
-  agreedAt: "Kelishilgan sana",
-  startedAt: "Boshlangan sana",
-  deadline: "Muddat",
-  deliveredAt: "Topshirilgan sana",
-  acceptedAt: "Qabul qilingan sana",
-};
+export const orderDateLabels = (t: Translator): Record<OrderDateField, string> => ({
+  agreedAt: t("orders.orderError.agreedAt"),
+  startedAt: t("orders.orderError.startedAt"),
+  deadline: t("orders.orderError.deadline"),
+  deliveredAt: t("orders.orderError.deliveredAt"),
+  acceptedAt: t("orders.orderError.acceptedAt"),
+});
 
 const isDateField = (value: string): value is OrderDateField =>
   (ORDER_DATE_FIELDS as readonly string[]).includes(value);
@@ -76,53 +71,54 @@ const isDateField = (value: string): value is OrderDateField =>
  * `<field> must not be in the future`, `<field> must not be before <other>`,
  * `<field> is set by the status` → the field and its Uzbek text.
  */
-export function dateRuleError(text: string): { field: OrderDateField; message: string } | null {
+export function dateRuleError(t: Translator, text: string): { field: OrderDateField; message: string } | null {
   const future = /^(\w+) must not be in the future$/.exec(text);
   if (future && isDateField(future[1])) {
-    return { field: future[1], message: "Kelajakdagi sana boʻlmaydi" };
+    return { field: future[1], message: t("orders.orderError.kelajakdagiSanaBolmaydi") };
   }
   const before = /^(\w+) must not be before (\w+)$/.exec(text);
   if (before && isDateField(before[1]) && isDateField(before[2])) {
     return {
       field: before[1],
-      message: `${orderDateLabels[before[2]]}dan oldin boʻlmaydi`,
+      message: t("orders.orderError.danOldinBolmaydi", { value: orderDateLabels(t)[before[2]] }),
     };
   }
   const byStatus = /^(\w+) is set by the status$/.exec(text);
   if (byStatus && isDateField(byStatus[1])) {
-    return { field: byStatus[1], message: "Bu sana holat oʻzgarganda qoʻyiladi" };
+    return { field: byStatus[1], message: t("orders.orderError.buSanaHolatOzgarganda") };
   }
   return null;
 }
 
-function commonError(error: ApiError): string {
-  if (error.status === 403) return FORBIDDEN_TEXT;
-  if (error.status === 429) return TOO_MANY_REQUESTS;
-  return SERVER_ERROR;
+function commonError(t: Translator, error: ApiError): string {
+  if (error.status === 403) return t(ERROR_KEYS.forbidden);
+  if (error.status === 429) return t(ERROR_KEYS.tooManyRequests);
+  return t(ERROR_KEYS.server);
 }
 
 /** Status moves, team, manager, archive, restore and delete errors. */
-export function getOrderActionError(error: unknown): string {
-  if (!(error instanceof ApiError)) return NETWORK_ERROR;
-  const known = messages[error.message];
+export function getOrderActionError(t: Translator, error: unknown): string {
+  if (!(error instanceof ApiError)) return t(ERROR_KEYS.network);
+  const known = messages(t)[error.message];
   if (known) return known;
   for (const text of error.messages) {
-    const date = dateRuleError(text);
-    if (date) return `${orderDateLabels[date.field]}: ${date.message.toLowerCase()}.`;
-    const plain = messages[text];
+    const date = dateRuleError(t, text);
+    if (date) return `${orderDateLabels(t)[date.field]}: ${date.message.toLowerCase()}.`;
+    const plain = messages(t)[text];
     if (plain) return plain;
   }
-  if (error.status === 404) return messages["Order not found"];
+  // i18n-ignore
+  if (error.status === 404) return messages(t)["Order not found"];
   if (error.status === 400) {
     if (error.messages.some((text) => text.startsWith("reason"))) {
-      return "Sabab 500 belgidan oshmasin.";
+      return t("common.reasonMax");
     }
     if (error.messages.some((text) => /partIds/.test(text))) {
-      return "Har bir odamga 1 tadan 10 tagacha qism belgilang.";
+      return t("orders.orderError.partsPerPerson");
     }
-    return "Maʼlumotlar notoʻgʻri. Qayta urinib koʻring.";
+    return t("orders.orderError.malumotlarNotogriQaytaUrinib");
   }
-  return commonError(error);
+  return commonError(t, error);
 }
 
 /** Order form fields a server message can point at. */
@@ -153,31 +149,32 @@ const messageFields: Record<string, OrderFormField> = {
 export type OrderFormError = { field?: OrderFormField; message: string };
 
 /** Errors from POST /orders and PATCH /orders/:id. */
-export function getOrderFormError(error: unknown): OrderFormError {
-  if (!(error instanceof ApiError)) return { message: NETWORK_ERROR };
-  const known = messages[error.message];
+export function getOrderFormError(t: Translator, error: unknown): OrderFormError {
+  if (!(error instanceof ApiError)) return { message: t(ERROR_KEYS.network) };
+  const known = messages(t)[error.message];
   if (known) return { field: messageFields[error.message], message: known };
   if (error.status === 400) {
     for (const text of error.messages) {
-      const date = dateRuleError(text);
+      const date = dateRuleError(t, text);
       if (date) return date;
       if (text.startsWith("moduleName")) {
-        return { field: "moduleName", message: "Nomini tekshiring (1–200 belgi)" };
+        return { field: "moduleName", message: t("orders.orderError.nameLength") };
       }
       if (text.startsWith("agreedAmount")) {
-        return { field: "agreedAmount", message: "Summani tekshiring: butun son, 15 raqamgacha" };
+        return { field: "agreedAmount", message: t("orders.orderError.summaniTekshiringButunSon") };
       }
       if (text.startsWith("note")) {
-        return { field: "note", message: "Izoh 2000 belgidan oshmasin" };
+        return { field: "note", message: t("orders.orderError.izoh2000BelgidanOshmasin") };
       }
       for (const field of ORDER_DATE_FIELDS) {
         if (text.startsWith(`${field} must be a date`)) {
-          return { field, message: "Sanani tekshiring" };
+          return { field, message: t("orders.orderError.sananiTekshiring") };
         }
       }
     }
-    return { message: "Maʼlumotlar notoʻgʻri. Maydonlarni tekshiring." };
+    return { message: t("orders.orderError.malumotlarNotogriMaydonlarniTekshiring") };
   }
-  if (error.status === 404) return { message: messages["Order not found"] };
-  return { message: commonError(error) };
+  // i18n-ignore
+  if (error.status === 404) return { message: messages(t)["Order not found"] };
+  return { message: commonError(t, error) };
 }

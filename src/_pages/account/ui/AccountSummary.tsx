@@ -6,6 +6,7 @@ import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
 import { Badge } from "@/shared/ui/badge";
 import { Card, CardContent, CardFooter, CardHeader } from "@/shared/ui/card";
 import { Separator } from "@/shared/ui/separator";
+import { useTranslations } from "next-intl";
 
 type AccountSummaryProps = {
   user: AuthUserDto;
@@ -15,6 +16,7 @@ type AccountSummaryProps = {
 
 /** Read-only card with what GET /auth/me returns (handoff §4). */
 export function AccountSummary({ user, canEditProfile }: AccountSummaryProps) {
+  const t = useTranslations();
   return (
     <Card>
       <CardHeader className="flex flex-col items-center gap-3 text-center">
@@ -28,7 +30,7 @@ export function AccountSummary({ user, canEditProfile }: AccountSummaryProps) {
         <div className="flex flex-wrap justify-center gap-2">
           {user.roles.map((role) => (
             <Badge key={role} variant="secondary">
-              {getRoleLabel(role)}
+              {getRoleLabel(t, role)}
             </Badge>
           ))}
         </div>
@@ -36,16 +38,16 @@ export function AccountSummary({ user, canEditProfile }: AccountSummaryProps) {
       <Separator />
       <CardContent>
         <dl className="flex flex-col gap-3 text-sm">
-          <DetailRow label="Login">{user.username}</DetailRow>
-          <DetailRow label="Xodim ID">{user.id}</DetailRow>
-          <DetailRow label="Ruxsatlar">{user.permissions.length} ta</DetailRow>
+          <DetailRow label={t("common.login")}>{user.username}</DetailRow>
+          <DetailRow label={t("account.accountSummary.xodimId")}>{user.id}</DetailRow>
+          <DetailRow label={t("common.ruxsatlar")}>{t("account.accountSummary.ta", { length: user.permissions.length })}</DetailRow>
         </dl>
       </CardContent>
       <CardFooter>
         <p className="text-xs text-muted-foreground">
           {canEditProfile
-            ? "Rol va ruxsatlarni oʻzingizga oʻzgartira olmaysiz."
-            : "Ism, rol va ruxsatlarni administrator oʻzgartiradi."}
+            ? t("account.accountSummary.rolVaRuxsatlarniOzingizga")
+            : t("account.accountSummary.ismRolVaRuxsatlarni")}
         </p>
       </CardFooter>
     </Card>

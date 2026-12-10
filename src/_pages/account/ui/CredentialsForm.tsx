@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId } from "react";
+import { useEffect, useId, useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { joiResolver } from "@hookform/resolvers/joi";
 import { Check, CircleAlert } from "lucide-react";
@@ -37,10 +37,11 @@ import { usePasswordStrength } from "@/shared/lib/use-password-strength";
 import { PasswordStrengthMeter } from "@/shared/ui/password-strength-meter";
 import { getCredentialsError } from "../model/account-error";
 import {
-  credentialsFormSchema,
+  createCredentialsFormSchema,
   toCredentialsFormValues,
   type CredentialsFormValues,
 } from "../model/credentials-form";
+import { useTranslations } from "next-intl";
 
 type CredentialsFormProps = {
   username: string;
@@ -49,9 +50,11 @@ type CredentialsFormProps = {
 };
 
 export function CredentialsForm({ username, fullName }: CredentialsFormProps) {
+  const t = useTranslations();
   // Unique per form: a page kept mounted in the background may hold the same form.
   const formId = useId();
   const updateCredentials = useUpdateCredentials();
+  const credentialsFormSchema = useMemo(() => createCredentialsFormSchema(t), [t]);
   const {
     register,
     handleSubmit,
@@ -87,7 +90,7 @@ export function CredentialsForm({ username, fullName }: CredentialsFormProps) {
     if (values.newPassword) dto.newPassword = values.newPassword;
 
     if (!dto.username && !dto.newPassword) {
-      setError("root", { message: "Yangi login yoki yangi parol kiriting." });
+      setError("root", { message: t("account.credentialsForm.yangiLoginYokiYangi") });
       return;
     }
 
@@ -98,7 +101,7 @@ export function CredentialsForm({ username, fullName }: CredentialsFormProps) {
       if (result?.weakMessage) {
         setError(
           "newPassword",
-          { type: "weak", message: translateWeakPasswordMessage(result.weakMessage) },
+          { type: "weak", message: translateWeakPasswordMessage(t, result.weakMessage) },
           { shouldFocus: true },
         );
         return;
@@ -108,11 +111,11 @@ export function CredentialsForm({ username, fullName }: CredentialsFormProps) {
     updateCredentials.mutate(dto, {
       onSuccess: (result) => {
         reset(toCredentialsFormValues(result.username));
-        toast.success(dto.newPassword ? "Parol yangilandi" : "Login yangilandi");
+        toast.success(dto.newPassword ? t("account.credentialsForm.parolYangilandi") : t("account.credentialsForm.loginYangilandi"));
       },
       onError: (error) => {
         // Put the translated backend message under the field it is about.
-        const { field, message } = getCredentialsError(error);
+        const { field, message } = getCredentialsError(t, error);
         if (field) setError(field, { type: "server", message });
         else setError("root", { type: "server", message });
       },
@@ -123,9 +126,9 @@ export function CredentialsForm({ username, fullName }: CredentialsFormProps) {
   // where they are still disabled by the pending request).
   const { error } = updateCredentials;
   useEffect(() => {
-    const field = error ? getCredentialsError(error).field : undefined;
+    const field = error ? getCredentialsError(t, error).field : undefined;
     if (field) setFocus(field);
-  }, [error, setFocus]);
+  }, [error, setFocus, t]);
 
   const isPending = updateCredentials.isPending;
   const formError = errors.root?.message;
@@ -133,10 +136,9 @@ export function CredentialsForm({ username, fullName }: CredentialsFormProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Login va parol</CardTitle>
+        <CardTitle>{t("account.credentialsForm.loginVaParol")}</CardTitle>
         <CardDescription>
-          Saytga kirish maʼlumotlarini oʻzgartiring. Parol yangilansa, boshqa qurilmalardagi
-          sessiyalar yakunlanadi.
+          {t("account.credentialsForm.saytgaKirishMalumotlariniOzgartiring")}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -150,7 +152,7 @@ export function CredentialsForm({ username, fullName }: CredentialsFormProps) {
             ) : null}
 
             <Field data-invalid={!!errors.username} data-disabled={isPending}>
-              <FieldLabel htmlFor="username">Login</FieldLabel>
+              <FieldLabel htmlFor="username">{t("common.login")}</FieldLabel>
               <Input
                 id="username"
                 autoComplete="username"
@@ -164,12 +166,12 @@ export function CredentialsForm({ username, fullName }: CredentialsFormProps) {
               {errors.username ? (
                 <FieldError errors={[errors.username]} />
               ) : (
-                <FieldDescription>Lotin harflari, raqamlar va . _ - belgilari.</FieldDescription>
+                <FieldDescription>{t("account.credentialsForm.lotinHarflariRaqamlarVa")}</FieldDescription>
               )}
             </Field>
 
             <Field data-invalid={!!errors.newPassword} data-disabled={isPending}>
-              <FieldLabel htmlFor="newPassword">Yangi parol</FieldLabel>
+              <FieldLabel htmlFor="newPassword">{t("account.credentialsForm.yangiParol")}</FieldLabel>
               <PasswordInput
                 id="newPassword"
                 autoComplete="new-password"
@@ -183,13 +185,13 @@ export function CredentialsForm({ username, fullName }: CredentialsFormProps) {
                 <PasswordStrengthMeter strength={strength} length={newPassword.length} />
               ) : (
                 <FieldDescription>
-                  Kamida {PASSWORD_MIN_LENGTH} ta belgi. Oʻzgartirmasangiz, boʻsh qoldiring.
+                  {t("account.credentialsForm.kamidaTaBelgiOzgartirmasangiz", { passwordMinLength: PASSWORD_MIN_LENGTH })}
                 </FieldDescription>
               )}
             </Field>
 
             <Field data-invalid={!!errors.confirmPassword} data-disabled={isPending}>
-              <FieldLabel htmlFor="confirmPassword">Yangi parolni takrorlang</FieldLabel>
+              <FieldLabel htmlFor="confirmPassword">{t("common.yangiParolniTakrorlang")}</FieldLabel>
               <PasswordInput
                 id="confirmPassword"
                 autoComplete="new-password"
@@ -202,7 +204,7 @@ export function CredentialsForm({ username, fullName }: CredentialsFormProps) {
               ) : passwordsMatch ? (
                 <FieldDescription className="flex items-center gap-1 text-success">
                   <Check aria-hidden className="size-3.5" />
-                  Parollar mos keladi
+                  {t("account.credentialsForm.parollarMosKeladi")}
                 </FieldDescription>
               ) : null}
             </Field>
@@ -210,7 +212,7 @@ export function CredentialsForm({ username, fullName }: CredentialsFormProps) {
             <FieldSeparator />
 
             <Field data-invalid={!!errors.currentPassword} data-disabled={isPending}>
-              <FieldLabel htmlFor="currentPassword">Joriy parol</FieldLabel>
+              <FieldLabel htmlFor="currentPassword">{t("account.credentialsForm.joriyParol")}</FieldLabel>
               <PasswordInput
                 id="currentPassword"
                 autoComplete="current-password"
@@ -221,7 +223,7 @@ export function CredentialsForm({ username, fullName }: CredentialsFormProps) {
               {errors.currentPassword ? (
                 <FieldError errors={[errors.currentPassword]} />
               ) : (
-                <FieldDescription>Oʻzgarishlarni tasdiqlash uchun.</FieldDescription>
+                <FieldDescription>{t("account.credentialsForm.ozgarishlarniTasdiqlashUchun")}</FieldDescription>
               )}
             </Field>
           </FieldGroup>
@@ -230,7 +232,7 @@ export function CredentialsForm({ username, fullName }: CredentialsFormProps) {
       <CardFooter className="justify-end">
         <Button type="submit" form={formId} disabled={isPending}>
           {isPending ? <Spinner data-icon="inline-start" /> : null}
-          Saqlash
+          {t("common.saqlash")}
         </Button>
       </CardFooter>
     </Card>

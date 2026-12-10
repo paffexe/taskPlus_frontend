@@ -4,7 +4,9 @@ import { clearAccessToken, setAccessToken } from "./token";
 /** Error from the refresh call that is not "signed out" (network down, 403 origin, 5xx). */
 export class RefreshFailedError extends Error {
   constructor(public readonly status: number | null) {
+    // i18n-ignore
     super(status ? `Token refresh failed with ${status}` : "Token refresh failed: network error");
+    // i18n-ignore
     this.name = "RefreshFailedError";
   }
 }

@@ -23,6 +23,7 @@ import {
   type ServiceFilters,
 } from "../model/service-filters";
 import { CategorySelect } from "./CategorySelect";
+import { useTranslations } from "next-intl";
 
 const SEARCH_DELAY_MS = 300;
 
@@ -40,6 +41,7 @@ export function ServicesToolbar({
   onReset,
   actions,
 }: ServicesToolbarProps) {
+  const t = useTranslations();
   // The search box updates the URL after a short pause, not on every key press.
   const [searchText, setSearchText] = useState(filters.search);
   const [urlSearch, setUrlSearch] = useState(filters.search);
@@ -66,8 +68,8 @@ export function ServicesToolbar({
           <InputGroupInput
             type="search"
             className="[&::-webkit-search-cancel-button]:appearance-none"
-            placeholder="Xizmat nomi"
-            aria-label="Xizmatlarni qidirish"
+            placeholder={t("services.servicesToolbar.xizmatNomi")}
+            aria-label={t("services.servicesToolbar.xizmatlarniQidirish")}
             maxLength={100}
             value={searchText}
             onChange={(event) => setSearchText(event.target.value)}
@@ -76,7 +78,7 @@ export function ServicesToolbar({
             <InputGroupAddon align="inline-end">
               <InputGroupButton
                 size="icon-xs"
-                aria-label="Qidiruvni tozalash"
+                aria-label={t("common.qidiruvniTozalash")}
                 onClick={() => setSearchText("")}
               >
                 <XIcon />
@@ -88,7 +90,7 @@ export function ServicesToolbar({
         <CategorySelect
           value={filters.categoryId}
           onChange={(categoryId) => onChange({ categoryId })}
-          allLabel="Barcha kategoriyalar"
+          allLabel={t("services.servicesToolbar.barchaKategoriyalar")}
           className="w-full min-w-0 sm:w-48"
         />
 
@@ -98,14 +100,14 @@ export function ServicesToolbar({
             onChange({ archived: value as ServiceArchivedFilter })
           }
         >
-          <SelectTrigger className="w-full min-w-0 sm:w-40" aria-label="Arxiv">
+          <SelectTrigger className="w-full min-w-0 sm:w-40" aria-label={t("common.arxiv")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              <SelectItem value="false">Joriy xizmatlar</SelectItem>
-              <SelectItem value="true">Arxivdagilar</SelectItem>
-              <SelectItem value="all">Hammasi</SelectItem>
+              <SelectItem value="false">{t("services.servicesToolbar.joriyXizmatlar")}</SelectItem>
+              <SelectItem value="true">{t("common.arxivdagilar")}</SelectItem>
+              <SelectItem value="all">{t("common.hammasi")}</SelectItem>
             </SelectGroup>
           </SelectContent>
         </Select>
@@ -117,7 +119,7 @@ export function ServicesToolbar({
             onClick={onReset}
           >
             <XIcon data-icon="inline-start" />
-            Tozalash
+            {t("common.tozalash")}
           </Button>
         ) : null}
       </div>

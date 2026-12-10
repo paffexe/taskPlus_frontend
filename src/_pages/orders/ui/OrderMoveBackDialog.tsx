@@ -37,6 +37,8 @@ import { Textarea } from "@/shared/ui/textarea";
 import { useMoveOrder } from "../api/order-mutations";
 import { REASON_MAX_LENGTH } from "../config/limits";
 import { getOrderActionError } from "../model/order-error";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
 type MoveBackProps = {
   order: Pick<OrderListItem, "id" | "moduleName" | "status">;
@@ -83,6 +85,7 @@ function MoveBackForm({
   onBusyChange: (busy: boolean) => void;
   onDone: (to: OrderStatus) => void;
 }) {
+  const t = useTranslations();
   const formId = useId();
   const move = useMoveOrder();
   const targets = orderBackMoves[order.status];
@@ -90,12 +93,12 @@ function MoveBackForm({
   const [reason, setReason] = useState("");
   const [reasonError, setReasonError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const erased = erasedDates(order.status, to);
+  const erased = erasedDates(t, order.status, to);
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     const why = reason.trim();
-    const noReason = why ? null : "Sababini yozing";
+    const noReason = why ? null : t("common.sababiniYozing");
     setReasonError(noReason);
     setError(null);
     if (noReason) return;
@@ -105,12 +108,12 @@ function MoveBackForm({
       {
         onSuccess: () => {
           onBusyChange(false);
-          toast.success(`Holat: ${orderStatusLabels[to]}`);
+          toast.success(t("orders.moveBackForm.holat", { value: orderStatusLabels(t)[to] }));
           onDone(to);
         },
         onError: (failure) => {
           onBusyChange(false);
-          setError(getOrderActionError(failure));
+          setError(getOrderActionError(t, failure));
         },
       },
     );
@@ -119,9 +122,9 @@ function MoveBackForm({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Oldingi holatga qaytarish</DialogTitle>
+        <DialogTitle>{t("common.oldingiHolatgaQaytarish")}</DialogTitle>
         <DialogDescription>
-          {order.moduleName} hozir “{orderStatusLabels[order.status]}” holatida.
+          {t("orders.moveBackForm.hozirHolatida", { moduleName: order.moduleName, value: orderStatusLabels(t)[order.status] })}
         </DialogDescription>
       </DialogHeader>
       <form id={formId} onSubmit={submit} noValidate>
@@ -133,7 +136,7 @@ function MoveBackForm({
             </Alert>
           ) : null}
           <FieldSet>
-            <FieldLegend variant="label">Qaysi holatga</FieldLegend>
+            <FieldLegend variant="label">{t("orders.moveBackForm.qaysiHolatga")}</FieldLegend>
             <RadioGroup
               value={to}
               onValueChange={(value) => setTo(value as OrderStatus)}
@@ -153,13 +156,13 @@ function MoveBackForm({
             {erased ? <FieldDescription>{erased}</FieldDescription> : null}
           </FieldSet>
           <Field data-invalid={!!reasonError} data-disabled={move.isPending}>
-            <FieldLabel htmlFor={`${formId}-reason`}>Sabab</FieldLabel>
+            <FieldLabel htmlFor={`${formId}-reason`}>{t("common.sabab")}</FieldLabel>
             <Textarea
               id={`${formId}-reason`}
               rows={3}
               autoFocus
               maxLength={REASON_MAX_LENGTH}
-              placeholder="Masalan: holat adashib oʻzgartirilgan"
+              placeholder={t("orders.moveBackForm.masalanHolatAdashibOzgartirilgan")}
               disabled={move.isPending}
               aria-invalid={!!reasonError}
               value={reason}
@@ -171,7 +174,7 @@ function MoveBackForm({
             {reasonError ? (
               <FieldError>{reasonError}</FieldError>
             ) : (
-              <FieldDescription>Amallar tarixida saqlanadi.</FieldDescription>
+              <FieldDescription>{t("orders.moveBackForm.amallarTarixidaSaqlanadi")}</FieldDescription>
             )}
           </Field>
         </FieldGroup>
@@ -179,12 +182,12 @@ function MoveBackForm({
       <DialogFooter>
         <DialogClose asChild>
           <Button variant="outline" disabled={move.isPending}>
-            Bekor qilish
+            {t("common.bekorQilish")}
           </Button>
         </DialogClose>
         <Button type="submit" form={formId} disabled={move.isPending}>
           {move.isPending ? <Spinner data-icon="inline-start" /> : null}
-          Qaytarish
+          {t("common.qaytarish")}
         </Button>
       </DialogFooter>
     </>
@@ -192,12 +195,12 @@ function MoveBackForm({
 }
 
 /** Which recorded dates the move wipes (handoff §10, "Moving back"), as a sentence. */
-function erasedDates(from: OrderStatus, to: OrderStatus): string | null {
+function erasedDates(t: Translator, from: OrderStatus, to: OrderStatus): string | null {
   const accepted = (from === "ACCEPTED" || from === "CLOSED") && to !== "ACCEPTED";
   const delivered =
     (accepted || from === "DELIVERED") && (to === "IN_PROGRESS" || to === "NEW");
-  if (accepted && delivered) return "Topshirilgan va qabul qilingan sanalar oʻchiriladi.";
-  if (accepted) return "Qabul qilingan sana oʻchiriladi.";
-  if (delivered) return "Topshirilgan sana oʻchiriladi.";
+  if (accepted && delivered) return t("orders.orderMoveBackDialog.topshirilganVaQabulQilingan");
+  if (accepted) return t("orders.orderMoveBackDialog.qabulQilinganSanaOchiriladi");
+  if (delivered) return t("orders.orderMoveBackDialog.topshirilganSanaOchiriladi");
   return null;
 }

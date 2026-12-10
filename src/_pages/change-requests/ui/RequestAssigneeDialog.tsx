@@ -6,6 +6,7 @@ import { requestStatusLabels, type RequestCard } from "@/entities/change-request
 import { EmployeePicker, type PickedEmployee } from "@/entities/employee";
 import { useSetRequestAssignee } from "../api/request-mutations";
 import { PersonDialog, PersonForm } from "./PersonDialog";
+import { useTranslations } from "next-intl";
 
 /** Gives the request to someone, passes it to someone else, or takes it away. */
 export function RequestAssigneeDialog({
@@ -34,6 +35,7 @@ function AssigneeForm({
   onBusyChange: (busy: boolean) => void;
   onDone: () => void;
 }) {
+  const t = useTranslations();
   const save = useSetRequestAssignee(request.id);
   const current = request.assignee;
   const [assignee, setAssignee] = useState<PickedEmployee | null>(current);
@@ -42,28 +44,30 @@ function AssigneeForm({
   // What the pick does to the status, when it isn't obvious.
   let hint: string | undefined;
   if (changed && !assignee) {
-    hint = `Soʻrov “${requestStatusLabels.RECEIVED}” holatiga qaytadi.`;
+    hint = t("changeRequests.assigneeForm.sorovHolatigaQaytadi", { received: requestStatusLabels(t).RECEIVED });
   } else if (changed && request.status === "IN_PROGRESS") {
-    hint = `Soʻrov “${requestStatusLabels.ASSIGNED}” holatiga qaytadi: yangi ijrochi hali boshlamagan.`;
+    hint = t("changeRequests.assigneeForm.sorovHolatigaQaytadiYangi", { assigned: requestStatusLabels(t).ASSIGNED });
   } else if (current) {
-    hint = `Hozir: ${current.fullName}${current.active ? "" : " (ishdan ketgan)"}`;
+    hint = `${t("common.currentPerson", { fullName: current.fullName })}${
+      current.active ? "" : ` ${t("common.leftCompanySuffix")}`
+    }`;
   }
 
   return (
     <PersonForm
       {...props}
-      title={current ? "Ijrochini almashtirish" : "Xodimga biriktirish"}
+      title={current ? t("changeRequests.assigneeForm.ijrochiniAlmashtirish") : t("changeRequests.assigneeForm.xodimgaBiriktirish")}
       description={`${request.title}, ${request.project.name}`}
-      label="Ijrochi"
+      label={t("common.ijrochi")}
       hint={hint}
-      reasonPlaceholder={current ? "Masalan: taʼtilga chiqdi" : "Masalan: bu modulni u yozgan"}
-      reasonHint="Soʻrov tarixida saqlanadi."
-      submitLabel={current ? "Saqlash" : "Biriktirish"}
+      reasonPlaceholder={current ? t("changeRequests.assigneeForm.masalanTatilgaChiqdi") : t("changeRequests.assigneeForm.masalanBuModulniU")}
+      reasonHint={t("changeRequests.assigneeForm.sorovTarixidaSaqlanadi")}
+      submitLabel={current ? t("common.saqlash") : t("common.biriktirish")}
       changed={changed}
       onSubmit={async (reason) => {
         await save.mutateAsync({ assigneeId: assignee?.id ?? null, reason });
         toast.success(
-          !assignee ? "Ijrochi olib tashlandi" : current ? "Ijrochi almashtirildi" : "Soʻrov biriktirildi",
+          !assignee ? t("changeRequests.assigneeForm.ijrochiOlibTashlandi") : current ? t("changeRequests.assigneeForm.ijrochiAlmashtirildi") : t("changeRequests.assigneeForm.sorovBiriktirildi"),
         );
       }}
     >
@@ -72,7 +76,7 @@ function AssigneeForm({
           {...field}
           value={assignee}
           onChange={setAssignee}
-          noneLabel={current ? "Hech kim" : undefined}
+          noneLabel={current ? t("changeRequests.assigneeForm.hechKim") : undefined}
         />
       )}
     </PersonForm>

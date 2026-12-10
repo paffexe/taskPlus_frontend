@@ -8,6 +8,7 @@ import {
 } from "@/entities/change-request";
 import { CHANGE_REQUESTS_QUERY_KEY, ORDERS_QUERY_KEY, apiClient } from "@/shared/api";
 import type { Currency } from "@/shared/lib/money";
+import type { Translator } from "@/shared/i18n";
 
 /** POST /change-requests body (handoff §13). No `managerId`: the project's; no `receivedOn`: today. */
 export type CreateRequestDto = {
@@ -143,11 +144,11 @@ export function useConvertRequest(id: number) {
 /** Archive, restore, or delete for good (archived only). */
 export type RequestAction = "archive" | "restore" | "delete";
 
-export const requestDoneMessages: Record<RequestAction, string> = {
-  archive: "Soʻrov arxivlandi",
-  restore: "Soʻrov arxivdan tiklandi",
-  delete: "Soʻrov butunlay oʻchirildi",
-};
+export const requestDoneMessages = (t: Translator): Record<RequestAction, string> => ({
+  archive: t("changeRequests.requestMutations.archive"),
+  restore: t("changeRequests.requestMutations.restore"),
+  delete: t("changeRequests.requestMutations.delete"),
+});
 
 /** Not tied to a component: also works from a row that disappears once the list reloads. */
 export async function performRequestAction(

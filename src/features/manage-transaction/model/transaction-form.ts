@@ -9,6 +9,7 @@ import type {
 import { fromDateAndTime, toDateAndTime } from "@/shared/lib/format-date";
 import { MONEY_PATTERN, type Currency } from "@/shared/lib/money";
 import type { TransactionBody } from "../api/transaction-mutations";
+import type { Translator } from "@/shared/i18n";
 
 /** Backend limits (handoff §12). */
 export const PAYER_MAX_LENGTH = 150;
@@ -94,27 +95,27 @@ export function toTransactionValues(card: TransactionCard): TransactionFormValue
 }
 
 /** A date and time that isn't in the future; null when fine. */
-export function checkPaidAt(date: string, time: string): string | null {
-  if (!date || !/^\d{2}:\d{2}$/.test(time)) return "Sana va vaqtni kiriting";
+export function checkPaidAt(t: Translator, date: string, time: string): string | null {
+  if (!date || !/^\d{2}:\d{2}$/.test(time)) return t("manageTransaction.transactionForm.sanaVaVaqtniKiriting");
   if (new Date(fromDateAndTime(date, time)).getTime() > Date.now() + CLOCK_SKEW_MS) {
-    return "Sana kelajakda boʻlmasin";
+    return t("manageTransaction.transactionForm.sanaKelajakdaBolmasin");
   }
   return null;
 }
 
-export function checkTransactionForm(
+export function checkTransactionForm(t: Translator, 
   type: EnteredType,
   values: TransactionFormValues,
 ): TransactionFormErrors {
   const errors: TransactionFormErrors = {};
-  if (type === "INCOME" && !values.order) errors.order = "Buyurtmani tanlang";
-  if (type === "PAYOUT" && !values.user) errors.user = "Xodimni tanlang";
+  if (type === "INCOME" && !values.order) errors.order = t("manageTransaction.transactionForm.buyurtmaniTanlang");
+  if (type === "PAYOUT" && !values.user) errors.user = t("manageTransaction.transactionForm.xodimniTanlang");
   if (type === "EXPENSE" && !values.description.trim()) {
-    errors.description = "Nimaga sarflanganini yozing";
+    errors.description = t("manageTransaction.transactionForm.nimagaSarflanganiniYozing");
   }
-  if (!MONEY_PATTERN.test(values.amount)) errors.amount = "Summani kiriting";
-  if (!values.method) errors.method = "Toʻlov usulini tanlang";
-  const paidAt = checkPaidAt(values.date, values.time);
+  if (!MONEY_PATTERN.test(values.amount)) errors.amount = t("manageTransaction.transactionForm.summaniKiriting");
+  if (!values.method) errors.method = t("manageTransaction.transactionForm.tolovUsuliniTanlang");
+  const paidAt = checkPaidAt(t, values.date, values.time);
   if (paidAt) errors.paidAt = paidAt;
   return errors;
 }

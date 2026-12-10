@@ -3,6 +3,7 @@ import { cn } from "@/shared/lib/cn";
 import { Badge } from "@/shared/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 import type { ManagerRef } from "../api/managers";
+import { useTranslations } from "next-intl";
 
 /**
  * A responsible manager's name. One who left or was archived gets a warning badge: the
@@ -10,13 +11,15 @@ import type { ManagerRef } from "../api/managers";
  */
 export function ManagerName({
   manager,
-  emptyText = "Biriktirilmagan",
+  emptyText: emptyTextProp,
   className,
 }: {
   manager: ManagerRef | null;
   emptyText?: string;
   className?: string;
 }) {
+  const t = useTranslations();
+  const emptyText = emptyTextProp ?? t("manager.managerName.biriktirilmagan");
   if (!manager) return <span className={cn("text-muted-foreground", className)}>{emptyText}</span>;
   return (
     <span className={cn("inline-flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1", className)}>
@@ -29,15 +32,16 @@ export function ManagerName({
 }
 
 function LeftBadge() {
+  const t = useTranslations();
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <Badge variant="outline" className="border-warning/40 text-warning">
           <TriangleAlertIcon data-icon="inline-start" />
-          Ketgan
+          {t("manager.leftBadge.ketgan")}
         </Badge>
       </TooltipTrigger>
-      <TooltipContent>Bu xodim ishdan ketgan yoki arxivda: yangi menejer tayinlang</TooltipContent>
+      <TooltipContent>{t("manager.leftBadge.buXodimIshdanKetgan")}</TooltipContent>
     </Tooltip>
   );
 }

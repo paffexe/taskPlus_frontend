@@ -7,6 +7,7 @@ import type { PickedService } from "@/entities/service";
 import { MONEY_PATTERN, type Currency } from "@/shared/lib/money";
 import type { CreateOrderDto, UpdateOrderDto } from "../api/order-mutations";
 import type { OrderDateField } from "./order-error";
+import type { Translator } from "@/shared/i18n";
 
 /** Backend limits (handoff §10). */
 export const MODULE_NAME_MAX_LENGTH = 200;
@@ -39,10 +40,10 @@ const ref = (message: string) =>
   });
 
 /** `withAmount`: the user sees (and must give) the amount. */
-export const orderFormSchema = (withAmount: boolean) =>
+export const orderFormSchema = (t: Translator, withAmount: boolean) =>
   Joi.object<OrderFormValues>({
-    project: ref("Loyihani tanlang"),
-    service: ref("Xizmatni tanlang"),
+    project: ref(t("common.chooseProject")),
+    service: ref(t("common.chooseService")),
     workType: Joi.string().required(),
     moduleName: Joi.string()
       .trim()
@@ -50,23 +51,23 @@ export const orderFormSchema = (withAmount: boolean) =>
       .max(MODULE_NAME_MAX_LENGTH)
       .required()
       .messages({
-        "string.empty": "Modul yoki ish nomini kiriting",
-        "any.required": "Modul yoki ish nomini kiriting",
-        "string.max": `Nomi ${MODULE_NAME_MAX_LENGTH} belgidan oshmasin`,
+        "string.empty": t("orders.orderForm.modulYokiIshNomini"),
+        "any.required": t("orders.orderForm.modulYokiIshNomini"),
+        "string.max": t("orders.orderForm.nomiBelgidanOshmasin", { moduleNameMaxLength: MODULE_NAME_MAX_LENGTH }),
       }),
     agreedAmount: withAmount
       ? Joi.string().pattern(MONEY_PATTERN).required().messages({
-          "string.empty": "Kelishilgan summani kiriting",
-          "any.required": "Kelishilgan summani kiriting",
-          "string.pattern.base": "Summa 1 dan katta butun son boʻlsin",
+          "string.empty": t("orders.orderForm.kelishilganSummaniKiriting"),
+          "any.required": t("orders.orderForm.kelishilganSummaniKiriting"),
+          "string.pattern.base": t("orders.orderForm.summa1DanKatta"),
         })
       : Joi.any(),
     currency: Joi.string().required(),
-    soldBy: ref("Sotgan xodimni tanlang"),
+    soldBy: ref(t("orders.orderForm.sotganXodimniTanlang")),
     manager: Joi.any(),
     agreedAt: Joi.string().required().messages({
-      "string.empty": "Kelishilgan sanani tanlang",
-      "any.required": "Kelishilgan sanani tanlang",
+      "string.empty": t("orders.orderForm.kelishilganSananiTanlang"),
+      "any.required": t("orders.orderForm.kelishilganSananiTanlang"),
     }),
     startedAt: Joi.string().allow(""),
     deadline: Joi.string().allow(""),
@@ -76,7 +77,7 @@ export const orderFormSchema = (withAmount: boolean) =>
       .allow("")
       .trim()
       .max(NOTE_MAX_LENGTH)
-      .messages({ "string.max": `Izoh ${NOTE_MAX_LENGTH} belgidan oshmasin` }),
+      .messages({ "string.max": t("orders.orderForm.izohBelgidanOshmasin", { noteMaxLength: NOTE_MAX_LENGTH }) }),
   });
 
 /**
@@ -84,7 +85,7 @@ export const orderFormSchema = (withAmount: boolean) =>
  * happened can't be in the future, and the dates keep their order. While the order is new
  * (`startPlanned`), its start date is a plan and may be in the future.
  */
-export function checkOrderDates(
+export function checkOrderDates(t: Translator, 
   values: OrderFormValues,
   today: string,
   startPlanned: boolean,
@@ -93,15 +94,15 @@ export function checkOrderDates(
   if (!startPlanned) past.push("startedAt");
   for (const field of past) {
     if (values[field] && values[field] > today) {
-      return { field, message: "Kelajakdagi sana boʻlmaydi" };
+      return { field, message: t("orders.orderForm.kelajakdagiSanaBolmaydi") };
     }
   }
   const order: [OrderDateField, OrderDateField, string][] = [
-    ["startedAt", "agreedAt", "Kelishilgan sanadan oldin boʻlmaydi"],
-    ["deadline", "agreedAt", "Kelishilgan sanadan oldin boʻlmaydi"],
-    ["deliveredAt", "agreedAt", "Kelishilgan sanadan oldin boʻlmaydi"],
-    ["deliveredAt", "startedAt", "Boshlangan sanadan oldin boʻlmaydi"],
-    ["acceptedAt", "deliveredAt", "Topshirilgan sanadan oldin boʻlmaydi"],
+    ["startedAt", "agreedAt", t("orders.orderForm.kelishilganSanadanOldinBolmaydi")],
+    ["deadline", "agreedAt", t("orders.orderForm.kelishilganSanadanOldinBolmaydi")],
+    ["deliveredAt", "agreedAt", t("orders.orderForm.kelishilganSanadanOldinBolmaydi")],
+    ["deliveredAt", "startedAt", t("orders.orderForm.boshlanganSanadanOldinBolmaydi")],
+    ["acceptedAt", "deliveredAt", t("orders.orderForm.topshirilganSanadanOldinBolmaydi")],
   ];
   for (const [field, other, message] of order) {
     if (values[field] && values[other] && values[field] < values[other]) {

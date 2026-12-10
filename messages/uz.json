@@ -1,0 +1,2834 @@
+{
+  "shared": {
+    "backButton": {
+      "orqaga": "Orqaga"
+    },
+    "listPagination": {
+      "sahifalar": "Sahifalar",
+      "jami": "Jami: {total}",
+      "oldingiSahifa": "Oldingi sahifa",
+      "keyingiSahifa": "Keyingi sahifa"
+    },
+    "passwordInput": {
+      "parolniYashirish": "Parolni yashirish",
+      "parolniKorsatish": "Parolni koʻrsatish"
+    },
+    "passwordStrengthMeter": {
+      "tekshirilmoqda": "Tekshirilmoqda…",
+      "parolDarajasi": "Parol darajasi: {value}",
+      "levels": {
+        "veryWeak": "Juda oddiy",
+        "weak": "Oddiy",
+        "fair": "Oʻrtacha",
+        "good": "Yaxshi",
+        "strong": "Kuchli"
+      },
+      "minLength": "Kamida {min} ta belgi",
+      "checkingLower": "tekshirilmoqda"
+    },
+    "permissionMatrix": {
+      "hammasiniYopish": "Hammasini yopish",
+      "hammasiniOchish": "Hammasini ochish",
+      "barchaBolimlarda": "Barcha boʻlimlarda: {value}",
+      "selectAllIn": "{section}: hammasini tanlash"
+    },
+    "sectionToggle": {
+      "hammasiniTanlash": "Hammasini tanlash"
+    },
+    "permissionList": {
+      "sizdaYoq": "sizda yoʻq"
+    },
+    "routeTabs": {
+      "buBolimTezOrada": "Bu boʻlim tez orada qoʻshiladi",
+      "tezOrada": "tez orada"
+    },
+    "sidebar": {
+      "sidebar": "Sidebar",
+      "displaysTheMobileSidebar": "Displays the mobile sidebar."
+    },
+    "sortableTableHead": {
+      "saralashniBekorQilish": "Saralashni bekor qilish",
+      "osishBoyichaSaralash": "Oʻsish boʻyicha saralash",
+      "kamayishBoyichaSaralash": "Kamayish boʻyicha saralash"
+    },
+    "spinner": {
+      "loading": "Loading"
+    },
+    "themeToggle": {
+      "mavzuniAlmashtirish": "Mavzuni almashtirish",
+      "light": "Kunduzgi",
+      "dark": "Tungi",
+      "system": "Tizim boʻyicha"
+    },
+    "errors": {
+      "network": "Server bilan bogʻlanib boʻlmadi. Internet aloqasini tekshiring.",
+      "server": "Serverda xatolik yuz berdi. Keyinroq qayta urinib koʻring.",
+      "tooManyRequests": "Urinishlar soni juda koʻp. Bir daqiqadan soʻng qayta urinib koʻring.",
+      "forbidden": "Bu amalni bajarishga ruxsatingiz yoʻq.",
+      "grantRule": "Faqat oʻzingizda bor ruxsatlarni berish yoki olib qoʻyish mumkin.",
+      "unknownPermission": "Tanlangan ruxsatlardan biri endi mavjud emas. Sahifani yangilang."
+    },
+    "accessRules": {
+      "buRolniFaqatSuper": "Bu rolni faqat super admin bera oladi",
+      "buRolningAyrimRuxsatlari": "Bu rolning ayrim ruxsatlari sizda yoʻq"
+    },
+    "roles": {
+      "superAdmin": {
+        "label": "Super admin",
+        "about": "Tizim egasi / texnik rahbar: rollar, sozlamalar, ulush qoidalari, zaxira nusxalar."
+      },
+      "head": {
+        "label": "Rahbar",
+        "about": "Direktor, boʻlim rahbari: barcha hisobotlar, tasdiqlashlar, xodimlar faoliyati."
+      },
+      "manager": {
+        "label": "Menejer",
+        "about": "Savdo va mijozlar bilan ishlash: mijozlar, buyurtmalar, toʻlovlar, oʻzgartirish soʻrovlari."
+      },
+      "developer": {
+        "label": "Dasturchi",
+        "about": "IT jamoa aʼzosi: kunlik vazifalar, biriktirilgan ishlar, modul topshirish."
+      }
+    },
+    "permissionLabels": {
+      "groups": {
+        "users": "Xodimlar",
+        "roles": "Rollar",
+        "clients": "Mijozlar",
+        "projects": "Loyihalar",
+        "services": "Xizmatlar",
+        "orders": "Buyurtmalar",
+        "changeRequests": "Oʻzgartirish soʻrovlari",
+        "deliveries": "Ish topshirish",
+        "tasks": "Kunlik vazifalar",
+        "transactions": "Tranzaksiyalar",
+        "paymentSchedule": "Toʻlov jadvali",
+        "shares": "Ulushlar",
+        "earnings": "Daromad va balans",
+        "reports": "Hisobotlar",
+        "auditLogs": "Audit jurnali",
+        "settings": "Sozlamalar"
+      },
+      "full": {
+        "usersRead": "Xodimlarni koʻrish",
+        "usersCreate": "Xodim qoʻshish",
+        "usersUpdate": "Xodimlarni tahrirlash va bloklash",
+        "usersArchive": "Xodimlarni arxivlash",
+        "usersHardDelete": "Xodimlarni butunlay oʻchirish",
+        "usersManageAccess": "Xodimlarga rol va ruxsat berish",
+        "usersManageCredentials": "Xodimlarning saytga kirish loginini boshqarish",
+        "rolesRead": "Rollar va ularning ruxsatlarini koʻrish",
+        "rolesCreate": "Rol yaratish",
+        "rolesUpdate": "Rollar va ularning ruxsatlarini tahrirlash",
+        "rolesArchive": "Rollarni arxivlash",
+        "rolesHardDelete": "Rollarni butunlay oʻchirish",
+        "clientsRead": "Mijozlarni koʻrish",
+        "clientsCreate": "Mijoz qoʻshish",
+        "clientsUpdate": "Mijozlarni tahrirlash",
+        "clientsArchive": "Mijozlarni arxivlash",
+        "clientsHardDelete": "Mijozlarni butunlay oʻchirish",
+        "projectsRead": "Mijoz loyihalarini koʻrish",
+        "projectsCreate": "Loyiha qoʻshish",
+        "projectsUpdate": "Loyihalarni tahrirlash",
+        "projectsArchive": "Loyihalarni arxivlash",
+        "projectsHardDelete": "Loyihalarni butunlay oʻchirish",
+        "projectsManageStatuses": "Loyiha statuslarini boshqarish",
+        "servicesRead": "Xizmatlar katalogi va kategoriyalarini koʻrish",
+        "servicesCreate": "Xizmat qoʻshish",
+        "servicesUpdate": "Xizmatlarni tahrirlash",
+        "servicesArchive": "Xizmatlarni arxivlash va tiklash",
+        "servicesHardDelete": "Xizmat va kategoriyalarni butunlay oʻchirish",
+        "servicesManageCategories": "Xizmat kategoriyalarini boshqarish",
+        "ordersReadAll": "Barcha buyurtmalarni koʻrish",
+        "ordersReadOwn": "Oʻzi ishlayotgan, boshqaradigan yoki sotgan buyurtmalarni koʻrish",
+        "ordersReadAmounts": "Buyurtma summalarini koʻrish",
+        "ordersCreate": "Buyurtma yaratish",
+        "ordersUpdate": "Buyurtmalarni tahrirlash",
+        "ordersAssign": "Buyurtma jamoasini tuzish",
+        "ordersArchive": "Buyurtmalarni arxivlash",
+        "ordersHardDelete": "Buyurtmalarni butunlay oʻchirish",
+        "ordersManageParts": "Buyurtma qismlarini boshqarish",
+        "ordersRevertStatus": "Buyurtmani oldingi holatga qaytarish (sabab bilan)",
+        "changeRequestsReadAll": "Barcha oʻzgartirish soʻrovlarini koʻrish",
+        "changeRequestsReadOwn": "Oʻziga biriktirilgan yoki oʻzi boshqaradigan soʻrovlarni koʻrish",
+        "changeRequestsCreate": "Oʻzgartirish soʻrovi yaratish",
+        "changeRequestsUpdate": "Soʻrovlarni tahrirlash",
+        "changeRequestsAssign": "Soʻrovni dasturchiga biriktirish",
+        "changeRequestsArchive": "Soʻrovlarni arxivlash",
+        "changeRequestsHardDelete": "Soʻrovlarni butunlay oʻchirish",
+        "deliveriesCreateAll": "Istalgan dasturchi ishini topshirilgan deb belgilash",
+        "deliveriesCreateOwn": "Oʻz ishini topshirish («Modul topshirildi»)",
+        "deliveriesReview": "Topshirilgan ishni qabul qilish yoki qaytarish",
+        "tasksReadAll": "Barcha xodimlarning vazifa va kunlik hisobotlarini koʻrish",
+        "tasksReadOwn": "Oʻz vazifalarini koʻrish",
+        "tasksCreateAll": "Istalgan xodimga vazifa qoʻshish",
+        "tasksCreateOwn": "Oʻziga vazifa qoʻshish",
+        "tasksUpdateAll": "Istalgan xodim vazifasini tahrirlash",
+        "tasksUpdateOwn": "Oʻz vazifalarini tahrirlash",
+        "tasksArchiveAll": "Istalgan xodim vazifasini arxivlash",
+        "tasksArchiveOwn": "Oʻz vazifalarini arxivlash",
+        "tasksHardDelete": "Vazifalarni butunlay oʻchirish",
+        "tasksComment": "Kunlik hisobotlarga izoh yozish",
+        "transactionsReadAll": "Barcha tranzaksiyalarni koʻrish",
+        "transactionsReadOwn": "Oʻzi kiritgan yoki oʻz buyurtmalaridagi tranzaksiyalarni koʻrish",
+        "transactionsCreate": "Kirim va xarajat kiritish (qoralama)",
+        "transactionsUpdate": "Qoralama tranzaksiyalarni tahrirlash",
+        "transactionsArchive": "Qoralama tranzaksiyalarni arxivlash",
+        "transactionsHardDelete": "Qoralama tranzaksiyalarni butunlay oʻchirish",
+        "transactionsApprove": "Tranzaksiyalarni tasdiqlash (keyin oʻzgarmaydi)",
+        "transactionsReverse": "Tasdiqlangan toʻlovni qaytarish",
+        "transactionsPayout": "Xodimlarga toʻlovni qayd etish",
+        "paymentScheduleRead": "Kutilayotgan toʻlovlarni koʻrish",
+        "paymentScheduleCreate": "Kutilayotgan toʻlovni rejalashtirish",
+        "paymentScheduleUpdate": "Kutilayotgan toʻlovlarni tahrirlash",
+        "paymentScheduleArchive": "Kutilayotgan toʻlovlarni arxivlash",
+        "paymentScheduleHardDelete": "Kutilayotgan toʻlovlarni butunlay oʻchirish",
+        "sharesRead": "Xodim va buyurtma ulushlarini koʻrish",
+        "sharesManage": "Xodim va buyurtma ulushlarini belgilash",
+        "earningsReadAll": "Barcha xodimlarning ulush, toʻlov va balansini koʻrish",
+        "earningsReadOwn": "Oʻz ulushi, toʻlovlari va balansini koʻrish",
+        "reportsCompany": "Kompaniya moliyaviy hisobotlarini koʻrish",
+        "reportsEmployees": "Xodimlar faoliyati hisobotlarini koʻrish",
+        "reportsExport": "Hisobotlarni Excel / PDF ga yuklab olish",
+        "auditLogsRead": "Audit jurnalini koʻrish",
+        "settingsRead": "Tizim sozlamalarini koʻrish",
+        "settingsUpdate": "Tizim sozlamalarini oʻzgartirish",
+        "changeRequestsUpdateOwnStatus": "Oʻziga biriktirilgan soʻrovni “Jarayonda” yoki “Bajarildi” deb belgilash"
+      },
+      "levels": {
+        "read": "Koʻrish",
+        "write": "Oʻzgartirish",
+        "delete": "Oʻchirish"
+      },
+      "shortActions": {
+        "readAll": "Hammasini koʻrish",
+        "readOwn": "Faqat oʻzinikini koʻrish",
+        "create": "Qoʻshish",
+        "update": "Tahrirlash",
+        "updateAll": "Istalganini tahrirlash",
+        "updateOwn": "Oʻzinikini tahrirlash",
+        "archive": "Arxivlash",
+        "archiveAll": "Istalganini arxivlash",
+        "archiveOwn": "Oʻzinikini arxivlash",
+        "hardDelete": "Butunlay oʻchirish",
+        "assign": "Dasturchi biriktirish",
+        "approve": "Tasdiqlash",
+        "reverse": "Toʻlovni qaytarish",
+        "payout": "Xodimga toʻlovni qayd etish",
+        "comment": "Hisobotlarga izoh yozish",
+        "review": "Qabul qilish yoki qaytarish",
+        "read": "Koʻrish"
+      },
+      "shortKeys": {
+        "usersUpdate": "Tahrirlash va bloklash",
+        "usersManageAccess": "Rol va ruxsat berish",
+        "usersManageCredentials": "Saytga kirish loginini boshqarish",
+        "servicesManageCategories": "Kategoriyalarni boshqarish",
+        "ordersReadAmounts": "Summalarni koʻrish",
+        "ordersManageParts": "Qismlarni boshqarish (Backend, Frontend…)",
+        "ordersRevertStatus": "Oldingi holatga qaytarish (sabab bilan)",
+        "changeRequestsUpdateOwnStatus": "Oʻz soʻrovini boshlash va bajarildi deb belgilash",
+        "sharesManage": "Belgilash",
+        "tasksCreateAll": "Istalgan xodimga qoʻshish",
+        "tasksCreateOwn": "Oʻziga qoʻshish",
+        "deliveriesCreateAll": "Istalgan dasturchi ishini topshirish",
+        "deliveriesCreateOwn": "Oʻz ishini topshirish",
+        "transactionsCreate": "Kirim va xarajat kiritish",
+        "reportsCompany": "Kompaniya moliyaviy hisobotlari",
+        "reportsEmployees": "Xodimlar faoliyati hisobotlari",
+        "reportsExport": "Excel / PDF ga yuklab olish",
+        "earningsReadAll": "Barcha xodimlarniki",
+        "earningsReadOwn": "Faqat oʻziniki"
+      }
+    },
+    "passwordStrength": {
+      "weak": "Parol juda oddiy. Uzunroq va murakkabroq parol tanlang",
+      "common": "Parol juda oddiy: bu keng tarqalgan parol",
+      "similarToCommon": "Parol juda oddiy: keng tarqalgan parolga oʻxshaydi",
+      "userInputs": "Parol juda oddiy: unda ism yoki login bor",
+      "keyboard": "Parol juda oddiy: klaviaturadagi ketma-ket tugmalardan iborat (masalan, qwerty)",
+      "repeat": "Parol juda oddiy: belgilar yoki qismlar takrorlanadi",
+      "sequence": "Parol juda oddiy: abc yoki 123 kabi ketma-ketlik bor",
+      "date": "Parol juda oddiy: unda sana yoki yil bor",
+      "word": "Parol juda oddiy: bitta soʻz yoki ismdan iborat"
+    },
+    "datePicker": {
+      "placeholder": "Sanani tanlang"
+    },
+    "credentialFields": {
+      "loginniKiriting": "Loginni kiriting",
+      "loginKamidaTaBelgidan": "Login kamida {usernameMinLength} ta belgidan iborat boʻlishi kerak",
+      "loginBelgidanOshmasligiKerak": "Login {usernameMaxLength} belgidan oshmasligi kerak",
+      "faqatLotinHarflariRaqamlar": "Faqat lotin harflari, raqamlar va . _ - belgilari",
+      "yangiParolniKiriting": "Yangi parolni kiriting",
+      "parolKamidaTaBelgidan": "Parol kamida {passwordMinLength} ta belgidan iborat boʻlishi kerak",
+      "parolJudaUzun": "Parol juda uzun"
+    },
+    "personFields": {
+      "fullNameRequired": "F.I.Sh. ni kiriting",
+      "phoneDigits": "Telefon raqami {uzPhoneDigits} ta raqamdan iborat boʻlishi kerak",
+      "fullNameMax": "F.I.Sh. {max} belgidan oshmasligi kerak"
+    }
+  },
+  "common": {
+    "tozalash": "Tozalash",
+    "close": "Close",
+    "ruxsatlar": "Ruxsatlar",
+    "bolim": "Boʻlim",
+    "toggleSidebar": "Toggle Sidebar",
+    "malumotlarNotogriMaydonlarniTekshiring": "Maʼlumotlar notoʻgʻri. Maydonlarni tekshiring.",
+    "id": "ID",
+    "sorov": "Soʻrov",
+    "holat": "Holat",
+    "ijrochi": "Ijrochi",
+    "kelgan": "Kelgan",
+    "muddat": "Muddat",
+    "royxatniYuklabBolmadi": "Roʻyxatni yuklab boʻlmadi.",
+    "yuklanmoqda": "Yuklanmoqda…",
+    "ismFamiliya": "Ism-familiya",
+    "xodimlar": "Xodimlar",
+    "qaytaUrinish": "Qayta urinish",
+    "menejerOlibTashlandi": "Menejer olib tashlandi",
+    "ochirilganXodim": "oʻchirilgan xodim",
+    "buyurtmalar": "Buyurtmalar",
+    "buyurtma": "Buyurtma",
+    "jamoa": "Jamoa",
+    "summa": "Summa",
+    "loyihalar": "Loyihalar",
+    "xizmatlar": "Xizmatlar",
+    "bekorQilish": "Bekor qilish",
+    "saqlash": "Saqlash",
+    "valyuta": "Valyuta",
+    "arxivda": "Arxivda",
+    "ishniBoshlash": "Ishni boshlash",
+    "sananiTanlang": "Sanani tanlang",
+    "sababiniYozing": "Sababini yozing",
+    "bajarilganSana": "Bajarilgan sana",
+    "sabab": "Sabab",
+    "ixtiyoriy": "(ixtiyoriy)",
+    "ruxsatYoq": "Ruxsat yoʻq",
+    "ortga": "Ortga",
+    "kelajakdagiSanaBolmaydi": "Kelajakdagi sana boʻlmaydi",
+    "butunlayOchirish": "Butunlay oʻchirish",
+    "arxivlash": "Arxivlash",
+    "amalBekorQilindi": "Amal bekor qilindi",
+    "qaytarish": "Qaytarish",
+    "tahrirlash": "Tahrirlash",
+    "muddatniOzgartirish": "Muddatni oʻzgartirish",
+    "amallar": "Amallar",
+    "qaytaOchish": "Qayta ochish",
+    "arxivdanTiklash": "Arxivdan tiklash",
+    "ozgarishlarSaqlandi": "Oʻzgarishlar saqlandi",
+    "tasdiqlash": "Tasdiqlash",
+    "summaniKiriting": "Summani kiriting",
+    "xodim": "Xodim",
+    "izoh": "Izoh",
+    "biriktirish": "Biriktirish",
+    "daysLate": "{daysLate} kun kechikdi",
+    "daysLeft": "{left} kun qoldi",
+    "moreSearchByName": "Yana {value} ta: nomini yozib qidiring.",
+    "statusValue": "Holat: {value}",
+    "taskplus": "TaskPlus",
+    "chiqish": "Chiqish",
+    "login": "Login",
+    "yangiParolniTakrorlang": "Yangi parolni takrorlang",
+    "telefonRaqami": "Telefon raqami",
+    "auditJurnali": "Audit jurnali",
+    "balans": "Balans",
+    "nofaol": "Nofaol",
+    "tarix": "Tarix",
+    "hechNarsaTopilmadi": "Hech narsa topilmadi",
+    "hisobotlar": "Hisobotlar",
+    "kunlikVazifalar": "Kunlik vazifalar",
+    "qoshish": "Qoʻshish",
+    "xarajat": "Xarajat",
+    "malumotlar": "Maʼlumotlar",
+    "tiklash": "Tiklash",
+    "mijoz": "Mijoz",
+    "filtrlarniTozalash": "Filtrlarni tozalash",
+    "hammasi": "Hammasi",
+    "qidiruvniTozalash": "Qidiruvni tozalash",
+    "yangiBuyurtma": "Yangi buyurtma",
+    "loyiha": "Loyiha",
+    "xizmat": "Xizmat",
+    "ishTuri": "Ish turi",
+    "kelishilganSumma": "Kelishilgan summa",
+    "sotganXodim": "Sotgan xodim",
+    "kelishilganSana": "Kelishilgan sana",
+    "boshlanish": "Boshlanish",
+    "boshqaAmallar": "Boshqa amallar",
+    "menejerniAlmashtirish": "Menejerni almashtirish",
+    "oldingiHolatgaQaytarish": "Oldingi holatga qaytarish",
+    "menejerAlmashtirildi": "Menejer almashtirildi",
+    "masulMenejer": "Masʼul menejer",
+    "yangiMenejer": "Yangi menejer",
+    "masalanMijozIltimosiBilan": "Masalan: mijoz iltimosi bilan",
+    "masalanIshdanKetdi": "Masalan: ishdan ketdi",
+    "menejerTarixidaSaqlanadi": "Menejer tarixida saqlanadi.",
+    "otkazish": "Oʻtkazish",
+    "kelishilgan": "Kelishilgan",
+    "kechikish": "Kechikish",
+    "qoshilgan": "Qoʻshilgan",
+    "ozgartirilgan": "Oʻzgartirilgan",
+    "arxivlangan": "Arxivlangan",
+    "topshirildi": "Topshirildi",
+    "qabulQilindi": "Qabul qilindi",
+    "qoralama": "Qoralama",
+    "ozgartirish": "Oʻzgartirish",
+    "kamidaBittaQismTanlang": "Kamida bitta qism tanlang",
+    "menejer": "Menejer",
+    "umumiy": "Umumiy",
+    "tolovJadvali": "Toʻlov jadvali",
+    "mijozArxivda": "Mijoz arxivda",
+    "loyihaArxivda": "Loyiha arxivda",
+    "mijozgaOtish": "Mijozga oʻtish",
+    "buyurtmaArxivda": "Buyurtma arxivda",
+    "boshqaMenejergaOtkazish": "Boshqa menejerga oʻtkazish",
+    "barchaMenejerlar": "Barcha menejerlar",
+    "ochiqlari": "Ochiqlari",
+    "holat2": "Holat:",
+    "holatlar": "Holatlar",
+    "filtrlar": "Filtrlar",
+    "barchaMijozlar": "Barcha mijozlar",
+    "barchaLoyihalar": "Barcha loyihalar",
+    "arxiv": "Arxiv",
+    "arxivdagilar": "Arxivdagilar",
+    "buFiltrlarniTozalash": "Bu filtrlarni tozalash",
+    "filiallar": "Filiallar",
+    "kontaktYoq": "Kontakt yoʻq",
+    "boshKompaniya": "Bosh kompaniya",
+    "kontaktlar": "Kontaktlar",
+    "kontaktQoshish": "Kontakt qoʻshish",
+    "telefon": "Telefon",
+    "nomi": "Nomi",
+    "menejersiz": "Menejersiz",
+    "yoq": "Yoʻq",
+    "arxivBosh": "Arxiv boʻsh",
+    "kompaniya": "Kompaniya",
+    "yangiLoyiha": "Yangi loyiha",
+    "status": "Status",
+    "tavsif": "Tavsif",
+    "yangiSorov": "Yangi soʻrov",
+    "ozgartirishSorovlari": "Oʻzgartirish soʻrovlari",
+    "leftCompanySuffix": "(ishdan ketgan)",
+    "currentPerson": "Hozir: {fullName}",
+    "reasonMax": "Sabab 500 belgidan oshmasin.",
+    "projectsMoved": "{moved} ta loyiha oʻtkazildi",
+    "deleteForever": "{name} butunlay oʻchirilsinmi?",
+    "buyurtmagaAylantirish": "Buyurtmaga aylantirish",
+    "radEtish": "Rad etish",
+    "bajarildi": "Bajarildi",
+    "muddatTarixi": "Muddat tarixi",
+    "kategoriyaniTanlang": "Kategoriyani tanlang",
+    "kategoriya": "Kategoriya",
+    "yopish": "Yopish",
+    "standartNarx": "Standart narx",
+    "rollarVaRuxsatlar": "Rollar va ruxsatlar",
+    "rollar": "Rollar",
+    "lavozim": "Lavozim",
+    "saytgaKirish": "Saytga kirish",
+    "loginBerish": "Login berish",
+    "bloklash": "Bloklash",
+    "blokdanChiqarish": "Blokdan chiqarish",
+    "ochirish": "Oʻchirish",
+    "faol": "Faol",
+    "xodimlarniQidirish": "Xodimlarni qidirish",
+    "rol": "Rol",
+    "parolniTakrorlang": "Parolni takrorlang",
+    "nominiOzgartirish": "Nomini oʻzgartirish",
+    "nominiKiriting": "Nomini kiriting",
+    "korish": "Koʻrish",
+    "checkDescription": "Tavsifni tekshiring",
+    "chooseProject": "Loyihani tanlang",
+    "chooseService": "Xizmatni tanlang",
+    "daysCount": "{daysLate} kun",
+    "branchOf": "({name} filiali)",
+    "countItems": "{valueCount} ta",
+    "removeFilter": "{label} filtrini olib tashlash",
+    "checkName": "Nomini tekshiring",
+    "leftShort": "(ketgan)",
+    "dateFormat": "KK.OO.YYYY"
+  },
+  "settings": {
+    "loginForm": {
+      "parolniTakrorlang": "Parolni takrorlang",
+      "parollarMosKelmadi": "Parollar mos kelmadi",
+      "loginYangilandi": "Login yangilandi",
+      "loginBerildi": "Login berildi",
+      "loginYokiParolniOzgartirish": "Login yoki parolni oʻzgartirish",
+      "lotinHarflariRaqamlarVa": "Lotin harflari, raqamlar va . _ - belgilari.",
+      "yangiParol": "Yangi parol",
+      "parol": "Parol",
+      "kamidaTaBelgi": "Kamida {passwordMinLength} ta belgi.",
+      "parollarMosKeladi": "Parollar mos keladi",
+      "xodimQaytaKirishiKerak": "Xodim qayta kirishi kerak boʻladi",
+      "loginVaParolniXodimga": "Login va parolni xodimga yetkazing",
+      "saqlangachUBarchaQurilmalardan": "Saqlangach, u barcha qurilmalardan chiqariladi. Yangi login va parolni unga oʻzingiz yetkazing.",
+      "xodimSaytgaShuLogin": "Xodim saytga shu login va parol bilan kiradi. Keyin parolni “Mening hisobim” sahifasida oʻzi oʻzgartira oladi."
+    },
+    "loginError": {
+      "sizdanKoproqRuxsatgaEga": "Sizdan koʻproq ruxsatga ega xodimning loginini oʻzgartira olmaysiz.",
+      "ozLoginingizniMeningHisobim": "Oʻz loginingizni “Mening hisobim” sahifasida oʻzgartirasiz.",
+      "ozLoginingizniOlibTashlay": "Oʻz loginingizni olib tashlay olmaysiz.",
+      "xodimdaSaytgaKirishLogini": "Xodimda saytga kirish logini yoʻq.",
+      "loginliYagonaSuperAdmindan": "Loginli yagona super admindan loginni olib boʻlmaydi.",
+      "avvalXodimniArxivdanTiklang": "Avval xodimni arxivdan tiklang.",
+      "xodimTopilmadiEhtimolU": "Xodim topilmadi. Ehtimol, u oʻchirilgan.",
+      "buLoginBandBoshqasini": "Bu login band. Boshqasini tanlang",
+      "faqatLotinHarflariRaqamlar": "Faqat lotin harflari, raqamlar va . _ - belgilari (3–50)",
+      "parol8BelgidanQisqa": "Parol 8 belgidan qisqa yoki juda uzun"
+    },
+    "roleForm": {
+      "rolNominiKiriting": "Rol nomini kiriting",
+      "kalitniKiriting": "Kalitni kiriting",
+      "n250BelgiKichik": "2–50 belgi: kichik lotin harflari, raqamlar va _ ; harf bilan boshlanadi",
+      "nomBelgidanOshmasligiKerak": "Nom {roleNameMaxLength} belgidan oshmasligi kerak",
+      "tavsifBelgidanOshmasligiKerak": "Tavsif {roleDescriptionMaxLength} belgidan oshmasligi kerak",
+      "rolYaratildi": "Rol yaratildi",
+      "rolSaqlandi": "Rol saqlandi",
+      "yangiRol": "Yangi rol",
+      "rolniTahrirlash": "Rolni tahrirlash",
+      "tizimRoli": "Tizim roli",
+      "rolBirNechtaRuxsatni": "Rol bir nechta ruxsatni birdaniga beradi. Uni xodim kartasida xodimga biriktirasiz.",
+      "arxivdagiRolniOzgartirishUchun": "Arxivdagi rolni oʻzgartirish uchun avval uni tiklang.",
+      "rollarniOzgartirishUchunSizda": "Rollarni oʻzgartirish uchun sizda ruxsat yoʻq.",
+      "taXodimdaBorOzgarishlar": "{activeUserCount} ta xodimda bor. Oʻzgarishlar ularning barchasiga taʼsir qiladi.",
+      "kalit": "Kalit",
+      "tizimdagiNomiOzgarmaydi": "Tizimdagi nomi — oʻzgarmaydi.",
+      "tizimdagiNomiLotinHarflari": "Tizimdagi nomi: lotin harflari, raqamlar va _ . Keyin oʻzgarmaydi.",
+      "buRolKimlarUchun": "Bu rol kimlar uchun va nimalarga ruxsat beradi",
+      "taTanlangan": "{size} ta tanlangan",
+      "sizdaYoqRuxsatniRolga": "Sizda yoʻq ruxsatni rolga qoʻsha yoki olib tashlay olmaysiz",
+      "yaratish": "Yaratish",
+      "ruxsatlarRoyxatiniYuklabBolmadi": "Ruxsatlar roʻyxatini yuklab boʻlmadi.",
+      "all": "barchasi"
+    },
+    "metadata": {
+      "rolesSettings": "Rollar va ruxsatlar",
+      "loginsSettings": "Saytga kirish",
+      "projectStatusesSettings": "Loyiha statuslari",
+      "serviceCategoriesSettings": "Xizmat kategoriyalari",
+      "orderPartsSettings": "Buyurtma qismlari",
+      "sharesSettings": "Menejer ulushlari"
+    },
+    "loginRowActions": {
+      "hisobimdaOzgartirish": "Hisobimda oʻzgartirish",
+      "loginOlibTashlandi": "Login olib tashlandi",
+      "loginYokiParolniOzgartirish": "Login yoki parolni oʻzgartirish",
+      "loginniOlibTashlash": "Loginni olib tashlash",
+      "ningLoginiOlibTashlansinmi": "{fullName}ning logini olib tashlansinmi?",
+      "xodimSaytgaKiraOlmaydi": "Xodim saytga kira olmaydi va barcha qurilmalardan chiqariladi. Keyin yangi login berish mumkin."
+    },
+    "loginsList": {
+      "ismTelefonYokiLogin": "Ism, telefon yoki login",
+      "xodimlarniYuklabBolmadi": "Xodimlarni yuklab boʻlmadi",
+      "hechKimTopilmadi": "Hech kim topilmadi",
+      "xodimlarYoq": "Xodimlar yoʻq",
+      "boshqaIsmYokiLogin": "Boshqa ism yoki login bilan qidirib koʻring.",
+      "avvalXodimlarSahifasidaXodim": "Avval “Xodimlar” sahifasida xodim qoʻshing.",
+      "superAdminningLogininiFaqat": "super adminning loginini faqat super admin oʻzgartira oladi",
+      "siz": "Siz",
+      "rolsiz": "Rolsiz",
+      "loginYoq": "Login yoʻq",
+      "arxivdagiXodimlarBuRoyxatda": "Arxivdagi xodimlar bu roʻyxatda yoʻq: login berish uchun avval ularni tiklang."
+    },
+    "noAccess": {
+      "xodimlargaLoginBerishUchun": "Xodimlarga login berish uchun ruxsatingiz yoʻq.",
+      "menejerUlushlariniKorishUchun": "Menejer ulushlarini koʻrish uchun ruxsatingiz yoʻq."
+    },
+    "orderPartsSettingsPage": {
+      "buyurtmaQismlariniBoshqarishUchun": "Buyurtma qismlarini boshqarish uchun ruxsatingiz yoʻq.",
+      "yangiQism": "Yangi qism"
+    },
+    "partsTable": {
+      "qismlarniYuklabBolmadi": "Qismlarni yuklab boʻlmadi",
+      "qismlarYoq": "Qismlar yoʻq",
+      "buyurtmaJamoasidaKimNima": "Buyurtma jamoasida kim nima qilishi: masalan, Backend, Frontend yoki Dizayn.",
+      "arxivlanganQismlarShuYerda": "Arxivlangan qismlar shu yerda koʻrinadi.",
+      "qism": "Qism",
+      "qismArxivlandi": "Qism arxivlandi",
+      "qismTiklandi": "Qism tiklandi",
+      "arxivlanganQismUniOlgan": "Arxivlangan qism uni olgan odamlarda qoladi, lekin uni yangidan berib boʻlmaydi.",
+      "butunlayFaqatXatoQoshilgan": "Butunlay faqat xato qoʻshilgan, hech kimga (hozir yoki oldin) berilmagan qism oʻchiriladi.",
+      "butunlayOchirilsinmi": "{name} butunlay oʻchirilsinmi?",
+      "qismRoyxatdanOchiriladiBuni": "Qism roʻyxatdan oʻchiriladi. Buni ortga qaytarib boʻlmaydi.",
+      "qismButunlayOchirildi": "Qism butunlay oʻchirildi"
+    },
+    "nameForm": {
+      "qismQoshildi": "Qism qoʻshildi",
+      "qismNomiOzgardi": "Qism nomi oʻzgardi",
+      "yangiQism": "Yangi qism",
+      "qismNomi": "Qism nomi",
+      "jamoadaKimNimaQilishi": "Jamoada kim nima qilishi: masalan, Mobil ilova.",
+      "yangiNomBuQismni": "Yangi nom bu qismni olgan hamma odamda koʻrinadi.",
+      "masalanBackend": "Masalan: Backend",
+      "statusQoshildi": "Status qoʻshildi",
+      "statusNomiOzgardi": "Status nomi oʻzgardi",
+      "yangiStatus": "Yangi status",
+      "statusNomi": "Status nomi",
+      "royxatOxirigaQoshiladi": "Roʻyxat oxiriga qoʻshiladi.",
+      "buStatusdagiTaLoyihada": "Bu statusdagi {projectsCount} ta loyihada ham yangi nom koʻrinadi.",
+      "masalanQollabQuvvatlashda": "Masalan: Qoʻllab-quvvatlashda",
+      "standartStatus": "Standart status",
+      "yangiLoyihalargaShuStatus": "Yangi loyihalarga shu status beriladi.",
+      "kategoriyaQoshildi": "Kategoriya qoʻshildi",
+      "kategoriyaNomiOzgardi": "Kategoriya nomi oʻzgardi",
+      "yangiKategoriya": "Yangi kategoriya",
+      "kategoriyaNomi": "Kategoriya nomi",
+      "xizmatlarGuruhiMasalanVeb": "Xizmatlar guruhi: masalan, Veb-saytlar.",
+      "buKategoriyadagiTaXizmatda": "Bu kategoriyadagi {servicesCount} ta xizmatda ham yangi nom koʻrinadi.",
+      "buKategoriyadaHaliXizmat": "Bu kategoriyada hali xizmat yoʻq.",
+      "masalanVebSaytlar": "Masalan: Veb-saytlar"
+    },
+    "projectStatusesSettingsPage": {
+      "loyihaStatuslariniKorishUchun": "Loyiha statuslarini koʻrish uchun ruxsatingiz yoʻq.",
+      "yangiStatus": "Yangi status"
+    },
+    "statusesTable": {
+      "statuslarniYuklabBolmadi": "Statuslarni yuklab boʻlmadi",
+      "statuslarYoq": "Statuslar yoʻq",
+      "loyihaningHolatiniKorsatadiganNomlar": "Loyihaning holatini koʻrsatadigan nomlar: masalan, Faol yoki Toʻxtatilgan.",
+      "arxivlanganStatuslarShuYerda": "Arxivlangan statuslar shu yerda koʻrinadi.",
+      "tartib": "Tartib",
+      "yuqoriga": "{name}: yuqoriga",
+      "pastga": "{name}: pastga",
+      "standart": "Standart",
+      "ta": "{projectsCount} ta",
+      "standartQilish": "Standart qilish",
+      "standartStatusOzgardi": "Standart status oʻzgardi",
+      "avvalBoshqasiniStandartQiling": "avval boshqasini standart qiling",
+      "avvalLoyihalarniBoshqaStatusga": "avval loyihalarni boshqa statusga oʻtkazing",
+      "statusArxivlandi": "Status arxivlandi",
+      "statusTiklandi": "Status tiklandi",
+      "yangiLoyihagaStandartStatus": "Yangi loyihaga standart status beriladi. Tartib roʻyxatlar va tanlovlarda ham shunday koʻrinadi."
+    },
+    "roleRowActions": {
+      "roliButunlayOchirilsinmi": "“{label}” roli butunlay oʻchirilsinmi?",
+      "rolVaUningRuxsatlar": "Rol va uning ruxsatlar roʻyxati oʻchib ketadi. Buni qaytarib boʻlmaydi.",
+      "archive": "Rol arxivlandi",
+      "restore": "Rol arxivdan tiklandi",
+      "delete": "Rol butunlay oʻchirildi"
+    },
+    "rolesSettingsPage": {
+      "yangiRol": "Yangi rol",
+      "rollarniKorishUchunRuxsatingiz": "Rollarni koʻrish uchun ruxsatingiz yoʻq."
+    },
+    "rolesList": {
+      "rollarYoq": "Rollar yoʻq",
+      "arxivlanganRollarShuYerda": "Arxivlangan rollar shu yerda koʻrinadi. Ularni tiklash yoki butunlay oʻchirish mumkin.",
+      "hozirchaFaolRolYoq": "Hozircha faol rol yoʻq.",
+      "rollarniYuklabBolmadi": "Rollarni yuklab boʻlmadi."
+    },
+    "rolesTable": {
+      "tizim": "Tizim",
+      "sizdaBor": "Sizda bor",
+      "barchasi": "Barchasi"
+    },
+    "serviceCategoriesSettingsPage": {
+      "xizmatKategoriyalariniKorishUchun": "Xizmat kategoriyalarini koʻrish uchun ruxsatingiz yoʻq.",
+      "yangiKategoriya": "Yangi kategoriya"
+    },
+    "categoriesTable": {
+      "kategoriyalarniYuklabBolmadi": "Kategoriyalarni yuklab boʻlmadi",
+      "kategoriyalarYoq": "Kategoriyalar yoʻq",
+      "xizmatlarGuruhlariMasalanVeb": "Xizmatlar guruhlari: masalan, Veb-saytlar, Botlar yoki Maxsus ishlab chiqish. Har bir xizmat bittasiga kiradi.",
+      "arxivlanganKategoriyalarShuYerda": "Arxivlangan kategoriyalar shu yerda koʻrinadi.",
+      "ta": "{servicesCount} ta",
+      "avvalXizmatlarniBoshqaKategoriyaga": "avval xizmatlarni boshqa kategoriyaga oʻtkazing yoki arxivlang",
+      "kategoriyaArxivlandi": "Kategoriya arxivlandi",
+      "kategoriyaTiklandi": "Kategoriya tiklandi",
+      "xizmatlariBorKategoriyaniArxivlab": "Xizmatlari bor kategoriyani arxivlab boʻlmaydi: avval xizmatlarni boshqa kategoriyaga oʻtkazing yoki arxivlang.",
+      "butunlayFaqatXatoQoshilgan": "Butunlay faqat xato qoʻshilgan, hech bir xizmatda (arxivdagisida ham) ishlatilmagan kategoriya oʻchiriladi.",
+      "butunlayOchirilsinmi": "{name} butunlay oʻchirilsinmi?",
+      "kategoriyaRoyxatdanOchiriladiBuni": "Kategoriya roʻyxatdan oʻchiriladi. Buni ortga qaytarib boʻlmaydi.",
+      "kategoriyaButunlayOchirildi": "Kategoriya butunlay oʻchirildi"
+    },
+    "settingsIndexPage": {
+      "sozlamalarniKorishUchunRuxsatingiz": "Sozlamalarni koʻrish uchun ruxsatingiz yoʻq."
+    },
+    "sharesList": {
+      "masulMenejerOzBuyurtmalarining": "Masʼul menejer oʻz buyurtmalarining toʻlovlaridan qancha olishi. Ayrim buyurtma uchun boshqa ulushni buyurtma sahifasida belgilash mumkin.",
+      "ismBoyichaQidirish": "Ism boʻyicha qidirish",
+      "ulushTuri": "Ulush turi",
+      "ulushlarniYuklabBolmadi": "Ulushlarni yuklab boʻlmadi",
+      "hechKimTopilmadi": "Hech kim topilmadi",
+      "boshqaIsmBilanQidirib": "Boshqa ism bilan qidirib koʻring.",
+      "bundayUlushliXodimYoq": "Bunday ulushli xodim yoʻq.",
+      "ulushi": "Ulushi",
+      "ulushiniOzgartirish": "Ulushini oʻzgartirish",
+      "buyurtmaTolovlaridanOdatdagiUlushi": "Buyurtma toʻlovlaridan odatdagi ulushi. Yangi ulush keyingi toʻlovlardan boshlab hisoblanadi."
+    },
+    "sections": {
+      "rollarVaRuxsatlar": "Rollar va ruxsatlar",
+      "saytgaKirish": "Saytga kirish",
+      "loyihaStatuslari": "Loyiha statuslari",
+      "xizmatKategoriyalari": "Xizmat kategoriyalari",
+      "buyurtmaQismlari": "Buyurtma qismlari",
+      "menejerUlushlari": "Menejer ulushlari"
+    },
+    "categoryError": {
+      "avvalKategoriyaniArxivdanTiklang": "Avval kategoriyani arxivdan tiklang.",
+      "kategoriyaAllaqachonArxivda": "Kategoriya allaqachon arxivda.",
+      "kategoriyaArxivdaEmas": "Kategoriya arxivda emas.",
+      "faqatArxivdagiKategoriyaniButunlay": "Faqat arxivdagi kategoriyani butunlay oʻchirish mumkin.",
+      "kategoriyaTopilmadiEhtimolU": "Kategoriya topilmadi. Ehtimol, u oʻchirilgan.",
+      "shuNomliKategoriyaAllaqachon": "Shu nomli kategoriya allaqachon bor.",
+      "nomi1BelgiBolsin": "Nomi 1–{categoryNameMaxLength} belgi boʻlsin.",
+      "hasServices": "Bu kategoriyada xizmatlar bor: avval ularni boshqa kategoriyaga oʻtkazing yoki arxivlang.",
+      "hasServicesIncludingArchived": "Bu kategoriyada xizmatlar bor (arxivdagilari ham): uni butunlay oʻchirib boʻlmaydi."
+    },
+    "partError": {
+      "avvalQismniArxivdanTiklang": "Avval qismni arxivdan tiklang.",
+      "qismAllaqachonArxivda": "Qism allaqachon arxivda.",
+      "qismArxivdaEmas": "Qism arxivda emas.",
+      "faqatArxivdagiQismniButunlay": "Faqat arxivdagi qismni butunlay oʻchirish mumkin.",
+      "buQismKimgadirBerilgan": "Bu qism kimgadir berilgan (hozir yoki oldin): uni butunlay oʻchirib boʻlmaydi.",
+      "qismTopilmadiEhtimolU": "Qism topilmadi. Ehtimol, u oʻchirilgan.",
+      "shuNomliQismAllaqachon": "Shu nomli qism allaqachon bor.",
+      "nomi1BelgiBolsin": "Nomi 1–{partNameMaxLength} belgi boʻlsin."
+    },
+    "roleError": {
+      "superAdminRoliDoim": "Super admin roli doim barcha ruxsatlarga ega.",
+      "ozingizdaBorRolniOzgartira": "Oʻzingizda bor rolni oʻzgartira olmaysiz.",
+      "tizimRoliniArxivlabBolmaydi": "Tizim rolini arxivlab boʻlmaydi.",
+      "buRolHaliXodimlarga": "Bu rol hali xodimlarga biriktirilgan — avval ulardan olib tashlang.",
+      "rolArxivdaEmas": "Rol arxivda emas.",
+      "tizimRoliniOchiribBolmaydi": "Tizim rolini oʻchirib boʻlmaydi.",
+      "faqatArxivdagiRolniButunlay": "Faqat arxivdagi rolni butunlay oʻchirish mumkin.",
+      "rolTopilmadiEhtimolU": "Rol topilmadi. Ehtimol, u oʻchirilgan.",
+      "avvalRolniArxivdanTiklang": "Avval rolni arxivdan tiklang.",
+      "key": "2–50 belgi: kichik lotin harflari, raqamlar va _ ; harf bilan boshlanadi",
+      "rolNominiTekshiring": "Rol nomini tekshiring",
+      "buKalitBandBoshqasini": "Bu kalit band — boshqasini tanlang"
+    },
+    "roleRules": {
+      "superAdminRoliDoim": "Super admin roli doim barcha ruxsatlarga ega.",
+      "tizimRoliniArxivlabBolmaydi": "Tizim rolini arxivlab boʻlmaydi",
+      "avvalRolniXodimlardanOlib": "Avval rolni xodimlardan olib tashlang",
+      "ownRolePermissions": "Bu rol sizda bor — uning ruxsatlarini boshqa administrator oʻzgartiradi.",
+      "ownRoleArchive": "Bu rol sizda bor — uni arxivlab boʻlmaydi"
+    },
+    "statusError": {
+      "standartStatusniOlibBolmaydi": "Standart statusni olib boʻlmaydi: boshqasini standart qiling.",
+      "avvalBoshqaStatusniStandart": "Avval boshqa statusni standart qiling.",
+      "buStatusdaLoyihalarBor": "Bu statusda loyihalar bor: avval ularni boshqa statusga oʻtkazing.",
+      "avvalStatusniArxivdanTiklang": "Avval statusni arxivdan tiklang.",
+      "statuslarRoyxatiOzgarganSahifani": "Statuslar roʻyxati oʻzgargan. Sahifani yangilab, qayta urinib koʻring.",
+      "statusTopilmadiEhtimolU": "Status topilmadi. Ehtimol, u oʻchirilgan.",
+      "nomi150Belgi": "Nomi 1–50 belgi boʻlsin.",
+      "alreadyArchived": "Status allaqachon arxivda.",
+      "notArchived": "Status arxivda emas.",
+      "nameTaken": "Shu nomli status allaqachon bor."
+    },
+    "sharesSettings": {
+      "perOrder": "Har bir buyurtma uchun."
+    }
+  },
+  "account": {
+    "credentialsForm": {
+      "yangiParolJoriyParoldan": "Yangi parol joriy paroldan farq qilishi kerak",
+      "yangiParolniTakrorlang": "Yangi parolni takrorlang",
+      "parollarMosKelmadi": "Parollar mos kelmadi",
+      "tasdiqlashUchunJoriyParolni": "Tasdiqlash uchun joriy parolni kiriting",
+      "yangiLoginYokiYangi": "Yangi login yoki yangi parol kiriting.",
+      "parolYangilandi": "Parol yangilandi",
+      "loginYangilandi": "Login yangilandi",
+      "loginVaParol": "Login va parol",
+      "saytgaKirishMalumotlariniOzgartiring": "Saytga kirish maʼlumotlarini oʻzgartiring. Parol yangilansa, boshqa qurilmalardagi sessiyalar yakunlanadi.",
+      "lotinHarflariRaqamlarVa": "Lotin harflari, raqamlar va . _ - belgilari.",
+      "yangiParol": "Yangi parol",
+      "kamidaTaBelgiOzgartirmasangiz": "Kamida {passwordMinLength} ta belgi. Oʻzgartirmasangiz, boʻsh qoldiring.",
+      "parollarMosKeladi": "Parollar mos keladi",
+      "joriyParol": "Joriy parol",
+      "ozgarishlarniTasdiqlashUchun": "Oʻzgarishlarni tasdiqlash uchun."
+    },
+    "accountError": {
+      "malumotlarNotogriMaydonlarniTekshiring": "Maʼlumotlar notoʻgʻri. Maydonlarni tekshiring.",
+      "buTelefonRaqamiBoshqa": "Bu telefon raqami boshqa xodimga biriktirilgan.",
+      "buMalumotlarniOzgartirishgaRuxsatingiz": "Bu maʼlumotlarni oʻzgartirishga ruxsatingiz yoʻq.",
+      "joriyParolNotogri": "Joriy parol notoʻgʻri",
+      "buLoginBandBoshqasini": "Bu login band. Boshqasini tanlang",
+      "buLoginniIshlatibBolmaydi": "Bu loginni ishlatib boʻlmaydi",
+      "sizdaSaytgaKirishUchun": "Sizda saytga kirish uchun login yoʻq.",
+      "yangiLoginYokiYangi": "Yangi login yoki yangi parol kiriting."
+    },
+    "metadata": {
+      "title": "Mening hisobim"
+    },
+    "accountPage": {
+      "meningHisobim": "Mening hisobim",
+      "shaxsiyMalumotlaringizniKoringVa": "Shaxsiy maʼlumotlaringizni koʻring va yangilang."
+    },
+    "accountSummary": {
+      "xodimId": "Xodim ID",
+      "ta": "{length} ta",
+      "rolVaRuxsatlarniOzingizga": "Rol va ruxsatlarni oʻzingizga oʻzgartira olmaysiz.",
+      "ismRolVaRuxsatlarni": "Ism, rol va ruxsatlarni administrator oʻzgartiradi."
+    },
+    "profileCard": {
+      "shaxsiyMalumotlar": "Shaxsiy maʼlumotlar",
+      "ismingizVaTelefonRaqamingizni": "Ismingiz va telefon raqamingizni yangilang."
+    },
+    "profileForm": {
+      "malumotlarSaqlandi": "Maʼlumotlar saqlandi",
+      "fISh": "F.I.Sh."
+    },
+    "sessionsCard": {
+      "sessiyalar": "Sessiyalar",
+      "hisobingizgaBirNechtaQurilmadan": "Hisobingizga bir nechta qurilmadan bir vaqtda kirish mumkin.",
+      "serverdaXatolikYuzBerdi": "Serverda xatolik yuz berdi. Qayta urinib koʻring.",
+      "barchaQurilmalardanChiqish": "Barcha qurilmalardan chiqish",
+      "barchaQurilmalardanChiqilsinmi": "Barcha qurilmalardan chiqilsinmi?",
+      "telefonBoshqaBrauzerlarVa": "Telefon, boshqa brauzerlar va shu qurilmadagi barcha sessiyalar yakunlanadi. Qayta kirish uchun login va parol kerak boʻladi.",
+      "hammasidanChiqish": "Hammasidan chiqish"
+    }
+  },
+  "employees": {
+    "employeeForm": {
+      "telegramIdFaqatRaqamlardan": "Telegram ID faqat raqamlardan iborat boʻladi",
+      "bolim": "Boʻlim",
+      "lavozim": "Lavozim",
+      "sananiTogriKiriting": "Sanani toʻgʻri kiriting",
+      "belgidanOshmasligiKerak": "{label} {textMaxLength} belgidan oshmasligi kerak"
+    },
+    "metadata": {
+      "title": "Xodimlar",
+      "employeeCard": "Xodim"
+    },
+    "useEmployeeEditForm": {
+      "malumotlarSaqlandi": "Maʼlumotlar saqlandi"
+    },
+    "createEmployeeDialog": {
+      "xodimQoshildi": "Xodim qoʻshildi",
+      "yangiXodim": "Yangi xodim",
+      "faqatFISh": "Faqat F.I.Sh. majburiy — qolganini keyin ham toʻldirish mumkin."
+    },
+    "editEmployeeDialog": {
+      "xodimniTahrirlash": "Xodimni tahrirlash",
+      "kartaniOchish": "Kartani ochish"
+    },
+    "employeeAccessCard": {
+      "ozRolVaRuxsatlaringizni": "Oʻz rol va ruxsatlaringizni boshqa administrator oʻzgartiradi.",
+      "arxivdagiXodimningRuxsatlariniOzgartirish": "Arxivdagi xodimning ruxsatlarini oʻzgartirish uchun avval uni tiklang.",
+      "rolVaRuxsatBerish": "Rol va ruxsat berish uchun sizda ruxsat yoʻq.",
+      "xodimNimalarniKoraOlishi": "Xodim nimalarni koʻra olishi va qila olishini belgilaydi. Rol bir nechta ruxsatni birdaniga beradi; kerak boʻlsa, alohida ruxsat ham qoʻshish mumkin."
+    },
+    "accessSummary": {
+      "rolBerilmagan": "Rol berilmagan.",
+      "qoshimchaRuxsatlar": "Qoʻshimcha ruxsatlar",
+      "yoq": "Yoʻq.",
+      "jamiTaRuxsatRollar": "Jami {length} ta ruxsat (rollar va qoʻshimchalar)."
+    },
+    "accessEditor": {
+      "rolVaRuxsatlarSaqlandi": "Rol va ruxsatlar saqlandi",
+      "superAdminBarchaRuxsatlar": "Super admin — barcha ruxsatlar",
+      "jamiTaRuxsat": "Jami: {total} ta ruxsat",
+      "qoshimchaTaRuxsat": "Qoʻshimcha: {size} ta ruxsat"
+    },
+    "roleOption": {
+      "barchaRuxsatlar": "barcha ruxsatlar",
+      "taRuxsat": "{length} ta ruxsat"
+    },
+    "rolesWithoutCatalogue": {
+      "rolBerilmagan": "Rol berilmagan.",
+      "rollarniAlmashtirishUchunRollarni": "Rollarni almashtirish uchun rollarni koʻrish ruxsati kerak. Qoʻshimcha ruxsatlarni oʻzgartirish mumkin."
+    },
+    "extraPermissions": {
+      "qoshimchaRuxsatlar": "Qoʻshimcha ruxsatlar",
+      "superAdminBarchaRuxsatlarga": "Super admin barcha ruxsatlarga ega — qoʻshimcha ruxsat kerak emas.",
+      "sizdaYoqRuxsatniBera": "Sizda yoʻq ruxsatni bera yoki olib qoʻya olmaysiz",
+      "rolOrqali": "rol orqali"
+    },
+    "employeeCard": {
+      "xodimMalumotlariniYuklabBolmadi": "Xodim maʼlumotlarini yuklab boʻlmadi",
+      "xodimArxivda": "Xodim arxivda",
+      "daArxivlanganRoyxatlardaKorinmaydi": "{archivedAt} da arxivlangan. Roʻyxatlarda koʻrinmaydi va tizimga kira olmaydi. Maʼlumotlarini oʻzgartirish uchun avval arxivdan tiklang.",
+      "lavozimVaBolimKorsatilmagan": "Lavozim va boʻlim koʻrsatilmagan"
+    },
+    "notFound": {
+      "xodimTopilmadi": "Xodim topilmadi",
+      "havolaNotogriYokiXodim": "Havola notoʻgʻri yoki xodim butunlay oʻchirilgan.",
+      "xodimlarRoyxatiga": "Xodimlar roʻyxatiga"
+    },
+    "noAccess": {
+      "xodimlarMalumotlariniKorishUchun": "Xodimlar maʼlumotlarini koʻrish uchun ruxsatingiz yoʻq."
+    },
+    "employeeFormFields": {
+      "telegramId": "Telegram ID",
+      "faqatRaqamlarUsernameEmas": "Faqat raqamlar, @username emas.",
+      "masalanIt": "Masalan, IT",
+      "masalanDasturchi": "Masalan, dasturchi",
+      "ishgaKirganSana": "Ishga kirgan sana",
+      "fullName": "F.I.Sh."
+    },
+    "employeeLoginCard": {
+      "login": "Login:",
+      "loginYoqXodimSaytga": "Login yoʻq: xodim saytga kira olmaydi.",
+      "hisobimdaOzgartirish": "Hisobimda oʻzgartirish",
+      "boshqarish": "Boshqarish"
+    },
+    "employeeProfileCard": {
+      "shaxsiyMalumotlar": "Shaxsiy maʼlumotlar",
+      "ismAloqaVaIsh": "Ism, aloqa va ish maʼlumotlari."
+    },
+    "profileDetails": {
+      "telegramId": "Telegram ID",
+      "ishgaKirganSana": "Ishga kirgan sana"
+    },
+    "employeeStatusCard": {
+      "holatVaArxiv": "Holat va arxiv",
+      "ozHolatingizniOzgartiraOlmaysiz": "Oʻz holatingizni oʻzgartira olmaysiz — buni boshqa administrator qiladi.",
+      "ishdanKetganXodimniOchirmang": "Ishdan ketgan xodimni oʻchirmang: bloklang yoki arxivlang, tarixi saqlanadi.",
+      "xodimTizimgaKiraOlmaydi": "Xodim tizimga kira olmaydi (holati “Nofaol” boʻladi), barcha sessiyalari yakunlanadi. Keyin blokdan chiqarish mumkin.",
+      "xodimBloklansinmi": "Xodim bloklansinmi?",
+      "tizimgaKiraOlmaydiVa": "{fullName} tizimga kira olmaydi va barcha qurilmalardagi sessiyalari yakunlanadi.",
+      "xodimBloklanganTizimgaKira": "Xodim bloklangan: tizimga kira olmaydi. Blokdan chiqarsangiz, yana kira oladi.",
+      "xodimYanaRoyxatlardaKorinadi": "Xodim yana roʻyxatlarda koʻrinadi. Holati oʻzgarmaydi.",
+      "xodimRoyxatlardanYashiriladiVa": "Xodim roʻyxatlardan yashiriladi va tizimga kira olmaydi. Tarixi saqlanadi, keyin tiklash mumkin.",
+      "xodimArxivlansinmi": "Xodim arxivlansinmi?",
+      "royxatlardanYashiriladiVaBarcha": "{fullName} roʻyxatlardan yashiriladi va barcha sessiyalari yakunlanadi. Keyin arxivdan tiklash mumkin.",
+      "xodimVaUningMalumotlari": "Xodim va uning maʼlumotlari butunlay oʻchiriladi. Buni ortga qaytarib boʻlmaydi.",
+      "xodimButunlayOchirilsinmi": "Xodim butunlay oʻchirilsinmi?",
+      "butunlayOchiriladiBuAmalni": "{fullName} butunlay oʻchiriladi. Bu amalni ortga qaytarib boʻlmaydi.",
+      "deactivate": "Xodim bloklandi",
+      "activate": "Xodim blokdan chiqarildi",
+      "archive": "Xodim arxivlandi",
+      "restore": "Xodim arxivdan tiklandi",
+      "delete": "Xodim butunlay oʻchirildi"
+    },
+    "employeeSummary": {
+      "saytgaKirishYoq": "Saytga kirish yoʻq",
+      "xodimId": "Xodim ID",
+      "ta": "{length} ta",
+      "buSizningHisobingizLogin": "Bu sizning hisobingiz. Login va parolni “Mening hisobim” sahifasida oʻzgartirasiz."
+    },
+    "employeesList": {
+      "xodimlarRoyxatiniKorishUchun": "Xodimlar roʻyxatini koʻrish uchun ruxsatingiz yoʻq.",
+      "xodimlarniYuklabBolmadi": "Xodimlarni yuklab boʻlmadi"
+    },
+    "employeesTable": {
+      "saytgaKirishYoq": "Saytga kirish yoʻq",
+      "rolYoq": "Rol yoʻq",
+      "xodim": "Xodim",
+      "telefon": "Telefon",
+      "bolim": "Boʻlim",
+      "rollar": "Rollar",
+      "holat": "Holat",
+      "amallar": "Amallar"
+    },
+    "employeesEmpty": {
+      "haliXodimlarYoq": "Hali xodimlar yoʻq",
+      "arxivlanganXodimlarShuYerda": "Arxivlangan xodimlar shu yerda koʻrinadi.",
+      "qidiruvYokiFiltrlarniOzgartirib": "Qidiruv yoki filtrlarni oʻzgartirib koʻring.",
+      "qoshilganXodimlarShuYerda": "Qoʻshilgan xodimlar shu yerda koʻrinadi."
+    },
+    "employeesToolbar": {
+      "ismTelefonYokiLogin": "Ism, telefon yoki login",
+      "barchaHolatlar": "Barcha holatlar",
+      "barchaRollar": "Barcha rollar",
+      "joriyXodimlar": "Joriy xodimlar"
+    },
+    "employeeError": {
+      "buTelefonRaqamiBoshqa": "Bu telefon raqami boshqa xodimga biriktirilgan",
+      "buTelegramIdBoshqa": "Bu Telegram ID boshqa xodimga biriktirilgan",
+      "fullName": "F.I.Sh. ni tekshiring",
+      "phone": "Telefon raqamini tekshiring",
+      "telegramId": "Telegram ID faqat raqamlardan iborat boʻladi",
+      "department": "Boʻlimni tekshiring",
+      "position": "Lavozimni tekshiring",
+      "hiredAt": "Sanani toʻgʻri kiriting",
+      "ozingizniBloklayOlmaysiz": "Oʻzingizni bloklay olmaysiz.",
+      "ozingizniArxivlayOlmaysiz": "Oʻzingizni arxivlay olmaysiz.",
+      "ozingizniOchiraOlmaysiz": "Oʻzingizni oʻchira olmaysiz.",
+      "sizdanKoproqRuxsatgaEga": "Sizdan koʻproq ruxsatga ega xodimni oʻzgartira olmaysiz.",
+      "kamidaBittaFaolSuper": "Kamida bitta faol super admin qolishi kerak.",
+      "tahrirlashUchunAvvalXodimni": "Tahrirlash uchun avval xodimni arxivdan tiklang.",
+      "avvalXodimniArxivdanTiklang": "Avval xodimni arxivdan tiklang.",
+      "xodimAllaqachonArxivda": "Xodim allaqachon arxivda.",
+      "xodimArxivdaEmas": "Xodim arxivda emas.",
+      "faqatArxivdagiXodimniButunlay": "Faqat arxivdagi xodimni butunlay oʻchirish mumkin.",
+      "xodimTopilmadiEhtimolU": "Xodim topilmadi. Ehtimol, u oʻchirilgan.",
+      "xodimMijozLoyihaBuyurtma": "Xodim mijoz, loyiha, buyurtma yoki soʻrovning masʼul menejeri, soʻrov ijrochisi, buyurtmani sotgan yoki jamoasida boʻlgan: ismi tarixda qoladi. Uni arxivlang.",
+      "ozRolVaRuxsatlaringizni": "Oʻz rol va ruxsatlaringizni oʻzgartira olmaysiz.",
+      "superAdminRoliniFaqat": "Super admin rolini faqat super admin bera yoki olib qoʻya oladi.",
+      "tanlanganRollardanBiriOchirilgan": "Tanlangan rollardan biri oʻchirilgan. Sahifani yangilang.",
+      "malumotlarNotogriMaydonlarniTekshiring": "Maʼlumotlar notoʻgʻri. Maydonlarni tekshiring."
+    },
+    "employeeRowActions": {
+      "deactivate": "Xodim bloklandi",
+      "activate": "Xodim blokdan chiqarildi",
+      "archive": "Xodim arxivlandi",
+      "restore": "Xodim arxivdan tiklandi",
+      "delete": "Xodim butunlay oʻchirildi"
+    }
+  },
+  "changeRequest": {
+    "requestAssignee": {
+      "biriktirilmagan": "Biriktirilmagan"
+    },
+    "requestDeadline": {
+      "bugunOxirgiKun": "Bugun oxirgi kun"
+    },
+    "status": {
+      "RECEIVED": "Yangi",
+      "ASSIGNED": "Biriktirildi",
+      "IN_PROGRESS": "Jarayonda",
+      "DONE": "Bajarildi",
+      "REJECTED": "Rad etildi",
+      "CONVERTED": "Buyurtmaga aylandi"
+    }
+  },
+  "client": {
+    "companyPicker": {
+      "kompaniyaNomi": "Kompaniya nomi",
+      "kompaniyaniQidirish": "Kompaniyani qidirish",
+      "kompaniyalar": "Kompaniyalar",
+      "bundayKompaniyaTopilmadi": "Bunday kompaniya topilmadi.",
+      "boshKompaniyalarYoq": "Bosh kompaniyalar yoʻq.",
+      "kompaniyalarYoq": "Kompaniyalar yoʻq.",
+      "filiali": "{name} filiali",
+      "kompaniyaniTanlang": "Kompaniyani tanlang"
+    }
+  },
+  "employee": {
+    "employeePicker": {
+      "ishdanKetgan": "(ishdan ketgan)",
+      "xodimniQidirish": "Xodimni qidirish",
+      "bundayXodimTopilmadi": "Bunday xodim topilmadi.",
+      "tanlashMumkinBolganXodim": "Tanlash mumkin boʻlgan xodim yoʻq.",
+      "xodimniTanlang": "Xodimni tanlang"
+    }
+  },
+  "manager": {
+    "managerHistoryCard": {
+      "menejerTarixi": "Menejer tarixi",
+      "masulMenejerKimEdi": "Masʼul menejer kim edi, kim va nima uchun almashtirgan.",
+      "tarixniYuklabBolmadi": "Tarixni yuklab boʻlmadi.",
+      "haliMenejerTayinlanmagan": "Hali menejer tayinlanmagan.",
+      "oldingilariniKorsatish": "Oldingilarini koʻrsatish"
+    },
+    "historyRow": {
+      "menejersiz": "menejersiz",
+      "tayinlandi": "Tayinlandi:",
+      "tizimTomonidan": "tizim tomonidan",
+      "from": "dan"
+    },
+    "leftBadge": {
+      "ketgan": "Ketgan",
+      "buXodimIshdanKetgan": "Bu xodim ishdan ketgan yoki arxivda: yangi menejer tayinlang"
+    },
+    "managerPicker": {
+      "menejerAlmashtirish": "Menejer: {fullName}. Almashtirish",
+      "menejerTayinlash": "Menejer tayinlash",
+      "tayinlash": "Tayinlash",
+      "menejerniTanlang": "Menejerni tanlang",
+      "ishdanKetgan": "(ishdan ketgan)",
+      "menejerniQidirish": "Menejerni qidirish",
+      "menejerlar": "Menejerlar",
+      "bundayMenejerTopilmadi": "Bunday menejer topilmadi.",
+      "tanlashMumkinBolganMenejer": "Tanlash mumkin boʻlgan menejer yoʻq: xodimga “Menejer” yoki “Rahbar” rolini bering."
+    },
+    "managerName": {
+      "biriktirilmagan": "Biriktirilmagan"
+    }
+  },
+  "order": {
+    "orderPicker": {
+      "buyurtmaLoyihaYokiMijoz": "Buyurtma, loyiha yoki mijoz",
+      "buyurtmaniQidirish": "Buyurtmani qidirish",
+      "bundayBuyurtmaTopilmadi": "Bunday buyurtma topilmadi.",
+      "buyurtmalarYoq": "Buyurtmalar yoʻq.",
+      "buyurtmaniTanlang": "Buyurtmani tanlang"
+    },
+    "orderTeamAvatars": {
+      "tayinlanmagan": "Tayinlanmagan"
+    },
+    "status": {
+      "NEW": "Yangi",
+      "IN_PROGRESS": "Jarayonda",
+      "DELIVERED": "Topshirildi",
+      "ACCEPTED": "Qabul qilindi",
+      "CLOSED": "Yopildi",
+      "CANCELLED": "Bekor qilindi"
+    },
+    "orderDeadline": {
+      "bugunTopshirishKerak": "Bugun topshirish kerak"
+    },
+    "workType": {
+      "NEW_PROJECT": "Yangi loyiha",
+      "NEW_MODULE": "Yangi modul",
+      "CHANGE": "Oʻzgartirish",
+      "SUPPORT": "Texnik yordam"
+    },
+    "workTypeHint": {
+      "NEW_PROJECT": "Butunlay yangi tizim",
+      "NEW_MODULE": "Mavjud loyihaga qoʻshimcha",
+      "CHANGE": "Bor ishni oʻzgartirish",
+      "SUPPORT": "Qoʻllab-quvvatlash"
+    }
+  },
+  "project": {
+    "projectPicker": {
+      "loyihaYokiMijozNomi": "Loyiha yoki mijoz nomi",
+      "loyihaniQidirish": "Loyihani qidirish",
+      "bundayLoyihaTopilmadi": "Bunday loyiha topilmadi.",
+      "buMijozdaBoshqaFaol": "Bu mijozda boshqa faol loyiha yoʻq.",
+      "faolLoyihalarYoq": "Faol loyihalar yoʻq.",
+      "branchOf": "({company} filiali)"
+    }
+  },
+  "scheduledPayment": {
+    "plannedDue": {
+      "sanaYoq": "Sana yoʻq",
+      "bugunTolanishiKerak": "Bugun toʻlanishi kerak"
+    },
+    "status": {
+      "EXPECTED": "Kutilmoqda",
+      "AWAITING_ACCEPTANCE": "Qabulni kutmoqda",
+      "PARTIAL": "Qisman toʻlandi",
+      "OVERDUE": "Muddati oʻtdi",
+      "PAID": "Toʻlandi",
+      "CANCELLED": "Bekor qilindi"
+    },
+    "title": {
+      "tolov": "{value} toʻlov"
+    },
+    "due": {
+      "qabulQilinganKuni": "qabul qilingan kuni",
+      "qabuldanKunKeyin": "qabuldan {days} kun keyin"
+    }
+  },
+  "service": {
+    "servicePicker": {
+      "xizmatNomi": "Xizmat nomi",
+      "xizmatniQidirish": "Xizmatni qidirish",
+      "bundayXizmatTopilmadi": "Bunday xizmat topilmadi.",
+      "faolXizmatlarYoq": "Faol xizmatlar yoʻq."
+    }
+  },
+  "share": {
+    "shareForm": {
+      "ulushSaqlandi": "Ulush saqlandi",
+      "foiz001Dan": "Foiz 0.01 dan 100 gacha boʻlsin",
+      "foizniKiriting": "Foizni kiriting",
+      "fixedAmount": "Summani kiriting"
+    },
+    "shareFields": {
+      "odatdagiUlushi": "Odatdagi ulushi",
+      "buBuyurtmadanUlushOlmaydi": "Bu buyurtmadan ulush olmaydi",
+      "faqatOylikOladi": "Faqat oylik oladi",
+      "harBirTolovdanFoiz": "Har bir toʻlovdan foiz",
+      "harBirBuyurtmaUchun": "Har bir buyurtma uchun bir xil summa",
+      "ulushTuri": "Ulush turi",
+      "buyurtmaToliqTolansaMenejer": "Buyurtma toʻliq toʻlansa ({agreedAmount}), menejer {share} oladi.",
+      "masalanTolovdanOladi": "Masalan, {examplePayment} toʻlovdan {share} oladi.",
+      "inOrderCurrency": "Buyurtma valyutasida: {currency}",
+      "orderCurrency": "Buyurtma valyutasida"
+    },
+    "percentField": {
+      "foiz": "Foiz"
+    },
+    "fixedFields": {
+      "menejerBuPulniQachon": "Menejer bu pulni qachon oladi?",
+      "exampleThisOrder": "Bu buyurtmada: {amount} ni mijoz ikki marta boʻlib toʻlasa.",
+      "example": "Misol: {amount} ni mijoz ikki marta boʻlib toʻlasa."
+    },
+    "paymentsExample": {
+      "mijozTolaydi": "Mijoz toʻlaydi",
+      "menejerOladi": "Menejer oladi",
+      "tolov": "{value}-toʻlov"
+    },
+    "shareError": {
+      "xodimTopilmadiUArxivlangan": "Xodim topilmadi: u arxivlangan yoki oʻchirilgan.",
+      "buyurtmaTopilmadiEhtimolU": "Buyurtma topilmadi. Ehtimol, u oʻchirilgan.",
+      "avvalBuyurtmaniArxivdanTiklang": "Avval buyurtmani arxivdan tiklang.",
+      "loyihaArxivdaAvvalLoyihani": "Loyiha arxivda: avval loyihani arxivdan tiklang.",
+      "mijozArxivdaAvvalMijozni": "Mijoz arxivda: avval mijozni arxivdan tiklang.",
+      "malumotlarNotogriFoizYoki": "Maʼlumotlar notoʻgʻri. Foiz yoki summani tekshiring."
+    },
+    "share": {
+      "detail": "Har bir toʻlovdan"
+    },
+    "kind": {
+      "NONE": "Ulushsiz",
+      "PERCENT": "Foiz",
+      "FIXED": "Belgilangan summa"
+    },
+    "fixedShareMode": {
+      "PROPORTIONAL": "Har toʻlovdan oz-ozdan",
+      "FIRST_PAYMENTS": "Birinchi toʻlovdan toʻliq"
+    },
+    "modeHint": {
+      "PROPORTIONAL": "Mijoz yarmini toʻlasa, menejer ham ulushining yarmini oladi.",
+      "FIRST_PAYMENTS": "Ulush darhol beriladi. Toʻlov yetmasa, qolgani keyingisidan."
+    }
+  },
+  "transaction": {
+    "paymentSplit": {
+      "menejergaBuBuyurtmadanUlush": "Menejerga bu buyurtmadan ulush berilmaydi.",
+      "menejerningBelgilanganSummasiToliq": "Menejerning belgilangan summasi toʻliq berilgan.",
+      "otherCurrency": "Menejer ulushi boshqa valyutada. Tasdiqlashdan oldin <link>buyurtmaning ulushini</link> belgilang.",
+      "kompaniya": "Kompaniya",
+      "menejer": "Menejer"
+    },
+    "transaction": {
+      "uchun": "{label}, {moduleName} uchun"
+    },
+    "type": {
+      "INCOME": "Kirim",
+      "EXPENSE": "Xarajat",
+      "PAYOUT": "Xodimga toʻlov",
+      "REVERSAL": "Qaytarish"
+    },
+    "status": {
+      "DRAFT": "Qoralama",
+      "APPROVED": "Tasdiqlangan"
+    },
+    "paymentMethod": {
+      "CASH": "Naqd",
+      "UZCARD": "Uzcard",
+      "HUMO": "Humo",
+      "VISA": "Visa",
+      "BANK_TRANSFER": "Bank oʻtkazmasi",
+      "CLICK": "Click",
+      "PAYME": "Payme",
+      "OTHER": "Boshqa"
+    },
+    "paymentStage": {
+      "FIRST": "Birinchi",
+      "INTERIM": "Oraliq",
+      "FINAL": "Yakuniy",
+      "FULL": "Toʻliq"
+    }
+  },
+  "changeRequests": {
+    "requestMoveDialog": {
+      "radEtish": "Rad etish",
+      "qaytaOchish": "Qayta ochish",
+      "qaytaIshlashgaQaytarish": "Qayta ishlashga qaytarish",
+      "bajarildi": "Bajarildi",
+      "ishniBoshlash": "Ishni boshlash",
+      "masalanHisobotdagiXatoTuzatildi": "Masalan: hisobotdagi xato tuzatildi",
+      "masalanMijozFikridanQaytdi": "Masalan: mijoz fikridan qaytdi",
+      "yanaBoladiBajarilganSanasi": "{title} yana “{status}” boʻladi, bajarilgan sanasi oʻchiriladi.",
+      "masalanMijozXatoniYana": "Masalan: mijoz xatoni yana koʻrdi",
+      "masalanMijozYanaSoradi": "Masalan: mijoz yana soʻradi",
+      "adashsangizSababiniYozibOrtga": "{title}. Adashsangiz, sababini yozib ortga qaytarishingiz mumkin.",
+      "uniFaqatMenejerOrtga": "{title}. Uni faqat menejer ortga qaytara oladi.",
+      "bajarilmaydiKeyinQaytaOchish": "{title} bajarilmaydi. Keyin qayta ochish mumkin.",
+      "holatigaQaytadi": "{title} “{value}” holatiga qaytadi.",
+      "doneHeading": "Bajarildi deb belgilash",
+      "doneSubmit": "Saqlash",
+      "rejectHeading": "Soʻrovni rad etish",
+      "sendBackSubmit": "Qaytarish",
+      "reopenHeading": "Soʻrovni qayta ochish"
+    },
+    "useRequestMove": {
+      "ishBoshlansinmi": "Ish boshlansinmi?",
+      "holatigaOtadi": "“{title}” “{status}” holatiga oʻtadi."
+    },
+    "moveForm": {
+      "bugunBolmasaHaqiqiySanani": "Bugun boʻlmasa, haqiqiy sanani tanlang.",
+      "sorovTarixidaSaqlanadi": "Soʻrov tarixida saqlanadi."
+    },
+    "metadata": {
+      "title": "Oʻzgartirish soʻrovlari",
+      "requestCard": "Oʻzgartirish soʻrovi",
+      "requestHistory": "Soʻrov tarixi"
+    },
+    "confirmRequestAction": {
+      "sorovButunlayOchirilsinmi": "Soʻrov butunlay oʻchirilsinmi?",
+      "sorovArxivlansinmi": "Soʻrov arxivlansinmi?",
+      "vaUningTarixiOchiriladi": "“{title}” va uning tarixi oʻchiriladi. Buni ortga qaytarib boʻlmaydi.",
+      "royxatdanYashiriladiVaOzgartirib": "“{title}” roʻyxatdan yashiriladi va oʻzgartirib boʻlmaydi; keyin arxivdan tiklash mumkin."
+    },
+    "assigneeForm": {
+      "sorovHolatigaQaytadi": "Soʻrov “{received}” holatiga qaytadi.",
+      "sorovHolatigaQaytadiYangi": "Soʻrov “{assigned}” holatiga qaytadi: yangi ijrochi hali boshlamagan.",
+      "ijrochiniAlmashtirish": "Ijrochini almashtirish",
+      "xodimgaBiriktirish": "Xodimga biriktirish",
+      "masalanTatilgaChiqdi": "Masalan: taʼtilga chiqdi",
+      "masalanBuModulniU": "Masalan: bu modulni u yozgan",
+      "sorovTarixidaSaqlanadi": "Soʻrov tarixida saqlanadi.",
+      "ijrochiOlibTashlandi": "Ijrochi olib tashlandi",
+      "ijrochiAlmashtirildi": "Ijrochi almashtirildi",
+      "sorovBiriktirildi": "Soʻrov biriktirildi",
+      "hechKim": "Hech kim"
+    },
+    "convertForm": {
+      "buyurtmaYaratildi": "Buyurtma yaratildi",
+      "keyinSorovniOzgartiribBolmaydi": "{title}, {name}. Keyin soʻrovni oʻzgartirib boʻlmaydi.",
+      "modulYokiIshNomi": "Modul yoki ish nomi",
+      "endiMenejerEmasBoshqasini": "{fullName} endi menejer emas: boshqasini tanlang.",
+      "mijozBilanKelishganOdam": "Mijoz bilan kelishgan odam.",
+      "kelishuvShartlari": "Kelishuv shartlari…",
+      "buyurtmaYaratish": "Buyurtma yaratish",
+      "modulYokiIshNomini": "Modul yoki ish nomini kiriting",
+      "nomiBelgidanOshmasin": "Nomi {shortTextMaxLength} belgidan oshmasin",
+      "kelishilganSummaniKiriting": "Kelishilgan summani kiriting",
+      "summa1DanKatta": "Summa 1 dan katta butun son boʻlsin",
+      "masulMenejerniTanlang": "Masʼul menejerni tanlang",
+      "kelishilganSananiTanlang": "Kelishilgan sanani tanlang",
+      "izohBelgidanOshmasin": "Izoh {orderNoteMaxLength} belgidan oshmasin",
+      "kamidaBittaQismTanlang": "Kamida bitta qism tanlang",
+      "amountExample": "Masalan: 500 000"
+    },
+    "partsField": {
+      "nimaIshQiladi": "{name} nima ish qiladi",
+      "qismlarRoyxatiniYuklabBolmadi": "Qismlar roʻyxatini yuklab boʻlmadi.",
+      "qismlarRoyxatiBoshAvval": "Qismlar roʻyxati boʻsh: avval Sozlamalarda Backend, Frontend kabi qismlarni qoʻshing.",
+      "ijrochiBuyurtmaJamoasigaQoshiladi": "Ijrochi buyurtma jamoasiga qoʻshiladi."
+    },
+    "requestForm": {
+      "sorovQoshildi": "Soʻrov qoʻshildi",
+      "sorovniTahrirlash": "Soʻrovni tahrirlash",
+      "mijozTayyorLoyihadaNimani": "Mijoz tayyor loyihada nimani tuzatish yoki qoʻshishni soʻradi?",
+      "faqatShuMijozningBoshqa": "Faqat shu mijozning boshqa loyihasiga oʻtkazish mumkin.",
+      "mijozNimaSoradi": "Mijoz nima soʻradi",
+      "masalanHisobotgaFilialUstunini": "Masalan: hisobotga filial ustunini qoʻshish",
+      "batafsil": "Batafsil",
+      "qayerdaQandayIshlashiKerak": "Qayerda, qanday ishlashi kerak, xato qachon chiqadi…",
+      "modul": "Modul",
+      "masalanOmbor": "Masalan: Ombor",
+      "kimSoradi": "Kim soʻradi",
+      "mijozTomonidagiOdam": "Mijoz tomonidagi odam",
+      "kelganSana": "Kelgan sana",
+      "keyinBiriktiriladi": "Keyin biriktiriladi",
+      "ishniBajaradiganXodim": "Ishni bajaradigan xodim.",
+      "loyihaMenejeri": "Loyiha menejeri: {projectManager}",
+      "tanlanmasaLoyihaningMenejeriBoladi": "Tanlanmasa, loyihaning menejeri boʻladi.",
+      "sorovniQoshish": "Soʻrovni qoʻshish",
+      "mijozNimaSoraganiniYozing": "Mijoz nima soʻraganini yozing",
+      "kelganSananiTanlang": "Kelgan sanani tanlang",
+      "maxLength": "{max} belgidan oshmasin",
+      "projectManager": "Loyiha menejeri"
+    },
+    "requestHeaderActions": {
+      "xodimgaBiriktirish": "Xodimga biriktirish",
+      "ijrochiniAlmashtirish": "Ijrochini almashtirish"
+    },
+    "requestHistory": {
+      "sorovTarixi": "Soʻrov tarixi",
+      "kimQachonVaNima": "Kim, qachon va nima uchun oʻzgartirgan.",
+      "sorovYozildiIjrochi": "Soʻrov yozildi, ijrochi: {name}",
+      "sorovYozildi": "Soʻrov yozildi",
+      "buyurtmagaAylantirildi": "Buyurtmaga aylantirildi",
+      "radEtildi": "Rad etildi",
+      "qaytaOchildi": "Qayta ochildi",
+      "qaytaIshlashgaQaytarildi": "Qayta ishlashga qaytarildi",
+      "ijrochiOlibTashlandi": "Ijrochi olib tashlandi",
+      "ijrochiAlmashtirildi": "Ijrochi almashtirildi: {fullName} → {name}",
+      "ijrochiBiriktirildi": "Ijrochi biriktirildi: {name}",
+      "ishBajarildi": "Ish bajarildi",
+      "ishBoshlandi": "Ish boshlandi"
+    },
+    "allRequests": {
+      "sorovlarniBoshqaMenejergaOtkazish": "Soʻrovlarni boshqa menejerga oʻtkazish",
+      "ningBarchaOchiqSorovlari": "{fullName}ning barcha ochiq soʻrovlari ({count} ta) yangi menejerga oʻtadi. Bajarilgan, rad etilgan va arxivdagilari oʻzgarmaydi.",
+      "harBirSorovningTarixida": "Har bir soʻrovning tarixida saqlanadi.",
+      "taSorovOtkazildi": "{moved} ta soʻrov oʻtkazildi"
+    },
+    "requestOverview": {
+      "mijozNimaSoradi": "Mijoz nima soʻradi",
+      "batafsilYozilmagan": "Batafsil yozilmagan.",
+      "sorovHaliHechKimga": "Soʻrov hali hech kimga biriktirilmagan.",
+      "almashtirish": "Almashtirish",
+      "pullikIshmi": "Pullik ishmi?",
+      "mijozPulTolashgaRozi": "Mijoz pul toʻlashga rozi boʻlsa, soʻrovni buyurtmaga aylantiring: summa, toʻlovlar va jamoa buyurtmada yuritiladi.",
+      "modul": "Modul",
+      "kimSoradi": "Kim soʻradi",
+      "bajarilgan": "Bajarilgan",
+      "ozVaqtida": "Oʻz vaqtida"
+    },
+    "requestWorkspace": {
+      "sorovMalumotlariniYuklabBolmadi": "Soʻrov maʼlumotlarini yuklab boʻlmadi",
+      "sorovBolimlari": "Soʻrov boʻlimlari"
+    },
+    "statusNotice": {
+      "buyurtmagaAylantirilgan": "{id}-buyurtmaga aylantirilgan",
+      "ishVaTolovlarEndi": "Ish va toʻlovlar endi buyurtmada yuritiladi, soʻrovni oʻzgartirib boʻlmaydi.",
+      "buyurtmagaOtish": "Buyurtmaga oʻtish",
+      "sorovRadEtilgan": "Soʻrov rad etilgan",
+      "qaytaIshlashgaQaytarilgan": "Qayta ishlashga qaytarilgan",
+      "muddatKunOtibKetdi": "Muddat {daysLate} kun oʻtib ketdi",
+      "muddatEdi": "Muddat {deadline} edi."
+    },
+    "archivedNotice": {
+      "loyihagaOtish": "Loyihaga oʻtish",
+      "sorovArxivda": "Soʻrov arxivda",
+      "ozgartirishUchunAvvalTiklang": "Oʻzgartirish uchun avval tiklang.",
+      "restoreClientFirst": "Soʻrovni oʻzgartirish uchun avval mijozni arxivdan tiklang.",
+      "restoreProjectFirst": "Soʻrovni oʻzgartirish uchun avval loyihani arxivdan tiklang."
+    },
+    "plainLayout": {
+      "ozgartirishSorovi": "Oʻzgartirish soʻrovi"
+    },
+    "notFound": {
+      "sorovTopilmadi": "Soʻrov topilmadi",
+      "havolaNotogriSorovButunlay": "Havola notoʻgʻri, soʻrov butunlay oʻchirilgan yoki u sizga biriktirilmagan.",
+      "sorovlarRoyxatiga": "Soʻrovlar roʻyxatiga"
+    },
+    "noAccess": {
+      "ozgartirishSorovlariniKorishUchun": "Oʻzgartirish soʻrovlarini koʻrish uchun ruxsatingiz yoʻq."
+    },
+    "requestsList": {
+      "ozgartirishSorovlariniKorishUchun": "Oʻzgartirish soʻrovlarini koʻrish uchun ruxsatingiz yoʻq.",
+      "sorovlarniYuklabBolmadi": "Soʻrovlarni yuklab boʻlmadi"
+    },
+    "requestsEmpty": {
+      "ochiqSorovlarYoq": "Ochiq soʻrovlar yoʻq",
+      "boshqaSozBilanQidirib": "Boshqa soʻz bilan qidirib koʻring yoki filtrlarni oʻzgartiring.",
+      "sorovMijozTayyorLoyihada": "Soʻrov — mijoz tayyor loyihada tuzatish yoki qoʻshishni soʻragan ish."
+    },
+    "requestsToolbar": {
+      "sorovLoyihaYokiMijoz": "Soʻrov, loyiha yoki mijoz",
+      "sorovlarniQidirish": "Soʻrovlarni qidirish",
+      "barchaIjrochilar": "Barcha ijrochilar",
+      "kechikkanlar": "Kechikkanlar"
+    },
+    "moreFilters": {
+      "joriySorovlar": "Joriy soʻrovlar"
+    },
+    "requestMutations": {
+      "archive": "Soʻrov arxivlandi",
+      "restore": "Soʻrov arxivdan tiklandi",
+      "delete": "Soʻrov butunlay oʻchirildi"
+    },
+    "requestAccess": {
+      "mijozArxivdaAvvalUni": "mijoz arxivda, avval uni tiklang",
+      "loyihaArxivdaAvvalUni": "loyiha arxivda, avval uni tiklang"
+    },
+    "requestError": {
+      "sorovTopilmadiEhtimolU": "Soʻrov topilmadi. Ehtimol, u oʻchirilgan yoki endi sizga biriktirilmagan.",
+      "loyihaTopilmadiYokiOchirilgan": "Loyiha topilmadi yoki oʻchirilgan. Boshqasini tanlang.",
+      "mijozArxivdaAvvalMijozni": "Mijoz arxivda: avval mijozni arxivdan tiklang.",
+      "loyihaArxivdaAvvalLoyihani": "Loyiha arxivda: avval loyihani arxivdan tiklang.",
+      "avvalSorovniArxivdanTiklang": "Avval soʻrovni arxivdan tiklang.",
+      "sorovniFaqatShuMijozning": "Soʻrovni faqat shu mijozning boshqa loyihasiga oʻtkazish mumkin.",
+      "loyihaningFaolMenejeriYoq": "Loyihaning faol menejeri yoʻq: masʼul menejerni tanlang.",
+      "buXodimMenejerBola": "Bu xodim menejer boʻla olmaydi: u ishdan ketgan yoki unda “Menejer” / “Rahbar” roli yoʻq.",
+      "yangiMenejerIshdanKetgan": "Yangi menejer ishdan ketgan yoki unda “Menejer” / “Rahbar” roli yoʻq.",
+      "sorovlarAllaqachonShuMenejerda": "Soʻrovlar allaqachon shu menejerda.",
+      "buXodimIshdanKetgan": "Bu xodim ishdan ketgan yoki arxivda. Boshqasini tanlang.",
+      "avvalSorovniXodimgaBiriktiring": "Avval soʻrovni xodimga biriktiring.",
+      "sorovniBuHolatgaOtkazib": "Soʻrovni bu holatga oʻtkazib boʻlmaydi. Sahifani yangilab, qayta urinib koʻring.",
+      "sorovYopilganOzgartirishUchun": "Soʻrov yopilgan: oʻzgartirish uchun avval qayta oching.",
+      "sorovBuyurtmagaAylantirilganEndi": "Soʻrov buyurtmaga aylantirilgan: endi uni oʻzgartirib boʻlmaydi.",
+      "radEtishSababiniYozing": "Rad etish sababini yozing.",
+      "sababiniYozing": "Sababini yozing.",
+      "sanaFaqatBajarildiUchun": "Sana faqat “Bajarildi” uchun kiritiladi.",
+      "sorovAllaqachonArxivda": "Soʻrov allaqachon arxivda.",
+      "sorovArxivdaEmas": "Soʻrov arxivda emas.",
+      "faqatArxivdagiSorovniButunlay": "Faqat arxivdagi soʻrovni butunlay oʻchirish mumkin.",
+      "buXizmatArxivdaYoki": "Bu xizmat arxivda yoki oʻchirilgan. Boshqasini tanlang.",
+      "sotganXodimIshdanKetgan": "Sotgan xodim ishdan ketgan yoki arxivda. Boshqasini tanlang.",
+      "kamidaBittaQismTanlang": "Kamida bitta qism tanlang",
+      "ijrochiOzgarganSahifaniYangilab": "Ijrochi oʻzgargan. Sahifani yangilab, qayta urinib koʻring.",
+      "tanlanganQismlardanBiriArxivda": "Tanlangan qismlardan biri arxivda. Sahifani yangilang.",
+      "ijrochiIshdanKetganYoki": "Ijrochi ishdan ketgan yoki arxivda. Sahifani yangilab, qayta urinib koʻring.",
+      "receivedOn": "Kelgan sana",
+      "deadline": "Muddat",
+      "doneOn": "Bajarilgan sana",
+      "agreedAt": "Kelishilgan sana",
+      "startedAt": "Boshlanish sanasi",
+      "kelajakdagiSanaBolmaydi": "Kelajakdagi sana boʻlmaydi",
+      "danOldinBolmaydi": "{value}dan oldin boʻlmaydi",
+      "buSanaBajarildiHolatida": "Bu sana “Bajarildi” holatida qoʻyiladi",
+      "sananiTekshiring": "Sanani tekshiring",
+      "malumotlarNotogriMaydonlarniTekshiring": "Maʼlumotlar notoʻgʻri. Maydonlarni tekshiring.",
+      "sabab500BelgidanOshmasin": "Sabab 500 belgidan oshmasin.",
+      "nominiTekshiring200Belgigacha": "Nomini tekshiring (200 belgigacha)",
+      "izoh2000BelgidanOshmasin": "Izoh 2000 belgidan oshmasin",
+      "summaniTekshiringButunSon": "Summani tekshiring: butun son, 15 raqamgacha",
+      "valyutaniTekshiring": "Valyutani tekshiring",
+      "n1Tadan10Tagacha": "1 tadan 10 tagacha qism tanlang",
+      "nameLength": "Nomini tekshiring (1–200 belgi)"
+    }
+  },
+  "orders": {
+    "orderPayments": {
+      "tolovlarniKorishUchunRuxsatingiz": "Toʻlovlarni koʻrish uchun ruxsatingiz yoʻq.",
+      "mijozgaQaytarildi": "Mijozga qaytarildi",
+      "xarajatQaytarildi": "Xarajat qaytarildi",
+      "xarajat": "Xarajat",
+      "stagePayment": "{value} toʻlov",
+      "payment": "Toʻlov"
+    },
+    "orderPaymentsCard": {
+      "tolovlar": "Toʻlovlar",
+      "tolovlargaOtish": "Toʻlovlarga oʻtish"
+    },
+    "paymentProgress": {
+      "tolovHolatiniYuklabBolmadi": "Toʻlov holatini yuklab boʻlmadi."
+    },
+    "progress": {
+      "mijozOrtiqchaTolagan": "Mijoz ortiqcha toʻlagan",
+      "mijozYanaTolashiKerak": "Mijoz yana toʻlashi kerak",
+      "danTolangan": "{agreedAmount} dan {paid} toʻlangan",
+      "tolanganQismi": "Toʻlangan qismi",
+      "taTolovHaliTasdiqlanmagan": "{draftsCount} ta toʻlov hali tasdiqlanmagan va hisobga kirmagan."
+    },
+    "orderTransactions": {
+      "mijozTolovlari": "Mijoz toʻlovlari",
+      "tolovQoshish": "Toʻlov qoʻshish",
+      "mijozHaliTolamagan": "Mijoz hali toʻlamagan.",
+      "xarajatlar": "Xarajatlar",
+      "xarajatQoshish": "Xarajat qoʻshish",
+      "buBuyurtmaUchunXarajat": "Bu buyurtma uchun xarajat kiritilmagan.",
+      "faqatOxirgiTasiKorsatildi": "Faqat oxirgi {itemsCount} tasi koʻrsatildi (jami {total} ta)."
+    },
+    "orderStatusDialog": {
+      "ishniBoshlash": "Ishni boshlash",
+      "topshirildi": "Topshirildi",
+      "qabulQilindi": "Qabul qilindi",
+      "yopish": "Yopish",
+      "bekorQilish": "Bekor qilish",
+      "qaytaOchish": "Qayta ochish",
+      "uniTogridanTogriHolatiga": "Uni toʻgʻridan-toʻgʻri “{value}” holatiga qaytarib boʻlmaydi.",
+      "adashsangizSababiniYozibOrtga": "Adashsangiz, sababini yozib ortga qaytarishingiz mumkin.",
+      "uniFaqatMaxsusRuxsati": "Uni faqat maxsus ruxsati bor xodim ortga qaytara oladi.",
+      "ishBoshlansinmi": "Ish boshlansinmi?",
+      "buyurtmaYopilsinmi": "Buyurtma yopilsinmi?",
+      "holatOzgartirilsinmi": "Holat oʻzgartirilsinmi?",
+      "titles": {
+        "DELIVERED": "Topshirildi deb belgilash",
+        "ACCEPTED": "Qabul qilindi deb belgilash",
+        "CANCELLED": "Buyurtmani bekor qilish"
+      }
+    },
+    "confirmMoveDialog": {
+      "yopiladiYopilganBuyurtmaniOzgartirib": "{moduleName} yopiladi. Yopilgan buyurtmani oʻzgartirib boʻlmaydi.",
+      "holatigaOtadi": "{moduleName} “{value}” holatiga oʻtadi."
+    },
+    "statusForm": {
+      "mijozIshiniQabulQildi": "Mijoz {moduleName} ishini qabul qildi. {value}",
+      "bekorQilinganBuyurtmaniOzgartirib": "{moduleName}. Bekor qilingan buyurtmani oʻzgartirib boʻlmaydi. Qayta ochilsa, “{NEW}” holatidan boshlanadi.",
+      "topshirilganSana": "Topshirilgan sana",
+      "qabulQilinganSana": "Qabul qilingan sana",
+      "bugunBolmasaHaqiqiySanani": "Bugun boʻlmasa, haqiqiy sanani tanlang. Kelajakdagi sana boʻlmaydi.",
+      "masalanMijozLoyihaniToxtatdi": "Masalan: mijoz loyihani toʻxtatdi",
+      "amallarTarixidaSaqlanadi": "Amallar tarixida saqlanadi.",
+      "mijozgaTopshirildi": "{moduleName} mijozga topshirildi."
+    },
+    "metadata": {
+      "title": "Buyurtmalar",
+      "orderCard": "Buyurtma",
+      "orderTeam": "Buyurtma jamoasi",
+      "orderPayments": "Buyurtma toʻlovlari",
+      "orderSchedule": "Buyurtma toʻlov jadvali",
+      "orderHistory": "Buyurtma tarixi"
+    },
+    "orderForm": {
+      "buyurtmaQoshildi": "Buyurtma qoʻshildi",
+      "buyurtmaniTahrirlash": "Buyurtmani tahrirlash",
+      "mijozLoyihadanOlinadiBuyurtma": "Mijoz loyihadan olinadi. Buyurtma “Yangi” holatida yaratiladi.",
+      "mijozLoyihadanOlinadi": "Mijoz loyihadan olinadi.",
+      "faqatShuMijozningBoshqa": "Faqat shu mijozning boshqa loyihasiga oʻtkazish mumkin.",
+      "summaXizmatNarxidanToldiriladi": "Summa xizmat narxidan toʻldiriladi.",
+      "modulYokiIshNomi": "Modul yoki ish nomi",
+      "masalanOmborModuli": "Masalan: Ombor moduli",
+      "mijozBilanKelishganOdam": "Mijoz bilan kelishgan odam.",
+      "tanlanmasaLoyihaningMenejeriBoladi": "Tanlanmasa, loyihaning menejeri boʻladi. Keyin buyurtma sahifasidan almashtirish mumkin.",
+      "boshlangan": "Boshlangan",
+      "ishBoshlangandaQoyilgan": "Ish boshlanganda qoʻyilgan",
+      "topshirilgan": "Topshirilgan",
+      "qabulQilingan": "Qabul qilingan",
+      "mijozningTalablariKelishuvShartlari": "Mijozning talablari, kelishuv shartlari…",
+      "buyurtmaniQoshish": "Buyurtmani qoʻshish",
+      "modulYokiIshNomini": "Modul yoki ish nomini kiriting",
+      "nomiBelgidanOshmasin": "Nomi {moduleNameMaxLength} belgidan oshmasin",
+      "kelishilganSummaniKiriting": "Kelishilgan summani kiriting",
+      "summa1DanKatta": "Summa 1 dan katta butun son boʻlsin",
+      "sotganXodimniTanlang": "Sotgan xodimni tanlang",
+      "kelishilganSananiTanlang": "Kelishilgan sanani tanlang",
+      "izohBelgidanOshmasin": "Izoh {noteMaxLength} belgidan oshmasin",
+      "kelajakdagiSanaBolmaydi": "Kelajakdagi sana boʻlmaydi",
+      "kelishilganSanadanOldinBolmaydi": "Kelishilgan sanadan oldin boʻlmaydi",
+      "boshlanganSanadanOldinBolmaydi": "Boshlangan sanadan oldin boʻlmaydi",
+      "topshirilganSanadanOldinBolmaydi": "Topshirilgan sanadan oldin boʻlmaydi",
+      "projectManagerIs": "Loyiha menejeri: {projectManager}",
+      "projectManager": "Loyiha menejeri",
+      "amountExample": "Masalan: 30 000 000"
+    },
+    "orderHeaderActions": {
+      "butunlayOchirilsinmi": "{moduleName} butunlay oʻchirilsinmi?",
+      "arxivlansinmi": "{moduleName} arxivlansinmi?",
+      "buyurtmaUningJamoasiVa": "Buyurtma, uning jamoasi va menejer tarixi oʻchiriladi. Buni ortga qaytarib boʻlmaydi.",
+      "buyurtmaRoyxatdanYashiriladiVa": "Buyurtma roʻyxatdan yashiriladi va oʻzgartirib boʻlmaydi; keyin arxivdan tiklash mumkin."
+    },
+    "managerForm": {
+      "taBuyurtmaOtkazildi": "{moved} ta buyurtma oʻtkazildi",
+      "buyurtmalarniBoshqaMenejergaOtkazish": "Buyurtmalarni boshqa menejerga oʻtkazish",
+      "ningBarchaOchiqBuyurtmalari": "{fullName}ning barcha ochiq buyurtmalari ({value} ta) yangi menejerga oʻtadi. Yopilgan, bekor qilingan va arxivdagilari oʻzgarmaydi.",
+      "harBirBuyurtmaningTarixida": "Har bir buyurtmaning tarixida saqlanadi."
+    },
+    "moveBackForm": {
+      "holat": "Holat: {value}",
+      "hozirHolatida": "{moduleName} hozir “{value}” holatida.",
+      "qaysiHolatga": "Qaysi holatga",
+      "masalanHolatAdashibOzgartirilgan": "Masalan: holat adashib oʻzgartirilgan",
+      "amallarTarixidaSaqlanadi": "Amallar tarixida saqlanadi."
+    },
+    "orderOverview": {
+      "mijozningTalablariVaKelishuv": "Mijozning talablari va kelishuv shartlari",
+      "izohYozilmagan": "Izoh yozilmagan.",
+      "kishiIshlayapti": "{length} kishi ishlayapti",
+      "haliHechKimBiriktirilmagan": "Hali hech kim biriktirilmagan",
+      "jamoagaOtish": "Jamoaga oʻtish",
+      "sotgan": "Sotgan",
+      "boshlangan": "Boshlangan",
+      "topshirilgan": "Topshirilgan",
+      "qabulQilingan": "Qabul qilingan",
+      "ozVaqtida": "Oʻz vaqtida",
+      "masulMenejerEndiIshlamaydi": "Masʼul menejer endi ishlamaydi. Buyurtmaga yangi menejer tayinlang."
+    },
+    "orderProgress": {
+      "kelishildi": "Kelishildi",
+      "ishBoshlandi": "Ish boshlandi",
+      "yopildi": "Yopildi",
+      "buyurtmaBosqichlari": "Buyurtma bosqichlari",
+      "muddat": "Muddat: {deadline}",
+      "reja": "Reja: {startedAt}",
+      "buyurtmaBekorQilinganOzgartirish": "Buyurtma bekor qilingan. Oʻzgartirish uchun avval qayta oching."
+    },
+    "orderRowActions": {
+      "butunlayOchirilsinmi": "{moduleName} butunlay oʻchirilsinmi?",
+      "buyurtmaUningJamoasiVa": "Buyurtma, uning jamoasi va menejer tarixi oʻchiriladi. Buni ortga qaytarib boʻlmaydi.",
+      "archive": "Buyurtma arxivlandi",
+      "restore": "Buyurtma arxivdan tiklandi",
+      "delete": "Buyurtma butunlay oʻchirildi",
+      "mijozArxivdaAvvalUni": "mijoz arxivda, avval uni tiklang",
+      "loyihaArxivdaAvvalUni": "loyiha arxivda, avval uni tiklang"
+    },
+    "orderSchedule": {
+      "tolovJadvaliniKorishUchun": "Toʻlov jadvalini koʻrish uchun ruxsatingiz yoʻq.",
+      "tolovJadvaliniYuklabBolmadi": "Toʻlov jadvalini yuklab boʻlmadi",
+      "tolovniRejalashtirish": "Toʻlovni rejalashtirish",
+      "tolovJadvaliBosh": "Toʻlov jadvali boʻsh",
+      "mijozNiQachonVa": "Mijoz {agreedAmount} ni qachon va qancha qismlarda toʻlashini rejalashtiring: aniq sanada yoki ish qabul qilingandan keyin. Muddati oʻtgan toʻlovlar oʻzi belgilanadi.",
+      "buyurtmaBekorQilinganAvval": "Buyurtma bekor qilingan: avval uni qayta oching."
+    },
+    "summary": {
+      "tolovRejasi": "Toʻlov rejasi",
+      "holatVaQoldiqHar": "Holat va qoldiq har safar yangidan hisoblanadi.",
+      "rejalashtirilgan": "Rejalashtirilgan",
+      "tolangan": "Toʻlangan",
+      "keyingiTolov": "Keyingi toʻlov",
+      "muddatiOtgan": ", muddati oʻtgan",
+      "kelishilgandanKopRejalashtirilgan": "Kelishilgandan {value} koʻp rejalashtirilgan",
+      "haliRejalashtirilmagan": "{unplanned} hali rejalashtirilmagan",
+      "rejadagiTolovlarSummasiniYoki": "Rejadagi toʻlovlar summasini yoki buyurtma narxini tekshiring.",
+      "rejadagiTolovlarJamiKelishilgan": "Rejadagi toʻlovlar jami kelishilgan narxga teng boʻlishi kerak.",
+      "tolanganningQismiHechQaysi": "Toʻlanganning {unmatchedPaid} qismi hech qaysi rejadagi toʻlovga bogʻlanmagan."
+    },
+    "itemsCard": {
+      "rejadagiTolovlar": "Rejadagi toʻlovlar",
+      "bekorQilishSababi": "Bekor qilish sababi: {cancelReason}"
+    },
+    "amounts": {
+      "tolandi": "{paid} toʻlandi",
+      "tasdiqlanmagan": "{awaitingApproval} tasdiqlanmagan",
+      "ortiqcha": "{overpaid} ortiqcha",
+      "qoldi": "{left} qoldi"
+    },
+    "linkedPayments": {
+      "qoralama": "qoralama",
+      "boshqaRejadagiTolovgaOtkazish": "Boshqa rejadagi toʻlovga oʻtkazish"
+    },
+    "unmatchedCard": {
+      "boglanmaganTolovlar": "Bogʻlanmagan toʻlovlar",
+      "kelganLekinHechQaysi": "Kelgan, lekin hech qaysi rejadagi toʻlovga bogʻlanmagan pul. Qaysi toʻlov uchun ekanini tanlang.",
+      "boglash": "Bogʻlash"
+    },
+    "orderShareCard": {
+      "menejerUlushi": "Menejer ulushi",
+      "ulushniYuklabBolmadi": "Ulushni yuklab boʻlmadi."
+    },
+    "shareSummary": {
+      "faqatShuBuyurtmaUchun": "Faqat shu buyurtma uchun. Menejerning odatdagi ulushi: {value}.",
+      "odatdagiUlushi": "{fullName}: odatdagi ulushi."
+    },
+    "orderShareNotice": {
+      "menejerUlushiBoshqaValyutada": "Menejer ulushi boshqa valyutada",
+      "tolovlarTasdiqlanishiUchunBu": "{value} Toʻlovlar tasdiqlanishi uchun bu buyurtmaning ulushini belgilang.",
+      "ulushniBelgilash": "Ulushni belgilash"
+    },
+    "orderShareDialog": {
+      "buBuyurtmadagiUlush": "Bu buyurtmadagi ulush",
+      "valyutaMosEmas": "{value} (valyuta mos emas)"
+    },
+    "orderTeam": {
+      "jamoaTuzish": "Jamoa tuzish",
+      "jamoaniTahrirlash": "Jamoani tahrirlash",
+      "jamoaYoq": "Jamoa yoʻq",
+      "buyurtmaUstidaKimIshlashini": "Buyurtma ustida kim ishlashini va har biri qaysi qismini (Backend, Frontend…) qilishini belgilang.",
+      "kimIshlayaptiVaQaysi": "Kim ishlayapti va qaysi qismini qiladi",
+      "danBeri": "{assignedAt} dan beri",
+      "ishdanKetgan": ", ishdan ketgan"
+    },
+    "teamForm": {
+      "jamoaSaqlandi": "Jamoa saqlandi",
+      "harKimgaKamidaBitta": "{moduleName}. Har kimga kamida bitta qism belgilang.",
+      "qismlarRoyxatiniYuklabBolmadi": "Qismlar roʻyxatini yuklab boʻlmadi.",
+      "qismlarRoyxatiBoshAvval": "Qismlar roʻyxati boʻsh: avval Backend, Frontend kabi qismlarni qoʻshing.",
+      "sozlamalargaOtish": "Sozlamalarga oʻtish",
+      "haliHechKimYoq": "Hali hech kim yoʻq.",
+      "niJamoadanOlibTashlash": "{fullName}ni jamoadan olib tashlash",
+      "ningQismlari": "{fullName}ning qismlari",
+      "arxiv": "(arxiv)",
+      "xodimQoshish": "Xodim qoʻshish…",
+      "olibTashlanganOdamBuyurtma": "Olib tashlangan odam buyurtma tarixida qoladi. Qismlar roʻyxati Sozlamalarda oʻzgartiriladi."
+    },
+    "orderWorkspace": {
+      "buyurtmaMalumotlariniYuklabBolmadi": "Buyurtma maʼlumotlarini yuklab boʻlmadi"
+    },
+    "orderTabs": {
+      "buyurtmaBolimlari": "Buyurtma boʻlimlari",
+      "tolovlar": "Toʻlovlar",
+      "topshirishlar": "Topshirishlar",
+      "fayllar": "Fayllar"
+    },
+    "lateNotice": {
+      "muddatKunOtibKetdi": "Muddat {daysLate} kun oʻtib ketdi",
+      "muddatEdiYangiMuddat": "Muddat {deadline} edi. Yangi muddat kelishilgan boʻlsa, buyurtmani tahrirlang."
+    },
+    "archivedNotice": {
+      "loyihagaOtish": "Loyihaga oʻtish",
+      "arxivlanganOzgartirishUchunAvval": "Arxivlangan. Oʻzgartirish uchun avval tiklang.",
+      "restoreClientFirst": "Buyurtmani oʻzgartirish uchun avval mijozni arxivdan tiklang.",
+      "restoreProjectFirst": "Buyurtmani oʻzgartirish uchun avval loyihani arxivdan tiklang."
+    },
+    "notFound": {
+      "buyurtmaTopilmadi": "Buyurtma topilmadi",
+      "havolaNotogriBuyurtmaButunlay": "Havola notoʻgʻri, buyurtma butunlay oʻchirilgan yoki u sizga biriktirilmagan.",
+      "buyurtmalarRoyxatiga": "Buyurtmalar roʻyxatiga"
+    },
+    "noAccess": {
+      "buyurtmalarniKorishUchunRuxsatingiz": "Buyurtmalarni koʻrish uchun ruxsatingiz yoʻq."
+    },
+    "ordersBoard": {
+      "yuklabBolmadi": "Yuklab boʻlmadi.",
+      "qayta": "Qayta",
+      "bosh": "Boʻsh",
+      "yanaTaJadvaldaKorish": "Yana {value} ta: jadvalda koʻrish",
+      "kartaniBoshqaUstungaSudrab": "Kartani boshqa ustunga sudrab holatini oʻzgartiring: faqat ruxsat etilgan ustunlar ochiq qoladi. “Topshirildi” va “Qabul qilindi” sanani soʻraydi",
+      "oldingiHolatgaQaytarishEsa": ", oldingi holatga qaytarish esa sababini.",
+      "addClosedHint": "Yopilgan va bekor qilinganlarni “Holat” filtridan qoʻshing.",
+      "daysLateShort": "+{days} kun",
+      "columnLabel": "{status}: {count} ta"
+    },
+    "boardCard": {
+      "holatniOzgartirish": "Holatni oʻzgartirish"
+    },
+    "ordersList": {
+      "buyurtmalarniKorishUchunRuxsatingiz": "Buyurtmalarni koʻrish uchun ruxsatingiz yoʻq.",
+      "buyurtmalarniYuklabBolmadi": "Buyurtmalarni yuklab boʻlmadi"
+    },
+    "ordersEmpty": {
+      "ochiqBuyurtmalarYoq": "Ochiq buyurtmalar yoʻq",
+      "boshqaNomBilanQidirib": "Boshqa nom bilan qidirib koʻring yoki filtrlarni oʻzgartiring.",
+      "buyurtmaMijozgaSotilganIsh": "Buyurtma — mijozga sotilgan ish: yangi tizim, modul, oʻzgartirish yoki texnik yordam."
+    },
+    "ordersToolbar": {
+      "modulLoyihaYokiMijoz": "Modul, loyiha yoki mijoz",
+      "buyurtmalarniQidirish": "Buyurtmalarni qidirish",
+      "kechikkanlar": "Kechikkanlar"
+    },
+    "moreFilters": {
+      "barchaXizmatlar": "Barcha xizmatlar",
+      "barchaTurlar": "Barcha turlar",
+      "jamoaAzosi": "Jamoa aʼzosi",
+      "joriyBuyurtmalar": "Joriy buyurtmalar"
+    },
+    "viewSwitch": {
+      "jadval": "Jadval",
+      "kanban": "Kanban",
+      "korinish": "Koʻrinish"
+    },
+    "orderError": {
+      "buXodimMenejerBola": "Bu xodim menejer boʻla olmaydi: u ishdan ketgan yoki unda “Menejer” / “Rahbar” roli yoʻq.",
+      "loyihaTopilmadiYokiOchirilgan": "Loyiha topilmadi yoki oʻchirilgan. Boshqasini tanlang.",
+      "mijozArxivdaAvvalMijozni": "Mijoz arxivda: avval mijozni arxivdan tiklang.",
+      "loyihaArxivdaAvvalLoyihani": "Loyiha arxivda: avval loyihani arxivdan tiklang.",
+      "buyurtmaniFaqatShuMijozning": "Buyurtmani faqat shu mijozning boshqa loyihasiga oʻtkazish mumkin.",
+      "buXizmatArxivdaYoki": "Bu xizmat arxivda yoki oʻchirilgan. Boshqasini tanlang.",
+      "sotganXodimIshdanKetgan": "Sotgan xodim ishdan ketgan yoki arxivda. Boshqasini tanlang.",
+      "jamoagaQoshilganXodimlardanBiri": "Jamoaga qoʻshilgan xodimlardan biri ishdan ketgan yoki arxivda.",
+      "loyihaningFaolMenejeriYoq": "Loyihaning faol menejeri yoʻq: masʼul menejerni tanlang.",
+      "yangiMenejerIshdanKetgan": "Yangi menejer ishdan ketgan yoki unda “Menejer” / “Rahbar” roli yoʻq.",
+      "buyurtmalarAllaqachonShuMenejerda": "Buyurtmalar allaqachon shu menejerda.",
+      "summaVaValyutaniBirga": "Summa va valyutani birga kiriting.",
+      "buyurtmadaTolovBorValyutani": "Buyurtmada toʻlov bor: valyutani oʻzgartirib boʻlmaydi, faqat summani.",
+      "buyurtmaningTolovJadvaliBor": "Buyurtmaning toʻlov jadvali bor: valyutani oʻzgartirib boʻlmaydi, faqat summani.",
+      "buyurtmaniBuHolatgaOtkazib": "Buyurtmani bu holatga oʻtkazib boʻlmaydi. Sahifani yangilab, qayta urinib koʻring.",
+      "sanaFaqatTopshirildiVa": "Sana faqat “Topshirildi” va “Qabul qilindi” uchun kiritiladi.",
+      "oldingiHolatgaQaytarishSababini": "Oldingi holatga qaytarish sababini yozing.",
+      "buyurtmaYopilganUniOzgartirib": "Buyurtma yopilgan: uni oʻzgartirib boʻlmaydi.",
+      "buyurtmaBekorQilinganOzgartirish": "Buyurtma bekor qilingan: oʻzgartirish uchun avval qayta oching.",
+      "avvalBuyurtmaniArxivdanTiklang": "Avval buyurtmani arxivdan tiklang.",
+      "buyurtmaAllaqachonArxivda": "Buyurtma allaqachon arxivda.",
+      "buyurtmaArxivdaEmas": "Buyurtma arxivda emas.",
+      "faqatArxivdagiBuyurtmaniButunlay": "Faqat arxivdagi buyurtmani butunlay oʻchirish mumkin.",
+      "buyurtmagaTolovTolovJadvali": "Buyurtmaga toʻlov, toʻlov jadvali, topshirish yoki oʻzgartirish soʻrovi bogʻlangan: uni faqat arxivda saqlash mumkin.",
+      "tanlanganQismlardanBiriArxivda": "Tanlangan qismlardan biri arxivda. Sahifani yangilang.",
+      "buyurtmaTopilmadiEhtimolU": "Buyurtma topilmadi. Ehtimol, u oʻchirilgan.",
+      "qismTopilmadiEhtimolU": "Qism topilmadi. Ehtimol, u oʻchirilgan.",
+      "agreedAt": "Kelishilgan sana",
+      "startedAt": "Boshlangan sana",
+      "deadline": "Muddat",
+      "deliveredAt": "Topshirilgan sana",
+      "acceptedAt": "Qabul qilingan sana",
+      "kelajakdagiSanaBolmaydi": "Kelajakdagi sana boʻlmaydi",
+      "danOldinBolmaydi": "{value}dan oldin boʻlmaydi",
+      "buSanaHolatOzgarganda": "Bu sana holat oʻzgarganda qoʻyiladi",
+      "malumotlarNotogriQaytaUrinib": "Maʼlumotlar notoʻgʻri. Qayta urinib koʻring.",
+      "summaniTekshiringButunSon": "Summani tekshiring: butun son, 15 raqamgacha",
+      "izoh2000BelgidanOshmasin": "Izoh 2000 belgidan oshmasin",
+      "sananiTekshiring": "Sanani tekshiring",
+      "malumotlarNotogriMaydonlarniTekshiring": "Maʼlumotlar notoʻgʻri. Maydonlarni tekshiring.",
+      "partsPerPerson": "Har bir odamga 1 tadan 10 tagacha qism belgilang.",
+      "nameLength": "Nomini tekshiring (1–200 belgi)"
+    },
+    "orderMoveBackDialog": {
+      "topshirilganVaQabulQilingan": "Topshirilgan va qabul qilingan sanalar oʻchiriladi.",
+      "qabulQilinganSanaOchiriladi": "Qabul qilingan sana oʻchiriladi.",
+      "topshirilganSanaOchiriladi": "Topshirilgan sana oʻchiriladi."
+    },
+    "orderShare": {
+      "buBuyurtmaUchunBelgilangan": "Bu buyurtma uchun belgilangan ulush",
+      "odatdagiUlushi": "{fullName}: odatdagi ulushi",
+      "boshqaValyutada": "boshqa valyutada",
+      "buyurtmaEsaDa": "{whose} {amount}, buyurtma esa {currency} da.",
+      "buyurtmaEsaBoshqaValyutada": "{whose} {amount}, buyurtma esa boshqa valyutada."
+    },
+    "ordersTable": {
+      "amallar": "Amallar"
+    }
+  },
+  "manageScheduledPayment": {
+    "confirmPlannedAction": {
+      "rejadagiTolovButunlayOchirilsinmi": "Rejadagi toʻlov butunlay oʻchirilsinmi?",
+      "rejadagiTolovArxivlansinmi": "Rejadagi toʻlov arxivlansinmi?",
+      "uningMuddatTarixiVa": "“{title}”, uning muddat tarixi va toʻlovlarga bogʻlanishi oʻchiriladi; toʻlovlarning oʻzi qoladi. Buni ortga qaytarib boʻlmaydi.",
+      "jadvaldanYashiriladiUngaBoglangan": "“{title}” jadvaldan yashiriladi, unga bogʻlangan toʻlovlar “bogʻlanmagan” boʻlib koʻrinadi; keyin arxivdan tiklash mumkin."
+    },
+    "dueInput": {
+      "qachonTolanadi": "Qachon toʻlanadi",
+      "tolovSanasi": "Toʻlov sanasi",
+      "nechaKundanKeyin": "Necha kundan keyin",
+      "kundanKeyin": "kundan keyin",
+      "sanaBuyurtmaQabulQilinganda": "Sana buyurtma qabul qilinganda aniqlanadi (0 — oʻsha kuni, eng koʻpi {maxAfterAcceptanceDays}). Shungacha toʻlov “Qabulni kutmoqda” boʻladi.",
+      "aniqSanada": "Aniq sanada",
+      "qabulQilingandanKeyin": "Qabul qilingandan keyin"
+    },
+    "linkForm": {
+      "tolovRejadanAjratildi": "Toʻlov rejadan ajratildi",
+      "tolovRejagaBoglandi": "Toʻlov rejaga bogʻlandi",
+      "qaysiRejadagiTolovUchun": "Qaysi rejadagi toʻlov uchun",
+      "buBuyurtmadaRejadagiTolov": "Bu buyurtmada rejadagi toʻlov yoʻq. Avval toʻlovni rejalashtiring.",
+      "rejadagiTolovlar": "Rejadagi toʻlovlar",
+      "hechQaysiBirigaBoglanmagan": "Hech qaysi biriga bogʻlanmagan",
+      "draftNote": "(qoralama: tasdiqlangach hisobga kiradi)",
+      "left": "{amount} qoldi"
+    },
+    "plannedActions": {
+      "rejadagiTolovQaytaOchildi": "Rejadagi toʻlov qayta ochildi"
+    },
+    "cancelForm": {
+      "rejadagiTolovBekorQilindi": "Rejadagi toʻlov bekor qilindi",
+      "rejadagiTolovBekorQilinsinmi": "Rejadagi toʻlov bekor qilinsinmi?",
+      "endiKutilmaydiVaRejalashtirilgan": "{value} ({amount}) endi kutilmaydi va rejalashtirilgan summaga kirmaydi.",
+      "keyinQaytaOchishMumkin": "Keyin qayta ochish mumkin.",
+      "masalanMijozBilanBu": "Masalan: mijoz bilan bu qismdan voz kechildi",
+      "rejadagiTolovSahifasidaKorinadi": "Rejadagi toʻlov sahifasida koʻrinadi.",
+      "paymentsKept": "Unga bogʻlangan toʻlovlar saqlanib qoladi."
+    },
+    "dueForm": {
+      "muddatOzgartirildi": "Muddat oʻzgartirildi",
+      "hozirHarBirOzgarish": "Hozir: {value}. Har bir oʻzgarish tarixda qoladi.",
+      "masalanMijozBilanQayta": "Masalan: mijoz bilan qayta kelishildi",
+      "muddatTarixidaSaqlanadi": "Muddat tarixida saqlanadi."
+    },
+    "plannedForm": {
+      "tolovRejalashtirildi": "Toʻlov rejalashtirildi",
+      "rejadagiTolovniTahrirlash": "Rejadagi toʻlovni tahrirlash",
+      "tolovniRejalashtirish": "Toʻlovni rejalashtirish",
+      "mijozQachonVaQancha": "{moduleName}: mijoz qachon va qancha toʻlashi kerak.",
+      "muddatniMuddatniOzgartirishOrqali": "{moduleName}. Muddatni “Muddatni oʻzgartirish” orqali koʻchiring.",
+      "summa": "Summa, {currency}",
+      "qaysiTolov": "Qaysi toʻlov",
+      "tanlang": "Tanlang",
+      "masalanShartnomaning4Bandi": "Masalan: shartnomaning 4-bandi boʻyicha",
+      "rejalashtirish": "Rejalashtirish",
+      "sananiTanlang": "Sanani tanlang",
+      "sanaBuyurtmaKelishilganKundan": "Sana buyurtma kelishilgan kundan ({agreedAt}) oldin boʻlmasin",
+      "n0DanGachaKun": "0 dan {maxAfterAcceptanceDays} gacha kun kiriting",
+      "summaniKiriting": "Summani kiriting",
+      "qaysiTolovliginiTanlang": "Qaysi toʻlovligini tanlang",
+      "izohBelgidanOshmasin": "Izoh {noteMaxLength} belgidan oshmasin"
+    },
+    "scheduleMutations": {
+      "archive": "Rejadagi toʻlov arxivlandi",
+      "restore": "Rejadagi toʻlov arxivdan tiklandi",
+      "delete": "Rejadagi toʻlov butunlay oʻchirildi"
+    },
+    "plannedAccess": {
+      "mijozArxivdaAvvalMijozni": "Mijoz arxivda: avval mijozni tiklang",
+      "loyihaArxivdaAvvalLoyihani": "Loyiha arxivda: avval loyihani tiklang",
+      "buyurtmaArxivdaAvvalUni": "Buyurtma arxivda: avval uni tiklang"
+    },
+    "scheduleError": {
+      "sananiYokiQabuldanKeyingi": "Sanani yoki qabuldan keyingi kunlarni kiriting.",
+      "sanaBuyurtmaKelishilganKundan": "Sana buyurtma kelishilgan kundan oldin boʻlmasin.",
+      "kunlarSoni0Dan": "Kunlar soni 0 dan 365 gacha butun son boʻlsin.",
+      "summaniTogriKiriting": "Summani toʻgʻri kiriting.",
+      "buyurtmaBekorQilinganAvval": "Buyurtma bekor qilingan: avval uni qayta oching.",
+      "buRejadagiTolovBekor": "Bu rejadagi toʻlov bekor qilingan: avval uni qayta oching.",
+      "sababiniYozing": "Sababini yozing.",
+      "buTolovToliqTolangan": "Bu toʻlov toʻliq toʻlangan: uni bekor qilib boʻlmaydi.",
+      "buRejadagiTolovBoshqa": "Bu rejadagi toʻlov boshqa buyurtmaniki.",
+      "rejadagiTolovgaFaqatKirimni": "Rejadagi toʻlovga faqat kirimni bogʻlash mumkin.",
+      "kirimArxivdaAvvalUni": "Kirim arxivda: avval uni tiklang.",
+      "rejadagiTolovArxivdaAvval": "Rejadagi toʻlov arxivda: avval uni tiklang.",
+      "buyurtmaArxivdaAvvalUni": "Buyurtma arxivda: avval uni tiklang.",
+      "loyihaArxivdaAvvalLoyihani": "Loyiha arxivda: avval loyihani tiklang.",
+      "mijozArxivdaAvvalMijozni": "Mijoz arxivda: avval mijozni tiklang.",
+      "rejadagiTolovAllaqachonArxivda": "Rejadagi toʻlov allaqachon arxivda.",
+      "rejadagiTolovArxivdaEmas": "Rejadagi toʻlov arxivda emas.",
+      "faqatArxivdagiRejadagiTolovni": "Faqat arxivdagi rejadagi toʻlovni butunlay oʻchirish mumkin.",
+      "rejadagiTolovTopilmadiEhtimol": "Rejadagi toʻlov topilmadi. Ehtimol, u arxivlangan yoki oʻchirilgan.",
+      "kirimTopilmadiYokiUni": "Kirim topilmadi yoki uni koʻrishga ruxsatingiz yoʻq.",
+      "buyurtmaTopilmadiEhtimolU": "Buyurtma topilmadi. Ehtimol, u oʻchirilgan.",
+      "malumotlarNotogriMaydonlarniTekshiring": "Maʼlumotlar notoʻgʻri. Maydonlarni tekshiring."
+    },
+    "plannedFormDialog": {
+      "toliqRejalashtirilgan": "{agreed} toʻliq rejalashtirilgan",
+      "danOrtiqRejalashtirilgan": "{agreed} dan {value} ortiq rejalashtirilgan",
+      "danHaliRejalashtirilmagan": "{agreed} dan {unplanned} hali rejalashtirilmagan"
+    }
+  },
+  "manageTransaction": {
+    "approveDialog": {
+      "tasdiqlandi": "Tasdiqlandi",
+      "tasdiqlansinmi": "Tasdiqlansinmi?",
+      "tasdiqlangachOzgartiribYokiOchirib": "Tasdiqlangach oʻzgartirib yoki oʻchirib boʻlmaydi. Xato boʻlsa, faqat qaytarish mumkin."
+    },
+    "deleteDraftDialog": {
+      "qoralamaButunlayOchirilsinmi": "Qoralama butunlay oʻchirilsinmi?",
+      "buniOrtgaQaytaribBolmaydi": "Buni ortga qaytarib boʻlmaydi."
+    },
+    "reverseForm": {
+      "kopiBilan": "Koʻpi bilan {left}",
+      "sababniYozing": "Sababni yozing",
+      "qaytarildi": "Qaytarildi",
+      "qanchaQaytariladi": "Qancha qaytariladi, {currency}",
+      "qaytarishMumkin": "Qaytarish mumkin: {left}",
+      "masalanSummaXatoKiritilgan": "Masalan: summa xato kiritilgan",
+      "pulQaytganVaqt": "Pul qaytgan vaqt",
+      "intro": "Tasdiqlangan yozuv oʻchmaydi: yoniga qaytarish yoziladi."
+    },
+    "transactionForm": {
+      "saqlandiVaTasdiqlandi": "Saqlandi va tasdiqlandi",
+      "qoralamaSaqlandi": "Qoralama saqlandi",
+      "tolovRejagaBoglandi": "Toʻlov rejaga bogʻlandi",
+      "yanaBoglabBolmadiBuyurtmaning": "Yana bogʻlab boʻlmadi. Buyurtmaning toʻlov jadvalidan urinib koʻring.",
+      "kirimSaqlandiLekinRejadagi": "Kirim saqlandi, lekin rejadagi toʻlovga bogʻlanmadi",
+      "qaytaBoglash": "Qayta bogʻlash",
+      "nimaUchun": "Nima uchun",
+      "masalanServerIjarasi": "Masalan: server ijarasi",
+      "buyurtmagaBoglanmagan": "Buyurtmaga bogʻlanmagan",
+      "summa": "Summa, {incomeCurrency}",
+      "pulKelganVaqt": "Pul kelgan vaqt",
+      "pulBerilganVaqt": "Pul berilgan vaqt",
+      "tolovUsuli": "Toʻlov usuli",
+      "tanlang": "Tanlang",
+      "nechanchiTolov": "Nechanchi toʻlov",
+      "oziAniqlanadi": "Oʻzi aniqlanadi",
+      "qaysiRejadagiTolovUchun": "Qaysi rejadagi toʻlov uchun",
+      "boglanmagan": "Bogʻlanmagan",
+      "tolovJadvalidaShuQism": "Toʻlov jadvalida shu qism toʻlangan deb hisoblanadi.",
+      "qoshimchaTolovchiChekKim": "Qoʻshimcha: toʻlovchi, chek, kim oldi, izoh",
+      "qoshimchaChekRaqamiIzoh": "Qoʻshimcha: chek raqami, izoh",
+      "kimToladi": "Kim toʻladi",
+      "pulniKimOldi": "Pulni kim oldi",
+      "korsatilmagan": "Koʻrsatilmagan",
+      "chekRaqami": "Chek raqami",
+      "qoralamaSaqlash": "Qoralama saqlash",
+      "saqlashVaTasdiqlash": "Saqlash va tasdiqlash",
+      "sanaVaVaqtniKiriting": "Sana va vaqtni kiriting",
+      "sanaKelajakdaBolmasin": "Sana kelajakda boʻlmasin",
+      "buyurtmaniTanlang": "Buyurtmani tanlang",
+      "xodimniTanlang": "Xodimni tanlang",
+      "nimagaSarflanganiniYozing": "Nimaga sarflanganini yozing",
+      "summaniKiriting": "Summani kiriting",
+      "tolovUsuliniTanlang": "Toʻlov usulini tanlang",
+      "left": "{amount} qoldi",
+      "youWithName": "{fullName} (siz)",
+      "you": "Siz"
+    },
+    "splitPreview": {
+      "buPulQandayBolinadi": "Bu pul qanday boʻlinadi"
+    },
+    "dateTimeInput": {
+      "vaqt": "Vaqt"
+    },
+    "transactionError": {
+      "sanaKelajakdaBolmasin": "Sana kelajakda boʻlmasin.",
+      "buXodimArxivdaYoki": "Bu xodim arxivda yoki oʻchirilgan. Boshqasini tanlang.",
+      "pulniOlganXodimArxivda": "Pulni olgan xodim arxivda yoki oʻchirilgan. Boshqasini tanlang.",
+      "buyurtmaArxivdaAvvalUni": "Buyurtma arxivda: avval uni tiklang.",
+      "loyihaArxivdaAvvalLoyihani": "Loyiha arxivda: avval loyihani tiklang.",
+      "mijozArxivdaAvvalMijozni": "Mijoz arxivda: avval mijozni tiklang.",
+      "buTranzaksiyaAllaqachonTasdiqlangan": "Bu tranzaksiya allaqachon tasdiqlangan: uni faqat qaytarish mumkin.",
+      "qoralamaArxivdaAvvalUni": "Qoralama arxivda: avval uni tiklang.",
+      "qoralamaAllaqachonArxivda": "Qoralama allaqachon arxivda.",
+      "qoralamaArxivdaEmas": "Qoralama arxivda emas.",
+      "faqatArxivdagiQoralamaniButunlay": "Faqat arxivdagi qoralamani butunlay oʻchirish mumkin.",
+      "menejerUlushiBoshqaValyutada": "Menejer ulushi boshqa valyutada: avval buyurtma sahifasida ulushni belgilang.",
+      "buyurtmaningValyutasiOzgarganAvval": "Buyurtmaning valyutasi oʻzgargan: avval toʻlovni tahrirlab, saqlang.",
+      "faqatTasdiqlanganTranzaksiyaniQaytarish": "Faqat tasdiqlangan tranzaksiyani qaytarish mumkin.",
+      "qaytarishningOziniQaytaribBolmaydi": "Qaytarishning oʻzini qaytarib boʻlmaydi.",
+      "summaQaytarishMumkinBolganidan": "Summa qaytarish mumkin boʻlganidan koʻp.",
+      "buTranzaksiyaAllaqachonToliq": "Bu tranzaksiya allaqachon toʻliq qaytarilgan.",
+      "tranzaksiyaTopilmadiEhtimolU": "Tranzaksiya topilmadi. Ehtimol, u oʻchirilgan.",
+      "buyurtmaTopilmadiEhtimolU": "Buyurtma topilmadi. Ehtimol, u oʻchirilgan.",
+      "malumotlarNotogriMaydonlarniTekshiring": "Maʼlumotlar notoʻgʻri. Maydonlarni tekshiring."
+    },
+    "useDraftAction": {
+      "archive": "Qoralama arxivlandi",
+      "restore": "Qoralama tiklandi",
+      "delete": "Qoralama butunlay oʻchirildi"
+    },
+    "transactionFormDialog": {
+      "ortiqcha": "{value} ortiqcha",
+      "qarzYoq": "qarz yoʻq",
+      "qoldi": "{owed} qoldi",
+      "danTolangan": "{agreedAmount} dan {paid} toʻlangan, {rest}",
+      "titles": {
+        "INCOME": {
+          "create": "Yangi kirim",
+          "edit": "Kirimni tahrirlash",
+          "description": "Mijoz buyurtma uchun toʻlagan pul."
+        },
+        "EXPENSE": {
+          "create": "Yangi xarajat",
+          "edit": "Xarajatni tahrirlash",
+          "description": "Kompaniya sarflagan pul."
+        },
+        "PAYOUT": {
+          "create": "Xodimga pul berish",
+          "edit": "Xodimga toʻlovni tahrirlash",
+          "description": "Berilgan pul xodimning balansidan ayriladi."
+        }
+      }
+    },
+    "effects": {
+      "INCOME": "Menejerning ulushi ham qayta hisoblanadi.",
+      "EXPENSE": "Xarajat shu summaga kamayadi.",
+      "PAYOUT": "Pul xodimning balansiga qaytadi."
+    }
+  },
+  "pinProject": {
+    "pinProjectButton": {
+      "biriktirilgan": "Biriktirilgan",
+      "yonPaneldanOlibTashlash": "Yon paneldan olib tashlash",
+      "biriktiribBolmaydi": "Biriktirib boʻlmaydi: {fullReason}",
+      "yonPaneldaLoyihalarOstida": "Yon panelda “Loyihalar” ostida koʻrsatish",
+      "kopiBilanTaLoyiha": "koʻpi bilan {maxPinnedProjects} ta loyiha biriktiriladi"
+    },
+    "pinProjectRowButton": {
+      "yonPaneldanOlibTashlash": "Yon paneldan olib tashlash",
+      "yonPanelgaBiriktirish": "Yon panelga biriktirish"
+    }
+  },
+  "balances": {
+    "metadata": {
+      "title": "Balans",
+      "employeeBalance": "Xodim balansi"
+    },
+    "balancesList": {
+      "xodimlarUlushdanQanchaIshlagani": "Xodimlar ulushdan qancha ishlagani va ularga qancha berilgani.",
+      "pulBerish": "Pul berish",
+      "balanslarYoq": "Balanslar yoʻq",
+      "xodimTolovdanUlushOlgach": "Xodim toʻlovdan ulush olgach yoki unga pul berilgach, shu yerda koʻrinadi.",
+      "ishlagan": "Ishlagan",
+      "berilgan": "Berilgan"
+    },
+    "employeeBalance": {
+      "meningBalansim": "Mening balansim",
+      "pulBerish": "Pul berish",
+      "buyurtma": "Buyurtma",
+      "ulush": "{order}: ulush",
+      "ulushQaytarildi": "{order}: ulush qaytarildi",
+      "detail": "Mijozga pul qaytarilgan",
+      "pulBerildi": "Pul berildi",
+      "berilganPulQaytarildi": "Berilgan pul qaytarildi"
+    },
+    "balanceCards": {
+      "ishlagan": "Ishlagan",
+      "berilgan": "Berilgan"
+    },
+    "entries": {
+      "balansTarixi": "Balans tarixi",
+      "barchaValyutalar": "Barcha valyutalar",
+      "qaysiSanadan": "Qaysi sanadan",
+      "sanadan": "Sanadan",
+      "qaysiSanagacha": "Qaysi sanagacha",
+      "sanagacha": "Sanagacha",
+      "haliHechNarsaYoq": "Hali hech narsa yoʻq",
+      "boshqaSanaYokiValyutani": "Boshqa sana yoki valyutani tanlang.",
+      "tolovlardanOlinganUlushVa": "Toʻlovlardan olingan ulush va berilgan pul shu yerda koʻrinadi."
+    },
+    "employeeNotFound": {
+      "xodimTopilmadi": "Xodim topilmadi",
+      "havolaNotogriYokiBu": "Havola notoʻgʻri yoki bu xodimning balansini koʻrishga ruxsatingiz yoʻq."
+    },
+    "noAccess": {
+      "balansniKorishUchunRuxsatingiz": "Balansni koʻrish uchun ruxsatingiz yoʻq."
+    },
+    "loadError": {
+      "balansniYuklabBolmadi": "Balansni yuklab boʻlmadi"
+    }
+  },
+  "clients": {
+    "metadata": {
+      "title": "Mijozlar",
+      "clientCard": "Mijoz",
+      "contacts": "Kontaktlar"
+    },
+    "clientBranchesCard": {
+      "harBiriningOzKontaktlari": "Har birining oʻz kontaktlari bor",
+      "kompaniyaningBoshqaManzillari": "Kompaniyaning boshqa manzillari",
+      "filialQoshish": "Filial qoʻshish",
+      "filialYoq": "Filial yoʻq.",
+      "taKontakt": "{contactsCount} ta kontakt",
+      "arxivdagiFiliallar": "Arxivdagi filiallar"
+    },
+    "clientCard": {
+      "mijozMalumotlariniYuklabBolmadi": "Mijoz maʼlumotlarini yuklab boʻlmadi",
+      "daArxivlanganOzgartirishUchun": "{archivedAt} da arxivlangan. Oʻzgartirish uchun avval tiklang: u bilan birga arxivlangan kontaktlar ham qaytadi.",
+      "buyurtmalarQarzVaYangi": "Buyurtmalar, qarz va “yangi / qaytgan mijoz” belgisi buyurtmalar moduli bilan qoʻshiladi."
+    },
+    "kind": {
+      "branchOf": "<link>{name}</link> filiali"
+    },
+    "notFound": {
+      "mijozTopilmadi": "Mijoz topilmadi",
+      "havolaNotogriYokiMijoz": "Havola notoʻgʻri yoki mijoz butunlay oʻchirilgan.",
+      "mijozlarRoyxatiga": "Mijozlar roʻyxatiga"
+    },
+    "noAccess": {
+      "mijozlarMalumotlariniKorishUchun": "Mijozlar maʼlumotlarini koʻrish uchun ruxsatingiz yoʻq."
+    },
+    "clientContactsCard": {
+      "mijozBilanBirgaArxivlanganlar": "Mijoz bilan birga arxivlanganlar",
+      "kimgaQongiroqQilishYoki": "Kimga qoʻngʻiroq qilish yoki yozish",
+      "mijozBilanBirgaArxivlangan": "Mijoz bilan birga arxivlangan kontakt yoʻq.",
+      "haliKontaktYoqBu": "Hali kontakt yoʻq. Bu yerda kimga murojaat qilishni qoʻshing."
+    },
+    "clientForm": {
+      "boshqaOzgarishlarSaqlandiLekin": "Boshqa oʻzgarishlar saqlandi, lekin menejer almashmadi. {message}",
+      "filialQoshildi": "Filial qoʻshildi",
+      "mijozQoshildi": "Mijoz qoʻshildi",
+      "mijozniTahrirlash": "Mijozni tahrirlash",
+      "yangiFilial": "Yangi filial",
+      "yangiMijoz": "Yangi mijoz",
+      "kompaniyasiningFiliali": "{name} kompaniyasining filiali",
+      "kompaniyaYokiUningFiliali": "Kompaniya yoki uning filiali, va u yerda kimga murojaat qilish.",
+      "turi": "Turi",
+      "mustaqilMijoz": "Mustaqil mijoz",
+      "filial": "Filial",
+      "boshqaKompaniyagaTegishli": "Boshqa kompaniyaga tegishli",
+      "filiallariBorKompaniyaniFilialga": "Filiallari bor kompaniyani filialga aylantirib boʻlmaydi.",
+      "masalanChilonzorFilialiBir": "Masalan: Chilonzor filiali. Bir kompaniyaning filiallari har xil nomlanadi.",
+      "birXilNomliIkkita": "Bir xil nomli ikkita kompaniya boʻlmaydi.",
+      "almashtirilsaMenejerTarixidaSaqlanadi": "Almashtirilsa, menejer tarixida saqlanadi.",
+      "boshKompaniyaningMenejeriOzi": "Bosh kompaniyaning menejeri oʻzi tanlanadi; boshqasini ham tanlash mumkin.",
+      "mijozBilanIshlaydiganXodim": "Mijoz bilan ishlaydigan xodim. Keyin almashtirish mumkin.",
+      "manzilIshVaqtiQanday": "Manzil, ish vaqti, qanday kelishilgan…",
+      "keyinHamQoshishMumkin": "Keyin ham qoʻshish mumkin",
+      "telegram": "Telegram",
+      "kontaktIsmFamiliya": "{n}-kontakt: ism-familiya",
+      "kontaktniOlibTashlash": "{n}-kontaktni olib tashlash",
+      "kontaktTelefon": "{n}-kontakt: telefon",
+      "kontaktTelegram": "{n}-kontakt: Telegram",
+      "yanaKontakt": "Yana kontakt",
+      "filialniQoshish": "Filialni qoʻshish",
+      "mijozniQoshish": "Mijozni qoʻshish",
+      "ismFamiliyaniKiriting": "Ism-familiyani kiriting",
+      "ismFamiliyaBelgidanOshmasin": "Ism-familiya {contactNameMaxLength} belgidan oshmasin",
+      "telefonRaqaminiKiriting": "Telefon raqamini kiriting",
+      "n532TaLotin": "5–32 ta lotin harfi, raqam yoki _, birinchisi harf boʻlsin",
+      "boshKompaniyaniTanlang": "Bosh kompaniyani tanlang",
+      "nominiKiriting": "Nomini kiriting",
+      "nomiBelgidanOshmasin": "Nomi {clientNameMaxLength} belgidan oshmasin",
+      "izohBelgidanOshmasin": "Izoh {clientNoteMaxLength} belgidan oshmasin",
+      "sababBelgidanOshmasin": "Sabab {managerReasonMaxLength} belgidan oshmasin",
+      "previousManager": "Oldingi menejer: {fullName}.",
+      "previousManagerLeft": "Oldingi menejer: {fullName} (ishdan ketgan).",
+      "phoneFormat": "Raqam + bilan boshlanib, 7–15 ta raqamdan iborat boʻlsin",
+      "usernamePlaceholder": "username"
+    },
+    "clientManagerCell": {
+      "ningBarchaMijozlari": "{fullName}ning barcha mijozlari",
+      "menejerTayinlandi": "Menejer tayinlandi",
+      "menejerAlmashtirildi": "Menejer almashtirildi",
+      "menejerOlibTashlandi": "Menejer olib tashlandi",
+      "qaytarish": "Qaytarish",
+      "amalBekorQilindi": "Amal bekor qilindi",
+      "loyihalarniOtkazish": "Loyihalarni oʻtkazish"
+    },
+    "managerForm": {
+      "menejerTayinlash": "Menejer tayinlash"
+    },
+    "clientProjectsCard": {
+      "mijozningDasturlariVaTizimlari": "Mijozning dasturlari va tizimlari",
+      "loyihaQoshish": "Loyiha qoʻshish",
+      "loyihalarniYuklabBolmadi": "Loyihalarni yuklab boʻlmadi.",
+      "arxivdaLoyihaYoq": "Arxivda loyiha yoʻq.",
+      "haliLoyihaYoq": "Hali loyiha yoʻq.",
+      "barchaLoyihalarYanaTa": "Barcha loyihalar (yana {hidden} ta)",
+      "loyihalarSahifasida": "Loyihalar sahifasida"
+    },
+    "clientRowActions": {
+      "avvalFiliallariniArxivlang": "avval filiallarini arxivlang",
+      "mijozVaUningBarcha": "Mijoz va uning barcha kontaktlari oʻchiriladi. Buni ortga qaytarib boʻlmaydi.",
+      "archive": "Mijoz arxivlandi",
+      "restore": "Mijoz arxivdan tiklandi",
+      "delete": "Mijoz butunlay oʻchirildi"
+    },
+    "clientSummary": {
+      "filial": "Filial",
+      "mijozId": "Mijoz ID",
+      "archive": "Mijoz arxivlandi",
+      "restore": "Mijoz arxivdan tiklandi",
+      "delete": "Mijoz butunlay oʻchirildi"
+    },
+    "summaryActions": {
+      "avvalKompaniyaningFiliallariniArxivlang": "Avval kompaniyaning filiallarini arxivlang",
+      "arxivlansinmi": "{name} arxivlansinmi?",
+      "mijozUningBarchaKontaktlari": "Mijoz, uning barcha kontaktlari va menejer tarixi oʻchiriladi. Loyihalari boʻlsa, avval ularni oʻchirish kerak. Buni ortga qaytarib boʻlmaydi.",
+      "contactsArchivedToo": "Uning {count} ta kontakti ham arxivga oʻtadi.",
+      "archiveHint": "Mijoz roʻyxatdan yashiriladi, keyin arxivdan tiklash mumkin."
+    },
+    "managerSection": {
+      "almashtirish": "Almashtirish",
+      "tayinlash": "Tayinlash",
+      "tayinlanmagan": "Tayinlanmagan",
+      "buXodimEndiIshlamaydi": "Bu xodim endi ishlamaydi. Mijozga yangi menejer tayinlang."
+    },
+    "clientsList": {
+      "mijozlarRoyxatiniKorishUchun": "Mijozlar roʻyxatini koʻrish uchun ruxsatingiz yoʻq.",
+      "mijozlarniYuklabBolmadi": "Mijozlarni yuklab boʻlmadi"
+    },
+    "clientsTable": {
+      "taFilial": "{branchesCount} ta filial",
+      "amallar": "Amallar"
+    },
+    "clientName": {
+      "taKontakt": "{contactsCount} ta kontakt",
+      "kontaktYoq": "kontakt yoʻq",
+      "menejer": "Menejer: {fullName}",
+      "menejerYoq": "Menejer yoʻq",
+      "taFilial": "{branchesCount} ta filial, {value}",
+      "menejerLeft": "Menejer: {fullName} (ketgan)"
+    },
+    "clientsEmpty": {
+      "haliMijozlarYoq": "Hali mijozlar yoʻq",
+      "arxivlanganMijozlarShuYerda": "Arxivlangan mijozlar shu yerda koʻrinadi.",
+      "boshqaNomTelefonYoki": "Boshqa nom, telefon yoki username bilan qidirib koʻring.",
+      "birinchiKompaniyaniQoshingNomi": "Birinchi kompaniyani qoʻshing: nomi va u yerda kimga murojaat qilish."
+    },
+    "clientsToolbar": {
+      "nomiKontaktTelefonYoki": "Nomi, kontakt, telefon yoki @username",
+      "mijozlarniQidirish": "Mijozlarni qidirish",
+      "filiallari": "{parentName} filiallari",
+      "kompaniyaFiliallari": "Kompaniya filiallari",
+      "filtrniOlibTashlash": "Filtrni olib tashlash",
+      "turi": "Turi",
+      "boshKompaniyalar": "Bosh kompaniyalar",
+      "joriyMijozlar": "Joriy mijozlar"
+    },
+    "contactDialog": {
+      "kontaktniTahrirlash": "Kontaktni tahrirlash",
+      "kompaniyaVaUYerdagi": "Kompaniya va u yerdagi kishi"
+    },
+    "contactForm": {
+      "kontaktSaqlandi": "Kontakt saqlandi",
+      "kontaktQoshildi": "Kontakt qoʻshildi",
+      "kompaniyaniTanlang": "Kompaniyani tanlang",
+      "telegram": "Telegram"
+    },
+    "contactPerson": {
+      "telegramYoq": "Telegram yoʻq"
+    },
+    "phoneCell": {
+      "raqamNusxalandi": "Raqam nusxalandi",
+      "nusxalabBolmadi": "Nusxalab boʻlmadi",
+      "raqamniNusxalash": "Raqamni nusxalash"
+    },
+    "contactRowActions": {
+      "butunlayOchirilsinmi": "{fullName} butunlay oʻchirilsinmi?",
+      "buniOrtgaQaytaribBolmaydi": "Buni ortga qaytarib boʻlmaydi."
+    },
+    "contactsList": {
+      "kontaktlarRoyxatiniKorishUchun": "Kontaktlar roʻyxatini koʻrish uchun ruxsatingiz yoʻq.",
+      "kontaktlarniYuklabBolmadi": "Kontaktlarni yuklab boʻlmadi"
+    },
+    "contactsTable": {
+      "kontakt": "Kontakt",
+      "avvalKompaniyaniArxivdanTiklang": "avval kompaniyani arxivdan tiklang",
+      "amallar": "Amallar"
+    },
+    "contactsEmpty": {
+      "haliKontaktlarYoq": "Hali kontaktlar yoʻq",
+      "arxivlanganKontaktlarShuYerda": "Arxivlangan kontaktlar shu yerda koʻrinadi.",
+      "boshqaIsmTelefonUsername": "Boshqa ism, telefon, username yoki kompaniya nomi bilan qidirib koʻring.",
+      "mijozKompaniyalardagiKishilarShu": "Mijoz kompaniyalardagi kishilar shu yerda koʻrinadi."
+    },
+    "contactsTableSkeleton": {
+      "kontakt": "Kontakt"
+    },
+    "contactsToolbar": {
+      "ismTelefonUsernameYoki": "Ism, telefon, @username yoki kompaniya",
+      "kontaktlarniQidirish": "Kontaktlarni qidirish",
+      "kompaniyaFiltriniOlibTashlash": "Kompaniya filtrini olib tashlash",
+      "barchaKompaniyalar": "Barcha kompaniyalar",
+      "joriyKontaktlar": "Joriy kontaktlar"
+    },
+    "createClientButton": {
+      "yangiMijoz": "Yangi mijoz"
+    },
+    "managerChangeFields": {
+      "masalanAzizTatilgaChiqdi": "Masalan: Aziz taʼtilga chiqdi",
+      "loyihalariniHamOtkazish": "Loyihalarini ham oʻtkazish",
+      "almashtirishSababi": "Almashtirish sababi",
+      "menejerAlmashtirildiLekinLoyihalarni": "Menejer almashtirildi, lekin loyihalarni oʻtkazib boʻlmadi",
+      "qaytaUrinish": "Qayta urinish",
+      "menejerAlmashtirildi": "Menejer almashtirildi",
+      "menejerOlibTashlandi": "Menejer olib tashlandi",
+      "projectsMoveNote": "{from} shu kompaniyadagi {count} ta loyihaning menejeri. Ular ham {to}ga oʻtadi. Filiallar loyihalari oʻzgarmaydi."
+    },
+    "clientError": {
+      "fullName": "Ism-familiyani tekshiring",
+      "telegram": "5–32 ta lotin harfi, raqam yoki _, birinchisi harf boʻlsin",
+      "shuNomliMijozAllaqachon": "Shu nomli mijoz allaqachon bor",
+      "telegramUsername": "Bu username boshqa kontaktga biriktirilgan",
+      "buKompaniyaTopilmadiYoki": "Bu kompaniya topilmadi yoki arxivda. Boshqasini tanlang.",
+      "filialningFilialiBolmaydiBosh": "Filialning filiali boʻlmaydi: bosh kompaniyani tanlang.",
+      "mijozOziningFilialiBola": "Mijoz oʻzining filiali boʻla olmaydi.",
+      "filiallariBorKompaniyaniFilialga": "Filiallari bor kompaniyani filialga aylantirib boʻlmaydi.",
+      "avvalMijozniArxivdanTiklang": "Avval mijozni arxivdan tiklang.",
+      "avvalKontaktniArxivdanTiklang": "Avval kontaktni arxivdan tiklang.",
+      "mijozAllaqachonArxivda": "Mijoz allaqachon arxivda.",
+      "mijozArxivdaEmas": "Mijoz arxivda emas.",
+      "kontaktAllaqachonArxivda": "Kontakt allaqachon arxivda.",
+      "kontaktArxivdaEmas": "Kontakt arxivda emas.",
+      "avvalKompaniyaningFiliallariniArxivlang": "Avval kompaniyaning filiallarini arxivlang.",
+      "avvalBoshKompaniyaniArxivdan": "Avval bosh kompaniyani arxivdan tiklang.",
+      "faqatArxivdagiMijozniButunlay": "Faqat arxivdagi mijozni butunlay oʻchirish mumkin.",
+      "avvalKompaniyaningFiliallariniButunlay": "Avval kompaniyaning filiallarini butunlay oʻchiring.",
+      "faqatArxivdagiKontaktniButunlay": "Faqat arxivdagi kontaktni butunlay oʻchirish mumkin.",
+      "mijozTopilmadiEhtimolU": "Mijoz topilmadi. Ehtimol, u oʻchirilgan.",
+      "mijozningLoyihalariBuyurtmalariYoki": "Mijozning loyihalari, buyurtmalari yoki oʻzgartirish soʻrovlari bor: avval ularni butunlay oʻchiring.",
+      "kontaktTopilmadiEhtimolU": "Kontakt topilmadi. Ehtimol, u oʻchirilgan.",
+      "buXodimMenejerBola": "Bu xodim menejer boʻla olmaydi: u ishdan ketgan yoki unda “Menejer” / “Rahbar” roli yoʻq.",
+      "yangiMenejerIshdanKetgan": "Yangi menejer ishdan ketgan yoki unda “Menejer” / “Rahbar” roli yoʻq.",
+      "loyihalarShuMenejerningOzida": "Loyihalar shu menejerning oʻzida.",
+      "malumotlarNotogriQaytaUrinib": "Maʼlumotlar notoʻgʻri. Qayta urinib koʻring.",
+      "tiklabBolmadiBuNom": "Tiklab boʻlmadi: bu nom endi boshqa mijozda.",
+      "tiklabBolmadiRaqamEndi": "Tiklab boʻlmadi: raqam endi boshqa kontaktda.",
+      "tiklabBolmadiUsernameEndi": "Tiklab boʻlmadi: username endi boshqa kontaktda.",
+      "buMalumotBoshqaMijozda": "Bu maʼlumot boshqa mijozda bor",
+      "izohniTekshiring": "Izohni tekshiring",
+      "malumotlarNotogriMaydonlarniTekshiring": "Maʼlumotlar notoʻgʻri. Maydonlarni tekshiring.",
+      "phoneFormat": "Raqam + bilan boshlanib, 7–15 ta raqamdan iborat boʻlsin",
+      "phoneTaken": "Bu raqam boshqa kontaktga biriktirilgan"
+    },
+    "contactRow": {
+      "archive": "Kontakt arxivlandi",
+      "restore": "Kontakt arxivdan tiklandi",
+      "delete": "Kontakt butunlay oʻchirildi"
+    }
+  },
+  "login": {
+    "metadata": {
+      "title": "Kirish"
+    },
+    "loginForm": {
+      "parol": "Parol",
+      "kirish": "Kirish",
+      "loginniKiriting": "Loginni kiriting",
+      "parolniKiriting": "Parolni kiriting",
+      "loginBelgidanOshmasligiKerak": "Login {loginUsernameMaxLength} belgidan oshmasligi kerak",
+      "parolBelgidanOshmasligiKerak": "Parol {loginPasswordMaxLength} belgidan oshmasligi kerak"
+    },
+    "loginPage": {
+      "tizimgaKirish": "Tizimga kirish",
+      "loginVaParolingizniKiriting": "Login va parolingizni kiriting"
+    },
+    "loginError": {
+      "loginYokiParolNotogri": "Login yoki parol notoʻgʻri.",
+      "malumotlarNotogriLoginVa": "Maʼlumotlar notoʻgʻri. Login va parolni tekshiring.",
+      "serverBuManzildanKelgan": "Server bu manzildan kelgan soʻrovlarni qabul qilmayapti. Administratorga murojaat qiling."
+    }
+  },
+  "projects": {
+    "metadata": {
+      "title": "Loyihalar",
+      "projectCard": "Loyiha",
+      "projectOrders": "Loyiha buyurtmalari",
+      "projectRequests": "Loyiha soʻrovlari",
+      "projectHistory": "Loyiha tarixi"
+    },
+    "projectForm": {
+      "loyihaQoshildi": "Loyiha qoʻshildi",
+      "loyihaniTahrirlash": "Loyihani tahrirlash",
+      "mijozningDasturiYokiTizimi": "Mijozning dasturi yoki tizimi: masalan, CRM yoki HR.",
+      "loyihaKeyinBoshqaMijozga": "Loyiha keyin boshqa mijozga koʻchirilmaydi.",
+      "birMijozdaBirXil": "Bir mijozda bir xil nomli ikkita loyiha boʻlmaydi.",
+      "mijozningMenejeri": "Mijozning menejeri",
+      "tanlanmasaMijozningMenejeriBoladi": "Tanlanmasa, mijozning menejeri boʻladi. Keyin loyiha kartasidan almashtirish mumkin.",
+      "nimaQiladiKimFoydalanadi": "Nima qiladi, kim foydalanadi, qayerda ishlaydi…",
+      "loyihaniQoshish": "Loyihani qoʻshish",
+      "mijozniTanlang": "Mijozni tanlang",
+      "nominiKiriting": "Nomini kiriting",
+      "nomiBelgidanOshmasin": "Nomi {projectNameMaxLength} belgidan oshmasin",
+      "tavsifBelgidanOshmasin": "Tavsif {projectDescriptionMaxLength} belgidan oshmasin"
+    },
+    "projectHeaderActions": {
+      "arxivlansinmi": "{name} arxivlansinmi?",
+      "loyihaVaUningMenejer": "Loyiha va uning menejer tarixi oʻchiriladi. Buni ortga qaytarib boʻlmaydi.",
+      "loyihaRoyxatdanVaYon": "Loyiha roʻyxatdan va yon paneldan yashiriladi, keyin arxivdan tiklash mumkin."
+    },
+    "managerForm": {
+      "sorovlar": "soʻrovlar",
+      "loyihalarniBoshqaMenejergaOtkazish": "Loyihalarni boshqa menejerga oʻtkazish",
+      "ningBarchaFaolLoyihalari": "{fullName}ning barcha faol loyihalari ({value} ta) yangi menejerga oʻtadi. Arxivdagi loyihalar oʻzgarmaydi.",
+      "harBirLoyihaningTarixida": "Har bir loyihaning tarixida saqlanadi.",
+      "loyihaningOchiqBuyurtmalariniHam": "Loyihaning ochiq buyurtmalarini ham oʻtkazish",
+      "loyihaningOchiqSorovlariniHam": "Loyihaning ochiq soʻrovlarini ham oʻtkazish",
+      "partlyMoved": "Menejer almashtirildi, {items} esa oʻtkazilmadi",
+      "openOrdersNote": "{fullName} bu loyihadagi {openOrders} ta ochiq buyurtmaning menejeri. Yopilgan va bekor qilinganlari oʻzgarmaydi.",
+      "openRequestsNote": "{fullName} bu loyihadagi {openRequests} ta ochiq oʻzgartirish soʻrovining menejeri. Bajarilgan va rad etilganlari oʻzgarmaydi.",
+      "buyurtmalar": "buyurtmalar"
+    },
+    "projectOrders": {
+      "buyurtmalarniKorishUchunRuxsatingiz": "Buyurtmalarni koʻrish uchun ruxsatingiz yoʻq.",
+      "royxatdaOchish": "Roʻyxatda ochish",
+      "buyurtmalarniYuklabBolmadi": "Buyurtmalarni yuklab boʻlmadi",
+      "ochiqBuyurtmaYoq": "Ochiq buyurtma yoʻq",
+      "buyurtmalarYoq": "Buyurtmalar yoʻq",
+      "buLoyihadaHozirIshlanayotgan": "Bu loyihada hozir ishlanayotgan buyurtma yoʻq.",
+      "buLoyihaBoyichaHali": "Bu loyiha boʻyicha hali buyurtma qoʻshilmagan.",
+      "hammasiniRoyxatdaKorish": "Hammasini roʻyxatda koʻrish",
+      "oxirgiTasiKorsatildiJami": "Oxirgi {length} tasi koʻrsatildi, jami {total} ta."
+    },
+    "projectOverview": {
+      "loyihaNimaVaKim": "Loyiha nima va kim uchun",
+      "tavsifYozilmagan": "Tavsif yozilmagan.",
+      "masulMenejerEndiIshlamaydi": "Masʼul menejer endi ishlamaydi. Loyihaga yangi menejer tayinlang."
+    },
+    "projectRequests": {
+      "ozgartirishSorovlariniKorishUchun": "Oʻzgartirish soʻrovlarini koʻrish uchun ruxsatingiz yoʻq.",
+      "royxatdaOchish": "Roʻyxatda ochish",
+      "sorovlarniYuklabBolmadi": "Soʻrovlarni yuklab boʻlmadi",
+      "ochiqSorovYoq": "Ochiq soʻrov yoʻq",
+      "sorovlarYoq": "Soʻrovlar yoʻq",
+      "buLoyihadaHozirBajarilishi": "Bu loyihada hozir bajarilishi kerak boʻlgan soʻrov yoʻq.",
+      "mijozBuLoyihadaHali": "Mijoz bu loyihada hali hech narsani oʻzgartirishni soʻramagan.",
+      "hammasiniRoyxatdaKorish": "Hammasini roʻyxatda koʻrish",
+      "oxirgiTasiKorsatildiJami": "Oxirgi {length} tasi koʻrsatildi, jami {total} ta."
+    },
+    "projectRowActions": {
+      "mijozArxivdaAvvalUni": "mijoz arxivda, avval uni tiklang",
+      "loyihaVaUningMenejer": "Loyiha va uning menejer tarixi oʻchiriladi. Buni ortga qaytarib boʻlmaydi.",
+      "archive": "Loyiha arxivlandi",
+      "restore": "Loyiha arxivdan tiklandi",
+      "delete": "Loyiha butunlay oʻchirildi"
+    },
+    "projectWorkspace": {
+      "loyihaMalumotlariniYuklabBolmadi": "Loyiha maʼlumotlarini yuklab boʻlmadi"
+    },
+    "projectTabs": {
+      "loyihaBolimlari": "Loyiha boʻlimlari",
+      "vazifalar": "Vazifalar"
+    },
+    "archivedNotice": {
+      "loyihaniOzgartirishUchunAvval": "Loyihani oʻzgartirish uchun avval mijozni arxivdan tiklang: uning loyihalari ham u bilan qaytadi.",
+      "daArxivlanganOzgartirishUchun": "{archivedAt} da arxivlangan. Oʻzgartirish uchun avval tiklang."
+    },
+    "notFound": {
+      "loyihaTopilmadi": "Loyiha topilmadi",
+      "havolaNotogriYokiLoyiha": "Havola notoʻgʻri yoki loyiha butunlay oʻchirilgan.",
+      "loyihalarRoyxatiga": "Loyihalar roʻyxatiga"
+    },
+    "noAccess": {
+      "loyihalarniKorishUchunRuxsatingiz": "Loyihalarni koʻrish uchun ruxsatingiz yoʻq."
+    },
+    "projectsList": {
+      "loyihalarRoyxatiniKorishUchun": "Loyihalar roʻyxatini koʻrish uchun ruxsatingiz yoʻq.",
+      "loyihalarniYuklabBolmadi": "Loyihalarni yuklab boʻlmadi"
+    },
+    "projectsEmpty": {
+      "buMijozdaHaliLoyiha": "Bu mijozda hali loyiha yoʻq",
+      "haliLoyihalarYoq": "Hali loyihalar yoʻq",
+      "arxivlanganLoyihalarVaArxivdagi": "Arxivlangan loyihalar va arxivdagi mijozlarning loyihalari shu yerda koʻrinadi.",
+      "boshqaNomBilanQidirib": "Boshqa nom bilan qidirib koʻring yoki filtrlarni oʻzgartiring.",
+      "loyihaMijozningDasturiYoki": "Loyiha — mijozning dasturi yoki tizimi: masalan, CRM. Buyurtmalar keyin loyihalarga bogʻlanadi."
+    },
+    "projectsToolbar": {
+      "loyihaYokiMijozNomi": "Loyiha yoki mijoz nomi",
+      "loyihalarniQidirish": "Loyihalarni qidirish",
+      "mijozFiltriniOlibTashlash": "Mijoz filtrini olib tashlash",
+      "barchaStatuslar": "Barcha statuslar",
+      "joriyLoyihalar": "Joriy loyihalar"
+    },
+    "statusSelect": {
+      "statuslarniYuklabBolmadi": "Statuslarni yuklab boʻlmadi",
+      "arxivda": "{name} (arxivda)",
+      "arxivdagiStatus": "Arxivdagi status"
+    },
+    "projectError": {
+      "buXodimMenejerBola": "Bu xodim menejer boʻla olmaydi: u ishdan ketgan yoki unda “Menejer” / “Rahbar” roli yoʻq.",
+      "mijozTopilmadiYokiOchirilgan": "Mijoz topilmadi yoki oʻchirilgan. Boshqasini tanlang.",
+      "mijozArxivdaAvvalMijozni": "Mijoz arxivda: avval mijozni arxivdan tiklang.",
+      "mijozningFaolMenejeriYoq": "Mijozning faol menejeri yoʻq: masʼul menejerni tanlang.",
+      "yangiMenejerIshdanKetgan": "Yangi menejer ishdan ketgan yoki unda “Menejer” / “Rahbar” roli yoʻq.",
+      "loyihalarAllaqachonShuMenejerda": "Loyihalar allaqachon shu menejerda.",
+      "buStatusArxivdaYoki": "Bu status arxivda yoki oʻchirilgan. Boshqasini tanlang.",
+      "avvalLoyihaniArxivdanTiklang": "Avval loyihani arxivdan tiklang.",
+      "loyihaAllaqachonArxivda": "Loyiha allaqachon arxivda.",
+      "loyihaArxivdaEmas": "Loyiha arxivda emas.",
+      "faqatArxivdagiLoyihaniButunlay": "Faqat arxivdagi loyihani butunlay oʻchirish mumkin.",
+      "loyihaTopilmadiEhtimolU": "Loyiha topilmadi. Ehtimol, u oʻchirilgan.",
+      "loyihaningBuyurtmalariYokiOzgartirish": "Loyihaning buyurtmalari yoki oʻzgartirish soʻrovlari bor (arxivdagilari ham): avval ularni butunlay oʻchiring.",
+      "statusTopilmadiEhtimolU": "Status topilmadi. Ehtimol, u oʻchirilgan.",
+      "tiklabBolmadiShuMijozda": "Tiklab boʻlmadi: shu mijozda bu nomli loyiha endi bor.",
+      "malumotlarNotogriQaytaUrinib": "Maʼlumotlar notoʻgʻri. Qayta urinib koʻring.",
+      "buMijozdaShuNomli": "Bu mijozda shu nomli loyiha allaqachon bor",
+      "malumotlarNotogriMaydonlarniTekshiring": "Maʼlumotlar notoʻgʻri. Maydonlarni tekshiring."
+    },
+    "projectsTable": {
+      "amallar": "Amallar"
+    }
+  },
+  "scheduledPayments": {
+    "metadata": {
+      "title": "Toʻlov jadvali",
+      "plannedCard": "Rejadagi toʻlov",
+      "plannedHistory": "Muddat tarixi"
+    },
+    "plannedHistory": {
+      "kimQachonVaNima": "Kim, qachon va nima uchun muddatni oʻzgartirgan.",
+      "muddatOzgartirilmaganHozirHam": "Muddat oʻzgartirilmagan: hozir ham {value}."
+    },
+    "plannedOverview": {
+      "rejada": "Rejada",
+      "tolangan": "Toʻlangan",
+      "qoldi": "Qoldi",
+      "tasdiqlanmagan": "Tasdiqlanmagan",
+      "ortiqcha": "Ortiqcha",
+      "tolovSanasi": "Toʻlov sanasi",
+      "qabuldanKeyinAniqlanadi": "Qabuldan keyin aniqlanadi",
+      "rejalashtirilgan": "Rejalashtirilgan",
+      "boglanganTolovlar": "Bogʻlangan toʻlovlar",
+      "shuRejadagiTolovUchun": "Shu rejadagi toʻlov uchun kelgan pul. Toʻlovlar buyurtmaning toʻlov jadvalida bogʻlanadi.",
+      "buyurtmaJadvali": "Buyurtma jadvali",
+      "haliHechQandayTolov": "Hali hech qanday toʻlov bogʻlanmagan."
+    },
+    "progress": {
+      "tolanganQismi": "Toʻlangan qismi"
+    },
+    "plannedWorkspace": {
+      "rejadagiTolovniYuklabBolmadi": "Rejadagi toʻlovni yuklab boʻlmadi",
+      "rejadagiTolovBolimlari": "Rejadagi toʻlov boʻlimlari"
+    },
+    "notices": {
+      "ozgartirishUchunAvvalUni": "Oʻzgartirish uchun avval uni arxivdan tiklang.",
+      "rejadagiTolovArxivda": "Rejadagi toʻlov arxivda",
+      "ungaBoglanganTolovlarBuyurtmada": "Unga bogʻlangan toʻlovlar buyurtmada “bogʻlanmagan” boʻlib koʻrinadi. Oʻzgartirish uchun avval tiklang (“…” menyusida).",
+      "qoldaBekorQilingan": "Qoʻlda bekor qilingan",
+      "buyurtmaBekorQilingan": "Buyurtma bekor qilingan",
+      "shuSababliBuTolov": "Shu sababli bu toʻlov ham kutilmaydi. Buyurtma qayta ochilsa, u yana kutiladi.",
+      "buyurtmagaOtish": "Buyurtmaga oʻtish",
+      "muddatKunOtibKetdi": "Muddat {daysLate} kun oʻtib ketdi",
+      "gachaTolanishiKerakEdi": "{dueOn} gacha toʻlanishi kerak edi.",
+      "buyurtmaQabulQilinishiniKutmoqda": "Buyurtma qabul qilinishini kutmoqda",
+      "mijozIshniQabulQilganda": "Mijoz ishni qabul qilganda sana oʻzi belgilanadi: {value}.",
+      "buyurtmaJadvali": "Buyurtma jadvali"
+    },
+    "notFound": {
+      "rejadagiTolovTopilmadi": "Rejadagi toʻlov topilmadi",
+      "ehtimolUOchirilganYoki": "Ehtimol, u oʻchirilgan yoki uni koʻrishga ruxsatingiz yoʻq.",
+      "tolovJadvaliga": "Toʻlov jadvaliga"
+    },
+    "noAccess": {
+      "tolovJadvaliniKorishUchun": "Toʻlov jadvalini koʻrish uchun ruxsatingiz yoʻq."
+    },
+    "scheduleList": {
+      "tolovJadvaliniKorishUchun": "Toʻlov jadvalini koʻrish uchun ruxsatingiz yoʻq.",
+      "tolovJadvaliniYuklabBolmadi": "Toʻlov jadvalini yuklab boʻlmadi"
+    },
+    "scheduleTable": {
+      "tolov": "Toʻlov"
+    },
+    "amount": {
+      "ortiqcha": "{overpaid} ortiqcha",
+      "qoldi": "{left} qoldi",
+      "tasdiqlanmagan": "{awaitingApproval} tasdiqlanmagan"
+    },
+    "scheduleTotals": {
+      "tolanishiKerak": "Toʻlanishi kerak",
+      "qoldiq": "Qoldiq",
+      "danTolangan": "{amount} dan {paid} toʻlangan"
+    },
+    "scheduleEmpty": {
+      "kutilayotganTolovYoq": "Kutilayotgan toʻlov yoʻq",
+      "boshqaSozBilanQidirib": "Boshqa soʻz bilan qidirib koʻring yoki filtrlarni oʻzgartiring.",
+      "tolovlarBuyurtmaSahifasiningTolov": "Toʻlovlar buyurtma sahifasining “Toʻlov jadvali” boʻlimida rejalashtiriladi."
+    },
+    "scheduleToolbar": {
+      "buyurtmaLoyihaMijozYoki": "Buyurtma, loyiha, mijoz yoki izoh",
+      "rejadagiTolovlarniQidirish": "Rejadagi toʻlovlarni qidirish",
+      "muddatiOtganlar": "Muddati oʻtganlar",
+      "shuHafta": "Shu hafta"
+    },
+    "statusFilter": {
+      "tolanmaganlar": "Toʻlanmaganlar"
+    },
+    "moreFilters": {
+      "muddatOraligi": "Muddat oraligʻi",
+      "dan": "Dan",
+      "gacha": "Gacha",
+      "gachaSanasiDanDan": "“Gacha” sanasi “Dan”dan oldin boʻlmasin.",
+      "sanasiYoqQabulniKutayotgan": "Sanasi yoʻq (qabulni kutayotgan) toʻlovlar chiqmaydi.",
+      "joriylari": "Joriylari"
+    }
+  },
+  "services": {
+    "metadata": {
+      "title": "Xizmatlar"
+    },
+    "categorySelect": {
+      "kategoriyalarniYuklabBolmadi": "Kategoriyalarni yuklab boʻlmadi",
+      "kategoriyalarYoq": "Kategoriyalar yoʻq",
+      "arxivda": "{name} (arxivda)",
+      "arxivdagiKategoriya": "Arxivdagi kategoriya"
+    },
+    "existingService": {
+      "xizmatniYuklabBolmadi": "Xizmatni yuklab boʻlmadi"
+    },
+    "serviceForm": {
+      "xizmatQoshildi": "Xizmat qoʻshildi",
+      "yangiXizmat": "Yangi xizmat",
+      "xizmatniTahrirlash": "Xizmatni tahrirlash",
+      "kompaniyaSotadiganIshTuri": "Kompaniya sotadigan ish turi: masalan, Landing page yoki Telegram bot.",
+      "xizmatArxivdaBuyurtmadaTanlanmaydi": "Xizmat arxivda: buyurtmada tanlanmaydi. Tahrirlash uchun avval uni arxivdan tiklang.",
+      "kategoriyaQoshish": "Kategoriya qoʻshish",
+      "haliKategoriyaYoqRahbardan": "Hali kategoriya yoʻq: rahbardan qoʻshishni soʻrang.",
+      "masalanLandingPage": "Masalan: Landing page",
+      "katalogdaBirXilNomli": "Katalogda bir xil nomli ikkita xizmat boʻlmaydi.",
+      "kelishiladi": "Kelishiladi",
+      "yangiBuyurtmagaOldindanYoziladi": "Yangi buyurtmaga oldindan yoziladi. Boʻsh qolsa, narx har bir buyurtmada kelishiladi. Oʻzgartirish eski buyurtmalarga taʼsir qilmaydi.",
+      "tavsifYoq": "Tavsif yoʻq",
+      "nimalarKiradiQanchaVaqt": "Nimalar kiradi, qancha vaqt oladi…",
+      "xizmatniQoshish": "Xizmatni qoʻshish",
+      "kategoriyaniTanlang": "Kategoriyani tanlang",
+      "nominiKiriting": "Nomini kiriting",
+      "nomiBelgidanOshmasin": "Nomi {serviceNameMaxLength} belgidan oshmasin",
+      "tavsifBelgidanOshmasin": "Tavsif {serviceDescriptionMaxLength} belgidan oshmasin",
+      "haliKategoriyaYoq": "Hali kategoriya yoʻq.",
+      "priceExample": "Masalan: 5 000 000",
+      "priceRange": "Narx 1 dan 999 999 999 999 999 gacha butun son boʻlsin"
+    },
+    "serviceRowActions": {
+      "kategoriyasiArxivdaAvvalUni": "kategoriyasi arxivda, avval uni tiklang",
+      "butunlayOchirilsinmi": "{name} butunlay oʻchirilsinmi?",
+      "xizmatKatalogdanOchiriladiBuni": "Xizmat katalogdan oʻchiriladi. Buni ortga qaytarib boʻlmaydi.",
+      "archive": "Xizmat arxivlandi",
+      "restore": "Xizmat arxivdan tiklandi",
+      "delete": "Xizmat butunlay oʻchirildi"
+    },
+    "servicesList": {
+      "yangiXizmat": "Yangi xizmat",
+      "kategoriyaQoshish": "Kategoriya qoʻshish",
+      "xizmatlarKataloginiKorishUchun": "Xizmatlar katalogini koʻrish uchun ruxsatingiz yoʻq.",
+      "xizmatlarniYuklabBolmadi": "Xizmatlarni yuklab boʻlmadi"
+    },
+    "servicesTable": {
+      "shuKategoriyadagiXizmatlar": "Shu kategoriyadagi xizmatlar",
+      "amallar": "Amallar"
+    },
+    "price": {
+      "kelishiladi": "Kelishiladi"
+    },
+    "servicesEmpty": {
+      "haliXizmatlarYoq": "Hali xizmatlar yoʻq",
+      "arxivlanganXizmatlarShuYerda": "Arxivlangan xizmatlar shu yerda koʻrinadi.",
+      "boshqaNomBilanQidirib": "Boshqa nom bilan qidirib koʻring yoki filtrlarni oʻzgartiring.",
+      "introNoCategories": "Xizmat — kompaniya sotadigan ish turi: masalan, Landing page yoki Telegram bot. Har bir xizmat bitta kategoriyada boʻladi, shuning uchun avval kategoriya qoʻshing.",
+      "intro": "Xizmat — kompaniya sotadigan ish turi: masalan, Landing page yoki Telegram bot. Buyurtmalar keyin xizmatlarga bogʻlanadi."
+    },
+    "servicesToolbar": {
+      "xizmatNomi": "Xizmat nomi",
+      "xizmatlarniQidirish": "Xizmatlarni qidirish",
+      "barchaKategoriyalar": "Barcha kategoriyalar",
+      "joriyXizmatlar": "Joriy xizmatlar"
+    },
+    "serviceError": {
+      "buKategoriyaArxivdaYoki": "Bu kategoriya arxivda yoki oʻchirilgan. Boshqasini tanlang.",
+      "narxVaValyutaniBirga": "Narx va valyutani birga kiriting.",
+      "xizmatArxivdaAvvalUni": "Xizmat arxivda: avval uni arxivdan tiklang.",
+      "xizmatAllaqachonArxivda": "Xizmat allaqachon arxivda.",
+      "xizmatArxivdaEmas": "Xizmat arxivda emas.",
+      "kategoriyasiArxivdaAvvalKategoriyani": "Kategoriyasi arxivda: avval kategoriyani tiklang.",
+      "faqatArxivdagiXizmatniButunlay": "Faqat arxivdagi xizmatni butunlay oʻchirish mumkin.",
+      "buXizmatBuyurtmalardaIshlatilgan": "Bu xizmat buyurtmalarda ishlatilgan: uni faqat arxivda saqlash mumkin.",
+      "xizmatTopilmadiEhtimolU": "Xizmat topilmadi. Ehtimol, u oʻchirilgan.",
+      "tiklabBolmadiKatalogdaShu": "Tiklab boʻlmadi: katalogda shu nomli xizmat endi bor.",
+      "malumotlarNotogriQaytaUrinib": "Maʼlumotlar notoʻgʻri. Qayta urinib koʻring.",
+      "katalogdaShuNomliXizmat": "Katalogda shu nomli xizmat allaqachon bor",
+      "valyutaUzsYokiUsd": "Valyuta UZS yoki USD boʻlsin",
+      "kategoriyaniTanlang": "Kategoriyani tanlang",
+      "malumotlarNotogriMaydonlarniTekshiring": "Maʼlumotlar notoʻgʻri. Maydonlarni tekshiring.",
+      "priceRange": "Narx 1 dan 999 999 999 999 999 gacha butun son boʻlsin"
+    }
+  },
+  "transactions": {
+    "metadata": {
+      "title": "Tranzaksiyalar",
+      "approval": "Tasdiqlash",
+      "transactionCard": "Tranzaksiya"
+    },
+    "newTransactionMenu": {
+      "kirim": "Kirim",
+      "xodimgaTolov": "Xodimga toʻlov"
+    },
+    "transactionDetails": {
+      "tranzaksiyalarniKorishUchunRuxsatingiz": "Tranzaksiyalarni koʻrish uchun ruxsatingiz yoʻq.",
+      "tranzaksiyaniYuklabBolmadi": "Tranzaksiyani yuklab boʻlmadi",
+      "qandayBolinadi": "Qanday boʻlinadi",
+      "taqsimlangan": "Taqsimlangan",
+      "qaytarilgan": "Qaytarilgan",
+      "qaytarishMumkin": "Qaytarish mumkin"
+    },
+    "details": {
+      "nimaQaytarilgan": "Nima qaytarilgan",
+      "nimaUchun": "Nima uchun",
+      "kimga": "Kimga",
+      "tolovUsuli": "Toʻlov usuli",
+      "nechanchiTolov": "Nechanchi toʻlov",
+      "kimToladi": "Kim toʻladi",
+      "pulniKimOldi": "Pulni kim oldi",
+      "chekRaqami": "Chek raqami",
+      "kiritdi": "Kiritdi",
+      "tasdiqladi": "Tasdiqladi"
+    },
+    "notFound": {
+      "tranzaksiyaTopilmadi": "Tranzaksiya topilmadi",
+      "havolaNotogriQoralamaButunlay": "Havola notoʻgʻri, qoralama butunlay oʻchirilgan yoki uni koʻrishga ruxsatingiz yoʻq."
+    },
+    "list": {
+      "tranzaksiyalarniYuklabBolmadi": "Tranzaksiyalarni yuklab boʻlmadi"
+    },
+    "noAccess": {
+      "tranzaksiyalarniKorishUchunRuxsatingiz": "Tranzaksiyalarni koʻrish uchun ruxsatingiz yoʻq."
+    },
+    "transactionsTable": {
+      "boshqaSozBilanQidirib": "Boshqa soʻz bilan qidirib koʻring yoki filtrlarni oʻzgartiring.",
+      "hammasiTasdiqlangan": "Hammasi tasdiqlangan",
+      "yangiQoralamalarShuYerda": "Yangi qoralamalar shu yerda koʻrinadi.",
+      "tranzaksiyalarYoq": "Tranzaksiyalar yoʻq",
+      "mijozlardanKelganPulXarajatlar": "Mijozlardan kelgan pul, xarajatlar va xodimlarga berilgan pul shu yerda koʻrinadi.",
+      "tranzaksiya": "Tranzaksiya",
+      "usul": "Usul",
+      "sana": "Sana"
+    },
+    "transactionsToolbar": {
+      "tranzaksiyaTuri": "Tranzaksiya turi",
+      "tolovchiChekIzoh": "Toʻlovchi, chek, izoh",
+      "tranzaksiyalarniQidirish": "Tranzaksiyalarni qidirish",
+      "barchaValyutalar": "Barcha valyutalar",
+      "qaysiSanadan": "Qaysi sanadan",
+      "sanadan": "Sanadan",
+      "qaysiSanagacha": "Qaysi sanagacha",
+      "sanagacha": "Sanagacha",
+      "all": "Barcha holatlar",
+      "draft": "Qoralama",
+      "approved": "Tasdiqlangan",
+      "archived": "Arxivda"
+    },
+    "transactionCardPage": {
+      "ochirilganXodim": "Oʻchirilgan xodim"
+    }
+  },
+  "app": {
+    "metadata": {
+      "description": "TaskPlus — xodimlar faoliyati, mijozlar va toʻlovlar hisobi"
+    },
+    "shell": {
+      "v": "v{appVersion}"
+    },
+    "signOutMenuItem": {
+      "chiqibBolmadiQaytaUrinib": "Chiqib boʻlmadi. Qayta urinib koʻring."
+    },
+    "headerAvatar": {
+      "meningHisobim": "{fullName} — Mening hisobim"
+    },
+    "sessionGuard": {
+      "serverBilanBoglanibBolmadi": "Server bilan bogʻlanib boʻlmadi",
+      "serverBuManzildanKelgan": "Server bu manzildan kelgan soʻrovlarni qabul qilmayapti. Administratorga murojaat qiling.",
+      "internetAloqasiniTekshiringVa": "Internet aloqasini tekshiring va qayta urinib koʻring."
+    },
+    "navigation": {
+      "boshqaruvPaneli": "Boshqaruv paneli",
+      "xodimlar": "Xodimlar",
+      "mijozlar": "Mijozlar",
+      "kompaniyalar": "Kompaniyalar",
+      "kontaktlar": "Kontaktlar",
+      "loyihalar": "Loyihalar",
+      "barchaLoyihalar": "Barcha loyihalar",
+      "xizmatlar": "Xizmatlar",
+      "buyurtmalar": "Buyurtmalar",
+      "ozgartirishSorovlari": "Oʻzgartirish soʻrovlari",
+      "kunlikVazifalar": "Kunlik vazifalar",
+      "tranzaksiyalar": "Tranzaksiyalar",
+      "barchasi": "Barchasi",
+      "tasdiqlash": "Tasdiqlash",
+      "tolovJadvali": "Toʻlov jadvali",
+      "xodimlarBalansi": "Xodimlar balansi",
+      "meningBalansim": "Mening balansim",
+      "hisobotlar": "Hisobotlar",
+      "auditJurnali": "Audit jurnali",
+      "sozlamalar": "Sozlamalar",
+      "section": "Biriktirilgan"
+    }
+  },
+  "auditLog": {
+    "auditLogPage": {
+      "tizimdagiBarchaAmallarKim": "Tizimdagi barcha amallar: kim, qachon, nima oʻzgardi."
+    }
+  },
+  "dashboard": {
+    "dashboardPage": {
+      "boshqaruvPaneli": "Boshqaruv paneli",
+      "bugungiTushumMijozlarSoni": "Bugungi tushum, mijozlar soni, bajarilgan vazifalar va faol buyurtmalar."
+    }
+  },
+  "reports": {
+    "reportsPage": {
+      "hisobotlarVaExcelPdf": "Hisobotlar va Excel / PDF eksport."
+    }
+  },
+  "tasks": {
+    "tasksPage": {
+      "xodimVaSanaBoyicha": "Xodim va sana boʻyicha kunlik vazifalar."
+    }
+  },
+  "switchLanguage": {
+    "languageSwitcher": {
+      "label": "Tilni almashtirish"
+    }
+  }
+}

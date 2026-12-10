@@ -45,6 +45,7 @@ import {
   type ProjectFormValues,
 } from "../model/project-form";
 import { StatusSelect, useDefaultStatusId } from "./StatusSelect";
+import { useTranslations } from "next-intl";
 
 type ProjectFormDialogProps = {
   open: boolean;
@@ -93,6 +94,7 @@ function ProjectForm({
   onBusyChange: (busy: boolean) => void;
   onDone: () => void;
 }) {
+  const t = useTranslations();
   // Unique per form: a page kept mounted in the background may hold the same form.
   const formId = useId();
   const router = useRouter();
@@ -113,7 +115,7 @@ function ProjectForm({
     getFieldState,
     formState: { errors, isDirty },
   } = useForm<ProjectFormValues>({
-    resolver: joiResolver(projectFormSchema(creating)),
+    resolver: joiResolver(projectFormSchema(t, creating)),
     defaultValues: initial,
   });
 
@@ -128,13 +130,13 @@ function ProjectForm({
 
   const failure = createProject.error ?? updateProject.error;
   useEffect(() => {
-    const field = failure ? getProjectFormError(failure).field : undefined;
+    const field = failure ? getProjectFormError(t, failure).field : undefined;
     if (field && field !== "statusId") setFocus(field);
-  }, [failure, setFocus]);
+  }, [failure, setFocus, t]);
 
   const onSubmit = handleSubmit((values) => {
     const onError = (error: unknown) => {
-      const { field, message } = getProjectFormError(error);
+      const { field, message } = getProjectFormError(t, error);
       setError(field ?? "root", { type: "server", message });
     };
     if (project) {
@@ -142,7 +144,7 @@ function ProjectForm({
       if (Object.keys(dto).length === 0) return onDone();
       updateProject.mutate(dto, {
         onSuccess: () => {
-          toast.success("Oʻzgarishlar saqlandi");
+          toast.success(t("common.ozgarishlarSaqlandi"));
           onDone();
         },
         onError,
@@ -151,7 +153,7 @@ function ProjectForm({
     }
     createProject.mutate(toCreateProjectDto(values), {
       onSuccess: (card) => {
-        toast.success("Loyiha qoʻshildi");
+        toast.success(t("projects.projectForm.loyihaQoshildi"));
         onDone();
         router.push(projectRoute(card.id));
       },
@@ -162,11 +164,11 @@ function ProjectForm({
   return (
     <>
       <DialogHeader className="border-b p-4 pr-12">
-        <DialogTitle>{project ? "Loyihani tahrirlash" : "Yangi loyiha"}</DialogTitle>
+        <DialogTitle>{project ? t("projects.projectForm.loyihaniTahrirlash") : t("common.yangiLoyiha")}</DialogTitle>
         <DialogDescription>
           {project
             ? `${project.name}, ${project.client.name}`
-            : "Mijozning dasturi yoki tizimi: masalan, CRM yoki HR."}
+            : t("projects.projectForm.mijozningDasturiYokiTizimi")}
         </DialogDescription>
       </DialogHeader>
 
@@ -181,7 +183,7 @@ function ProjectForm({
 
           {creating ? (
             <Field data-invalid={!!errors.client} data-disabled={isPending}>
-              <FieldLabel htmlFor="project-client">Mijoz</FieldLabel>
+              <FieldLabel htmlFor="project-client">{t("common.mijoz")}</FieldLabel>
               <Controller
                 control={control}
                 name="client"
@@ -210,14 +212,14 @@ function ProjectForm({
                 <FieldError errors={[errors.client]} />
               ) : (
                 <FieldDescription>
-                  Loyiha keyin boshqa mijozga koʻchirilmaydi.
+                  {t("projects.projectForm.loyihaKeyinBoshqaMijozga")}
                 </FieldDescription>
               )}
             </Field>
           ) : null}
 
           <Field data-invalid={!!errors.name} data-disabled={isPending}>
-            <FieldLabel htmlFor="project-name">Nomi</FieldLabel>
+            <FieldLabel htmlFor="project-name">{t("common.nomi")}</FieldLabel>
             <Input
               id="project-name"
               autoComplete="off"
@@ -230,13 +232,13 @@ function ProjectForm({
             {errors.name ? (
               <FieldError errors={[errors.name]} />
             ) : (
-              <FieldDescription>Bir mijozda bir xil nomli ikkita loyiha boʻlmaydi.</FieldDescription>
+              <FieldDescription>{t("projects.projectForm.birMijozdaBirXil")}</FieldDescription>
             )}
           </Field>
 
           {creating ? (
             <Field data-invalid={!!errors.manager} data-disabled={isPending}>
-              <FieldLabel htmlFor="project-manager">Masʼul menejer</FieldLabel>
+              <FieldLabel htmlFor="project-manager">{t("common.masulMenejer")}</FieldLabel>
               <Controller
                 control={control}
                 name="manager"
@@ -246,7 +248,7 @@ function ProjectForm({
                     ref={field.ref}
                     value={field.value}
                     onChange={(manager) => field.onChange(manager)}
-                    placeholder="Mijozning menejeri"
+                    placeholder={t("projects.projectForm.mijozningMenejeri")}
                     disabled={isPending}
                     invalid={!!errors.manager}
                   />
@@ -256,15 +258,14 @@ function ProjectForm({
                 <FieldError errors={[errors.manager]} />
               ) : (
                 <FieldDescription>
-                  Tanlanmasa, mijozning menejeri boʻladi. Keyin loyiha kartasidan almashtirish
-                  mumkin.
+                  {t("projects.projectForm.tanlanmasaMijozningMenejeriBoladi")}
                 </FieldDescription>
               )}
             </Field>
           ) : null}
 
           <Field data-invalid={!!errors.statusId} data-disabled={isPending}>
-            <FieldLabel htmlFor="project-status">Status</FieldLabel>
+            <FieldLabel htmlFor="project-status">{t("common.status")}</FieldLabel>
             <Controller
               control={control}
               name="statusId"
@@ -284,13 +285,13 @@ function ProjectForm({
 
           <Field data-invalid={!!errors.description} data-disabled={isPending}>
             <FieldLabel htmlFor="project-description">
-              Tavsif <span className="font-normal text-muted-foreground">(ixtiyoriy)</span>
+              {t("common.tavsif")}{" "}<span className="font-normal text-muted-foreground">{t("common.ixtiyoriy")}</span>
             </FieldLabel>
             <Textarea
               id="project-description"
               rows={4}
               maxLength={PROJECT_DESCRIPTION_MAX_LENGTH}
-              placeholder="Nima qiladi, kim foydalanadi, qayerda ishlaydi…"
+              placeholder={t("projects.projectForm.nimaQiladiKimFoydalanadi")}
               disabled={isPending}
               aria-invalid={!!errors.description}
               {...register("description")}
@@ -303,12 +304,12 @@ function ProjectForm({
       <DialogFooter className="m-0 border-t p-4">
         <DialogClose asChild>
           <Button variant="outline" disabled={isPending}>
-            Bekor qilish
+            {t("common.bekorQilish")}
           </Button>
         </DialogClose>
         <Button type="submit" form={formId} disabled={isPending || (!creating && !isDirty)}>
           {isPending ? <Spinner data-icon="inline-start" /> : null}
-          {creating ? "Loyihani qoʻshish" : "Saqlash"}
+          {creating ? t("projects.projectForm.loyihaniQoshish") : t("common.saqlash")}
         </Button>
       </DialogFooter>
     </>

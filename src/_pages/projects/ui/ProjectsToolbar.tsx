@@ -25,6 +25,7 @@ import {
   type ProjectFilters,
 } from "../model/project-filters";
 import { StatusSelect } from "./StatusSelect";
+import { useTranslations } from "next-intl";
 
 const SEARCH_DELAY_MS = 300;
 
@@ -48,6 +49,7 @@ export function ProjectsToolbar({
   onReset,
   actions,
 }: ProjectsToolbarProps) {
+  const t = useTranslations();
   // The search box updates the URL after a short pause, not on every key press.
   const [searchText, setSearchText] = useState(filters.search);
   const [urlSearch, setUrlSearch] = useState(filters.search);
@@ -74,8 +76,8 @@ export function ProjectsToolbar({
           <InputGroupInput
             type="search"
             className="[&::-webkit-search-cancel-button]:appearance-none"
-            placeholder="Loyiha yoki mijoz nomi"
-            aria-label="Loyihalarni qidirish"
+            placeholder={t("projects.projectsToolbar.loyihaYokiMijozNomi")}
+            aria-label={t("projects.projectsToolbar.loyihalarniQidirish")}
             maxLength={100}
             value={searchText}
             onChange={(event) => setSearchText(event.target.value)}
@@ -84,7 +86,7 @@ export function ProjectsToolbar({
             <InputGroupAddon align="inline-end">
               <InputGroupButton
                 size="icon-xs"
-                aria-label="Qidiruvni tozalash"
+                aria-label={t("common.qidiruvniTozalash")}
                 onClick={() => setSearchText("")}
               >
                 <XIcon />
@@ -97,11 +99,11 @@ export function ProjectsToolbar({
           // One client's own projects (its card's link, or picked here).
           <div className="flex h-8 min-w-0 items-center gap-1.5 rounded-lg bg-muted pr-1 pl-2.5 text-sm font-medium">
             <Building2Icon className="size-4 text-muted-foreground" />
-            <span className="max-w-56 truncate">{clientName ?? "Mijoz"}</span>
+            <span className="max-w-56 truncate">{clientName ?? t("common.mijoz")}</span>
             <Button
               variant="ghost"
               size="icon-xs"
-              aria-label="Mijoz filtrini olib tashlash"
+              aria-label={t("projects.projectsToolbar.mijozFiltriniOlibTashlash")}
               onClick={() => onChange({ clientId: null })}
             >
               <XIcon />
@@ -112,7 +114,7 @@ export function ProjectsToolbar({
             level="all"
             value={null}
             onChange={(client) => onChange({ clientId: client.id })}
-            placeholder="Barcha mijozlar"
+            placeholder={t("common.barchaMijozlar")}
             className="w-full min-w-0 sm:w-40"
           />
         )}
@@ -120,18 +122,18 @@ export function ProjectsToolbar({
         <ManagerPicker
           value={
             filters.managerId
-              ? (manager ?? { id: filters.managerId, fullName: "Menejer" })
+              ? (manager ?? { id: filters.managerId, fullName: t("common.menejer") })
               : null
           }
           onChange={(manager) => onChange({ managerId: manager?.id ?? null })}
-          noneLabel="Barcha menejerlar"
+          noneLabel={t("common.barchaMenejerlar")}
           className="w-full min-w-0 sm:w-42"
         />
 
         <StatusSelect
           value={filters.statusId}
           onChange={(statusId) => onChange({ statusId })}
-          allLabel="Barcha statuslar"
+          allLabel={t("projects.projectsToolbar.barchaStatuslar")}
           className="w-full min-w-0 sm:w-38"
         />
 
@@ -141,14 +143,14 @@ export function ProjectsToolbar({
             onChange({ archived: value as ProjectArchivedFilter })
           }
         >
-          <SelectTrigger className="w-full min-w-0 sm:w-36" aria-label="Arxiv">
+          <SelectTrigger className="w-full min-w-0 sm:w-36" aria-label={t("common.arxiv")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              <SelectItem value="false">Joriy loyihalar</SelectItem>
-              <SelectItem value="true">Arxivdagilar</SelectItem>
-              <SelectItem value="all">Hammasi</SelectItem>
+              <SelectItem value="false">{t("projects.projectsToolbar.joriyLoyihalar")}</SelectItem>
+              <SelectItem value="true">{t("common.arxivdagilar")}</SelectItem>
+              <SelectItem value="all">{t("common.hammasi")}</SelectItem>
             </SelectGroup>
           </SelectContent>
         </Select>
@@ -160,7 +162,7 @@ export function ProjectsToolbar({
             onClick={onReset}
           >
             <XIcon data-icon="inline-start" />
-            Tozalash
+            {t("common.tozalash")}
           </Button>
         ) : null}
       </div>

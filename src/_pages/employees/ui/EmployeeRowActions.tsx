@@ -21,14 +21,16 @@ import {
 import type { UserListItemDto } from "../api/users";
 import { getEmployeeActionError } from "../model/employee-error";
 import { EditEmployeeDialog } from "./EditEmployeeDialog";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
-const doneMessages: Record<EmployeeAction, string> = {
-  deactivate: "Xodim bloklandi",
-  activate: "Xodim blokdan chiqarildi",
-  archive: "Xodim arxivlandi",
-  restore: "Xodim arxivdan tiklandi",
-  delete: "Xodim butunlay oʻchirildi",
-};
+const doneMessages = (t: Translator): Record<EmployeeAction, string> => ({
+  deactivate: t("employees.employeeRowActions.deactivate"),
+  activate: t("employees.employeeRowActions.activate"),
+  archive: t("employees.employeeRowActions.archive"),
+  restore: t("employees.employeeRowActions.restore"),
+  delete: t("employees.employeeRowActions.delete"),
+});
 
 type EmployeeRowActionsProps = {
   user: UserListItemDto;
@@ -42,6 +44,7 @@ type EmployeeRowActionsProps = {
  * No confirmation step — instead every action can be undone from its toast.
  */
 export function EmployeeRowActions({ user, permissions, isSelf }: EmployeeRowActionsProps) {
+  const t = useTranslations();
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
   const [pending, setPending] = useState<EmployeeAction | null>(null);
@@ -57,14 +60,14 @@ export function EmployeeRowActions({ user, permissions, isSelf }: EmployeeRowAct
     try {
       await performEmployeeAction(queryClient, user.id, action);
       const undo = undoAction[action];
-      toast.success(isUndo ? "Amal bekor qilindi" : doneMessages[action], {
+      toast.success(isUndo ? t("common.amalBekorQilindi") : doneMessages(t)[action], {
         action:
           !isUndo && undo
-            ? { label: "Qaytarish", onClick: () => void run(undo, { isUndo: true }) }
+            ? { label: t("common.qaytarish"), onClick: () => void run(undo, { isUndo: true }) }
             : undefined,
       });
     } catch (error) {
-      toast.error(getEmployeeActionError(error));
+      toast.error(getEmployeeActionError(t, error));
     } finally {
       setPending(null);
     }
@@ -78,7 +81,7 @@ export function EmployeeRowActions({ user, permissions, isSelf }: EmployeeRowAct
       {canUpdate && !archived ? (
         <>
           <ActionButton
-            label="Tahrirlash"
+            label={t("common.tahrirlash")}
             tone="info"
             disabled={busy}
             onClick={() => setEditing(true)}
@@ -97,7 +100,7 @@ export function EmployeeRowActions({ user, permissions, isSelf }: EmployeeRowAct
       {canUpdate && !archived && !isSelf ? (
         active ? (
           <ActionButton
-            label="Bloklash"
+            label={t("common.bloklash")}
             tone="destructive"
             disabled={busy}
             onClick={() => run("deactivate")}
@@ -106,7 +109,7 @@ export function EmployeeRowActions({ user, permissions, isSelf }: EmployeeRowAct
           </ActionButton>
         ) : (
           <ActionButton
-            label="Blokdan chiqarish"
+            label={t("common.blokdanChiqarish")}
             tone="success"
             disabled={busy}
             onClick={() => run("activate")}
@@ -119,7 +122,7 @@ export function EmployeeRowActions({ user, permissions, isSelf }: EmployeeRowAct
       {canArchive && !isSelf ? (
         archived ? (
           <ActionButton
-            label="Arxivdan tiklash"
+            label={t("common.arxivdanTiklash")}
             tone="success"
             disabled={busy}
             onClick={() => run("restore")}
@@ -128,7 +131,7 @@ export function EmployeeRowActions({ user, permissions, isSelf }: EmployeeRowAct
           </ActionButton>
         ) : (
           <ActionButton
-            label="Arxivlash"
+            label={t("common.arxivlash")}
             tone="warning"
             disabled={busy}
             onClick={() => run("archive")}

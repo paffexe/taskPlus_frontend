@@ -25,17 +25,19 @@ import {
 } from "@/shared/ui/card";
 import { Spinner } from "@/shared/ui/spinner";
 import { useSignOut } from "@/features/sign-out";
+import { useTranslations } from "next-intl";
 
 export function SessionsCard() {
+  const t = useTranslations();
   const signOut = useSignOut();
   const pendingScope = signOut.isPending ? signOut.variables : null;
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Sessiyalar</CardTitle>
+        <CardTitle>{t("account.sessionsCard.sessiyalar")}</CardTitle>
         <CardDescription>
-          Hisobingizga bir nechta qurilmadan bir vaqtda kirish mumkin.
+          {t("account.sessionsCard.hisobingizgaBirNechtaQurilmadan")}
         </CardDescription>
       </CardHeader>
       {signOut.isError ? (
@@ -44,8 +46,8 @@ export function SessionsCard() {
             <CircleAlert />
             <AlertDescription>
               {signOut.error instanceof ApiError
-                ? "Serverda xatolik yuz berdi. Qayta urinib koʻring."
-                : "Server bilan bogʻlanib boʻlmadi. Internet aloqasini tekshiring."}
+                ? t("account.sessionsCard.serverdaXatolikYuzBerdi")
+                : t("shared.errors.network")}
             </AlertDescription>
           </Alert>
         </CardContent>
@@ -59,24 +61,23 @@ export function SessionsCard() {
               ) : (
                 <MonitorSmartphone data-icon="inline-start" />
               )}
-              Barcha qurilmalardan chiqish
+              {t("account.sessionsCard.barchaQurilmalardanChiqish")}
             </Button>
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Barcha qurilmalardan chiqilsinmi?</AlertDialogTitle>
+              <AlertDialogTitle>{t("account.sessionsCard.barchaQurilmalardanChiqilsinmi")}</AlertDialogTitle>
               <AlertDialogDescription>
-                Telefon, boshqa brauzerlar va shu qurilmadagi barcha sessiyalar yakunlanadi.
-                Qayta kirish uchun login va parol kerak boʻladi.
+                {t("account.sessionsCard.telefonBoshqaBrauzerlarVa")}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Bekor qilish</AlertDialogCancel>
+              <AlertDialogCancel>{t("common.bekorQilish")}</AlertDialogCancel>
               <AlertDialogAction
                 variant="destructive"
                 onClick={() => signOut.mutate("all-devices")}
               >
-                Hammasidan chiqish
+                {t("account.sessionsCard.hammasidanChiqish")}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -88,7 +89,7 @@ export function SessionsCard() {
           ) : (
             <LogOut data-icon="inline-start" />
           )}
-          Chiqish
+          {t("common.chiqish")}
         </Button>
       </CardFooter>
     </Card>

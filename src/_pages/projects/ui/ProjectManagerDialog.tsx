@@ -40,6 +40,7 @@ import {
   useSetProjectManager,
 } from "../api/project-mutations";
 import { getProjectActionError } from "../model/project-error";
+import { useLocale, useTranslations } from "next-intl";
 
 type Target =
   /** One project: PUT /projects/:id/manager. */
@@ -89,6 +90,8 @@ function ManagerForm({
   onBusyChange: (busy: boolean) => void;
   onDone: () => void;
 }) {
+  const t = useTranslations();
+  const locale = useLocale();
   // Unique per form: a page kept mounted in the background may hold the same form.
   const formId = useId();
   const project = target.kind === "project" ? target.project : null;
@@ -119,7 +122,7 @@ function ManagerForm({
     const why = reason.trim() || undefined;
     const onError = (failure: unknown) => {
       onBusyChange(false);
-      setError(getProjectActionError(failure));
+      setError(getProjectActionError(t, failure));
     };
     if (project) {
       setManager.mutate(
@@ -138,11 +141,14 @@ function ManagerForm({
               openRequests > 0 && moveRequests ? reassignRequests.mutateAsync(dto) : null,
             ]);
             const left = [
-              orders.status === "rejected" ? "buyurtmalar" : null,
-              requests.status === "rejected" ? "soʻrovlar" : null,
+              orders.status === "rejected" ? t("projects.managerForm.buyurtmalar") : null,
+              requests.status === "rejected" ? t("projects.managerForm.sorovlar") : null,
             ].filter(Boolean);
-            if (left.length === 0) toast.success("Menejer almashtirildi");
-            else toast.warning(`Menejer almashtirildi, ${left.join(" va ")} esa oʻtkazilmadi`);
+            if (left.length === 0) toast.success(t("common.menejerAlmashtirildi"));
+            else {
+              const items = new Intl.ListFormat(locale, { type: "conjunction" }).format(left as string[]);
+              toast.warning(t("projects.managerForm.partlyMoved", { items }));
+            }
             onBusyChange(false);
             onDone();
           },
@@ -156,7 +162,7 @@ function ManagerForm({
       {
         onSuccess: ({ moved }) => {
           onBusyChange(false);
-          toast.success(`${moved} ta loyiha oʻtkazildi`);
+          toast.success(t("common.projectsMoved", { moved }));
           onDone();
           if (target.kind === "all") target.onMoved?.(manager);
         },
@@ -168,11 +174,11 @@ function ManagerForm({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{project ? "Menejerni almashtirish" : "Loyihalarni boshqa menejerga oʻtkazish"}</DialogTitle>
+        <DialogTitle>{project ? t("common.menejerniAlmashtirish") : t("projects.managerForm.loyihalarniBoshqaMenejergaOtkazish")}</DialogTitle>
         <DialogDescription>
           {project
             ? `${project.name}, ${project.client.name}`
-            : `${from.fullName}ning barcha faol loyihalari (${target.kind === "all" ? target.count : 0} ta) yangi menejerga oʻtadi. Arxivdagi loyihalar oʻzgarmaydi.`}
+            : t("projects.managerForm.ningBarchaFaolLoyihalari", { fullName: from.fullName, value: target.kind === "all" ? target.count : 0 })}
         </DialogDescription>
       </DialogHeader>
       <form id={formId} onSubmit={submit} noValidate>
@@ -185,7 +191,7 @@ function ManagerForm({
           ) : null}
           <Field data-disabled={pending}>
             <FieldLabel htmlFor="project-manager-pick">
-              {project ? "Masʼul menejer" : "Yangi menejer"}
+              {project ? t("common.masulMenejer") : t("common.yangiMenejer")}
             </FieldLabel>
             <ManagerPicker
               id="project-manager-pick"
@@ -196,33 +202,32 @@ function ManagerForm({
             />
             {project ? (
               <FieldDescription>
-                Hozir: {from.fullName}
-                {from.active ? "" : " (ishdan ketgan)"}
+                {t("common.currentPerson", { fullName: from.fullName })}{from.active ? "" : ` ${t("common.leftCompanySuffix")}`}
               </FieldDescription>
             ) : null}
           </Field>
           <Field data-disabled={pending}>
             <FieldLabel htmlFor="project-manager-reason">
-              Sabab <span className="font-normal text-muted-foreground">(ixtiyoriy)</span>
+              {t("common.sabab")}{" "}<span className="font-normal text-muted-foreground">{t("common.ixtiyoriy")}</span>
             </FieldLabel>
             <Textarea
               id="project-manager-reason"
               rows={2}
               maxLength={MANAGER_REASON_MAX_LENGTH}
-              placeholder={project ? "Masalan: mijoz iltimosi bilan" : "Masalan: ishdan ketdi"}
+              placeholder={project ? t("common.masalanMijozIltimosiBilan") : t("common.masalanIshdanKetdi")}
               disabled={pending}
               value={reason}
               onChange={(event) => setReason(event.target.value)}
             />
             <FieldDescription>
-              {project ? "Menejer tarixida saqlanadi." : "Har bir loyihaning tarixida saqlanadi."}
+              {project ? t("common.menejerTarixidaSaqlanadi") : t("projects.managerForm.harBirLoyihaningTarixida")}
             </FieldDescription>
           </Field>
           {openOrders > 0 ? (
             <AlsoMove
               id={`${formId}-orders`}
-              title="Loyihaning ochiq buyurtmalarini ham oʻtkazish"
-              description={`${from.fullName} bu loyihadagi ${openOrders} ta ochiq buyurtmaning menejeri. Yopilgan va bekor qilinganlari oʻzgarmaydi.`}
+              title={t("projects.managerForm.loyihaningOchiqBuyurtmalariniHam")}
+              description={t("projects.managerForm.openOrdersNote", { fullName: from.fullName, openOrders })}
               checked={moveOrders}
               onChange={setMoveOrders}
               disabled={pending}
@@ -231,8 +236,8 @@ function ManagerForm({
           {openRequests > 0 ? (
             <AlsoMove
               id={`${formId}-requests`}
-              title="Loyihaning ochiq soʻrovlarini ham oʻtkazish"
-              description={`${from.fullName} bu loyihadagi ${openRequests} ta ochiq oʻzgartirish soʻrovining menejeri. Bajarilgan va rad etilganlari oʻzgarmaydi.`}
+              title={t("projects.managerForm.loyihaningOchiqSorovlariniHam")}
+              description={t("projects.managerForm.openRequestsNote", { fullName: from.fullName, openRequests })}
               checked={moveRequests}
               onChange={setMoveRequests}
               disabled={pending}
@@ -243,12 +248,12 @@ function ManagerForm({
       <DialogFooter>
         <DialogClose asChild>
           <Button variant="outline" disabled={pending}>
-            Bekor qilish
+            {t("common.bekorQilish")}
           </Button>
         </DialogClose>
         <Button type="submit" form={formId} disabled={pending || !changed}>
           {pending ? <Spinner data-icon="inline-start" /> : null}
-          {project ? "Saqlash" : "Oʻtkazish"}
+          {project ? t("common.saqlash") : t("common.otkazish")}
         </Button>
       </DialogFooter>
     </>

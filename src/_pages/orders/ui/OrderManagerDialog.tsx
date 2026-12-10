@@ -22,6 +22,7 @@ import { Spinner } from "@/shared/ui/spinner";
 import { Textarea } from "@/shared/ui/textarea";
 import { useReassignOrders, useSetOrderManager } from "../api/order-mutations";
 import { getOrderActionError } from "../model/order-error";
+import { useTranslations } from "next-intl";
 
 type Target =
   /** One order: PUT /orders/:id/manager. */
@@ -75,6 +76,7 @@ function ManagerForm({
   onBusyChange: (busy: boolean) => void;
   onDone: () => void;
 }) {
+  const t = useTranslations();
   // Unique per form: a page kept mounted in the background may hold the same form.
   const formId = useId();
   const order = target.kind === "order" ? target.order : null;
@@ -95,7 +97,7 @@ function ManagerForm({
     const why = reason.trim() || undefined;
     const onError = (failure: unknown) => {
       onBusyChange(false);
-      setError(getOrderActionError(failure));
+      setError(getOrderActionError(t, failure));
     };
     if (order) {
       setManager.mutate(
@@ -103,7 +105,7 @@ function ManagerForm({
         {
           onSuccess: () => {
             onBusyChange(false);
-            toast.success("Menejer almashtirildi");
+            toast.success(t("common.menejerAlmashtirildi"));
             onDone();
           },
           onError,
@@ -116,7 +118,7 @@ function ManagerForm({
       {
         onSuccess: ({ moved }) => {
           onBusyChange(false);
-          toast.success(`${moved} ta buyurtma oʻtkazildi`);
+          toast.success(t("orders.managerForm.taBuyurtmaOtkazildi", { moved }));
           onDone();
           if (target.kind === "all") target.onMoved?.(manager);
         },
@@ -129,12 +131,12 @@ function ManagerForm({
     <>
       <DialogHeader>
         <DialogTitle>
-          {order ? "Menejerni almashtirish" : "Buyurtmalarni boshqa menejerga oʻtkazish"}
+          {order ? t("common.menejerniAlmashtirish") : t("orders.managerForm.buyurtmalarniBoshqaMenejergaOtkazish")}
         </DialogTitle>
         <DialogDescription>
           {order
             ? `${order.moduleName}, ${order.project.name}`
-            : `${from.fullName}ning barcha ochiq buyurtmalari (${target.kind === "all" ? target.count : 0} ta) yangi menejerga oʻtadi. Yopilgan, bekor qilingan va arxivdagilari oʻzgarmaydi.`}
+            : t("orders.managerForm.ningBarchaOchiqBuyurtmalari", { fullName: from.fullName, value: target.kind === "all" ? target.count : 0 })}
         </DialogDescription>
       </DialogHeader>
       <form id={formId} onSubmit={submit} noValidate>
@@ -147,7 +149,7 @@ function ManagerForm({
           ) : null}
           <Field data-disabled={pending}>
             <FieldLabel htmlFor="order-manager-pick">
-              {order ? "Masʼul menejer" : "Yangi menejer"}
+              {order ? t("common.masulMenejer") : t("common.yangiMenejer")}
             </FieldLabel>
             <ManagerPicker
               id="order-manager-pick"
@@ -158,26 +160,25 @@ function ManagerForm({
             />
             {order ? (
               <FieldDescription>
-                Hozir: {from.fullName}
-                {from.active ? "" : " (ishdan ketgan)"}
+                {t("common.currentPerson", { fullName: from.fullName })}{from.active ? "" : ` ${t("common.leftCompanySuffix")}`}
               </FieldDescription>
             ) : null}
           </Field>
           <Field data-disabled={pending}>
             <FieldLabel htmlFor="order-manager-reason">
-              Sabab <span className="font-normal text-muted-foreground">(ixtiyoriy)</span>
+              {t("common.sabab")}{" "}<span className="font-normal text-muted-foreground">{t("common.ixtiyoriy")}</span>
             </FieldLabel>
             <Textarea
               id="order-manager-reason"
               rows={2}
               maxLength={MANAGER_REASON_MAX_LENGTH}
-              placeholder={order ? "Masalan: mijoz iltimosi bilan" : "Masalan: ishdan ketdi"}
+              placeholder={order ? t("common.masalanMijozIltimosiBilan") : t("common.masalanIshdanKetdi")}
               disabled={pending}
               value={reason}
               onChange={(event) => setReason(event.target.value)}
             />
             <FieldDescription>
-              {order ? "Menejer tarixida saqlanadi." : "Har bir buyurtmaning tarixida saqlanadi."}
+              {order ? t("common.menejerTarixidaSaqlanadi") : t("orders.managerForm.harBirBuyurtmaningTarixida")}
             </FieldDescription>
           </Field>
         </FieldGroup>
@@ -185,12 +186,12 @@ function ManagerForm({
       <DialogFooter>
         <DialogClose asChild>
           <Button variant="outline" disabled={pending}>
-            Bekor qilish
+            {t("common.bekorQilish")}
           </Button>
         </DialogClose>
         <Button type="submit" form={formId} disabled={pending || !changed}>
           {pending ? <Spinner data-icon="inline-start" /> : null}
-          {order ? "Saqlash" : "Oʻtkazish"}
+          {order ? t("common.saqlash") : t("common.otkazish")}
         </Button>
       </DialogFooter>
     </>

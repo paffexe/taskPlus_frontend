@@ -26,6 +26,7 @@ import {
   announceManagerChange,
   useManagerProjectCount,
 } from "./ManagerChangeFields";
+import { useTranslations } from "next-intl";
 
 type ClientManagerDialogProps = {
   client: ClientCard;
@@ -70,6 +71,7 @@ function ManagerForm({
   onBusyChange: (busy: boolean) => void;
   onDone: () => void;
 }) {
+  const t = useTranslations();
   // Unique per form: a page kept mounted in the background may hold the same form.
   const formId = useId();
   const queryClient = useQueryClient();
@@ -108,11 +110,11 @@ function ManagerForm({
         onSuccess: (result) => {
           onBusyChange(false);
           onDone();
-          announceManagerChange(queryClient, result, { from: current, reason: why });
+          announceManagerChange(t, queryClient, result, { from: current, reason: why });
         },
         onError: (failure) => {
           onBusyChange(false);
-          setError(getManagerError(failure));
+          setError(getManagerError(t, failure));
         },
       },
     );
@@ -123,7 +125,7 @@ function ManagerForm({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{current ? "Menejerni almashtirish" : "Menejer tayinlash"}</DialogTitle>
+        <DialogTitle>{current ? t("common.menejerniAlmashtirish") : t("clients.managerForm.menejerTayinlash")}</DialogTitle>
         <DialogDescription>{client.name}</DialogDescription>
       </DialogHeader>
       <form id={formId} onSubmit={submit} noValidate>
@@ -135,18 +137,17 @@ function ManagerForm({
             </Alert>
           ) : null}
           <Field data-disabled={pending}>
-            <FieldLabel htmlFor="client-manager-pick">Masʼul menejer</FieldLabel>
+            <FieldLabel htmlFor="client-manager-pick">{t("common.masulMenejer")}</FieldLabel>
             <ManagerPicker
               id="client-manager-pick"
               value={manager}
               onChange={setManagerValue}
-              noneLabel="Menejersiz"
+              noneLabel={t("common.menejersiz")}
               disabled={pending}
             />
             {current ? (
               <FieldDescription>
-                Hozir: {current.fullName}
-                {current.active ? "" : " (ishdan ketgan)"}
+                {t("common.currentPerson", { fullName: current.fullName })}{current.active ? "" : ` ${t("common.leftCompanySuffix")}`}
               </FieldDescription>
             ) : null}
           </Field>
@@ -164,12 +165,12 @@ function ManagerForm({
       <DialogFooter>
         <DialogClose asChild>
           <Button variant="outline" disabled={pending}>
-            Bekor qilish
+            {t("common.bekorQilish")}
           </Button>
         </DialogClose>
         <Button type="submit" form={formId} disabled={pending || !changed}>
           {pending ? <Spinner data-icon="inline-start" /> : null}
-          Saqlash
+          {t("common.saqlash")}
         </Button>
       </DialogFooter>
     </>

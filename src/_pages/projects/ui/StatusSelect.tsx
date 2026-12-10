@@ -11,6 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/ui/select";
+import { useTranslations } from "next-intl";
 
 /** Radix Select items can't have an empty value. */
 const ALL = "all";
@@ -39,6 +40,7 @@ export function StatusSelect({
   invalid,
   className,
 }: StatusSelectProps) {
+  const t = useTranslations();
   const statuses = useQuery(projectQueries.statuses());
   const items = statuses.data ?? [];
   const archivedCurrent = current && !items.some((status) => status.id === current.id) ? current : null;
@@ -52,11 +54,11 @@ export function StatusSelect({
     >
       <SelectTrigger
         id={id}
-        aria-label={allLabel ? "Status" : undefined}
+        aria-label={allLabel ? t("common.status") : undefined}
         aria-invalid={invalid || undefined}
         className={cn(className)}
       >
-        <SelectValue placeholder={statuses.isError ? "Statuslarni yuklab boʻlmadi" : "Yuklanmoqda…"} />
+        <SelectValue placeholder={statuses.isError ? t("projects.statusSelect.statuslarniYuklabBolmadi") : t("common.yuklanmoqda")} />
       </SelectTrigger>
       <SelectContent>
         <SelectGroup>
@@ -68,13 +70,13 @@ export function StatusSelect({
           ))}
           {archivedCurrent ? (
             <SelectItem value={String(archivedCurrent.id)} disabled>
-              {archivedCurrent.name} (arxivda)
+              {t("projects.statusSelect.arxivda", { name: archivedCurrent.name })}
             </SelectItem>
           ) : null}
           {/* A filter for a status that is no longer listed (old link) still shows a name. */}
           {allLabel && value && statuses.data && !items.some((status) => status.id === value) ? (
             <SelectItem value={String(value)} disabled>
-              Arxivdagi status
+              {t("projects.statusSelect.arxivdagiStatus")}
             </SelectItem>
           ) : null}
         </SelectGroup>

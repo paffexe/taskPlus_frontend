@@ -6,20 +6,22 @@ import type { RequestListItem } from "../api/change-requests";
 import { RequestAssignee } from "./RequestAssignee";
 import { RequestDeadline } from "./RequestDeadline";
 import { RequestStatusBadge } from "./RequestStatusBadge";
+import { useTranslations } from "next-intl";
 
 /** A short list of requests where their project is already known (a project's tab). */
 export function RequestsCompactTable({ requests }: { requests: readonly RequestListItem[] }) {
+  const t = useTranslations();
   return (
     <div className="rounded-lg border">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="hidden w-0 sm:table-cell">ID</TableHead>
-            <TableHead>Soʻrov</TableHead>
-            <TableHead>Holat</TableHead>
-            <TableHead className="hidden md:table-cell">Ijrochi</TableHead>
-            <TableHead className="hidden lg:table-cell">Kelgan</TableHead>
-            <TableHead className="hidden sm:table-cell">Muddat</TableHead>
+            <TableHead className="hidden w-0 sm:table-cell">{t("common.id")}</TableHead>
+            <TableHead>{t("common.sorov")}</TableHead>
+            <TableHead>{t("common.holat")}</TableHead>
+            <TableHead className="hidden md:table-cell">{t("common.ijrochi")}</TableHead>
+            <TableHead className="hidden lg:table-cell">{t("common.kelgan")}</TableHead>
+            <TableHead className="hidden sm:table-cell">{t("common.muddat")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

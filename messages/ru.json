@@ -1,0 +1,2834 @@
+{
+  "shared": {
+    "backButton": {
+      "orqaga": "Назад"
+    },
+    "listPagination": {
+      "sahifalar": "Страницы",
+      "jami": "Всего: {total}",
+      "oldingiSahifa": "Предыдущая страница",
+      "keyingiSahifa": "Следующая страница"
+    },
+    "passwordInput": {
+      "parolniYashirish": "Скрыть пароль",
+      "parolniKorsatish": "Показать пароль"
+    },
+    "passwordStrengthMeter": {
+      "tekshirilmoqda": "Проверка…",
+      "parolDarajasi": "Надёжность пароля: {value}",
+      "levels": {
+        "veryWeak": "Очень слабый",
+        "weak": "Слабый",
+        "fair": "Средний",
+        "good": "Хороший",
+        "strong": "Надёжный"
+      },
+      "minLength": "Минимум {min, plural, one {# символ} few {# символа} many {# символов} other {# символа}}",
+      "checkingLower": "проверка"
+    },
+    "permissionMatrix": {
+      "hammasiniYopish": "Свернуть все",
+      "hammasiniOchish": "Развернуть все",
+      "barchaBolimlarda": "Во всех разделах: {value}",
+      "selectAllIn": "{section}: выбрать все"
+    },
+    "sectionToggle": {
+      "hammasiniTanlash": "Выбрать все"
+    },
+    "permissionList": {
+      "sizdaYoq": "у вас нет"
+    },
+    "routeTabs": {
+      "buBolimTezOrada": "Этот раздел скоро появится",
+      "tezOrada": "скоро"
+    },
+    "sidebar": {
+      "sidebar": "Боковая панель",
+      "displaysTheMobileSidebar": "Показывает мобильную боковую панель."
+    },
+    "sortableTableHead": {
+      "saralashniBekorQilish": "Отменить сортировку",
+      "osishBoyichaSaralash": "Сортировать по возрастанию",
+      "kamayishBoyichaSaralash": "Сортировать по убыванию"
+    },
+    "spinner": {
+      "loading": "Загрузка"
+    },
+    "themeToggle": {
+      "mavzuniAlmashtirish": "Сменить тему",
+      "light": "Светлая",
+      "dark": "Тёмная",
+      "system": "Как в системе"
+    },
+    "errors": {
+      "network": "Не удалось связаться с сервером. Проверьте подключение к интернету.",
+      "server": "На сервере произошла ошибка. Попробуйте ещё раз позже.",
+      "tooManyRequests": "Слишком много попыток. Попробуйте ещё раз через минуту.",
+      "forbidden": "У вас нет прав на это действие.",
+      "grantRule": "Выдавать и отзывать можно только те права, которые есть у вас самих.",
+      "unknownPermission": "Одно из выбранных прав больше не существует. Обновите страницу."
+    },
+    "accessRules": {
+      "buRolniFaqatSuper": "Эту роль может выдать только суперадмин",
+      "buRolningAyrimRuxsatlari": "Некоторых прав этой роли у вас нет"
+    },
+    "roles": {
+      "superAdmin": {
+        "label": "Суперадмин",
+        "about": "Владелец системы / технический руководитель: роли, настройки, правила долей, резервные копии."
+      },
+      "head": {
+        "label": "Руководитель",
+        "about": "Директор, руководитель отдела: все отчёты, подтверждения, работа сотрудников."
+      },
+      "manager": {
+        "label": "Менеджер",
+        "about": "Продажи и работа с клиентами: клиенты, заказы, платежи, запросы на изменение."
+      },
+      "developer": {
+        "label": "Разработчик",
+        "about": "Участник IT-команды: ежедневные задачи, назначенные работы, сдача модулей."
+      }
+    },
+    "permissionLabels": {
+      "groups": {
+        "users": "Сотрудники",
+        "roles": "Роли",
+        "clients": "Клиенты",
+        "projects": "Проекты",
+        "services": "Услуги",
+        "orders": "Заказы",
+        "changeRequests": "Запросы на изменение",
+        "deliveries": "Сдача работ",
+        "tasks": "Ежедневные задачи",
+        "transactions": "Транзакции",
+        "paymentSchedule": "График платежей",
+        "shares": "Доли",
+        "earnings": "Доход и баланс",
+        "reports": "Отчёты",
+        "auditLogs": "Журнал аудита",
+        "settings": "Настройки"
+      },
+      "full": {
+        "usersRead": "Просмотр сотрудников",
+        "usersCreate": "Добавление сотрудников",
+        "usersUpdate": "Редактирование и блокировка сотрудников",
+        "usersArchive": "Архивирование сотрудников",
+        "usersHardDelete": "Безвозвратное удаление сотрудников",
+        "usersManageAccess": "Назначение ролей и прав сотрудникам",
+        "usersManageCredentials": "Управление логинами сотрудников для входа на сайт",
+        "rolesRead": "Просмотр ролей и их прав",
+        "rolesCreate": "Создание ролей",
+        "rolesUpdate": "Редактирование ролей и их прав",
+        "rolesArchive": "Архивирование ролей",
+        "rolesHardDelete": "Безвозвратное удаление ролей",
+        "clientsRead": "Просмотр клиентов",
+        "clientsCreate": "Добавление клиентов",
+        "clientsUpdate": "Редактирование клиентов",
+        "clientsArchive": "Архивирование клиентов",
+        "clientsHardDelete": "Безвозвратное удаление клиентов",
+        "projectsRead": "Просмотр проектов клиентов",
+        "projectsCreate": "Добавление проектов",
+        "projectsUpdate": "Редактирование проектов",
+        "projectsArchive": "Архивирование проектов",
+        "projectsHardDelete": "Безвозвратное удаление проектов",
+        "projectsManageStatuses": "Управление статусами проектов",
+        "servicesRead": "Просмотр каталога услуг и категорий",
+        "servicesCreate": "Добавление услуг",
+        "servicesUpdate": "Редактирование услуг",
+        "servicesArchive": "Архивирование и восстановление услуг",
+        "servicesHardDelete": "Безвозвратное удаление услуг и категорий",
+        "servicesManageCategories": "Управление категориями услуг",
+        "ordersReadAll": "Просмотр всех заказов",
+        "ordersReadOwn": "Просмотр заказов, над которыми работает, которые ведёт или продал сам",
+        "ordersReadAmounts": "Просмотр сумм заказов",
+        "ordersCreate": "Создание заказов",
+        "ordersUpdate": "Редактирование заказов",
+        "ordersAssign": "Формирование команды заказа",
+        "ordersArchive": "Архивирование заказов",
+        "ordersHardDelete": "Безвозвратное удаление заказов",
+        "ordersManageParts": "Управление частями заказа",
+        "ordersRevertStatus": "Возврат заказа в предыдущий статус (с указанием причины)",
+        "changeRequestsReadAll": "Просмотр всех запросов на изменение",
+        "changeRequestsReadOwn": "Просмотр запросов, назначенных ему или которые он ведёт",
+        "changeRequestsCreate": "Создание запросов на изменение",
+        "changeRequestsUpdate": "Редактирование запросов",
+        "changeRequestsAssign": "Назначение запроса разработчику",
+        "changeRequestsArchive": "Архивирование запросов",
+        "changeRequestsHardDelete": "Безвозвратное удаление запросов",
+        "deliveriesCreateAll": "Отмечать работу любого разработчика как сданную",
+        "deliveriesCreateOwn": "Сдача своей работы («Модуль сдан»)",
+        "deliveriesReview": "Приёмка или возврат сданной работы",
+        "tasksReadAll": "Просмотр задач и ежедневных отчётов всех сотрудников",
+        "tasksReadOwn": "Просмотр своих задач",
+        "tasksCreateAll": "Добавление задач любому сотруднику",
+        "tasksCreateOwn": "Добавление задач себе",
+        "tasksUpdateAll": "Редактирование задач любого сотрудника",
+        "tasksUpdateOwn": "Редактирование своих задач",
+        "tasksArchiveAll": "Архивирование задач любого сотрудника",
+        "tasksArchiveOwn": "Архивирование своих задач",
+        "tasksHardDelete": "Безвозвратное удаление задач",
+        "tasksComment": "Комментирование ежедневных отчётов",
+        "transactionsReadAll": "Просмотр всех транзакций",
+        "transactionsReadOwn": "Просмотр транзакций, внесённых им или по его заказам",
+        "transactionsCreate": "Внесение приходов и расходов (черновик)",
+        "transactionsUpdate": "Редактирование черновиков транзакций",
+        "transactionsArchive": "Архивирование черновиков транзакций",
+        "transactionsHardDelete": "Безвозвратное удаление черновиков транзакций",
+        "transactionsApprove": "Подтверждение транзакций (после этого они не меняются)",
+        "transactionsReverse": "Возврат подтверждённого платежа",
+        "transactionsPayout": "Учёт выплат сотрудникам",
+        "paymentScheduleRead": "Просмотр ожидаемых платежей",
+        "paymentScheduleCreate": "Планирование ожидаемых платежей",
+        "paymentScheduleUpdate": "Редактирование ожидаемых платежей",
+        "paymentScheduleArchive": "Архивирование ожидаемых платежей",
+        "paymentScheduleHardDelete": "Безвозвратное удаление ожидаемых платежей",
+        "sharesRead": "Просмотр долей сотрудников и заказов",
+        "sharesManage": "Назначение долей сотрудников и заказов",
+        "earningsReadAll": "Просмотр долей, выплат и баланса всех сотрудников",
+        "earningsReadOwn": "Просмотр своей доли, выплат и баланса",
+        "reportsCompany": "Просмотр финансовых отчётов компании",
+        "reportsEmployees": "Просмотр отчётов о работе сотрудников",
+        "reportsExport": "Выгрузка отчётов в Excel / PDF",
+        "auditLogsRead": "Просмотр журнала аудита",
+        "settingsRead": "Просмотр настроек системы",
+        "settingsUpdate": "Изменение настроек системы",
+        "changeRequestsUpdateOwnStatus": "Отмечать назначенный ему запрос как «В работе» или «Выполнен»"
+      },
+      "levels": {
+        "read": "Просмотр",
+        "write": "Изменение",
+        "delete": "Удаление"
+      },
+      "shortActions": {
+        "readAll": "Просмотр всех",
+        "readOwn": "Просмотр только своих",
+        "create": "Добавление",
+        "update": "Редактирование",
+        "updateAll": "Редактирование любых",
+        "updateOwn": "Редактирование своих",
+        "archive": "Архивирование",
+        "archiveAll": "Архивирование любых",
+        "archiveOwn": "Архивирование своих",
+        "hardDelete": "Безвозвратное удаление",
+        "assign": "Назначение разработчика",
+        "approve": "Подтверждение",
+        "reverse": "Возврат платежа",
+        "payout": "Учёт выплаты сотруднику",
+        "comment": "Комментирование отчётов",
+        "review": "Приёмка или возврат",
+        "read": "Просмотр"
+      },
+      "shortKeys": {
+        "usersUpdate": "Редактирование и блокировка",
+        "usersManageAccess": "Назначение ролей и прав",
+        "usersManageCredentials": "Управление логином для входа на сайт",
+        "servicesManageCategories": "Управление категориями",
+        "ordersReadAmounts": "Просмотр сумм",
+        "ordersManageParts": "Управление частями (Бэкенд, Фронтенд…)",
+        "ordersRevertStatus": "Возврат в предыдущий статус (с указанием причины)",
+        "changeRequestsUpdateOwnStatus": "Начинать свой запрос и отмечать его выполненным",
+        "sharesManage": "Назначение",
+        "tasksCreateAll": "Добавление любому сотруднику",
+        "tasksCreateOwn": "Добавление себе",
+        "deliveriesCreateAll": "Сдача работы любого разработчика",
+        "deliveriesCreateOwn": "Сдача своей работы",
+        "transactionsCreate": "Внесение приходов и расходов",
+        "reportsCompany": "Финансовые отчёты компании",
+        "reportsEmployees": "Отчёты о работе сотрудников",
+        "reportsExport": "Выгрузка в Excel / PDF",
+        "earningsReadAll": "Всех сотрудников",
+        "earningsReadOwn": "Только свои"
+      }
+    },
+    "passwordStrength": {
+      "weak": "Слишком простой пароль. Выберите более длинный и сложный пароль",
+      "common": "Слишком простой пароль: это распространённый пароль",
+      "similarToCommon": "Слишком простой пароль: похож на распространённый пароль",
+      "userInputs": "Слишком простой пароль: в нём есть имя или логин",
+      "keyboard": "Слишком простой пароль: состоит из соседних клавиш (например, qwerty)",
+      "repeat": "Слишком простой пароль: символы или части повторяются",
+      "sequence": "Слишком простой пароль: есть последовательность вроде abc или 123",
+      "date": "Слишком простой пароль: в нём есть дата или год",
+      "word": "Слишком простой пароль: состоит из одного слова или имени"
+    },
+    "datePicker": {
+      "placeholder": "Выберите дату"
+    },
+    "credentialFields": {
+      "loginniKiriting": "Введите логин",
+      "loginKamidaTaBelgidan": "Логин должен содержать не менее {usernameMinLength, plural, one {# символа} few {# символов} many {# символов} other {# символов}}",
+      "loginBelgidanOshmasligiKerak": "Логин не должен превышать {usernameMaxLength, plural, one {# символ} few {# символа} many {# символов} other {# символа}}",
+      "faqatLotinHarflariRaqamlar": "Только латинские буквы, цифры и символы . _ -",
+      "yangiParolniKiriting": "Введите новый пароль",
+      "parolKamidaTaBelgidan": "Пароль должен содержать не менее {passwordMinLength, plural, one {# символа} few {# символов} many {# символов} other {# символов}}",
+      "parolJudaUzun": "Пароль слишком длинный"
+    },
+    "personFields": {
+      "fullNameRequired": "Введите ФИО",
+      "phoneDigits": "Номер телефона должен состоять из {uzPhoneDigits, plural, one {# цифры} few {# цифр} many {# цифр} other {# цифр}}",
+      "fullNameMax": "ФИО не должно превышать {max, plural, one {# символ} few {# символа} many {# символов} other {# символа}}"
+    }
+  },
+  "common": {
+    "tozalash": "Очистить",
+    "close": "Закрыть",
+    "ruxsatlar": "Права",
+    "bolim": "Раздел",
+    "toggleSidebar": "Показать или скрыть боковую панель",
+    "malumotlarNotogriMaydonlarniTekshiring": "Данные неверны. Проверьте поля.",
+    "id": "ID",
+    "sorov": "Запрос",
+    "holat": "Статус",
+    "ijrochi": "Исполнитель",
+    "kelgan": "Поступил",
+    "muddat": "Срок",
+    "royxatniYuklabBolmadi": "Не удалось загрузить список.",
+    "yuklanmoqda": "Загрузка…",
+    "ismFamiliya": "Имя и фамилия",
+    "xodimlar": "Сотрудники",
+    "qaytaUrinish": "Повторить",
+    "menejerOlibTashlandi": "Менеджер снят",
+    "ochirilganXodim": "удалённый сотрудник",
+    "buyurtmalar": "Заказы",
+    "buyurtma": "Заказ",
+    "jamoa": "Команда",
+    "summa": "Сумма",
+    "loyihalar": "Проекты",
+    "xizmatlar": "Услуги",
+    "bekorQilish": "Отмена",
+    "saqlash": "Сохранить",
+    "valyuta": "Валюта",
+    "arxivda": "В архиве",
+    "ishniBoshlash": "Начать работу",
+    "sananiTanlang": "Выберите дату",
+    "sababiniYozing": "Укажите причину",
+    "bajarilganSana": "Дата выполнения",
+    "sabab": "Причина",
+    "ixtiyoriy": "(необязательно)",
+    "ruxsatYoq": "Нет доступа",
+    "ortga": "Назад",
+    "kelajakdagiSanaBolmaydi": "Дата не может быть в будущем",
+    "butunlayOchirish": "Удалить навсегда",
+    "arxivlash": "В архив",
+    "amalBekorQilindi": "Действие отменено",
+    "qaytarish": "Вернуть",
+    "tahrirlash": "Изменить",
+    "muddatniOzgartirish": "Изменить срок",
+    "amallar": "Действия",
+    "qaytaOchish": "Открыть снова",
+    "arxivdanTiklash": "Восстановить из архива",
+    "ozgarishlarSaqlandi": "Изменения сохранены",
+    "tasdiqlash": "Подтвердить",
+    "summaniKiriting": "Введите сумму",
+    "xodim": "Сотрудник",
+    "izoh": "Комментарий",
+    "biriktirish": "Назначить",
+    "daysLate": "Просрочено на {daysLate, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
+    "daysLeft": "Осталось {left, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
+    "moreSearchByName": "Ещё {value}: введите название для поиска.",
+    "statusValue": "Статус: {value}",
+    "taskplus": "TaskPlus",
+    "chiqish": "Выйти",
+    "login": "Логин",
+    "yangiParolniTakrorlang": "Повторите новый пароль",
+    "telefonRaqami": "Номер телефона",
+    "auditJurnali": "Журнал аудита",
+    "balans": "Баланс",
+    "nofaol": "Неактивен",
+    "tarix": "История",
+    "hechNarsaTopilmadi": "Ничего не найдено",
+    "hisobotlar": "Отчёты",
+    "kunlikVazifalar": "Ежедневные задачи",
+    "qoshish": "Добавить",
+    "xarajat": "Расход",
+    "malumotlar": "Сведения",
+    "tiklash": "Восстановить",
+    "mijoz": "Клиент",
+    "filtrlarniTozalash": "Сбросить фильтры",
+    "hammasi": "Все",
+    "qidiruvniTozalash": "Очистить поиск",
+    "yangiBuyurtma": "Новый заказ",
+    "loyiha": "Проект",
+    "xizmat": "Услуга",
+    "ishTuri": "Тип работы",
+    "kelishilganSumma": "Согласованная сумма",
+    "sotganXodim": "Продавший сотрудник",
+    "kelishilganSana": "Дата согласования",
+    "boshlanish": "Начало",
+    "boshqaAmallar": "Другие действия",
+    "menejerniAlmashtirish": "Сменить менеджера",
+    "oldingiHolatgaQaytarish": "Вернуть в предыдущий статус",
+    "menejerAlmashtirildi": "Менеджер сменён",
+    "masulMenejer": "Ответственный менеджер",
+    "yangiMenejer": "Новый менеджер",
+    "masalanMijozIltimosiBilan": "Например: по просьбе клиента",
+    "masalanIshdanKetdi": "Например: уволился",
+    "menejerTarixidaSaqlanadi": "Сохраняется в истории менеджеров.",
+    "otkazish": "Передать",
+    "kelishilgan": "Согласован",
+    "kechikish": "Просрочка",
+    "qoshilgan": "Добавлен",
+    "ozgartirilgan": "Изменён",
+    "arxivlangan": "В архиве",
+    "topshirildi": "Сдан",
+    "qabulQilindi": "Принят",
+    "qoralama": "Черновик",
+    "ozgartirish": "Изменить",
+    "kamidaBittaQismTanlang": "Выберите хотя бы одну часть",
+    "menejer": "Менеджер",
+    "umumiy": "Обзор",
+    "tolovJadvali": "График платежей",
+    "mijozArxivda": "Клиент в архиве",
+    "loyihaArxivda": "Проект в архиве",
+    "mijozgaOtish": "К клиенту",
+    "buyurtmaArxivda": "Заказ в архиве",
+    "boshqaMenejergaOtkazish": "Передать другому менеджеру",
+    "barchaMenejerlar": "Все менеджеры",
+    "ochiqlari": "Открытые",
+    "holat2": "Статус:",
+    "holatlar": "Статусы",
+    "filtrlar": "Фильтры",
+    "barchaMijozlar": "Все клиенты",
+    "barchaLoyihalar": "Все проекты",
+    "arxiv": "Архив",
+    "arxivdagilar": "В архиве",
+    "buFiltrlarniTozalash": "Сбросить эти фильтры",
+    "filiallar": "Филиалы",
+    "kontaktYoq": "Нет контакта",
+    "boshKompaniya": "Головная компания",
+    "kontaktlar": "Контакты",
+    "kontaktQoshish": "Добавить контакт",
+    "telefon": "Телефон",
+    "nomi": "Название",
+    "menejersiz": "Без менеджера",
+    "yoq": "Нет",
+    "arxivBosh": "Архив пуст",
+    "kompaniya": "Компания",
+    "yangiLoyiha": "Новый проект",
+    "status": "Статус",
+    "tavsif": "Описание",
+    "yangiSorov": "Новый запрос",
+    "ozgartirishSorovlari": "Запросы на изменение",
+    "leftCompanySuffix": "(больше не работает)",
+    "currentPerson": "Сейчас: {fullName}",
+    "reasonMax": "Причина не должна превышать 500 символов.",
+    "projectsMoved": "Передано проектов: {moved}",
+    "deleteForever": "Удалить «{name}» навсегда?",
+    "buyurtmagaAylantirish": "Превратить в заказ",
+    "radEtish": "Отклонить",
+    "bajarildi": "Выполнен",
+    "muddatTarixi": "История сроков",
+    "kategoriyaniTanlang": "Выберите категорию",
+    "kategoriya": "Категория",
+    "yopish": "Закрыть",
+    "standartNarx": "Стандартная цена",
+    "rollarVaRuxsatlar": "Роли и права",
+    "rollar": "Роли",
+    "lavozim": "Должность",
+    "saytgaKirish": "Вход на сайт",
+    "loginBerish": "Выдать логин",
+    "bloklash": "Заблокировать",
+    "blokdanChiqarish": "Разблокировать",
+    "ochirish": "Удалить",
+    "faol": "Активен",
+    "xodimlarniQidirish": "Поиск сотрудников",
+    "rol": "Роль",
+    "parolniTakrorlang": "Повторите пароль",
+    "nominiOzgartirish": "Переименовать",
+    "nominiKiriting": "Введите название",
+    "korish": "Открыть",
+    "checkDescription": "Проверьте описание",
+    "chooseProject": "Выберите проект",
+    "chooseService": "Выберите услугу",
+    "daysCount": "{daysLate, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
+    "branchOf": "(филиал {name})",
+    "countItems": "{valueCount} шт.",
+    "removeFilter": "Убрать фильтр «{label}»",
+    "checkName": "Проверьте название",
+    "leftShort": "(не работает)",
+    "dateFormat": "ДД.ММ.ГГГГ"
+  },
+  "settings": {
+    "loginForm": {
+      "parolniTakrorlang": "Повторите пароль",
+      "parollarMosKelmadi": "Пароли не совпадают",
+      "loginYangilandi": "Логин обновлён",
+      "loginBerildi": "Логин выдан",
+      "loginYokiParolniOzgartirish": "Изменить логин или пароль",
+      "lotinHarflariRaqamlarVa": "Латинские буквы, цифры и символы . _ -",
+      "yangiParol": "Новый пароль",
+      "parol": "Пароль",
+      "kamidaTaBelgi": "Минимум {passwordMinLength, plural, one {# символ} few {# символа} many {# символов} other {# символа}}.",
+      "parollarMosKeladi": "Пароли совпадают",
+      "xodimQaytaKirishiKerak": "Сотруднику нужно будет войти заново",
+      "loginVaParolniXodimga": "Передайте логин и пароль сотруднику",
+      "saqlangachUBarchaQurilmalardan": "После сохранения он выйдет со всех устройств. Новый логин и пароль передайте ему сами.",
+      "xodimSaytgaShuLogin": "Сотрудник входит на сайт с этим логином и паролем. Потом он сможет сам сменить пароль на странице «Мой аккаунт»."
+    },
+    "loginError": {
+      "sizdanKoproqRuxsatgaEga": "Нельзя изменить логин сотрудника, у которого больше прав, чем у вас.",
+      "ozLoginingizniMeningHisobim": "Свой логин вы меняете на странице «Мой аккаунт».",
+      "ozLoginingizniOlibTashlay": "Нельзя удалить собственный логин.",
+      "xodimdaSaytgaKirishLogini": "У сотрудника нет логина для входа на сайт.",
+      "loginliYagonaSuperAdmindan": "Нельзя удалить логин у единственного суперадмина с логином.",
+      "avvalXodimniArxivdanTiklang": "Сначала восстановите сотрудника из архива.",
+      "xodimTopilmadiEhtimolU": "Сотрудник не найден. Возможно, он удалён.",
+      "buLoginBandBoshqasini": "Этот логин занят. Выберите другой",
+      "faqatLotinHarflariRaqamlar": "Только латинские буквы, цифры и символы . _ - (3–50)",
+      "parol8BelgidanQisqa": "Пароль короче 8 символов или слишком длинный"
+    },
+    "roleForm": {
+      "rolNominiKiriting": "Введите название роли",
+      "kalitniKiriting": "Введите ключ",
+      "n250BelgiKichik": "2–50 символов: строчные латинские буквы, цифры и _ ; начинается с буквы",
+      "nomBelgidanOshmasligiKerak": "Название не должно превышать {roleNameMaxLength, plural, one {# символ} few {# символа} many {# символов} other {# символа}}",
+      "tavsifBelgidanOshmasligiKerak": "Описание не должно превышать {roleDescriptionMaxLength, plural, one {# символ} few {# символа} many {# символов} other {# символа}}",
+      "rolYaratildi": "Роль создана",
+      "rolSaqlandi": "Роль сохранена",
+      "yangiRol": "Новая роль",
+      "rolniTahrirlash": "Изменить роль",
+      "tizimRoli": "Системная роль",
+      "rolBirNechtaRuxsatni": "Роль выдаёт сразу несколько прав. Её назначают сотруднику в его карточке.",
+      "arxivdagiRolniOzgartirishUchun": "Чтобы изменить роль из архива, сначала восстановите её.",
+      "rollarniOzgartirishUchunSizda": "У вас нет прав на изменение ролей.",
+      "taXodimdaBorOzgarishlar": "Есть у {activeUserCount, plural, one {# сотрудника} few {# сотрудников} many {# сотрудников} other {# сотрудников}}. Изменения коснутся их всех.",
+      "kalit": "Ключ",
+      "tizimdagiNomiOzgarmaydi": "Системное имя — не меняется.",
+      "tizimdagiNomiLotinHarflari": "Системное имя: латинские буквы, цифры и _ . Потом не меняется.",
+      "buRolKimlarUchun": "Для кого эта роль и что она разрешает",
+      "taTanlangan": "Выбрано: {size}",
+      "sizdaYoqRuxsatniRolga": "Нельзя добавить в роль или убрать из неё право, которого нет у вас",
+      "yaratish": "Создать",
+      "ruxsatlarRoyxatiniYuklabBolmadi": "Не удалось загрузить список прав.",
+      "all": "все"
+    },
+    "metadata": {
+      "rolesSettings": "Роли и права",
+      "loginsSettings": "Вход на сайт",
+      "projectStatusesSettings": "Статусы проектов",
+      "serviceCategoriesSettings": "Категории услуг",
+      "orderPartsSettings": "Части заказа",
+      "sharesSettings": "Доли менеджеров"
+    },
+    "loginRowActions": {
+      "hisobimdaOzgartirish": "Изменить в моём аккаунте",
+      "loginOlibTashlandi": "Логин удалён",
+      "loginYokiParolniOzgartirish": "Изменить логин или пароль",
+      "loginniOlibTashlash": "Удалить логин",
+      "ningLoginiOlibTashlansinmi": "Удалить логин сотрудника {fullName}?",
+      "xodimSaytgaKiraOlmaydi": "Сотрудник не сможет войти на сайт и выйдет со всех устройств. Потом можно выдать новый логин."
+    },
+    "loginsList": {
+      "ismTelefonYokiLogin": "Имя, телефон или логин",
+      "xodimlarniYuklabBolmadi": "Не удалось загрузить сотрудников",
+      "hechKimTopilmadi": "Никто не найден",
+      "xodimlarYoq": "Нет сотрудников",
+      "boshqaIsmYokiLogin": "Попробуйте поискать по другому имени или логину.",
+      "avvalXodimlarSahifasidaXodim": "Сначала добавьте сотрудника на странице «Сотрудники».",
+      "superAdminningLogininiFaqat": "логин суперадмина может изменить только суперадмин",
+      "siz": "Вы",
+      "rolsiz": "Без роли",
+      "loginYoq": "Нет логина",
+      "arxivdagiXodimlarBuRoyxatda": "Сотрудников из архива в этом списке нет: чтобы выдать им логин, сначала восстановите их."
+    },
+    "noAccess": {
+      "xodimlargaLoginBerishUchun": "У вас нет прав на выдачу логинов сотрудникам.",
+      "menejerUlushlariniKorishUchun": "У вас нет прав на просмотр долей менеджеров."
+    },
+    "orderPartsSettingsPage": {
+      "buyurtmaQismlariniBoshqarishUchun": "У вас нет прав на управление частями заказа.",
+      "yangiQism": "Новая часть"
+    },
+    "partsTable": {
+      "qismlarniYuklabBolmadi": "Не удалось загрузить части",
+      "qismlarYoq": "Частей нет",
+      "buyurtmaJamoasidaKimNima": "Кто что делает в команде заказа: например, Бэкенд, Фронтенд или Дизайн.",
+      "arxivlanganQismlarShuYerda": "Здесь появятся части из архива.",
+      "qism": "Часть",
+      "qismArxivlandi": "Часть перенесена в архив",
+      "qismTiklandi": "Часть восстановлена",
+      "arxivlanganQismUniOlgan": "Часть из архива остаётся у тех, кому её уже выдали, но выдать её заново нельзя.",
+      "butunlayFaqatXatoQoshilgan": "Навсегда удаляется только часть, добавленная по ошибке и никому (ни сейчас, ни раньше) не выданная.",
+      "butunlayOchirilsinmi": "Удалить «{name}» навсегда?",
+      "qismRoyxatdanOchiriladiBuni": "Часть будет удалена из списка. Это действие нельзя отменить.",
+      "qismButunlayOchirildi": "Часть удалена навсегда"
+    },
+    "nameForm": {
+      "qismQoshildi": "Часть добавлена",
+      "qismNomiOzgardi": "Название части изменено",
+      "yangiQism": "Новая часть",
+      "qismNomi": "Название части",
+      "jamoadaKimNimaQilishi": "Кто что делает в команде: например, Мобильное приложение.",
+      "yangiNomBuQismni": "Новое название увидят все, у кого есть эта часть.",
+      "masalanBackend": "Например: Бэкенд",
+      "statusQoshildi": "Статус добавлен",
+      "statusNomiOzgardi": "Название статуса изменено",
+      "yangiStatus": "Новый статус",
+      "statusNomi": "Название статуса",
+      "royxatOxirigaQoshiladi": "Добавляется в конец списка.",
+      "buStatusdagiTaLoyihada": "Новое название появится и в {projectsCount, plural, one {# проекте} few {# проектах} many {# проектах} other {# проектах}} с этим статусом.",
+      "masalanQollabQuvvatlashda": "Например: На поддержке",
+      "standartStatus": "Статус по умолчанию",
+      "yangiLoyihalargaShuStatus": "Этот статус получают новые проекты.",
+      "kategoriyaQoshildi": "Категория добавлена",
+      "kategoriyaNomiOzgardi": "Название категории изменено",
+      "yangiKategoriya": "Новая категория",
+      "kategoriyaNomi": "Название категории",
+      "xizmatlarGuruhiMasalanVeb": "Группа услуг: например, Веб-сайты.",
+      "buKategoriyadagiTaXizmatda": "Новое название появится и в {servicesCount, plural, one {# услуге} few {# услугах} many {# услугах} other {# услугах}} этой категории.",
+      "buKategoriyadaHaliXizmat": "В этой категории пока нет услуг.",
+      "masalanVebSaytlar": "Например: Веб-сайты"
+    },
+    "projectStatusesSettingsPage": {
+      "loyihaStatuslariniKorishUchun": "У вас нет прав на просмотр статусов проектов.",
+      "yangiStatus": "Новый статус"
+    },
+    "statusesTable": {
+      "statuslarniYuklabBolmadi": "Не удалось загрузить статусы",
+      "statuslarYoq": "Статусов нет",
+      "loyihaningHolatiniKorsatadiganNomlar": "Названия, которые показывают состояние проекта: например, Активен или Приостановлен.",
+      "arxivlanganStatuslarShuYerda": "Здесь появятся статусы из архива.",
+      "tartib": "Порядок",
+      "yuqoriga": "{name}: выше",
+      "pastga": "{name}: ниже",
+      "standart": "По умолчанию",
+      "ta": "{projectsCount, plural, one {# проект} few {# проекта} many {# проектов} other {# проекта}}",
+      "standartQilish": "Сделать статусом по умолчанию",
+      "standartStatusOzgardi": "Статус по умолчанию изменён",
+      "avvalBoshqasiniStandartQiling": "сначала сделайте статусом по умолчанию другой",
+      "avvalLoyihalarniBoshqaStatusga": "сначала переведите проекты в другой статус",
+      "statusArxivlandi": "Статус перенесён в архив",
+      "statusTiklandi": "Статус восстановлен",
+      "yangiLoyihagaStandartStatus": "Новый проект получает статус по умолчанию. В том же порядке статусы показываются в списках и при выборе."
+    },
+    "roleRowActions": {
+      "roliButunlayOchirilsinmi": "Удалить роль «{label}» навсегда?",
+      "rolVaUningRuxsatlar": "Роль и список её прав будут удалены. Это действие нельзя отменить.",
+      "archive": "Роль перенесена в архив",
+      "restore": "Роль восстановлена из архива",
+      "delete": "Роль удалена навсегда"
+    },
+    "rolesSettingsPage": {
+      "yangiRol": "Новая роль",
+      "rollarniKorishUchunRuxsatingiz": "У вас нет прав на просмотр ролей."
+    },
+    "rolesList": {
+      "rollarYoq": "Ролей нет",
+      "arxivlanganRollarShuYerda": "Здесь появятся роли из архива. Их можно восстановить или удалить навсегда.",
+      "hozirchaFaolRolYoq": "Активных ролей пока нет.",
+      "rollarniYuklabBolmadi": "Не удалось загрузить роли."
+    },
+    "rolesTable": {
+      "tizim": "Системная",
+      "sizdaBor": "Есть у вас",
+      "barchasi": "Все"
+    },
+    "serviceCategoriesSettingsPage": {
+      "xizmatKategoriyalariniKorishUchun": "У вас нет прав на просмотр категорий услуг.",
+      "yangiKategoriya": "Новая категория"
+    },
+    "categoriesTable": {
+      "kategoriyalarniYuklabBolmadi": "Не удалось загрузить категории",
+      "kategoriyalarYoq": "Категорий нет",
+      "xizmatlarGuruhlariMasalanVeb": "Группы услуг: например, Веб-сайты, Боты или Индивидуальная разработка. Каждая услуга входит в одну из них.",
+      "arxivlanganKategoriyalarShuYerda": "Здесь появятся категории из архива.",
+      "ta": "{servicesCount, plural, one {# услуга} few {# услуги} many {# услуг} other {# услуги}}",
+      "avvalXizmatlarniBoshqaKategoriyaga": "сначала перенесите услуги в другую категорию или в архив",
+      "kategoriyaArxivlandi": "Категория перенесена в архив",
+      "kategoriyaTiklandi": "Категория восстановлена",
+      "xizmatlariBorKategoriyaniArxivlab": "Категорию с услугами нельзя перенести в архив: сначала перенесите услуги в другую категорию или в архив.",
+      "butunlayFaqatXatoQoshilgan": "Навсегда удаляется только категория, добавленная по ошибке и не использованная ни в одной услуге (включая архивные).",
+      "butunlayOchirilsinmi": "Удалить «{name}» навсегда?",
+      "kategoriyaRoyxatdanOchiriladiBuni": "Категория будет удалена из списка. Это действие нельзя отменить.",
+      "kategoriyaButunlayOchirildi": "Категория удалена навсегда"
+    },
+    "settingsIndexPage": {
+      "sozlamalarniKorishUchunRuxsatingiz": "У вас нет прав на просмотр настроек."
+    },
+    "sharesList": {
+      "masulMenejerOzBuyurtmalarining": "Сколько ответственный менеджер получает с платежей по своим заказам. Для отдельного заказа другую долю можно задать на странице заказа.",
+      "ismBoyichaQidirish": "Поиск по имени",
+      "ulushTuri": "Тип доли",
+      "ulushlarniYuklabBolmadi": "Не удалось загрузить доли",
+      "hechKimTopilmadi": "Никто не найден",
+      "boshqaIsmBilanQidirib": "Попробуйте поискать по другому имени.",
+      "bundayUlushliXodimYoq": "Сотрудников с такой долей нет.",
+      "ulushi": "Доля",
+      "ulushiniOzgartirish": "Изменить долю",
+      "buyurtmaTolovlaridanOdatdagiUlushi": "Обычная доля с платежей по заказам. Новая доля считается начиная со следующих платежей."
+    },
+    "sections": {
+      "rollarVaRuxsatlar": "Роли и права",
+      "saytgaKirish": "Вход на сайт",
+      "loyihaStatuslari": "Статусы проектов",
+      "xizmatKategoriyalari": "Категории услуг",
+      "buyurtmaQismlari": "Части заказа",
+      "menejerUlushlari": "Доли менеджеров"
+    },
+    "categoryError": {
+      "avvalKategoriyaniArxivdanTiklang": "Сначала восстановите категорию из архива.",
+      "kategoriyaAllaqachonArxivda": "Категория уже в архиве.",
+      "kategoriyaArxivdaEmas": "Категория не в архиве.",
+      "faqatArxivdagiKategoriyaniButunlay": "Навсегда удалить можно только категорию из архива.",
+      "kategoriyaTopilmadiEhtimolU": "Категория не найдена. Возможно, она удалена.",
+      "shuNomliKategoriyaAllaqachon": "Категория с таким названием уже есть.",
+      "nomi1BelgiBolsin": "Название: от 1 до {categoryNameMaxLength} символов.",
+      "hasServices": "В этой категории есть услуги: сначала перенесите их в другую категорию или в архив.",
+      "hasServicesIncludingArchived": "В этой категории есть услуги (в том числе в архиве): удалить её навсегда нельзя."
+    },
+    "partError": {
+      "avvalQismniArxivdanTiklang": "Сначала восстановите часть из архива.",
+      "qismAllaqachonArxivda": "Часть уже в архиве.",
+      "qismArxivdaEmas": "Часть не в архиве.",
+      "faqatArxivdagiQismniButunlay": "Навсегда удалить можно только часть из архива.",
+      "buQismKimgadirBerilgan": "Эта часть кому-то выдана (сейчас или раньше): удалить её навсегда нельзя.",
+      "qismTopilmadiEhtimolU": "Часть не найдена. Возможно, она удалена.",
+      "shuNomliQismAllaqachon": "Часть с таким названием уже есть.",
+      "nomi1BelgiBolsin": "Название: от 1 до {partNameMaxLength} символов."
+    },
+    "roleError": {
+      "superAdminRoliDoim": "У роли суперадмина всегда есть все права.",
+      "ozingizdaBorRolniOzgartira": "Нельзя изменить роль, которая есть у вас самих.",
+      "tizimRoliniArxivlabBolmaydi": "Системную роль нельзя перенести в архив.",
+      "buRolHaliXodimlarga": "Эта роль ещё назначена сотрудникам — сначала снимите её с них.",
+      "rolArxivdaEmas": "Роль не в архиве.",
+      "tizimRoliniOchiribBolmaydi": "Системную роль нельзя удалить.",
+      "faqatArxivdagiRolniButunlay": "Навсегда удалить можно только роль из архива.",
+      "rolTopilmadiEhtimolU": "Роль не найдена. Возможно, она удалена.",
+      "avvalRolniArxivdanTiklang": "Сначала восстановите роль из архива.",
+      "key": "2–50 символов: строчные латинские буквы, цифры и _ ; начинается с буквы",
+      "rolNominiTekshiring": "Проверьте название роли",
+      "buKalitBandBoshqasini": "Этот ключ занят — выберите другой"
+    },
+    "roleRules": {
+      "superAdminRoliDoim": "У роли суперадмина всегда есть все права.",
+      "tizimRoliniArxivlabBolmaydi": "Системную роль нельзя перенести в архив",
+      "avvalRolniXodimlardanOlib": "Сначала снимите роль с сотрудников",
+      "ownRolePermissions": "Эта роль есть у вас — её права меняет другой администратор.",
+      "ownRoleArchive": "Эта роль есть у вас — её нельзя перенести в архив"
+    },
+    "statusError": {
+      "standartStatusniOlibBolmaydi": "Статус по умолчанию нельзя убрать: сделайте статусом по умолчанию другой.",
+      "avvalBoshqaStatusniStandart": "Сначала сделайте статусом по умолчанию другой статус.",
+      "buStatusdaLoyihalarBor": "В этом статусе есть проекты: сначала переведите их в другой статус.",
+      "avvalStatusniArxivdanTiklang": "Сначала восстановите статус из архива.",
+      "statuslarRoyxatiOzgarganSahifani": "Список статусов изменился. Обновите страницу и попробуйте ещё раз.",
+      "statusTopilmadiEhtimolU": "Статус не найден. Возможно, он удалён.",
+      "nomi150Belgi": "Название: от 1 до 50 символов.",
+      "alreadyArchived": "Статус уже в архиве.",
+      "notArchived": "Статус не в архиве.",
+      "nameTaken": "Статус с таким названием уже есть."
+    },
+    "sharesSettings": {
+      "perOrder": "Для каждого заказа."
+    }
+  },
+  "account": {
+    "credentialsForm": {
+      "yangiParolJoriyParoldan": "Новый пароль должен отличаться от текущего",
+      "yangiParolniTakrorlang": "Повторите новый пароль",
+      "parollarMosKelmadi": "Пароли не совпадают",
+      "tasdiqlashUchunJoriyParolni": "Для подтверждения введите текущий пароль",
+      "yangiLoginYokiYangi": "Введите новый логин или новый пароль.",
+      "parolYangilandi": "Пароль обновлён",
+      "loginYangilandi": "Логин обновлён",
+      "loginVaParol": "Логин и пароль",
+      "saytgaKirishMalumotlariniOzgartiring": "Измените данные для входа на сайт. После смены пароля сеансы на других устройствах будут завершены.",
+      "lotinHarflariRaqamlarVa": "Латинские буквы, цифры и символы . _ -",
+      "yangiParol": "Новый пароль",
+      "kamidaTaBelgiOzgartirmasangiz": "Минимум {passwordMinLength, plural, one {# символ} few {# символа} many {# символов} other {# символа}}. Если не меняете, оставьте пустым.",
+      "parollarMosKeladi": "Пароли совпадают",
+      "joriyParol": "Текущий пароль",
+      "ozgarishlarniTasdiqlashUchun": "Для подтверждения изменений."
+    },
+    "accountError": {
+      "malumotlarNotogriMaydonlarniTekshiring": "Данные неверны. Проверьте поля.",
+      "buTelefonRaqamiBoshqa": "Этот номер телефона привязан к другому сотруднику.",
+      "buMalumotlarniOzgartirishgaRuxsatingiz": "У вас нет прав на изменение этих данных.",
+      "joriyParolNotogri": "Неверный текущий пароль",
+      "buLoginBandBoshqasini": "Этот логин занят. Выберите другой",
+      "buLoginniIshlatibBolmaydi": "Этот логин использовать нельзя",
+      "sizdaSaytgaKirishUchun": "У вас нет логина для входа на сайт.",
+      "yangiLoginYokiYangi": "Введите новый логин или новый пароль."
+    },
+    "metadata": {
+      "title": "Мой аккаунт"
+    },
+    "accountPage": {
+      "meningHisobim": "Мой аккаунт",
+      "shaxsiyMalumotlaringizniKoringVa": "Просматривайте и обновляйте свои личные данные."
+    },
+    "accountSummary": {
+      "xodimId": "ID сотрудника",
+      "ta": "{length}",
+      "rolVaRuxsatlarniOzingizga": "Нельзя менять роль и права самому себе.",
+      "ismRolVaRuxsatlarni": "Имя, роль и права меняет администратор."
+    },
+    "profileCard": {
+      "shaxsiyMalumotlar": "Личные данные",
+      "ismingizVaTelefonRaqamingizni": "Обновите своё имя и номер телефона."
+    },
+    "profileForm": {
+      "malumotlarSaqlandi": "Данные сохранены",
+      "fISh": "ФИО"
+    },
+    "sessionsCard": {
+      "sessiyalar": "Сеансы",
+      "hisobingizgaBirNechtaQurilmadan": "В аккаунт можно входить с нескольких устройств одновременно.",
+      "serverdaXatolikYuzBerdi": "На сервере произошла ошибка. Попробуйте ещё раз.",
+      "barchaQurilmalardanChiqish": "Выйти со всех устройств",
+      "barchaQurilmalardanChiqilsinmi": "Выйти со всех устройств?",
+      "telefonBoshqaBrauzerlarVa": "Будут завершены все сеансы: на телефоне, в других браузерах и на этом устройстве. Чтобы войти снова, понадобятся логин и пароль.",
+      "hammasidanChiqish": "Выйти отовсюду"
+    }
+  },
+  "employees": {
+    "employeeForm": {
+      "telegramIdFaqatRaqamlardan": "Telegram ID состоит только из цифр",
+      "bolim": "Отдел",
+      "lavozim": "Должность",
+      "sananiTogriKiriting": "Введите корректную дату",
+      "belgidanOshmasligiKerak": "Поле «{label}»: не более {textMaxLength, plural, one {# символа} few {# символов} many {# символов} other {# символов}}"
+    },
+    "metadata": {
+      "title": "Сотрудники",
+      "employeeCard": "Сотрудник"
+    },
+    "useEmployeeEditForm": {
+      "malumotlarSaqlandi": "Данные сохранены"
+    },
+    "createEmployeeDialog": {
+      "xodimQoshildi": "Сотрудник добавлен",
+      "yangiXodim": "Новый сотрудник",
+      "faqatFISh": "Обязательно только ФИО — остальное можно заполнить позже."
+    },
+    "editEmployeeDialog": {
+      "xodimniTahrirlash": "Изменить сотрудника",
+      "kartaniOchish": "Открыть карточку"
+    },
+    "employeeAccessCard": {
+      "ozRolVaRuxsatlaringizni": "Ваши роли и права меняет другой администратор.",
+      "arxivdagiXodimningRuxsatlariniOzgartirish": "Чтобы изменить права сотрудника из архива, сначала восстановите его.",
+      "rolVaRuxsatBerish": "У вас нет прав на назначение ролей и прав.",
+      "xodimNimalarniKoraOlishi": "Определяет, что сотрудник может видеть и делать. Роль выдаёт сразу несколько прав; при необходимости можно добавить и отдельные права."
+    },
+    "accessSummary": {
+      "rolBerilmagan": "Роль не назначена.",
+      "qoshimchaRuxsatlar": "Дополнительные права",
+      "yoq": "Нет.",
+      "jamiTaRuxsatRollar": "Всего {length, plural, one {# право} few {# права} many {# прав} other {# права}} (роли и дополнительные)."
+    },
+    "accessEditor": {
+      "rolVaRuxsatlarSaqlandi": "Роли и права сохранены",
+      "superAdminBarchaRuxsatlar": "Суперадмин — все права",
+      "jamiTaRuxsat": "Всего прав: {total}",
+      "qoshimchaTaRuxsat": "Дополнительных прав: {size}"
+    },
+    "roleOption": {
+      "barchaRuxsatlar": "все права",
+      "taRuxsat": "{length, plural, one {# право} few {# права} many {# прав} other {# права}}"
+    },
+    "rolesWithoutCatalogue": {
+      "rolBerilmagan": "Роль не назначена.",
+      "rollarniAlmashtirishUchunRollarni": "Чтобы менять роли, нужно право на просмотр ролей. Дополнительные права изменить можно."
+    },
+    "extraPermissions": {
+      "qoshimchaRuxsatlar": "Дополнительные права",
+      "superAdminBarchaRuxsatlarga": "У суперадмина есть все права — дополнительные не нужны.",
+      "sizdaYoqRuxsatniBera": "Нельзя выдать или отозвать право, которого нет у вас",
+      "rolOrqali": "через роль"
+    },
+    "employeeCard": {
+      "xodimMalumotlariniYuklabBolmadi": "Не удалось загрузить данные сотрудника",
+      "xodimArxivda": "Сотрудник в архиве",
+      "daArxivlanganRoyxatlardaKorinmaydi": "В архиве с {archivedAt}. Не отображается в списках и не может войти в систему. Чтобы изменить данные, сначала восстановите его из архива.",
+      "lavozimVaBolimKorsatilmagan": "Должность и отдел не указаны"
+    },
+    "notFound": {
+      "xodimTopilmadi": "Сотрудник не найден",
+      "havolaNotogriYokiXodim": "Неверная ссылка, или сотрудник удалён навсегда.",
+      "xodimlarRoyxatiga": "К списку сотрудников"
+    },
+    "noAccess": {
+      "xodimlarMalumotlariniKorishUchun": "У вас нет прав на просмотр данных сотрудников."
+    },
+    "employeeFormFields": {
+      "telegramId": "Telegram ID",
+      "faqatRaqamlarUsernameEmas": "Только цифры, не @username.",
+      "masalanIt": "Например, IT",
+      "masalanDasturchi": "Например, разработчик",
+      "ishgaKirganSana": "Дата приёма на работу",
+      "fullName": "ФИО"
+    },
+    "employeeLoginCard": {
+      "login": "Логин:",
+      "loginYoqXodimSaytga": "Логина нет: сотрудник не может войти на сайт.",
+      "hisobimdaOzgartirish": "Изменить в моём аккаунте",
+      "boshqarish": "Управлять"
+    },
+    "employeeProfileCard": {
+      "shaxsiyMalumotlar": "Личные данные",
+      "ismAloqaVaIsh": "Имя, контакты и данные о работе."
+    },
+    "profileDetails": {
+      "telegramId": "Telegram ID",
+      "ishgaKirganSana": "Дата приёма на работу"
+    },
+    "employeeStatusCard": {
+      "holatVaArxiv": "Статус и архив",
+      "ozHolatingizniOzgartiraOlmaysiz": "Свой статус изменить нельзя — это делает другой администратор.",
+      "ishdanKetganXodimniOchirmang": "Не удаляйте уволившегося сотрудника: заблокируйте его или перенесите в архив, история сохранится.",
+      "xodimTizimgaKiraOlmaydi": "Сотрудник не сможет войти в систему (статус станет «Неактивен»), все его сеансы будут завершены. Потом его можно разблокировать.",
+      "xodimBloklansinmi": "Заблокировать сотрудника?",
+      "tizimgaKiraOlmaydiVa": "{fullName} не сможет войти в систему, а сеансы на всех устройствах будут завершены.",
+      "xodimBloklanganTizimgaKira": "Сотрудник заблокирован: войти в систему не может. Если разблокировать, он снова сможет войти.",
+      "xodimYanaRoyxatlardaKorinadi": "Сотрудник снова появится в списках. Статус не изменится.",
+      "xodimRoyxatlardanYashiriladiVa": "Сотрудник будет скрыт из списков и не сможет войти в систему. История сохранится, потом его можно восстановить.",
+      "xodimArxivlansinmi": "Перенести сотрудника в архив?",
+      "royxatlardanYashiriladiVaBarcha": "{fullName} будет скрыт из списков, все сеансы будут завершены. Потом можно восстановить из архива.",
+      "xodimVaUningMalumotlari": "Сотрудник и его данные будут удалены навсегда. Это действие нельзя отменить.",
+      "xodimButunlayOchirilsinmi": "Удалить сотрудника навсегда?",
+      "butunlayOchiriladiBuAmalni": "{fullName} будет удалён навсегда. Это действие нельзя отменить.",
+      "deactivate": "Сотрудник заблокирован",
+      "activate": "Сотрудник разблокирован",
+      "archive": "Сотрудник перенесён в архив",
+      "restore": "Сотрудник восстановлен из архива",
+      "delete": "Сотрудник удалён навсегда"
+    },
+    "employeeSummary": {
+      "saytgaKirishYoq": "Нет входа на сайт",
+      "xodimId": "ID сотрудника",
+      "ta": "{length}",
+      "buSizningHisobingizLogin": "Это ваш аккаунт. Логин и пароль меняются на странице «Мой аккаунт»."
+    },
+    "employeesList": {
+      "xodimlarRoyxatiniKorishUchun": "У вас нет прав на просмотр списка сотрудников.",
+      "xodimlarniYuklabBolmadi": "Не удалось загрузить сотрудников"
+    },
+    "employeesTable": {
+      "saytgaKirishYoq": "Нет входа на сайт",
+      "rolYoq": "Нет роли",
+      "xodim": "Сотрудник",
+      "telefon": "Телефон",
+      "bolim": "Отдел",
+      "rollar": "Роли",
+      "holat": "Статус",
+      "amallar": "Действия"
+    },
+    "employeesEmpty": {
+      "haliXodimlarYoq": "Сотрудников пока нет",
+      "arxivlanganXodimlarShuYerda": "Здесь появятся сотрудники из архива.",
+      "qidiruvYokiFiltrlarniOzgartirib": "Попробуйте изменить поиск или фильтры.",
+      "qoshilganXodimlarShuYerda": "Здесь появятся добавленные сотрудники."
+    },
+    "employeesToolbar": {
+      "ismTelefonYokiLogin": "Имя, телефон или логин",
+      "barchaHolatlar": "Все статусы",
+      "barchaRollar": "Все роли",
+      "joriyXodimlar": "Текущие сотрудники"
+    },
+    "employeeError": {
+      "buTelefonRaqamiBoshqa": "Этот номер телефона привязан к другому сотруднику",
+      "buTelegramIdBoshqa": "Этот Telegram ID привязан к другому сотруднику",
+      "fullName": "Проверьте ФИО",
+      "phone": "Проверьте номер телефона",
+      "telegramId": "Telegram ID состоит только из цифр",
+      "department": "Проверьте отдел",
+      "position": "Проверьте должность",
+      "hiredAt": "Введите корректную дату",
+      "ozingizniBloklayOlmaysiz": "Нельзя заблокировать самого себя.",
+      "ozingizniArxivlayOlmaysiz": "Нельзя перенести в архив самого себя.",
+      "ozingizniOchiraOlmaysiz": "Нельзя удалить самого себя.",
+      "sizdanKoproqRuxsatgaEga": "Нельзя изменить сотрудника, у которого больше прав, чем у вас.",
+      "kamidaBittaFaolSuper": "Должен остаться хотя бы один активный суперадмин.",
+      "tahrirlashUchunAvvalXodimni": "Чтобы редактировать, сначала восстановите сотрудника из архива.",
+      "avvalXodimniArxivdanTiklang": "Сначала восстановите сотрудника из архива.",
+      "xodimAllaqachonArxivda": "Сотрудник уже в архиве.",
+      "xodimArxivdaEmas": "Сотрудник не в архиве.",
+      "faqatArxivdagiXodimniButunlay": "Навсегда удалить можно только сотрудника из архива.",
+      "xodimTopilmadiEhtimolU": "Сотрудник не найден. Возможно, он удалён.",
+      "xodimMijozLoyihaBuyurtma": "Сотрудник был ответственным менеджером клиента, проекта, заказа или запроса, исполнителем запроса, продавцом заказа или участником его команды: его имя остаётся в истории. Перенесите его в архив.",
+      "ozRolVaRuxsatlaringizni": "Нельзя менять собственные роли и права.",
+      "superAdminRoliniFaqat": "Выдать или отозвать роль суперадмина может только суперадмин.",
+      "tanlanganRollardanBiriOchirilgan": "Одна из выбранных ролей удалена. Обновите страницу.",
+      "malumotlarNotogriMaydonlarniTekshiring": "Данные неверны. Проверьте поля."
+    },
+    "employeeRowActions": {
+      "deactivate": "Сотрудник заблокирован",
+      "activate": "Сотрудник разблокирован",
+      "archive": "Сотрудник перенесён в архив",
+      "restore": "Сотрудник восстановлен из архива",
+      "delete": "Сотрудник удалён навсегда"
+    }
+  },
+  "changeRequest": {
+    "requestAssignee": {
+      "biriktirilmagan": "Не назначен"
+    },
+    "requestDeadline": {
+      "bugunOxirgiKun": "Сегодня последний день"
+    },
+    "status": {
+      "RECEIVED": "Новый",
+      "ASSIGNED": "Назначен",
+      "IN_PROGRESS": "В работе",
+      "DONE": "Выполнен",
+      "REJECTED": "Отклонён",
+      "CONVERTED": "Стал заказом"
+    }
+  },
+  "client": {
+    "companyPicker": {
+      "kompaniyaNomi": "Название компании",
+      "kompaniyaniQidirish": "Поиск компании",
+      "kompaniyalar": "Компании",
+      "bundayKompaniyaTopilmadi": "Такая компания не найдена.",
+      "boshKompaniyalarYoq": "Головных компаний нет.",
+      "kompaniyalarYoq": "Компаний нет.",
+      "filiali": "Филиал {name}",
+      "kompaniyaniTanlang": "Выберите компанию"
+    }
+  },
+  "employee": {
+    "employeePicker": {
+      "ishdanKetgan": "(больше не работает)",
+      "xodimniQidirish": "Поиск сотрудника",
+      "bundayXodimTopilmadi": "Такой сотрудник не найден.",
+      "tanlashMumkinBolganXodim": "Нет сотрудников, которых можно выбрать.",
+      "xodimniTanlang": "Выберите сотрудника"
+    }
+  },
+  "manager": {
+    "managerHistoryCard": {
+      "menejerTarixi": "История менеджеров",
+      "masulMenejerKimEdi": "Кто был ответственным менеджером, кто и почему его сменил.",
+      "tarixniYuklabBolmadi": "Не удалось загрузить историю.",
+      "haliMenejerTayinlanmagan": "Менеджер ещё не назначался.",
+      "oldingilariniKorsatish": "Показать предыдущих"
+    },
+    "historyRow": {
+      "menejersiz": "без менеджера",
+      "tayinlandi": "Назначен:",
+      "tizimTomonidan": "системой",
+      "from": "на"
+    },
+    "leftBadge": {
+      "ketgan": "Не работает",
+      "buXodimIshdanKetgan": "Этот сотрудник больше не работает или в архиве: назначьте нового менеджера"
+    },
+    "managerPicker": {
+      "menejerAlmashtirish": "Менеджер: {fullName}. Сменить",
+      "menejerTayinlash": "Назначить менеджера",
+      "tayinlash": "Назначить",
+      "menejerniTanlang": "Выберите менеджера",
+      "ishdanKetgan": "(больше не работает)",
+      "menejerniQidirish": "Поиск менеджера",
+      "menejerlar": "Менеджеры",
+      "bundayMenejerTopilmadi": "Такой менеджер не найден.",
+      "tanlashMumkinBolganMenejer": "Нет менеджеров, которых можно выбрать: назначьте сотруднику роль «Менеджер» или «Руководитель»."
+    },
+    "managerName": {
+      "biriktirilmagan": "Не назначен"
+    }
+  },
+  "order": {
+    "orderPicker": {
+      "buyurtmaLoyihaYokiMijoz": "Заказ, проект или клиент",
+      "buyurtmaniQidirish": "Поиск заказа",
+      "bundayBuyurtmaTopilmadi": "Такой заказ не найден.",
+      "buyurtmalarYoq": "Заказов нет.",
+      "buyurtmaniTanlang": "Выберите заказ"
+    },
+    "orderTeamAvatars": {
+      "tayinlanmagan": "Не назначена"
+    },
+    "status": {
+      "NEW": "Новый",
+      "IN_PROGRESS": "В работе",
+      "DELIVERED": "Сдан",
+      "ACCEPTED": "Принят",
+      "CLOSED": "Закрыт",
+      "CANCELLED": "Отменён"
+    },
+    "orderDeadline": {
+      "bugunTopshirishKerak": "Сдать нужно сегодня"
+    },
+    "workType": {
+      "NEW_PROJECT": "Новый проект",
+      "NEW_MODULE": "Новый модуль",
+      "CHANGE": "Изменение",
+      "SUPPORT": "Техподдержка"
+    },
+    "workTypeHint": {
+      "NEW_PROJECT": "Совершенно новая система",
+      "NEW_MODULE": "Дополнение к существующему проекту",
+      "CHANGE": "Изменение готовой работы",
+      "SUPPORT": "Сопровождение"
+    }
+  },
+  "project": {
+    "projectPicker": {
+      "loyihaYokiMijozNomi": "Название проекта или клиента",
+      "loyihaniQidirish": "Поиск проекта",
+      "bundayLoyihaTopilmadi": "Такой проект не найден.",
+      "buMijozdaBoshqaFaol": "У этого клиента нет других активных проектов.",
+      "faolLoyihalarYoq": "Активных проектов нет.",
+      "branchOf": "(филиал {company})"
+    }
+  },
+  "scheduledPayment": {
+    "plannedDue": {
+      "sanaYoq": "Нет даты",
+      "bugunTolanishiKerak": "Оплатить нужно сегодня"
+    },
+    "status": {
+      "EXPECTED": "Ожидается",
+      "AWAITING_ACCEPTANCE": "Ждёт приёмки",
+      "PARTIAL": "Оплачен частично",
+      "OVERDUE": "Просрочен",
+      "PAID": "Оплачен",
+      "CANCELLED": "Отменён"
+    },
+    "title": {
+      "tolov": "{value} платёж"
+    },
+    "due": {
+      "qabulQilinganKuni": "в день приёмки",
+      "qabuldanKunKeyin": "через {days, plural, one {# день} few {# дня} many {# дней} other {# дня}} после приёмки"
+    }
+  },
+  "service": {
+    "servicePicker": {
+      "xizmatNomi": "Название услуги",
+      "xizmatniQidirish": "Поиск услуги",
+      "bundayXizmatTopilmadi": "Такая услуга не найдена.",
+      "faolXizmatlarYoq": "Активных услуг нет."
+    }
+  },
+  "share": {
+    "shareForm": {
+      "ulushSaqlandi": "Доля сохранена",
+      "foiz001Dan": "Процент должен быть от 0.01 до 100",
+      "foizniKiriting": "Введите процент",
+      "fixedAmount": "Введите сумму"
+    },
+    "shareFields": {
+      "odatdagiUlushi": "Обычная доля",
+      "buBuyurtmadanUlushOlmaydi": "Не получает долю с этого заказа",
+      "faqatOylikOladi": "Получает только оклад",
+      "harBirTolovdanFoiz": "Процент с каждого платежа",
+      "harBirBuyurtmaUchun": "Одинаковая сумма за каждый заказ",
+      "ulushTuri": "Тип доли",
+      "buyurtmaToliqTolansaMenejer": "Если заказ будет оплачен полностью ({agreedAmount}), менеджер получит {share}.",
+      "masalanTolovdanOladi": "Например, с платежа {examplePayment} получит {share}.",
+      "inOrderCurrency": "В валюте заказа: {currency}",
+      "orderCurrency": "В валюте заказа"
+    },
+    "percentField": {
+      "foiz": "Процент"
+    },
+    "fixedFields": {
+      "menejerBuPulniQachon": "Когда менеджер получает эти деньги?",
+      "exampleThisOrder": "В этом заказе: если клиент заплатит {amount} в два приёма.",
+      "example": "Пример: если клиент заплатит {amount} в два приёма."
+    },
+    "paymentsExample": {
+      "mijozTolaydi": "Клиент платит",
+      "menejerOladi": "Менеджер получает",
+      "tolov": "{value}-й платёж"
+    },
+    "shareError": {
+      "xodimTopilmadiUArxivlangan": "Сотрудник не найден: он в архиве или удалён.",
+      "buyurtmaTopilmadiEhtimolU": "Заказ не найден. Возможно, он удалён.",
+      "avvalBuyurtmaniArxivdanTiklang": "Сначала восстановите заказ из архива.",
+      "loyihaArxivdaAvvalLoyihani": "Проект в архиве: сначала восстановите проект из архива.",
+      "mijozArxivdaAvvalMijozni": "Клиент в архиве: сначала восстановите клиента из архива.",
+      "malumotlarNotogriFoizYoki": "Данные неверны. Проверьте процент или сумму."
+    },
+    "share": {
+      "detail": "С каждого платежа"
+    },
+    "kind": {
+      "NONE": "Без доли",
+      "PERCENT": "Процент",
+      "FIXED": "Фиксированная сумма"
+    },
+    "fixedShareMode": {
+      "PROPORTIONAL": "Понемногу с каждого платежа",
+      "FIRST_PAYMENTS": "Сразу из первого платежа"
+    },
+    "modeHint": {
+      "PROPORTIONAL": "Если клиент оплатит половину, менеджер тоже получит половину своей доли.",
+      "FIRST_PAYMENTS": "Доля выплачивается сразу. Если платежа не хватит, остаток — из следующего."
+    }
+  },
+  "transaction": {
+    "paymentSplit": {
+      "menejergaBuBuyurtmadanUlush": "Менеджер не получает долю с этого заказа.",
+      "menejerningBelgilanganSummasiToliq": "Фиксированная сумма менеджера выплачена полностью.",
+      "otherCurrency": "Доля менеджера в другой валюте. Перед подтверждением задайте <link>долю заказа</link>.",
+      "kompaniya": "Компания",
+      "menejer": "Менеджер"
+    },
+    "transaction": {
+      "uchun": "{label}, по заказу «{moduleName}»"
+    },
+    "type": {
+      "INCOME": "Приход",
+      "EXPENSE": "Расход",
+      "PAYOUT": "Выплата сотруднику",
+      "REVERSAL": "Возврат"
+    },
+    "status": {
+      "DRAFT": "Черновик",
+      "APPROVED": "Подтверждён"
+    },
+    "paymentMethod": {
+      "CASH": "Наличные",
+      "UZCARD": "Uzcard",
+      "HUMO": "Humo",
+      "VISA": "Visa",
+      "BANK_TRANSFER": "Банковский перевод",
+      "CLICK": "Click",
+      "PAYME": "Payme",
+      "OTHER": "Другое"
+    },
+    "paymentStage": {
+      "FIRST": "Первый",
+      "INTERIM": "Промежуточный",
+      "FINAL": "Итоговый",
+      "FULL": "Полный"
+    }
+  },
+  "changeRequests": {
+    "requestMoveDialog": {
+      "radEtish": "Отклонить",
+      "qaytaOchish": "Открыть снова",
+      "qaytaIshlashgaQaytarish": "Вернуть на доработку",
+      "bajarildi": "Выполнен",
+      "ishniBoshlash": "Начать работу",
+      "masalanHisobotdagiXatoTuzatildi": "Например: ошибка в отчёте исправлена",
+      "masalanMijozFikridanQaytdi": "Например: клиент передумал",
+      "yanaBoladiBajarilganSanasi": "«{title}» снова получит статус «{status}», дата выполнения будет удалена.",
+      "masalanMijozXatoniYana": "Например: клиент снова увидел ошибку",
+      "masalanMijozYanaSoradi": "Например: клиент попросил снова",
+      "adashsangizSababiniYozibOrtga": "{title}. Если ошиблись, можно вернуть, указав причину.",
+      "uniFaqatMenejerOrtga": "{title}. Вернуть это может только менеджер.",
+      "bajarilmaydiKeyinQaytaOchish": "«{title}» выполняться не будет. Потом его можно открыть снова.",
+      "holatigaQaytadi": "«{title}» вернётся в статус «{value}».",
+      "doneHeading": "Отметить выполненным",
+      "doneSubmit": "Сохранить",
+      "rejectHeading": "Отклонить запрос",
+      "sendBackSubmit": "Вернуть",
+      "reopenHeading": "Открыть запрос снова"
+    },
+    "useRequestMove": {
+      "ishBoshlansinmi": "Начать работу?",
+      "holatigaOtadi": "«{title}» перейдёт в статус «{status}»."
+    },
+    "moveForm": {
+      "bugunBolmasaHaqiqiySanani": "Если не сегодня, выберите фактическую дату.",
+      "sorovTarixidaSaqlanadi": "Сохраняется в истории запроса."
+    },
+    "metadata": {
+      "title": "Запросы на изменение",
+      "requestCard": "Запрос на изменение",
+      "requestHistory": "История запроса"
+    },
+    "confirmRequestAction": {
+      "sorovButunlayOchirilsinmi": "Удалить запрос навсегда?",
+      "sorovArxivlansinmi": "Перенести запрос в архив?",
+      "vaUningTarixiOchiriladi": "«{title}» и его история будут удалены. Это действие нельзя отменить.",
+      "royxatdanYashiriladiVaOzgartirib": "«{title}» будет скрыт из списка, и его нельзя будет изменить; потом его можно восстановить из архива."
+    },
+    "assigneeForm": {
+      "sorovHolatigaQaytadi": "Запрос вернётся в статус «{received}».",
+      "sorovHolatigaQaytadiYangi": "Запрос вернётся в статус «{assigned}»: новый исполнитель ещё не начал.",
+      "ijrochiniAlmashtirish": "Сменить исполнителя",
+      "xodimgaBiriktirish": "Назначить сотруднику",
+      "masalanTatilgaChiqdi": "Например: ушёл в отпуск",
+      "masalanBuModulniU": "Например: этот модуль писал он",
+      "sorovTarixidaSaqlanadi": "Сохраняется в истории запроса.",
+      "ijrochiOlibTashlandi": "Исполнитель снят",
+      "ijrochiAlmashtirildi": "Исполнитель сменён",
+      "sorovBiriktirildi": "Запрос назначен",
+      "hechKim": "Никто"
+    },
+    "convertForm": {
+      "buyurtmaYaratildi": "Заказ создан",
+      "keyinSorovniOzgartiribBolmaydi": "{title}, {name}. После этого запрос изменить нельзя.",
+      "modulYokiIshNomi": "Название модуля или работы",
+      "endiMenejerEmasBoshqasini": "{fullName} больше не менеджер: выберите другого.",
+      "mijozBilanKelishganOdam": "Тот, кто договорился с клиентом.",
+      "kelishuvShartlari": "Условия договорённости…",
+      "buyurtmaYaratish": "Создать заказ",
+      "modulYokiIshNomini": "Введите название модуля или работы",
+      "nomiBelgidanOshmasin": "Название не должно превышать {shortTextMaxLength, plural, one {# символ} few {# символа} many {# символов} other {# символа}}",
+      "kelishilganSummaniKiriting": "Введите согласованную сумму",
+      "summa1DanKatta": "Сумма должна быть целым числом больше 1",
+      "masulMenejerniTanlang": "Выберите ответственного менеджера",
+      "kelishilganSananiTanlang": "Выберите дату согласования",
+      "izohBelgidanOshmasin": "Комментарий не должен превышать {orderNoteMaxLength, plural, one {# символ} few {# символа} many {# символов} other {# символа}}",
+      "kamidaBittaQismTanlang": "Выберите хотя бы одну часть",
+      "amountExample": "Например: 500 000"
+    },
+    "partsField": {
+      "nimaIshQiladi": "Что делает {name}",
+      "qismlarRoyxatiniYuklabBolmadi": "Не удалось загрузить список частей.",
+      "qismlarRoyxatiBoshAvval": "Список частей пуст: сначала добавьте в Настройках части вроде Бэкенд, Фронтенд.",
+      "ijrochiBuyurtmaJamoasigaQoshiladi": "Исполнитель будет добавлен в команду заказа."
+    },
+    "requestForm": {
+      "sorovQoshildi": "Запрос добавлен",
+      "sorovniTahrirlash": "Изменить запрос",
+      "mijozTayyorLoyihadaNimani": "Что клиент попросил исправить или добавить в готовом проекте?",
+      "faqatShuMijozningBoshqa": "Перенести можно только в другой проект этого же клиента.",
+      "mijozNimaSoradi": "Что просил клиент",
+      "masalanHisobotgaFilialUstunini": "Например: добавить в отчёт столбец с филиалом",
+      "batafsil": "Подробности",
+      "qayerdaQandayIshlashiKerak": "Где и как должно работать, когда возникает ошибка…",
+      "modul": "Модуль",
+      "masalanOmbor": "Например: Склад",
+      "kimSoradi": "Кто просил",
+      "mijozTomonidagiOdam": "Человек со стороны клиента",
+      "kelganSana": "Дата поступления",
+      "keyinBiriktiriladi": "Назначим позже",
+      "ishniBajaradiganXodim": "Сотрудник, который выполнит работу.",
+      "loyihaMenejeri": "Менеджер проекта: {projectManager}",
+      "tanlanmasaLoyihaningMenejeriBoladi": "Если не выбрать, им станет менеджер проекта.",
+      "sorovniQoshish": "Добавить запрос",
+      "mijozNimaSoraganiniYozing": "Опишите, что просил клиент",
+      "kelganSananiTanlang": "Выберите дату поступления",
+      "maxLength": "Не более {max, plural, one {# символа} few {# символов} many {# символов} other {# символов}}",
+      "projectManager": "Менеджер проекта"
+    },
+    "requestHeaderActions": {
+      "xodimgaBiriktirish": "Назначить сотруднику",
+      "ijrochiniAlmashtirish": "Сменить исполнителя"
+    },
+    "requestHistory": {
+      "sorovTarixi": "История запроса",
+      "kimQachonVaNima": "Кто, когда и почему вносил изменения.",
+      "sorovYozildiIjrochi": "Запрос создан, исполнитель: {name}",
+      "sorovYozildi": "Запрос создан",
+      "buyurtmagaAylantirildi": "Превращён в заказ",
+      "radEtildi": "Отклонён",
+      "qaytaOchildi": "Открыт снова",
+      "qaytaIshlashgaQaytarildi": "Возвращён на доработку",
+      "ijrochiOlibTashlandi": "Исполнитель снят",
+      "ijrochiAlmashtirildi": "Исполнитель сменён: {fullName} → {name}",
+      "ijrochiBiriktirildi": "Назначен исполнитель: {name}",
+      "ishBajarildi": "Работа выполнена",
+      "ishBoshlandi": "Работа начата"
+    },
+    "allRequests": {
+      "sorovlarniBoshqaMenejergaOtkazish": "Передать запросы другому менеджеру",
+      "ningBarchaOchiqSorovlari": "Все открытые запросы менеджера {fullName} ({count}) перейдут к новому менеджеру. Выполненные, отклонённые и архивные не изменятся.",
+      "harBirSorovningTarixida": "Сохраняется в истории каждого запроса.",
+      "taSorovOtkazildi": "Передано запросов: {moved}"
+    },
+    "requestOverview": {
+      "mijozNimaSoradi": "Что просил клиент",
+      "batafsilYozilmagan": "Подробности не указаны.",
+      "sorovHaliHechKimga": "Запрос ещё никому не назначен.",
+      "almashtirish": "Сменить",
+      "pullikIshmi": "Платная работа?",
+      "mijozPulTolashgaRozi": "Если клиент согласен платить, превратите запрос в заказ: сумма, платежи и команда ведутся в заказе.",
+      "modul": "Модуль",
+      "kimSoradi": "Кто просил",
+      "bajarilgan": "Выполнен",
+      "ozVaqtida": "Вовремя"
+    },
+    "requestWorkspace": {
+      "sorovMalumotlariniYuklabBolmadi": "Не удалось загрузить данные запроса",
+      "sorovBolimlari": "Разделы запроса"
+    },
+    "statusNotice": {
+      "buyurtmagaAylantirilgan": "Превращён в заказ №{id}",
+      "ishVaTolovlarEndi": "Работа и платежи теперь ведутся в заказе, запрос изменить нельзя.",
+      "buyurtmagaOtish": "К заказу",
+      "sorovRadEtilgan": "Запрос отклонён",
+      "qaytaIshlashgaQaytarilgan": "Возвращён на доработку",
+      "muddatKunOtibKetdi": "Срок просрочен на {daysLate, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
+      "muddatEdi": "Срок был {deadline}."
+    },
+    "archivedNotice": {
+      "loyihagaOtish": "К проекту",
+      "sorovArxivda": "Запрос в архиве",
+      "ozgartirishUchunAvvalTiklang": "Чтобы изменить, сначала восстановите.",
+      "restoreClientFirst": "Чтобы изменить запрос, сначала восстановите клиента из архива.",
+      "restoreProjectFirst": "Чтобы изменить запрос, сначала восстановите проект из архива."
+    },
+    "plainLayout": {
+      "ozgartirishSorovi": "Запрос на изменение"
+    },
+    "notFound": {
+      "sorovTopilmadi": "Запрос не найден",
+      "havolaNotogriSorovButunlay": "Неверная ссылка, запрос удалён навсегда или не назначен вам.",
+      "sorovlarRoyxatiga": "К списку запросов"
+    },
+    "noAccess": {
+      "ozgartirishSorovlariniKorishUchun": "У вас нет прав на просмотр запросов на изменение."
+    },
+    "requestsList": {
+      "ozgartirishSorovlariniKorishUchun": "У вас нет прав на просмотр запросов на изменение.",
+      "sorovlarniYuklabBolmadi": "Не удалось загрузить запросы"
+    },
+    "requestsEmpty": {
+      "ochiqSorovlarYoq": "Открытых запросов нет",
+      "boshqaSozBilanQidirib": "Попробуйте другое слово для поиска или измените фильтры.",
+      "sorovMijozTayyorLoyihada": "Запрос — это работа, когда клиент просит что-то исправить или добавить в готовом проекте."
+    },
+    "requestsToolbar": {
+      "sorovLoyihaYokiMijoz": "Запрос, проект или клиент",
+      "sorovlarniQidirish": "Поиск запросов",
+      "barchaIjrochilar": "Все исполнители",
+      "kechikkanlar": "Просроченные"
+    },
+    "moreFilters": {
+      "joriySorovlar": "Текущие запросы"
+    },
+    "requestMutations": {
+      "archive": "Запрос перенесён в архив",
+      "restore": "Запрос восстановлен из архива",
+      "delete": "Запрос удалён навсегда"
+    },
+    "requestAccess": {
+      "mijozArxivdaAvvalUni": "клиент в архиве, сначала восстановите его",
+      "loyihaArxivdaAvvalUni": "проект в архиве, сначала восстановите его"
+    },
+    "requestError": {
+      "sorovTopilmadiEhtimolU": "Запрос не найден. Возможно, он удалён или больше не назначен вам.",
+      "loyihaTopilmadiYokiOchirilgan": "Проект не найден или удалён. Выберите другой.",
+      "mijozArxivdaAvvalMijozni": "Клиент в архиве: сначала восстановите клиента из архива.",
+      "loyihaArxivdaAvvalLoyihani": "Проект в архиве: сначала восстановите проект из архива.",
+      "avvalSorovniArxivdanTiklang": "Сначала восстановите запрос из архива.",
+      "sorovniFaqatShuMijozning": "Перенести запрос можно только в другой проект этого же клиента.",
+      "loyihaningFaolMenejeriYoq": "У проекта нет активного менеджера: выберите ответственного менеджера.",
+      "buXodimMenejerBola": "Этот сотрудник не может быть менеджером: он больше не работает или у него нет роли «Менеджер» / «Руководитель».",
+      "yangiMenejerIshdanKetgan": "Новый менеджер больше не работает или у него нет роли «Менеджер» / «Руководитель».",
+      "sorovlarAllaqachonShuMenejerda": "Запросы уже у этого менеджера.",
+      "buXodimIshdanKetgan": "Этот сотрудник больше не работает или в архиве. Выберите другого.",
+      "avvalSorovniXodimgaBiriktiring": "Сначала назначьте запрос сотруднику.",
+      "sorovniBuHolatgaOtkazib": "Нельзя перевести запрос в этот статус. Обновите страницу и попробуйте ещё раз.",
+      "sorovYopilganOzgartirishUchun": "Запрос закрыт: чтобы изменить, сначала откройте его снова.",
+      "sorovBuyurtmagaAylantirilganEndi": "Запрос превращён в заказ: изменить его больше нельзя.",
+      "radEtishSababiniYozing": "Укажите причину отклонения.",
+      "sababiniYozing": "Укажите причину.",
+      "sanaFaqatBajarildiUchun": "Дата указывается только для статуса «Выполнен».",
+      "sorovAllaqachonArxivda": "Запрос уже в архиве.",
+      "sorovArxivdaEmas": "Запрос не в архиве.",
+      "faqatArxivdagiSorovniButunlay": "Навсегда удалить можно только запрос из архива.",
+      "buXizmatArxivdaYoki": "Эта услуга в архиве или удалена. Выберите другую.",
+      "sotganXodimIshdanKetgan": "Продавший сотрудник больше не работает или в архиве. Выберите другого.",
+      "kamidaBittaQismTanlang": "Выберите хотя бы одну часть",
+      "ijrochiOzgarganSahifaniYangilab": "Исполнитель изменился. Обновите страницу и попробуйте ещё раз.",
+      "tanlanganQismlardanBiriArxivda": "Одна из выбранных частей в архиве. Обновите страницу.",
+      "ijrochiIshdanKetganYoki": "Исполнитель больше не работает или в архиве. Обновите страницу и попробуйте ещё раз.",
+      "receivedOn": "Дата поступления",
+      "deadline": "Срок",
+      "doneOn": "Дата выполнения",
+      "agreedAt": "Дата согласования",
+      "startedAt": "Дата начала",
+      "kelajakdagiSanaBolmaydi": "Дата не может быть в будущем",
+      "danOldinBolmaydi": "Не может быть раньше, чем «{value}»",
+      "buSanaBajarildiHolatida": "Эта дата ставится в статусе «Выполнен»",
+      "sananiTekshiring": "Проверьте дату",
+      "malumotlarNotogriMaydonlarniTekshiring": "Данные неверны. Проверьте поля.",
+      "sabab500BelgidanOshmasin": "Причина не должна превышать 500 символов.",
+      "nominiTekshiring200Belgigacha": "Проверьте название (до 200 символов)",
+      "izoh2000BelgidanOshmasin": "Комментарий не должен превышать 2000 символов",
+      "summaniTekshiringButunSon": "Проверьте сумму: целое число, до 15 цифр",
+      "valyutaniTekshiring": "Проверьте валюту",
+      "n1Tadan10Tagacha": "Выберите от 1 до 10 частей",
+      "nameLength": "Проверьте название (1–200 символов)"
+    }
+  },
+  "orders": {
+    "orderPayments": {
+      "tolovlarniKorishUchunRuxsatingiz": "У вас нет прав на просмотр платежей.",
+      "mijozgaQaytarildi": "Возвращено клиенту",
+      "xarajatQaytarildi": "Расход возвращён",
+      "xarajat": "Расход",
+      "stagePayment": "{value} платёж",
+      "payment": "Платёж"
+    },
+    "orderPaymentsCard": {
+      "tolovlar": "Платежи",
+      "tolovlargaOtish": "К платежам"
+    },
+    "paymentProgress": {
+      "tolovHolatiniYuklabBolmadi": "Не удалось загрузить состояние оплаты."
+    },
+    "progress": {
+      "mijozOrtiqchaTolagan": "Клиент переплатил",
+      "mijozYanaTolashiKerak": "Клиенту осталось заплатить",
+      "danTolangan": "Оплачено {paid} из {agreedAmount}",
+      "tolanganQismi": "Оплаченная часть",
+      "taTolovHaliTasdiqlanmagan": "Ещё не подтверждено и не учтено платежей: {draftsCount}."
+    },
+    "orderTransactions": {
+      "mijozTolovlari": "Платежи клиента",
+      "tolovQoshish": "Добавить платёж",
+      "mijozHaliTolamagan": "Клиент ещё не платил.",
+      "xarajatlar": "Расходы",
+      "xarajatQoshish": "Добавить расход",
+      "buBuyurtmaUchunXarajat": "Расходов по этому заказу нет.",
+      "faqatOxirgiTasiKorsatildi": "Показаны только последние {itemsCount} (всего {total})."
+    },
+    "orderStatusDialog": {
+      "ishniBoshlash": "Начать работу",
+      "topshirildi": "Сдан",
+      "qabulQilindi": "Принят",
+      "yopish": "Закрыть",
+      "bekorQilish": "Отменить",
+      "qaytaOchish": "Открыть снова",
+      "uniTogridanTogriHolatiga": "Вернуть его прямо в статус «{value}» нельзя.",
+      "adashsangizSababiniYozibOrtga": "Если ошиблись, можно вернуть, указав причину.",
+      "uniFaqatMaxsusRuxsati": "Вернуть это может только сотрудник с особым правом.",
+      "ishBoshlansinmi": "Начать работу?",
+      "buyurtmaYopilsinmi": "Закрыть заказ?",
+      "holatOzgartirilsinmi": "Изменить статус?",
+      "titles": {
+        "DELIVERED": "Отметить как сданный",
+        "ACCEPTED": "Отметить как принятый",
+        "CANCELLED": "Отменить заказ"
+      }
+    },
+    "confirmMoveDialog": {
+      "yopiladiYopilganBuyurtmaniOzgartirib": "«{moduleName}» будет закрыт. Закрытый заказ изменить нельзя.",
+      "holatigaOtadi": "«{moduleName}» перейдёт в статус «{value}»."
+    },
+    "statusForm": {
+      "mijozIshiniQabulQildi": "Клиент принял работу «{moduleName}». {value}",
+      "bekorQilinganBuyurtmaniOzgartirib": "{moduleName}. Отменённый заказ изменить нельзя. Если открыть снова, он начнётся со статуса «{NEW}».",
+      "topshirilganSana": "Дата сдачи",
+      "qabulQilinganSana": "Дата приёмки",
+      "bugunBolmasaHaqiqiySanani": "Если не сегодня, выберите фактическую дату. Дата не может быть в будущем.",
+      "masalanMijozLoyihaniToxtatdi": "Например: клиент остановил проект",
+      "amallarTarixidaSaqlanadi": "Сохраняется в истории действий.",
+      "mijozgaTopshirildi": "«{moduleName}» сдан клиенту."
+    },
+    "metadata": {
+      "title": "Заказы",
+      "orderCard": "Заказ",
+      "orderTeam": "Команда заказа",
+      "orderPayments": "Платежи по заказу",
+      "orderSchedule": "График платежей заказа",
+      "orderHistory": "История заказа"
+    },
+    "orderForm": {
+      "buyurtmaQoshildi": "Заказ добавлен",
+      "buyurtmaniTahrirlash": "Изменить заказ",
+      "mijozLoyihadanOlinadiBuyurtma": "Клиент берётся из проекта. Заказ создаётся в статусе «Новый».",
+      "mijozLoyihadanOlinadi": "Клиент берётся из проекта.",
+      "faqatShuMijozningBoshqa": "Перенести можно только в другой проект этого же клиента.",
+      "summaXizmatNarxidanToldiriladi": "Сумма заполняется из цены услуги.",
+      "modulYokiIshNomi": "Название модуля или работы",
+      "masalanOmborModuli": "Например: Модуль склада",
+      "mijozBilanKelishganOdam": "Тот, кто договорился с клиентом.",
+      "tanlanmasaLoyihaningMenejeriBoladi": "Если не выбрать, им станет менеджер проекта. Потом его можно сменить на странице заказа.",
+      "boshlangan": "Начат",
+      "ishBoshlangandaQoyilgan": "Ставится при начале работы",
+      "topshirilgan": "Сдан",
+      "qabulQilingan": "Принят",
+      "mijozningTalablariKelishuvShartlari": "Требования клиента, условия договорённости…",
+      "buyurtmaniQoshish": "Добавить заказ",
+      "modulYokiIshNomini": "Введите название модуля или работы",
+      "nomiBelgidanOshmasin": "Название не должно превышать {moduleNameMaxLength, plural, one {# символ} few {# символа} many {# символов} other {# символа}}",
+      "kelishilganSummaniKiriting": "Введите согласованную сумму",
+      "summa1DanKatta": "Сумма должна быть целым числом больше 1",
+      "sotganXodimniTanlang": "Выберите продавшего сотрудника",
+      "kelishilganSananiTanlang": "Выберите дату согласования",
+      "izohBelgidanOshmasin": "Комментарий не должен превышать {noteMaxLength, plural, one {# символ} few {# символа} many {# символов} other {# символа}}",
+      "kelajakdagiSanaBolmaydi": "Дата не может быть в будущем",
+      "kelishilganSanadanOldinBolmaydi": "Не может быть раньше даты согласования",
+      "boshlanganSanadanOldinBolmaydi": "Не может быть раньше даты начала",
+      "topshirilganSanadanOldinBolmaydi": "Не может быть раньше даты сдачи",
+      "projectManagerIs": "Менеджер проекта: {projectManager}",
+      "projectManager": "Менеджер проекта",
+      "amountExample": "Например: 30 000 000"
+    },
+    "orderHeaderActions": {
+      "butunlayOchirilsinmi": "Удалить «{moduleName}» навсегда?",
+      "arxivlansinmi": "Перенести «{moduleName}» в архив?",
+      "buyurtmaUningJamoasiVa": "Заказ, его команда и история менеджеров будут удалены. Это действие нельзя отменить.",
+      "buyurtmaRoyxatdanYashiriladiVa": "Заказ будет скрыт из списка, и его нельзя будет изменить; потом его можно восстановить из архива."
+    },
+    "managerForm": {
+      "taBuyurtmaOtkazildi": "Передано заказов: {moved}",
+      "buyurtmalarniBoshqaMenejergaOtkazish": "Передать заказы другому менеджеру",
+      "ningBarchaOchiqBuyurtmalari": "Все открытые заказы менеджера {fullName} ({value}) перейдут к новому менеджеру. Закрытые, отменённые и архивные не изменятся.",
+      "harBirBuyurtmaningTarixida": "Сохраняется в истории каждого заказа."
+    },
+    "moveBackForm": {
+      "holat": "Статус: {value}",
+      "hozirHolatida": "«{moduleName}» сейчас в статусе «{value}».",
+      "qaysiHolatga": "В какой статус",
+      "masalanHolatAdashibOzgartirilgan": "Например: статус изменили по ошибке",
+      "amallarTarixidaSaqlanadi": "Сохраняется в истории действий."
+    },
+    "orderOverview": {
+      "mijozningTalablariVaKelishuv": "Требования клиента и условия договорённости",
+      "izohYozilmagan": "Комментария нет.",
+      "kishiIshlayapti": "В работе: {length, plural, one {# человек} few {# человека} many {# человек} other {# человека}}",
+      "haliHechKimBiriktirilmagan": "Пока никто не назначен",
+      "jamoagaOtish": "К команде",
+      "sotgan": "Продал",
+      "boshlangan": "Начат",
+      "topshirilgan": "Сдан",
+      "qabulQilingan": "Принят",
+      "ozVaqtida": "Вовремя",
+      "masulMenejerEndiIshlamaydi": "Ответственный менеджер больше не работает. Назначьте заказу нового менеджера."
+    },
+    "orderProgress": {
+      "kelishildi": "Согласован",
+      "ishBoshlandi": "Работа начата",
+      "yopildi": "Закрыт",
+      "buyurtmaBosqichlari": "Этапы заказа",
+      "muddat": "Срок: {deadline}",
+      "reja": "План: {startedAt}",
+      "buyurtmaBekorQilinganOzgartirish": "Заказ отменён. Чтобы изменить, сначала откройте его снова."
+    },
+    "orderRowActions": {
+      "butunlayOchirilsinmi": "Удалить «{moduleName}» навсегда?",
+      "buyurtmaUningJamoasiVa": "Заказ, его команда и история менеджеров будут удалены. Это действие нельзя отменить.",
+      "archive": "Заказ перенесён в архив",
+      "restore": "Заказ восстановлен из архива",
+      "delete": "Заказ удалён навсегда",
+      "mijozArxivdaAvvalUni": "клиент в архиве, сначала восстановите его",
+      "loyihaArxivdaAvvalUni": "проект в архиве, сначала восстановите его"
+    },
+    "orderSchedule": {
+      "tolovJadvaliniKorishUchun": "У вас нет прав на просмотр графика платежей.",
+      "tolovJadvaliniYuklabBolmadi": "Не удалось загрузить график платежей",
+      "tolovniRejalashtirish": "Запланировать платёж",
+      "tolovJadvaliBosh": "График платежей пуст",
+      "mijozNiQachonVa": "Запланируйте, когда и сколькими частями клиент оплатит {agreedAmount}: в конкретную дату или после приёмки работы. Просроченные платежи отмечаются автоматически.",
+      "buyurtmaBekorQilinganAvval": "Заказ отменён: сначала откройте его снова."
+    },
+    "summary": {
+      "tolovRejasi": "План платежей",
+      "holatVaQoldiqHar": "Статус и остаток каждый раз пересчитываются заново.",
+      "rejalashtirilgan": "Запланировано",
+      "tolangan": "Оплачено",
+      "keyingiTolov": "Следующий платёж",
+      "muddatiOtgan": ", просрочен",
+      "kelishilgandanKopRejalashtirilgan": "Запланировано на {value} больше согласованного",
+      "haliRejalashtirilmagan": "{unplanned} ещё не запланировано",
+      "rejadagiTolovlarSummasiniYoki": "Проверьте сумму запланированных платежей или цену заказа.",
+      "rejadagiTolovlarJamiKelishilgan": "Сумма запланированных платежей должна равняться согласованной цене.",
+      "tolanganningQismiHechQaysi": "{unmatchedPaid} из оплаченного не привязано ни к одному запланированному платежу."
+    },
+    "itemsCard": {
+      "rejadagiTolovlar": "Запланированные платежи",
+      "bekorQilishSababi": "Причина отмены: {cancelReason}"
+    },
+    "amounts": {
+      "tolandi": "оплачено {paid}",
+      "tasdiqlanmagan": "не подтверждено {awaitingApproval}",
+      "ortiqcha": "переплата {overpaid}",
+      "qoldi": "осталось {left}"
+    },
+    "linkedPayments": {
+      "qoralama": "черновик",
+      "boshqaRejadagiTolovgaOtkazish": "Перенести на другой запланированный платёж"
+    },
+    "unmatchedCard": {
+      "boglanmaganTolovlar": "Непривязанные платежи",
+      "kelganLekinHechQaysi": "Деньги поступили, но не привязаны ни к одному запланированному платежу. Выберите, к какому платежу они относятся.",
+      "boglash": "Привязать"
+    },
+    "orderShareCard": {
+      "menejerUlushi": "Доля менеджера",
+      "ulushniYuklabBolmadi": "Не удалось загрузить долю."
+    },
+    "shareSummary": {
+      "faqatShuBuyurtmaUchun": "Только для этого заказа. Обычная доля менеджера: {value}.",
+      "odatdagiUlushi": "{fullName}: обычная доля."
+    },
+    "orderShareNotice": {
+      "menejerUlushiBoshqaValyutada": "Доля менеджера в другой валюте",
+      "tolovlarTasdiqlanishiUchunBu": "{value} Чтобы платежи можно было подтвердить, задайте долю этого заказа.",
+      "ulushniBelgilash": "Задать долю"
+    },
+    "orderShareDialog": {
+      "buBuyurtmadagiUlush": "Доля в этом заказе",
+      "valyutaMosEmas": "{value} (валюта не совпадает)"
+    },
+    "orderTeam": {
+      "jamoaTuzish": "Собрать команду",
+      "jamoaniTahrirlash": "Изменить команду",
+      "jamoaYoq": "Команды нет",
+      "buyurtmaUstidaKimIshlashini": "Укажите, кто работает над заказом и какую часть (Бэкенд, Фронтенд…) делает каждый.",
+      "kimIshlayaptiVaQaysi": "Кто работает и какую часть делает",
+      "danBeri": "с {assignedAt}",
+      "ishdanKetgan": ", больше не работает"
+    },
+    "teamForm": {
+      "jamoaSaqlandi": "Команда сохранена",
+      "harKimgaKamidaBitta": "{moduleName}. Назначьте каждому хотя бы одну часть.",
+      "qismlarRoyxatiniYuklabBolmadi": "Не удалось загрузить список частей.",
+      "qismlarRoyxatiBoshAvval": "Список частей пуст: сначала добавьте части вроде Бэкенд, Фронтенд.",
+      "sozlamalargaOtish": "К настройкам",
+      "haliHechKimYoq": "Пока никого нет.",
+      "niJamoadanOlibTashlash": "Убрать {fullName} из команды",
+      "ningQismlari": "Части: {fullName}",
+      "arxiv": "(архив)",
+      "xodimQoshish": "Добавить сотрудника…",
+      "olibTashlanganOdamBuyurtma": "Убранный человек остаётся в истории заказа. Список частей меняется в Настройках."
+    },
+    "orderWorkspace": {
+      "buyurtmaMalumotlariniYuklabBolmadi": "Не удалось загрузить данные заказа"
+    },
+    "orderTabs": {
+      "buyurtmaBolimlari": "Разделы заказа",
+      "tolovlar": "Платежи",
+      "topshirishlar": "Сдачи",
+      "fayllar": "Файлы"
+    },
+    "lateNotice": {
+      "muddatKunOtibKetdi": "Срок просрочен на {daysLate, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
+      "muddatEdiYangiMuddat": "Срок был {deadline}. Если согласован новый срок, измените заказ."
+    },
+    "archivedNotice": {
+      "loyihagaOtish": "К проекту",
+      "arxivlanganOzgartirishUchunAvval": "В архиве. Чтобы изменить, сначала восстановите.",
+      "restoreClientFirst": "Чтобы изменить заказ, сначала восстановите клиента из архива.",
+      "restoreProjectFirst": "Чтобы изменить заказ, сначала восстановите проект из архива."
+    },
+    "notFound": {
+      "buyurtmaTopilmadi": "Заказ не найден",
+      "havolaNotogriBuyurtmaButunlay": "Неверная ссылка, заказ удалён навсегда или не назначен вам.",
+      "buyurtmalarRoyxatiga": "К списку заказов"
+    },
+    "noAccess": {
+      "buyurtmalarniKorishUchunRuxsatingiz": "У вас нет прав на просмотр заказов."
+    },
+    "ordersBoard": {
+      "yuklabBolmadi": "Не удалось загрузить.",
+      "qayta": "Повторить",
+      "bosh": "Пусто",
+      "yanaTaJadvaldaKorish": "Ещё {value}: смотреть в таблице",
+      "kartaniBoshqaUstungaSudrab": "Перетащите карточку в другую колонку, чтобы сменить статус: открытыми остаются только допустимые колонки. «Сдан» и «Принят» запрашивают дату",
+      "oldingiHolatgaQaytarishEsa": ", а возврат в предыдущий статус — причину.",
+      "addClosedHint": "Закрытые и отменённые можно добавить через фильтр «Статус».",
+      "daysLateShort": "+{days} дн.",
+      "columnLabel": "{status}: {count}"
+    },
+    "boardCard": {
+      "holatniOzgartirish": "Сменить статус"
+    },
+    "ordersList": {
+      "buyurtmalarniKorishUchunRuxsatingiz": "У вас нет прав на просмотр заказов.",
+      "buyurtmalarniYuklabBolmadi": "Не удалось загрузить заказы"
+    },
+    "ordersEmpty": {
+      "ochiqBuyurtmalarYoq": "Открытых заказов нет",
+      "boshqaNomBilanQidirib": "Попробуйте поискать по другому названию или измените фильтры.",
+      "buyurtmaMijozgaSotilganIsh": "Заказ — это проданная клиенту работа: новая система, модуль, изменение или техподдержка."
+    },
+    "ordersToolbar": {
+      "modulLoyihaYokiMijoz": "Модуль, проект или клиент",
+      "buyurtmalarniQidirish": "Поиск заказов",
+      "kechikkanlar": "Просроченные"
+    },
+    "moreFilters": {
+      "barchaXizmatlar": "Все услуги",
+      "barchaTurlar": "Все типы",
+      "jamoaAzosi": "Участник команды",
+      "joriyBuyurtmalar": "Текущие заказы"
+    },
+    "viewSwitch": {
+      "jadval": "Таблица",
+      "kanban": "Канбан",
+      "korinish": "Вид"
+    },
+    "orderError": {
+      "buXodimMenejerBola": "Этот сотрудник не может быть менеджером: он больше не работает или у него нет роли «Менеджер» / «Руководитель».",
+      "loyihaTopilmadiYokiOchirilgan": "Проект не найден или удалён. Выберите другой.",
+      "mijozArxivdaAvvalMijozni": "Клиент в архиве: сначала восстановите клиента из архива.",
+      "loyihaArxivdaAvvalLoyihani": "Проект в архиве: сначала восстановите проект из архива.",
+      "buyurtmaniFaqatShuMijozning": "Перенести заказ можно только в другой проект этого же клиента.",
+      "buXizmatArxivdaYoki": "Эта услуга в архиве или удалена. Выберите другую.",
+      "sotganXodimIshdanKetgan": "Продавший сотрудник больше не работает или в архиве. Выберите другого.",
+      "jamoagaQoshilganXodimlardanBiri": "Один из добавленных в команду сотрудников больше не работает или в архиве.",
+      "loyihaningFaolMenejeriYoq": "У проекта нет активного менеджера: выберите ответственного менеджера.",
+      "yangiMenejerIshdanKetgan": "Новый менеджер больше не работает или у него нет роли «Менеджер» / «Руководитель».",
+      "buyurtmalarAllaqachonShuMenejerda": "Заказы уже у этого менеджера.",
+      "summaVaValyutaniBirga": "Введите сумму и валюту вместе.",
+      "buyurtmadaTolovBorValyutani": "По заказу есть платежи: валюту изменить нельзя, только сумму.",
+      "buyurtmaningTolovJadvaliBor": "У заказа есть график платежей: валюту изменить нельзя, только сумму.",
+      "buyurtmaniBuHolatgaOtkazib": "Нельзя перевести заказ в этот статус. Обновите страницу и попробуйте ещё раз.",
+      "sanaFaqatTopshirildiVa": "Дата указывается только для статусов «Сдан» и «Принят».",
+      "oldingiHolatgaQaytarishSababini": "Укажите причину возврата в предыдущий статус.",
+      "buyurtmaYopilganUniOzgartirib": "Заказ закрыт: изменить его нельзя.",
+      "buyurtmaBekorQilinganOzgartirish": "Заказ отменён: чтобы изменить, сначала откройте его снова.",
+      "avvalBuyurtmaniArxivdanTiklang": "Сначала восстановите заказ из архива.",
+      "buyurtmaAllaqachonArxivda": "Заказ уже в архиве.",
+      "buyurtmaArxivdaEmas": "Заказ не в архиве.",
+      "faqatArxivdagiBuyurtmaniButunlay": "Навсегда удалить можно только заказ из архива.",
+      "buyurtmagaTolovTolovJadvali": "К заказу привязаны платежи, график платежей, сдачи или запросы на изменение: его можно только хранить в архиве.",
+      "tanlanganQismlardanBiriArxivda": "Одна из выбранных частей в архиве. Обновите страницу.",
+      "buyurtmaTopilmadiEhtimolU": "Заказ не найден. Возможно, он удалён.",
+      "qismTopilmadiEhtimolU": "Часть не найдена. Возможно, она удалена.",
+      "agreedAt": "Дата согласования",
+      "startedAt": "Дата начала",
+      "deadline": "Срок",
+      "deliveredAt": "Дата сдачи",
+      "acceptedAt": "Дата приёмки",
+      "kelajakdagiSanaBolmaydi": "Дата не может быть в будущем",
+      "danOldinBolmaydi": "Не может быть раньше, чем «{value}»",
+      "buSanaHolatOzgarganda": "Эта дата ставится при смене статуса",
+      "malumotlarNotogriQaytaUrinib": "Данные неверны. Попробуйте ещё раз.",
+      "summaniTekshiringButunSon": "Проверьте сумму: целое число, до 15 цифр",
+      "izoh2000BelgidanOshmasin": "Комментарий не должен превышать 2000 символов",
+      "sananiTekshiring": "Проверьте дату",
+      "malumotlarNotogriMaydonlarniTekshiring": "Данные неверны. Проверьте поля.",
+      "partsPerPerson": "Назначьте каждому от 1 до 10 частей.",
+      "nameLength": "Проверьте название (1–200 символов)"
+    },
+    "orderMoveBackDialog": {
+      "topshirilganVaQabulQilingan": "Даты сдачи и приёмки будут удалены.",
+      "qabulQilinganSanaOchiriladi": "Дата приёмки будет удалена.",
+      "topshirilganSanaOchiriladi": "Дата сдачи будет удалена."
+    },
+    "orderShare": {
+      "buBuyurtmaUchunBelgilangan": "Доля, заданная для этого заказа",
+      "odatdagiUlushi": "Обычная доля менеджера {fullName}",
+      "boshqaValyutada": "в другой валюте",
+      "buyurtmaEsaDa": "{whose} — {amount}, а заказ — в {currency}.",
+      "buyurtmaEsaBoshqaValyutada": "{whose} — {amount}, а заказ — в другой валюте."
+    },
+    "ordersTable": {
+      "amallar": "Действия"
+    }
+  },
+  "manageScheduledPayment": {
+    "confirmPlannedAction": {
+      "rejadagiTolovButunlayOchirilsinmi": "Удалить запланированный платёж навсегда?",
+      "rejadagiTolovArxivlansinmi": "Перенести запланированный платёж в архив?",
+      "uningMuddatTarixiVa": "«{title}», история его сроков и привязки к платежам будут удалены; сами платежи останутся. Это действие нельзя отменить.",
+      "jadvaldanYashiriladiUngaBoglangan": "«{title}» будет скрыт из графика, привязанные к нему платежи станут «непривязанными»; потом его можно восстановить из архива."
+    },
+    "dueInput": {
+      "qachonTolanadi": "Когда оплачивается",
+      "tolovSanasi": "Дата платежа",
+      "nechaKundanKeyin": "Через сколько дней",
+      "kundanKeyin": "дн. после приёмки",
+      "sanaBuyurtmaQabulQilinganda": "Дата определится при приёмке заказа (0 — в тот же день, максимум {maxAfterAcceptanceDays}). До этого платёж в статусе «Ждёт приёмки».",
+      "aniqSanada": "В конкретную дату",
+      "qabulQilingandanKeyin": "После приёмки"
+    },
+    "linkForm": {
+      "tolovRejadanAjratildi": "Платёж отвязан от плана",
+      "tolovRejagaBoglandi": "Платёж привязан к плану",
+      "qaysiRejadagiTolovUchun": "К какому запланированному платежу",
+      "buBuyurtmadaRejadagiTolov": "В этом заказе нет запланированных платежей. Сначала запланируйте платёж.",
+      "rejadagiTolovlar": "Запланированные платежи",
+      "hechQaysiBirigaBoglanmagan": "Ни к одному не привязан",
+      "draftNote": "(черновик: будет учтён после подтверждения)",
+      "left": "осталось {amount}"
+    },
+    "plannedActions": {
+      "rejadagiTolovQaytaOchildi": "Запланированный платёж открыт снова"
+    },
+    "cancelForm": {
+      "rejadagiTolovBekorQilindi": "Запланированный платёж отменён",
+      "rejadagiTolovBekorQilinsinmi": "Отменить запланированный платёж?",
+      "endiKutilmaydiVaRejalashtirilgan": "«{value}» ({amount}) больше не ожидается и не входит в запланированную сумму.",
+      "keyinQaytaOchishMumkin": "Потом его можно открыть снова.",
+      "masalanMijozBilanBu": "Например: с клиентом договорились отказаться от этой части",
+      "rejadagiTolovSahifasidaKorinadi": "Видна на странице запланированного платежа.",
+      "paymentsKept": "Привязанные к нему платежи сохранятся."
+    },
+    "dueForm": {
+      "muddatOzgartirildi": "Срок изменён",
+      "hozirHarBirOzgarish": "Сейчас: {value}. Каждое изменение остаётся в истории.",
+      "masalanMijozBilanQayta": "Например: заново договорились с клиентом",
+      "muddatTarixidaSaqlanadi": "Сохраняется в истории сроков."
+    },
+    "plannedForm": {
+      "tolovRejalashtirildi": "Платёж запланирован",
+      "rejadagiTolovniTahrirlash": "Изменить запланированный платёж",
+      "tolovniRejalashtirish": "Запланировать платёж",
+      "mijozQachonVaQancha": "{moduleName}: когда и сколько должен заплатить клиент.",
+      "muddatniMuddatniOzgartirishOrqali": "{moduleName}. Срок переносится через «Изменить срок».",
+      "summa": "Сумма, {currency}",
+      "qaysiTolov": "Какой платёж",
+      "tanlang": "Выберите",
+      "masalanShartnomaning4Bandi": "Например: по пункту 4 договора",
+      "rejalashtirish": "Запланировать",
+      "sananiTanlang": "Выберите дату",
+      "sanaBuyurtmaKelishilganKundan": "Дата не должна быть раньше дня согласования заказа ({agreedAt})",
+      "n0DanGachaKun": "Введите от 0 до {maxAfterAcceptanceDays} дней",
+      "summaniKiriting": "Введите сумму",
+      "qaysiTolovliginiTanlang": "Выберите, какой это платёж",
+      "izohBelgidanOshmasin": "Комментарий не должен превышать {noteMaxLength, plural, one {# символ} few {# символа} many {# символов} other {# символа}}"
+    },
+    "scheduleMutations": {
+      "archive": "Запланированный платёж перенесён в архив",
+      "restore": "Запланированный платёж восстановлен из архива",
+      "delete": "Запланированный платёж удалён навсегда"
+    },
+    "plannedAccess": {
+      "mijozArxivdaAvvalMijozni": "Клиент в архиве: сначала восстановите клиента",
+      "loyihaArxivdaAvvalLoyihani": "Проект в архиве: сначала восстановите проект",
+      "buyurtmaArxivdaAvvalUni": "Заказ в архиве: сначала восстановите его"
+    },
+    "scheduleError": {
+      "sananiYokiQabuldanKeyingi": "Введите дату или число дней после приёмки.",
+      "sanaBuyurtmaKelishilganKundan": "Дата не должна быть раньше дня согласования заказа.",
+      "kunlarSoni0Dan": "Число дней должно быть целым от 0 до 365.",
+      "summaniTogriKiriting": "Введите корректную сумму.",
+      "buyurtmaBekorQilinganAvval": "Заказ отменён: сначала откройте его снова.",
+      "buRejadagiTolovBekor": "Этот запланированный платёж отменён: сначала откройте его снова.",
+      "sababiniYozing": "Укажите причину.",
+      "buTolovToliqTolangan": "Этот платёж оплачен полностью: отменить его нельзя.",
+      "buRejadagiTolovBoshqa": "Этот запланированный платёж относится к другому заказу.",
+      "rejadagiTolovgaFaqatKirimni": "К запланированному платежу можно привязать только приход.",
+      "kirimArxivdaAvvalUni": "Приход в архиве: сначала восстановите его.",
+      "rejadagiTolovArxivdaAvval": "Запланированный платёж в архиве: сначала восстановите его.",
+      "buyurtmaArxivdaAvvalUni": "Заказ в архиве: сначала восстановите его.",
+      "loyihaArxivdaAvvalLoyihani": "Проект в архиве: сначала восстановите проект.",
+      "mijozArxivdaAvvalMijozni": "Клиент в архиве: сначала восстановите клиента.",
+      "rejadagiTolovAllaqachonArxivda": "Запланированный платёж уже в архиве.",
+      "rejadagiTolovArxivdaEmas": "Запланированный платёж не в архиве.",
+      "faqatArxivdagiRejadagiTolovni": "Навсегда удалить можно только запланированный платёж из архива.",
+      "rejadagiTolovTopilmadiEhtimol": "Запланированный платёж не найден. Возможно, он в архиве или удалён.",
+      "kirimTopilmadiYokiUni": "Приход не найден, или у вас нет прав на его просмотр.",
+      "buyurtmaTopilmadiEhtimolU": "Заказ не найден. Возможно, он удалён.",
+      "malumotlarNotogriMaydonlarniTekshiring": "Данные неверны. Проверьте поля."
+    },
+    "plannedFormDialog": {
+      "toliqRejalashtirilgan": "{agreed} запланировано полностью",
+      "danOrtiqRejalashtirilgan": "Запланировано на {value} больше, чем {agreed}",
+      "danHaliRejalashtirilmagan": "Из {agreed} ещё не запланировано {unplanned}"
+    }
+  },
+  "manageTransaction": {
+    "approveDialog": {
+      "tasdiqlandi": "Подтверждено",
+      "tasdiqlansinmi": "Подтвердить?",
+      "tasdiqlangachOzgartiribYokiOchirib": "После подтверждения изменить или удалить нельзя. Если есть ошибка, можно только оформить возврат."
+    },
+    "deleteDraftDialog": {
+      "qoralamaButunlayOchirilsinmi": "Удалить черновик навсегда?",
+      "buniOrtgaQaytaribBolmaydi": "Это действие нельзя отменить."
+    },
+    "reverseForm": {
+      "kopiBilan": "Не более {left}",
+      "sababniYozing": "Укажите причину",
+      "qaytarildi": "Возвращено",
+      "qanchaQaytariladi": "Сумма возврата, {currency}",
+      "qaytarishMumkin": "Можно вернуть: {left}",
+      "masalanSummaXatoKiritilgan": "Например: сумма введена с ошибкой",
+      "pulQaytganVaqt": "Когда вернули деньги",
+      "intro": "Подтверждённая запись не удаляется: рядом с ней добавляется возврат."
+    },
+    "transactionForm": {
+      "saqlandiVaTasdiqlandi": "Сохранено и подтверждено",
+      "qoralamaSaqlandi": "Черновик сохранён",
+      "tolovRejagaBoglandi": "Платёж привязан к плану",
+      "yanaBoglabBolmadiBuyurtmaning": "Снова не удалось привязать. Попробуйте из графика платежей заказа.",
+      "kirimSaqlandiLekinRejadagi": "Приход сохранён, но не привязан к запланированному платежу",
+      "qaytaBoglash": "Привязать снова",
+      "nimaUchun": "За что",
+      "masalanServerIjarasi": "Например: аренда сервера",
+      "buyurtmagaBoglanmagan": "Не привязан к заказу",
+      "summa": "Сумма, {incomeCurrency}",
+      "pulKelganVaqt": "Когда поступили деньги",
+      "pulBerilganVaqt": "Когда выданы деньги",
+      "tolovUsuli": "Способ оплаты",
+      "tanlang": "Выберите",
+      "nechanchiTolov": "Какой по счёту платёж",
+      "oziAniqlanadi": "Определится автоматически",
+      "qaysiRejadagiTolovUchun": "К какому запланированному платежу",
+      "boglanmagan": "Не привязан",
+      "tolovJadvalidaShuQism": "В графике платежей эта часть будет считаться оплаченной.",
+      "qoshimchaTolovchiChekKim": "Дополнительно: плательщик, чек, кто получил, комментарий",
+      "qoshimchaChekRaqamiIzoh": "Дополнительно: номер чека, комментарий",
+      "kimToladi": "Кто заплатил",
+      "pulniKimOldi": "Кто получил деньги",
+      "korsatilmagan": "Не указан",
+      "chekRaqami": "Номер чека",
+      "qoralamaSaqlash": "Сохранить черновик",
+      "saqlashVaTasdiqlash": "Сохранить и подтвердить",
+      "sanaVaVaqtniKiriting": "Введите дату и время",
+      "sanaKelajakdaBolmasin": "Дата не должна быть в будущем",
+      "buyurtmaniTanlang": "Выберите заказ",
+      "xodimniTanlang": "Выберите сотрудника",
+      "nimagaSarflanganiniYozing": "Укажите, на что потрачено",
+      "summaniKiriting": "Введите сумму",
+      "tolovUsuliniTanlang": "Выберите способ оплаты",
+      "left": "осталось {amount}",
+      "youWithName": "{fullName} (вы)",
+      "you": "Вы"
+    },
+    "splitPreview": {
+      "buPulQandayBolinadi": "Как делятся эти деньги"
+    },
+    "dateTimeInput": {
+      "vaqt": "Время"
+    },
+    "transactionError": {
+      "sanaKelajakdaBolmasin": "Дата не должна быть в будущем.",
+      "buXodimArxivdaYoki": "Этот сотрудник в архиве или удалён. Выберите другого.",
+      "pulniOlganXodimArxivda": "Сотрудник, получивший деньги, в архиве или удалён. Выберите другого.",
+      "buyurtmaArxivdaAvvalUni": "Заказ в архиве: сначала восстановите его.",
+      "loyihaArxivdaAvvalLoyihani": "Проект в архиве: сначала восстановите проект.",
+      "mijozArxivdaAvvalMijozni": "Клиент в архиве: сначала восстановите клиента.",
+      "buTranzaksiyaAllaqachonTasdiqlangan": "Эта транзакция уже подтверждена: можно только оформить возврат.",
+      "qoralamaArxivdaAvvalUni": "Черновик в архиве: сначала восстановите его.",
+      "qoralamaAllaqachonArxivda": "Черновик уже в архиве.",
+      "qoralamaArxivdaEmas": "Черновик не в архиве.",
+      "faqatArxivdagiQoralamaniButunlay": "Навсегда удалить можно только черновик из архива.",
+      "menejerUlushiBoshqaValyutada": "Доля менеджера в другой валюте: сначала задайте долю на странице заказа.",
+      "buyurtmaningValyutasiOzgarganAvval": "Валюта заказа изменилась: сначала отредактируйте платёж и сохраните.",
+      "faqatTasdiqlanganTranzaksiyaniQaytarish": "Вернуть можно только подтверждённую транзакцию.",
+      "qaytarishningOziniQaytaribBolmaydi": "Сам возврат вернуть нельзя.",
+      "summaQaytarishMumkinBolganidan": "Сумма больше, чем можно вернуть.",
+      "buTranzaksiyaAllaqachonToliq": "Эта транзакция уже возвращена полностью.",
+      "tranzaksiyaTopilmadiEhtimolU": "Транзакция не найдена. Возможно, она удалена.",
+      "buyurtmaTopilmadiEhtimolU": "Заказ не найден. Возможно, он удалён.",
+      "malumotlarNotogriMaydonlarniTekshiring": "Данные неверны. Проверьте поля."
+    },
+    "useDraftAction": {
+      "archive": "Черновик перенесён в архив",
+      "restore": "Черновик восстановлен",
+      "delete": "Черновик удалён навсегда"
+    },
+    "transactionFormDialog": {
+      "ortiqcha": "переплата {value}",
+      "qarzYoq": "долга нет",
+      "qoldi": "осталось {owed}",
+      "danTolangan": "Оплачено {paid} из {agreedAmount}, {rest}",
+      "titles": {
+        "INCOME": {
+          "create": "Новый приход",
+          "edit": "Изменить приход",
+          "description": "Деньги, которые клиент заплатил за заказ."
+        },
+        "EXPENSE": {
+          "create": "Новый расход",
+          "edit": "Изменить расход",
+          "description": "Деньги, потраченные компанией."
+        },
+        "PAYOUT": {
+          "create": "Выдать деньги сотруднику",
+          "edit": "Изменить выплату сотруднику",
+          "description": "Выданные деньги вычитаются из баланса сотрудника."
+        }
+      }
+    },
+    "effects": {
+      "INCOME": "Доля менеджера тоже будет пересчитана.",
+      "EXPENSE": "Расход уменьшится на эту сумму.",
+      "PAYOUT": "Деньги вернутся на баланс сотрудника."
+    }
+  },
+  "pinProject": {
+    "pinProjectButton": {
+      "biriktirilgan": "Закреплён",
+      "yonPaneldanOlibTashlash": "Убрать с боковой панели",
+      "biriktiribBolmaydi": "Закрепить нельзя: {fullReason}",
+      "yonPaneldaLoyihalarOstida": "Показывать на боковой панели в разделе «Проекты»",
+      "kopiBilanTaLoyiha": "можно закрепить не более {maxPinnedProjects, plural, one {# проекта} few {# проектов} many {# проектов} other {# проектов}}"
+    },
+    "pinProjectRowButton": {
+      "yonPaneldanOlibTashlash": "Убрать с боковой панели",
+      "yonPanelgaBiriktirish": "Закрепить на боковой панели"
+    }
+  },
+  "balances": {
+    "metadata": {
+      "title": "Баланс",
+      "employeeBalance": "Баланс сотрудника"
+    },
+    "balancesList": {
+      "xodimlarUlushdanQanchaIshlagani": "Сколько сотрудники заработали на долях и сколько им выдано.",
+      "pulBerish": "Выдать деньги",
+      "balanslarYoq": "Балансов нет",
+      "xodimTolovdanUlushOlgach": "Сотрудник появится здесь, когда получит долю с платежа или ему выдадут деньги.",
+      "ishlagan": "Заработано",
+      "berilgan": "Выдано"
+    },
+    "employeeBalance": {
+      "meningBalansim": "Мой баланс",
+      "pulBerish": "Выдать деньги",
+      "buyurtma": "Заказ",
+      "ulush": "{order}: доля",
+      "ulushQaytarildi": "{order}: доля возвращена",
+      "detail": "Деньги возвращены клиенту",
+      "pulBerildi": "Деньги выданы",
+      "berilganPulQaytarildi": "Выданные деньги возвращены"
+    },
+    "balanceCards": {
+      "ishlagan": "Заработано",
+      "berilgan": "Выдано"
+    },
+    "entries": {
+      "balansTarixi": "История баланса",
+      "barchaValyutalar": "Все валюты",
+      "qaysiSanadan": "С какой даты",
+      "sanadan": "С даты",
+      "qaysiSanagacha": "По какую дату",
+      "sanagacha": "По дату",
+      "haliHechNarsaYoq": "Пока ничего нет",
+      "boshqaSanaYokiValyutani": "Выберите другую дату или валюту.",
+      "tolovlardanOlinganUlushVa": "Здесь появятся доли с платежей и выданные деньги."
+    },
+    "employeeNotFound": {
+      "xodimTopilmadi": "Сотрудник не найден",
+      "havolaNotogriYokiBu": "Неверная ссылка, или у вас нет прав на просмотр баланса этого сотрудника."
+    },
+    "noAccess": {
+      "balansniKorishUchunRuxsatingiz": "У вас нет прав на просмотр баланса."
+    },
+    "loadError": {
+      "balansniYuklabBolmadi": "Не удалось загрузить баланс"
+    }
+  },
+  "clients": {
+    "metadata": {
+      "title": "Клиенты",
+      "clientCard": "Клиент",
+      "contacts": "Контакты"
+    },
+    "clientBranchesCard": {
+      "harBiriningOzKontaktlari": "У каждого свои контакты",
+      "kompaniyaningBoshqaManzillari": "Другие адреса компании",
+      "filialQoshish": "Добавить филиал",
+      "filialYoq": "Филиалов нет.",
+      "taKontakt": "{contactsCount, plural, one {# контакт} few {# контакта} many {# контактов} other {# контакта}}",
+      "arxivdagiFiliallar": "Филиалы в архиве"
+    },
+    "clientCard": {
+      "mijozMalumotlariniYuklabBolmadi": "Не удалось загрузить данные клиента",
+      "daArxivlanganOzgartirishUchun": "В архиве с {archivedAt}. Чтобы изменить, сначала восстановите: вместе с ним вернутся и контакты, перенесённые в архив вместе с ним.",
+      "buyurtmalarQarzVaYangi": "Заказы, долг и отметка «новый / вернувшийся клиент» появятся вместе с модулем заказов."
+    },
+    "kind": {
+      "branchOf": "Филиал <link>{name}</link>"
+    },
+    "notFound": {
+      "mijozTopilmadi": "Клиент не найден",
+      "havolaNotogriYokiMijoz": "Неверная ссылка, или клиент удалён навсегда.",
+      "mijozlarRoyxatiga": "К списку клиентов"
+    },
+    "noAccess": {
+      "mijozlarMalumotlariniKorishUchun": "У вас нет прав на просмотр данных клиентов."
+    },
+    "clientContactsCard": {
+      "mijozBilanBirgaArxivlanganlar": "Перенесены в архив вместе с клиентом",
+      "kimgaQongiroqQilishYoki": "Кому звонить или писать",
+      "mijozBilanBirgaArxivlangan": "Нет контактов, перенесённых в архив вместе с клиентом.",
+      "haliKontaktYoqBu": "Контактов пока нет. Добавьте здесь, к кому обращаться."
+    },
+    "clientForm": {
+      "boshqaOzgarishlarSaqlandiLekin": "Остальные изменения сохранены, но менеджер не сменился. {message}",
+      "filialQoshildi": "Филиал добавлен",
+      "mijozQoshildi": "Клиент добавлен",
+      "mijozniTahrirlash": "Изменить клиента",
+      "yangiFilial": "Новый филиал",
+      "yangiMijoz": "Новый клиент",
+      "kompaniyasiningFiliali": "Филиал компании {name}",
+      "kompaniyaYokiUningFiliali": "Компания или её филиал, и к кому там обращаться.",
+      "turi": "Тип",
+      "mustaqilMijoz": "Самостоятельный клиент",
+      "filial": "Филиал",
+      "boshqaKompaniyagaTegishli": "Принадлежит другой компании",
+      "filiallariBorKompaniyaniFilialga": "Компанию с филиалами нельзя сделать филиалом.",
+      "masalanChilonzorFilialiBir": "Например: Чиланзарский филиал. Филиалы одной компании называются по-разному.",
+      "birXilNomliIkkita": "Двух компаний с одинаковым названием быть не может.",
+      "almashtirilsaMenejerTarixidaSaqlanadi": "При смене сохраняется в истории менеджеров.",
+      "boshKompaniyaningMenejeriOzi": "Менеджер головной компании выбирается автоматически; можно выбрать и другого.",
+      "mijozBilanIshlaydiganXodim": "Сотрудник, работающий с клиентом. Потом можно сменить.",
+      "manzilIshVaqtiQanday": "Адрес, часы работы, о чём договорились…",
+      "keyinHamQoshishMumkin": "Можно добавить и позже",
+      "telegram": "Telegram",
+      "kontaktIsmFamiliya": "Контакт {n}: имя и фамилия",
+      "kontaktniOlibTashlash": "Убрать контакт {n}",
+      "kontaktTelefon": "Контакт {n}: телефон",
+      "kontaktTelegram": "Контакт {n}: Telegram",
+      "yanaKontakt": "Ещё контакт",
+      "filialniQoshish": "Добавить филиал",
+      "mijozniQoshish": "Добавить клиента",
+      "ismFamiliyaniKiriting": "Введите имя и фамилию",
+      "ismFamiliyaBelgidanOshmasin": "Имя и фамилия не должны превышать {contactNameMaxLength, plural, one {# символ} few {# символа} many {# символов} other {# символа}}",
+      "telefonRaqaminiKiriting": "Введите номер телефона",
+      "n532TaLotin": "5–32 латинские буквы, цифры или _, первым должна быть буква",
+      "boshKompaniyaniTanlang": "Выберите головную компанию",
+      "nominiKiriting": "Введите название",
+      "nomiBelgidanOshmasin": "Название не должно превышать {clientNameMaxLength, plural, one {# символ} few {# символа} many {# символов} other {# символа}}",
+      "izohBelgidanOshmasin": "Комментарий не должен превышать {clientNoteMaxLength, plural, one {# символ} few {# символа} many {# символов} other {# символа}}",
+      "sababBelgidanOshmasin": "Причина не должна превышать {managerReasonMaxLength, plural, one {# символ} few {# символа} many {# символов} other {# символа}}",
+      "previousManager": "Предыдущий менеджер: {fullName}.",
+      "previousManagerLeft": "Предыдущий менеджер: {fullName} (больше не работает).",
+      "phoneFormat": "Номер должен начинаться с + и содержать от 7 до 15 цифр",
+      "usernamePlaceholder": "username"
+    },
+    "clientManagerCell": {
+      "ningBarchaMijozlari": "Все клиенты менеджера {fullName}",
+      "menejerTayinlandi": "Менеджер назначен",
+      "menejerAlmashtirildi": "Менеджер сменён",
+      "menejerOlibTashlandi": "Менеджер снят",
+      "qaytarish": "Вернуть",
+      "amalBekorQilindi": "Действие отменено",
+      "loyihalarniOtkazish": "Передать проекты"
+    },
+    "managerForm": {
+      "menejerTayinlash": "Назначить менеджера"
+    },
+    "clientProjectsCard": {
+      "mijozningDasturlariVaTizimlari": "Программы и системы клиента",
+      "loyihaQoshish": "Добавить проект",
+      "loyihalarniYuklabBolmadi": "Не удалось загрузить проекты.",
+      "arxivdaLoyihaYoq": "В архиве проектов нет.",
+      "haliLoyihaYoq": "Проектов пока нет.",
+      "barchaLoyihalarYanaTa": "Все проекты (ещё {hidden})",
+      "loyihalarSahifasida": "На странице проектов"
+    },
+    "clientRowActions": {
+      "avvalFiliallariniArxivlang": "сначала перенесите его филиалы в архив",
+      "mijozVaUningBarcha": "Клиент и все его контакты будут удалены. Это действие нельзя отменить.",
+      "archive": "Клиент перенесён в архив",
+      "restore": "Клиент восстановлен из архива",
+      "delete": "Клиент удалён навсегда"
+    },
+    "clientSummary": {
+      "filial": "Филиал",
+      "mijozId": "ID клиента",
+      "archive": "Клиент перенесён в архив",
+      "restore": "Клиент восстановлен из архива",
+      "delete": "Клиент удалён навсегда"
+    },
+    "summaryActions": {
+      "avvalKompaniyaningFiliallariniArxivlang": "Сначала перенесите в архив филиалы компании",
+      "arxivlansinmi": "Перенести «{name}» в архив?",
+      "mijozUningBarchaKontaktlari": "Клиент, все его контакты и история менеджеров будут удалены. Если у него есть проекты, сначала удалите их. Это действие нельзя отменить.",
+      "contactsArchivedToo": "В архив также перейдут его контакты: {count}.",
+      "archiveHint": "Клиент будет скрыт из списка, потом его можно восстановить из архива."
+    },
+    "managerSection": {
+      "almashtirish": "Сменить",
+      "tayinlash": "Назначить",
+      "tayinlanmagan": "Не назначен",
+      "buXodimEndiIshlamaydi": "Этот сотрудник больше не работает. Назначьте клиенту нового менеджера."
+    },
+    "clientsList": {
+      "mijozlarRoyxatiniKorishUchun": "У вас нет прав на просмотр списка клиентов.",
+      "mijozlarniYuklabBolmadi": "Не удалось загрузить клиентов"
+    },
+    "clientsTable": {
+      "taFilial": "{branchesCount, plural, one {# филиал} few {# филиала} many {# филиалов} other {# филиала}}",
+      "amallar": "Действия"
+    },
+    "clientName": {
+      "taKontakt": "{contactsCount, plural, one {# контакт} few {# контакта} many {# контактов} other {# контакта}}",
+      "kontaktYoq": "нет контактов",
+      "menejer": "Менеджер: {fullName}",
+      "menejerYoq": "Нет менеджера",
+      "taFilial": "{branchesCount, plural, one {# филиал} few {# филиала} many {# филиалов} other {# филиала}}, {value}",
+      "menejerLeft": "Менеджер: {fullName} (не работает)"
+    },
+    "clientsEmpty": {
+      "haliMijozlarYoq": "Клиентов пока нет",
+      "arxivlanganMijozlarShuYerda": "Здесь появятся клиенты из архива.",
+      "boshqaNomTelefonYoki": "Попробуйте поискать по другому названию, телефону или username.",
+      "birinchiKompaniyaniQoshingNomi": "Добавьте первую компанию: название и к кому там обращаться."
+    },
+    "clientsToolbar": {
+      "nomiKontaktTelefonYoki": "Название, контакт, телефон или @username",
+      "mijozlarniQidirish": "Поиск клиентов",
+      "filiallari": "Филиалы {parentName}",
+      "kompaniyaFiliallari": "Филиалы компании",
+      "filtrniOlibTashlash": "Убрать фильтр",
+      "turi": "Тип",
+      "boshKompaniyalar": "Головные компании",
+      "joriyMijozlar": "Текущие клиенты"
+    },
+    "contactDialog": {
+      "kontaktniTahrirlash": "Изменить контакт",
+      "kompaniyaVaUYerdagi": "Компания и человек в ней"
+    },
+    "contactForm": {
+      "kontaktSaqlandi": "Контакт сохранён",
+      "kontaktQoshildi": "Контакт добавлен",
+      "kompaniyaniTanlang": "Выберите компанию",
+      "telegram": "Telegram"
+    },
+    "contactPerson": {
+      "telegramYoq": "Нет Telegram"
+    },
+    "phoneCell": {
+      "raqamNusxalandi": "Номер скопирован",
+      "nusxalabBolmadi": "Не удалось скопировать",
+      "raqamniNusxalash": "Скопировать номер"
+    },
+    "contactRowActions": {
+      "butunlayOchirilsinmi": "Удалить {fullName} навсегда?",
+      "buniOrtgaQaytaribBolmaydi": "Это действие нельзя отменить."
+    },
+    "contactsList": {
+      "kontaktlarRoyxatiniKorishUchun": "У вас нет прав на просмотр списка контактов.",
+      "kontaktlarniYuklabBolmadi": "Не удалось загрузить контакты"
+    },
+    "contactsTable": {
+      "kontakt": "Контакт",
+      "avvalKompaniyaniArxivdanTiklang": "сначала восстановите компанию из архива",
+      "amallar": "Действия"
+    },
+    "contactsEmpty": {
+      "haliKontaktlarYoq": "Контактов пока нет",
+      "arxivlanganKontaktlarShuYerda": "Здесь появятся контакты из архива.",
+      "boshqaIsmTelefonUsername": "Попробуйте поискать по другому имени, телефону, username или названию компании.",
+      "mijozKompaniyalardagiKishilarShu": "Здесь появятся люди из компаний-клиентов."
+    },
+    "contactsTableSkeleton": {
+      "kontakt": "Контакт"
+    },
+    "contactsToolbar": {
+      "ismTelefonUsernameYoki": "Имя, телефон, @username или компания",
+      "kontaktlarniQidirish": "Поиск контактов",
+      "kompaniyaFiltriniOlibTashlash": "Убрать фильтр по компании",
+      "barchaKompaniyalar": "Все компании",
+      "joriyKontaktlar": "Текущие контакты"
+    },
+    "createClientButton": {
+      "yangiMijoz": "Новый клиент"
+    },
+    "managerChangeFields": {
+      "masalanAzizTatilgaChiqdi": "Например: Азиз ушёл в отпуск",
+      "loyihalariniHamOtkazish": "Передать и его проекты",
+      "almashtirishSababi": "Причина смены",
+      "menejerAlmashtirildiLekinLoyihalarni": "Менеджер сменён, но передать проекты не удалось",
+      "qaytaUrinish": "Повторить",
+      "menejerAlmashtirildi": "Менеджер сменён",
+      "menejerOlibTashlandi": "Менеджер снят",
+      "projectsMoveNote": "{from} — менеджер {count, plural, one {# проекта} few {# проектов} many {# проектов} other {# проектов}} этой компании. Они тоже перейдут к {to}. Проекты филиалов не изменятся."
+    },
+    "clientError": {
+      "fullName": "Проверьте имя и фамилию",
+      "telegram": "5–32 латинские буквы, цифры или _, первым должна быть буква",
+      "shuNomliMijozAllaqachon": "Клиент с таким названием уже есть",
+      "telegramUsername": "Этот username привязан к другому контакту",
+      "buKompaniyaTopilmadiYoki": "Эта компания не найдена или в архиве. Выберите другую.",
+      "filialningFilialiBolmaydiBosh": "У филиала не может быть филиала: выберите головную компанию.",
+      "mijozOziningFilialiBola": "Клиент не может быть филиалом самого себя.",
+      "filiallariBorKompaniyaniFilialga": "Компанию с филиалами нельзя сделать филиалом.",
+      "avvalMijozniArxivdanTiklang": "Сначала восстановите клиента из архива.",
+      "avvalKontaktniArxivdanTiklang": "Сначала восстановите контакт из архива.",
+      "mijozAllaqachonArxivda": "Клиент уже в архиве.",
+      "mijozArxivdaEmas": "Клиент не в архиве.",
+      "kontaktAllaqachonArxivda": "Контакт уже в архиве.",
+      "kontaktArxivdaEmas": "Контакт не в архиве.",
+      "avvalKompaniyaningFiliallariniArxivlang": "Сначала перенесите в архив филиалы компании.",
+      "avvalBoshKompaniyaniArxivdan": "Сначала восстановите головную компанию из архива.",
+      "faqatArxivdagiMijozniButunlay": "Навсегда удалить можно только клиента из архива.",
+      "avvalKompaniyaningFiliallariniButunlay": "Сначала удалите навсегда филиалы компании.",
+      "faqatArxivdagiKontaktniButunlay": "Навсегда удалить можно только контакт из архива.",
+      "mijozTopilmadiEhtimolU": "Клиент не найден. Возможно, он удалён.",
+      "mijozningLoyihalariBuyurtmalariYoki": "У клиента есть проекты, заказы или запросы на изменение: сначала удалите их навсегда.",
+      "kontaktTopilmadiEhtimolU": "Контакт не найден. Возможно, он удалён.",
+      "buXodimMenejerBola": "Этот сотрудник не может быть менеджером: он больше не работает или у него нет роли «Менеджер» / «Руководитель».",
+      "yangiMenejerIshdanKetgan": "Новый менеджер больше не работает или у него нет роли «Менеджер» / «Руководитель».",
+      "loyihalarShuMenejerningOzida": "Проекты уже у этого менеджера.",
+      "malumotlarNotogriQaytaUrinib": "Данные неверны. Попробуйте ещё раз.",
+      "tiklabBolmadiBuNom": "Не удалось восстановить: это название теперь у другого клиента.",
+      "tiklabBolmadiRaqamEndi": "Не удалось восстановить: номер теперь у другого контакта.",
+      "tiklabBolmadiUsernameEndi": "Не удалось восстановить: username теперь у другого контакта.",
+      "buMalumotBoshqaMijozda": "Эти данные уже есть у другого клиента",
+      "izohniTekshiring": "Проверьте комментарий",
+      "malumotlarNotogriMaydonlarniTekshiring": "Данные неверны. Проверьте поля.",
+      "phoneFormat": "Номер должен начинаться с + и содержать от 7 до 15 цифр",
+      "phoneTaken": "Этот номер привязан к другому контакту"
+    },
+    "contactRow": {
+      "archive": "Контакт перенесён в архив",
+      "restore": "Контакт восстановлен из архива",
+      "delete": "Контакт удалён навсегда"
+    }
+  },
+  "login": {
+    "metadata": {
+      "title": "Вход"
+    },
+    "loginForm": {
+      "parol": "Пароль",
+      "kirish": "Войти",
+      "loginniKiriting": "Введите логин",
+      "parolniKiriting": "Введите пароль",
+      "loginBelgidanOshmasligiKerak": "Логин не должен превышать {loginUsernameMaxLength, plural, one {# символ} few {# символа} many {# символов} other {# символа}}",
+      "parolBelgidanOshmasligiKerak": "Пароль не должен превышать {loginPasswordMaxLength, plural, one {# символ} few {# символа} many {# символов} other {# символа}}"
+    },
+    "loginPage": {
+      "tizimgaKirish": "Вход в систему",
+      "loginVaParolingizniKiriting": "Введите логин и пароль"
+    },
+    "loginError": {
+      "loginYokiParolNotogri": "Неверный логин или пароль.",
+      "malumotlarNotogriLoginVa": "Данные неверны. Проверьте логин и пароль.",
+      "serverBuManzildanKelgan": "Сервер не принимает запросы с этого адреса. Обратитесь к администратору."
+    }
+  },
+  "projects": {
+    "metadata": {
+      "title": "Проекты",
+      "projectCard": "Проект",
+      "projectOrders": "Заказы проекта",
+      "projectRequests": "Запросы проекта",
+      "projectHistory": "История проекта"
+    },
+    "projectForm": {
+      "loyihaQoshildi": "Проект добавлен",
+      "loyihaniTahrirlash": "Изменить проект",
+      "mijozningDasturiYokiTizimi": "Программа или система клиента: например, CRM или HR.",
+      "loyihaKeyinBoshqaMijozga": "Потом проект нельзя перенести к другому клиенту.",
+      "birMijozdaBirXil": "У одного клиента не может быть двух проектов с одинаковым названием.",
+      "mijozningMenejeri": "Менеджер клиента",
+      "tanlanmasaMijozningMenejeriBoladi": "Если не выбрать, им станет менеджер клиента. Потом его можно сменить в карточке проекта.",
+      "nimaQiladiKimFoydalanadi": "Что делает, кто пользуется, где работает…",
+      "loyihaniQoshish": "Добавить проект",
+      "mijozniTanlang": "Выберите клиента",
+      "nominiKiriting": "Введите название",
+      "nomiBelgidanOshmasin": "Название не должно превышать {projectNameMaxLength, plural, one {# символ} few {# символа} many {# символов} other {# символа}}",
+      "tavsifBelgidanOshmasin": "Описание не должно превышать {projectDescriptionMaxLength, plural, one {# символ} few {# символа} many {# символов} other {# символа}}"
+    },
+    "projectHeaderActions": {
+      "arxivlansinmi": "Перенести «{name}» в архив?",
+      "loyihaVaUningMenejer": "Проект и его история менеджеров будут удалены. Это действие нельзя отменить.",
+      "loyihaRoyxatdanVaYon": "Проект будет скрыт из списка и с боковой панели, потом его можно восстановить из архива."
+    },
+    "managerForm": {
+      "sorovlar": "запросы",
+      "loyihalarniBoshqaMenejergaOtkazish": "Передать проекты другому менеджеру",
+      "ningBarchaFaolLoyihalari": "Все активные проекты менеджера {fullName} ({value}) перейдут к новому менеджеру. Проекты в архиве не изменятся.",
+      "harBirLoyihaningTarixida": "Сохраняется в истории каждого проекта.",
+      "loyihaningOchiqBuyurtmalariniHam": "Передать и открытые заказы проекта",
+      "loyihaningOchiqSorovlariniHam": "Передать и открытые запросы проекта",
+      "partlyMoved": "Менеджер сменён, но не удалось передать {items}",
+      "openOrdersNote": "{fullName} — менеджер {openOrders, plural, one {# открытого заказа} few {# открытых заказов} many {# открытых заказов} other {# открытых заказов}} в этом проекте. Закрытые и отменённые не изменятся.",
+      "openRequestsNote": "{fullName} — менеджер {openRequests, plural, one {# открытого запроса на изменение} few {# открытых запросов на изменение} many {# открытых запросов на изменение} other {# открытых запросов на изменение}} в этом проекте. Выполненные и отклонённые не изменятся.",
+      "buyurtmalar": "заказы"
+    },
+    "projectOrders": {
+      "buyurtmalarniKorishUchunRuxsatingiz": "У вас нет прав на просмотр заказов.",
+      "royxatdaOchish": "Открыть в списке",
+      "buyurtmalarniYuklabBolmadi": "Не удалось загрузить заказы",
+      "ochiqBuyurtmaYoq": "Открытых заказов нет",
+      "buyurtmalarYoq": "Заказов нет",
+      "buLoyihadaHozirIshlanayotgan": "Сейчас по этому проекту нет заказов в работе.",
+      "buLoyihaBoyichaHali": "По этому проекту ещё не добавлено заказов.",
+      "hammasiniRoyxatdaKorish": "Смотреть все в списке",
+      "oxirgiTasiKorsatildiJami": "Показаны последние {length} из {total}."
+    },
+    "projectOverview": {
+      "loyihaNimaVaKim": "Что это за проект и для кого",
+      "tavsifYozilmagan": "Описания нет.",
+      "masulMenejerEndiIshlamaydi": "Ответственный менеджер больше не работает. Назначьте проекту нового менеджера."
+    },
+    "projectRequests": {
+      "ozgartirishSorovlariniKorishUchun": "У вас нет прав на просмотр запросов на изменение.",
+      "royxatdaOchish": "Открыть в списке",
+      "sorovlarniYuklabBolmadi": "Не удалось загрузить запросы",
+      "ochiqSorovYoq": "Открытых запросов нет",
+      "sorovlarYoq": "Запросов нет",
+      "buLoyihadaHozirBajarilishi": "Сейчас по этому проекту нет запросов, которые нужно выполнить.",
+      "mijozBuLoyihadaHali": "Клиент ещё ничего не просил изменить в этом проекте.",
+      "hammasiniRoyxatdaKorish": "Смотреть все в списке",
+      "oxirgiTasiKorsatildiJami": "Показаны последние {length} из {total}."
+    },
+    "projectRowActions": {
+      "mijozArxivdaAvvalUni": "клиент в архиве, сначала восстановите его",
+      "loyihaVaUningMenejer": "Проект и его история менеджеров будут удалены. Это действие нельзя отменить.",
+      "archive": "Проект перенесён в архив",
+      "restore": "Проект восстановлен из архива",
+      "delete": "Проект удалён навсегда"
+    },
+    "projectWorkspace": {
+      "loyihaMalumotlariniYuklabBolmadi": "Не удалось загрузить данные проекта"
+    },
+    "projectTabs": {
+      "loyihaBolimlari": "Разделы проекта",
+      "vazifalar": "Задачи"
+    },
+    "archivedNotice": {
+      "loyihaniOzgartirishUchunAvval": "Чтобы изменить проект, сначала восстановите клиента из архива: его проекты вернутся вместе с ним.",
+      "daArxivlanganOzgartirishUchun": "В архиве с {archivedAt}. Чтобы изменить, сначала восстановите."
+    },
+    "notFound": {
+      "loyihaTopilmadi": "Проект не найден",
+      "havolaNotogriYokiLoyiha": "Неверная ссылка, или проект удалён навсегда.",
+      "loyihalarRoyxatiga": "К списку проектов"
+    },
+    "noAccess": {
+      "loyihalarniKorishUchunRuxsatingiz": "У вас нет прав на просмотр проектов."
+    },
+    "projectsList": {
+      "loyihalarRoyxatiniKorishUchun": "У вас нет прав на просмотр списка проектов.",
+      "loyihalarniYuklabBolmadi": "Не удалось загрузить проекты"
+    },
+    "projectsEmpty": {
+      "buMijozdaHaliLoyiha": "У этого клиента пока нет проектов",
+      "haliLoyihalarYoq": "Проектов пока нет",
+      "arxivlanganLoyihalarVaArxivdagi": "Здесь появятся проекты из архива и проекты клиентов из архива.",
+      "boshqaNomBilanQidirib": "Попробуйте поискать по другому названию или измените фильтры.",
+      "loyihaMijozningDasturiYoki": "Проект — это программа или система клиента: например, CRM. Позже к проектам привязываются заказы."
+    },
+    "projectsToolbar": {
+      "loyihaYokiMijozNomi": "Название проекта или клиента",
+      "loyihalarniQidirish": "Поиск проектов",
+      "mijozFiltriniOlibTashlash": "Убрать фильтр по клиенту",
+      "barchaStatuslar": "Все статусы",
+      "joriyLoyihalar": "Текущие проекты"
+    },
+    "statusSelect": {
+      "statuslarniYuklabBolmadi": "Не удалось загрузить статусы",
+      "arxivda": "{name} (в архиве)",
+      "arxivdagiStatus": "Статус в архиве"
+    },
+    "projectError": {
+      "buXodimMenejerBola": "Этот сотрудник не может быть менеджером: он больше не работает или у него нет роли «Менеджер» / «Руководитель».",
+      "mijozTopilmadiYokiOchirilgan": "Клиент не найден или удалён. Выберите другого.",
+      "mijozArxivdaAvvalMijozni": "Клиент в архиве: сначала восстановите клиента из архива.",
+      "mijozningFaolMenejeriYoq": "У клиента нет активного менеджера: выберите ответственного менеджера.",
+      "yangiMenejerIshdanKetgan": "Новый менеджер больше не работает или у него нет роли «Менеджер» / «Руководитель».",
+      "loyihalarAllaqachonShuMenejerda": "Проекты уже у этого менеджера.",
+      "buStatusArxivdaYoki": "Этот статус в архиве или удалён. Выберите другой.",
+      "avvalLoyihaniArxivdanTiklang": "Сначала восстановите проект из архива.",
+      "loyihaAllaqachonArxivda": "Проект уже в архиве.",
+      "loyihaArxivdaEmas": "Проект не в архиве.",
+      "faqatArxivdagiLoyihaniButunlay": "Навсегда удалить можно только проект из архива.",
+      "loyihaTopilmadiEhtimolU": "Проект не найден. Возможно, он удалён.",
+      "loyihaningBuyurtmalariYokiOzgartirish": "У проекта есть заказы или запросы на изменение (в том числе в архиве): сначала удалите их навсегда.",
+      "statusTopilmadiEhtimolU": "Статус не найден. Возможно, он удалён.",
+      "tiklabBolmadiShuMijozda": "Не удалось восстановить: у этого клиента уже есть проект с таким названием.",
+      "malumotlarNotogriQaytaUrinib": "Данные неверны. Попробуйте ещё раз.",
+      "buMijozdaShuNomli": "У этого клиента уже есть проект с таким названием",
+      "malumotlarNotogriMaydonlarniTekshiring": "Данные неверны. Проверьте поля."
+    },
+    "projectsTable": {
+      "amallar": "Действия"
+    }
+  },
+  "scheduledPayments": {
+    "metadata": {
+      "title": "График платежей",
+      "plannedCard": "Запланированный платёж",
+      "plannedHistory": "История сроков"
+    },
+    "plannedHistory": {
+      "kimQachonVaNima": "Кто, когда и почему менял срок.",
+      "muddatOzgartirilmaganHozirHam": "Срок не менялся: по-прежнему {value}."
+    },
+    "plannedOverview": {
+      "rejada": "По плану",
+      "tolangan": "Оплачено",
+      "qoldi": "Осталось",
+      "tasdiqlanmagan": "Не подтверждено",
+      "ortiqcha": "Переплата",
+      "tolovSanasi": "Дата платежа",
+      "qabuldanKeyinAniqlanadi": "Определится после приёмки",
+      "rejalashtirilgan": "Запланирован",
+      "boglanganTolovlar": "Привязанные платежи",
+      "shuRejadagiTolovUchun": "Деньги, поступившие по этому запланированному платежу. Платежи привязываются в графике платежей заказа.",
+      "buyurtmaJadvali": "График заказа",
+      "haliHechQandayTolov": "Пока не привязано ни одного платежа."
+    },
+    "progress": {
+      "tolanganQismi": "Оплаченная часть"
+    },
+    "plannedWorkspace": {
+      "rejadagiTolovniYuklabBolmadi": "Не удалось загрузить запланированный платёж",
+      "rejadagiTolovBolimlari": "Разделы запланированного платежа"
+    },
+    "notices": {
+      "ozgartirishUchunAvvalUni": "Чтобы изменить, сначала восстановите его из архива.",
+      "rejadagiTolovArxivda": "Запланированный платёж в архиве",
+      "ungaBoglanganTolovlarBuyurtmada": "Привязанные к нему платежи видны в заказе как «непривязанные». Чтобы изменить, сначала восстановите его (в меню «…»).",
+      "qoldaBekorQilingan": "Отменён вручную",
+      "buyurtmaBekorQilingan": "Заказ отменён",
+      "shuSababliBuTolov": "Поэтому этот платёж тоже не ожидается. Если заказ откроют снова, он снова будет ожидаться.",
+      "buyurtmagaOtish": "К заказу",
+      "muddatKunOtibKetdi": "Срок просрочен на {daysLate, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
+      "gachaTolanishiKerakEdi": "Нужно было оплатить до {dueOn}.",
+      "buyurtmaQabulQilinishiniKutmoqda": "Ждёт приёмки заказа",
+      "mijozIshniQabulQilganda": "Дата установится сама, когда клиент примет работу: {value}.",
+      "buyurtmaJadvali": "График заказа"
+    },
+    "notFound": {
+      "rejadagiTolovTopilmadi": "Запланированный платёж не найден",
+      "ehtimolUOchirilganYoki": "Возможно, он удалён, или у вас нет прав на его просмотр.",
+      "tolovJadvaliga": "К графику платежей"
+    },
+    "noAccess": {
+      "tolovJadvaliniKorishUchun": "У вас нет прав на просмотр графика платежей."
+    },
+    "scheduleList": {
+      "tolovJadvaliniKorishUchun": "У вас нет прав на просмотр графика платежей.",
+      "tolovJadvaliniYuklabBolmadi": "Не удалось загрузить график платежей"
+    },
+    "scheduleTable": {
+      "tolov": "Платёж"
+    },
+    "amount": {
+      "ortiqcha": "переплата {overpaid}",
+      "qoldi": "осталось {left}",
+      "tasdiqlanmagan": "не подтверждено {awaitingApproval}"
+    },
+    "scheduleTotals": {
+      "tolanishiKerak": "К оплате",
+      "qoldiq": "Остаток",
+      "danTolangan": "Оплачено {paid} из {amount}"
+    },
+    "scheduleEmpty": {
+      "kutilayotganTolovYoq": "Ожидаемых платежей нет",
+      "boshqaSozBilanQidirib": "Попробуйте поискать по другому слову или измените фильтры.",
+      "tolovlarBuyurtmaSahifasiningTolov": "Платежи планируются в разделе «График платежей» на странице заказа."
+    },
+    "scheduleToolbar": {
+      "buyurtmaLoyihaMijozYoki": "Заказ, проект, клиент или комментарий",
+      "rejadagiTolovlarniQidirish": "Поиск запланированных платежей",
+      "muddatiOtganlar": "Просроченные",
+      "shuHafta": "На этой неделе"
+    },
+    "statusFilter": {
+      "tolanmaganlar": "Неоплаченные"
+    },
+    "moreFilters": {
+      "muddatOraligi": "Период срока",
+      "dan": "С",
+      "gacha": "По",
+      "gachaSanasiDanDan": "Дата «По» не должна быть раньше даты «С».",
+      "sanasiYoqQabulniKutayotgan": "Платежи без даты (ждущие приёмки) не попадут в выборку.",
+      "joriylari": "Текущие"
+    }
+  },
+  "services": {
+    "metadata": {
+      "title": "Услуги"
+    },
+    "categorySelect": {
+      "kategoriyalarniYuklabBolmadi": "Не удалось загрузить категории",
+      "kategoriyalarYoq": "Категорий нет",
+      "arxivda": "{name} (в архиве)",
+      "arxivdagiKategoriya": "Категория в архиве"
+    },
+    "existingService": {
+      "xizmatniYuklabBolmadi": "Не удалось загрузить услугу"
+    },
+    "serviceForm": {
+      "xizmatQoshildi": "Услуга добавлена",
+      "yangiXizmat": "Новая услуга",
+      "xizmatniTahrirlash": "Изменить услугу",
+      "kompaniyaSotadiganIshTuri": "Вид работы, который продаёт компания: например, Landing page или Telegram-бот.",
+      "xizmatArxivdaBuyurtmadaTanlanmaydi": "Услуга в архиве: в заказе её выбрать нельзя. Чтобы изменить, сначала восстановите её из архива.",
+      "kategoriyaQoshish": "Добавить категорию",
+      "haliKategoriyaYoqRahbardan": "Категорий пока нет: попросите руководителя добавить.",
+      "masalanLandingPage": "Например: Landing page",
+      "katalogdaBirXilNomli": "В каталоге не может быть двух услуг с одинаковым названием.",
+      "kelishiladi": "Договорная",
+      "yangiBuyurtmagaOldindanYoziladi": "Подставляется в новый заказ заранее. Если оставить пустым, цена согласуется в каждом заказе. Изменение не влияет на старые заказы.",
+      "tavsifYoq": "Описания нет",
+      "nimalarKiradiQanchaVaqt": "Что входит, сколько времени занимает…",
+      "xizmatniQoshish": "Добавить услугу",
+      "kategoriyaniTanlang": "Выберите категорию",
+      "nominiKiriting": "Введите название",
+      "nomiBelgidanOshmasin": "Название не должно превышать {serviceNameMaxLength, plural, one {# символ} few {# символа} many {# символов} other {# символа}}",
+      "tavsifBelgidanOshmasin": "Описание не должно превышать {serviceDescriptionMaxLength, plural, one {# символ} few {# символа} many {# символов} other {# символа}}",
+      "haliKategoriyaYoq": "Категорий пока нет.",
+      "priceExample": "Например: 5 000 000",
+      "priceRange": "Цена должна быть целым числом от 1 до 999 999 999 999 999"
+    },
+    "serviceRowActions": {
+      "kategoriyasiArxivdaAvvalUni": "категория в архиве, сначала восстановите её",
+      "butunlayOchirilsinmi": "Удалить «{name}» навсегда?",
+      "xizmatKatalogdanOchiriladiBuni": "Услуга будет удалена из каталога. Это действие нельзя отменить.",
+      "archive": "Услуга перенесена в архив",
+      "restore": "Услуга восстановлена из архива",
+      "delete": "Услуга удалена навсегда"
+    },
+    "servicesList": {
+      "yangiXizmat": "Новая услуга",
+      "kategoriyaQoshish": "Добавить категорию",
+      "xizmatlarKataloginiKorishUchun": "У вас нет прав на просмотр каталога услуг.",
+      "xizmatlarniYuklabBolmadi": "Не удалось загрузить услуги"
+    },
+    "servicesTable": {
+      "shuKategoriyadagiXizmatlar": "Услуги этой категории",
+      "amallar": "Действия"
+    },
+    "price": {
+      "kelishiladi": "Договорная"
+    },
+    "servicesEmpty": {
+      "haliXizmatlarYoq": "Услуг пока нет",
+      "arxivlanganXizmatlarShuYerda": "Здесь появятся услуги из архива.",
+      "boshqaNomBilanQidirib": "Попробуйте поискать по другому названию или измените фильтры.",
+      "introNoCategories": "Услуга — вид работы, который продаёт компания: например, Landing page или Telegram-бот. Каждая услуга входит в одну категорию, поэтому сначала добавьте категорию.",
+      "intro": "Услуга — вид работы, который продаёт компания: например, Landing page или Telegram-бот. Позже к услугам привязываются заказы."
+    },
+    "servicesToolbar": {
+      "xizmatNomi": "Название услуги",
+      "xizmatlarniQidirish": "Поиск услуг",
+      "barchaKategoriyalar": "Все категории",
+      "joriyXizmatlar": "Текущие услуги"
+    },
+    "serviceError": {
+      "buKategoriyaArxivdaYoki": "Эта категория в архиве или удалена. Выберите другую.",
+      "narxVaValyutaniBirga": "Введите цену и валюту вместе.",
+      "xizmatArxivdaAvvalUni": "Услуга в архиве: сначала восстановите её из архива.",
+      "xizmatAllaqachonArxivda": "Услуга уже в архиве.",
+      "xizmatArxivdaEmas": "Услуга не в архиве.",
+      "kategoriyasiArxivdaAvvalKategoriyani": "Категория в архиве: сначала восстановите категорию.",
+      "faqatArxivdagiXizmatniButunlay": "Навсегда удалить можно только услугу из архива.",
+      "buXizmatBuyurtmalardaIshlatilgan": "Эта услуга использовалась в заказах: её можно только хранить в архиве.",
+      "xizmatTopilmadiEhtimolU": "Услуга не найдена. Возможно, она удалена.",
+      "tiklabBolmadiKatalogdaShu": "Не удалось восстановить: в каталоге уже есть услуга с таким названием.",
+      "malumotlarNotogriQaytaUrinib": "Данные неверны. Попробуйте ещё раз.",
+      "katalogdaShuNomliXizmat": "В каталоге уже есть услуга с таким названием",
+      "valyutaUzsYokiUsd": "Валюта должна быть UZS или USD",
+      "kategoriyaniTanlang": "Выберите категорию",
+      "malumotlarNotogriMaydonlarniTekshiring": "Данные неверны. Проверьте поля.",
+      "priceRange": "Цена должна быть целым числом от 1 до 999 999 999 999 999"
+    }
+  },
+  "transactions": {
+    "metadata": {
+      "title": "Транзакции",
+      "approval": "Подтверждение",
+      "transactionCard": "Транзакция"
+    },
+    "newTransactionMenu": {
+      "kirim": "Приход",
+      "xodimgaTolov": "Выплата сотруднику"
+    },
+    "transactionDetails": {
+      "tranzaksiyalarniKorishUchunRuxsatingiz": "У вас нет прав на просмотр транзакций.",
+      "tranzaksiyaniYuklabBolmadi": "Не удалось загрузить транзакцию",
+      "qandayBolinadi": "Как делится",
+      "taqsimlangan": "Распределено",
+      "qaytarilgan": "Возвращено",
+      "qaytarishMumkin": "Можно вернуть"
+    },
+    "details": {
+      "nimaQaytarilgan": "Что возвращено",
+      "nimaUchun": "За что",
+      "kimga": "Кому",
+      "tolovUsuli": "Способ оплаты",
+      "nechanchiTolov": "Какой по счёту платёж",
+      "kimToladi": "Кто заплатил",
+      "pulniKimOldi": "Кто получил деньги",
+      "chekRaqami": "Номер чека",
+      "kiritdi": "Внёс",
+      "tasdiqladi": "Подтвердил"
+    },
+    "notFound": {
+      "tranzaksiyaTopilmadi": "Транзакция не найдена",
+      "havolaNotogriQoralamaButunlay": "Неверная ссылка, черновик удалён навсегда, или у вас нет прав на его просмотр."
+    },
+    "list": {
+      "tranzaksiyalarniYuklabBolmadi": "Не удалось загрузить транзакции"
+    },
+    "noAccess": {
+      "tranzaksiyalarniKorishUchunRuxsatingiz": "У вас нет прав на просмотр транзакций."
+    },
+    "transactionsTable": {
+      "boshqaSozBilanQidirib": "Попробуйте поискать по другому слову или измените фильтры.",
+      "hammasiTasdiqlangan": "Всё подтверждено",
+      "yangiQoralamalarShuYerda": "Здесь появятся новые черновики.",
+      "tranzaksiyalarYoq": "Транзакций нет",
+      "mijozlardanKelganPulXarajatlar": "Здесь появятся деньги от клиентов, расходы и выплаты сотрудникам.",
+      "tranzaksiya": "Транзакция",
+      "usul": "Способ",
+      "sana": "Дата"
+    },
+    "transactionsToolbar": {
+      "tranzaksiyaTuri": "Тип транзакции",
+      "tolovchiChekIzoh": "Плательщик, чек, комментарий",
+      "tranzaksiyalarniQidirish": "Поиск транзакций",
+      "barchaValyutalar": "Все валюты",
+      "qaysiSanadan": "С какой даты",
+      "sanadan": "С даты",
+      "qaysiSanagacha": "По какую дату",
+      "sanagacha": "По дату",
+      "all": "Все статусы",
+      "draft": "Черновик",
+      "approved": "Подтверждена",
+      "archived": "В архиве"
+    },
+    "transactionCardPage": {
+      "ochirilganXodim": "Удалённый сотрудник"
+    }
+  },
+  "app": {
+    "metadata": {
+      "description": "TaskPlus — учёт работы сотрудников, клиентов и платежей"
+    },
+    "shell": {
+      "v": "v{appVersion}"
+    },
+    "signOutMenuItem": {
+      "chiqibBolmadiQaytaUrinib": "Не удалось выйти. Попробуйте ещё раз."
+    },
+    "headerAvatar": {
+      "meningHisobim": "{fullName} — Мой аккаунт"
+    },
+    "sessionGuard": {
+      "serverBilanBoglanibBolmadi": "Не удалось связаться с сервером",
+      "serverBuManzildanKelgan": "Сервер не принимает запросы с этого адреса. Обратитесь к администратору.",
+      "internetAloqasiniTekshiringVa": "Проверьте подключение к интернету и попробуйте ещё раз."
+    },
+    "navigation": {
+      "boshqaruvPaneli": "Панель управления",
+      "xodimlar": "Сотрудники",
+      "mijozlar": "Клиенты",
+      "kompaniyalar": "Компании",
+      "kontaktlar": "Контакты",
+      "loyihalar": "Проекты",
+      "barchaLoyihalar": "Все проекты",
+      "xizmatlar": "Услуги",
+      "buyurtmalar": "Заказы",
+      "ozgartirishSorovlari": "Запросы на изменение",
+      "kunlikVazifalar": "Ежедневные задачи",
+      "tranzaksiyalar": "Транзакции",
+      "barchasi": "Все",
+      "tasdiqlash": "Подтверждение",
+      "tolovJadvali": "График платежей",
+      "xodimlarBalansi": "Балансы сотрудников",
+      "meningBalansim": "Мой баланс",
+      "hisobotlar": "Отчёты",
+      "auditJurnali": "Журнал аудита",
+      "sozlamalar": "Настройки",
+      "section": "Закреплённые"
+    }
+  },
+  "auditLog": {
+    "auditLogPage": {
+      "tizimdagiBarchaAmallarKim": "Все действия в системе: кто, когда и что изменил."
+    }
+  },
+  "dashboard": {
+    "dashboardPage": {
+      "boshqaruvPaneli": "Панель управления",
+      "bugungiTushumMijozlarSoni": "Выручка за сегодня, число клиентов, выполненные задачи и активные заказы."
+    }
+  },
+  "reports": {
+    "reportsPage": {
+      "hisobotlarVaExcelPdf": "Отчёты и экспорт в Excel / PDF."
+    }
+  },
+  "tasks": {
+    "tasksPage": {
+      "xodimVaSanaBoyicha": "Ежедневные задачи по сотрудникам и датам."
+    }
+  },
+  "switchLanguage": {
+    "languageSwitcher": {
+      "label": "Сменить язык"
+    }
+  }
+}

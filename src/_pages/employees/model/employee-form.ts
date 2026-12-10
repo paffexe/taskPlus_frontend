@@ -4,6 +4,7 @@ import { fromApiPhone, toApiPhone } from "@/shared/lib/phone";
 import type { CreateUserDto } from "../api/create-user";
 import type { UpdateUserDto } from "../api/update-user";
 import type { UserCardDto } from "../api/users";
+import type { Translator } from "@/shared/i18n";
 
 /** Employee profile form (new employee and card); every value is a string as typed (empty = not filled in). */
 export type EmployeeFormValues = {
@@ -29,37 +30,39 @@ export const TEXT_MAX_LENGTH = 100;
 export const TELEGRAM_ID_MAX_DIGITS = 19;
 const MAX_BIGINT = BigInt("9223372036854775807");
 
-const optionalText = (label: string) =>
+const optionalText = (t: Translator, label: string) =>
   Joi.string()
     .allow("")
     .trim()
     .max(TEXT_MAX_LENGTH)
-    .messages({ "string.max": `${label} ${TEXT_MAX_LENGTH} belgidan oshmasligi kerak` });
+    .messages({ "string.max": t("employees.employeeForm.belgidanOshmasligiKerak", { label, textMaxLength: TEXT_MAX_LENGTH }) });
 
-export const employeeFormSchema = Joi.object<EmployeeFormValues>({
-  fullName: fullNameRule(),
-  phone: phoneRule(),
-  telegramId: Joi.string()
-    .allow("")
-    .trim()
-    .pattern(/^[1-9]\d{0,18}$/)
-    .custom((value: string, helpers) =>
-      BigInt(value) > MAX_BIGINT ? helpers.error("string.pattern.base") : value,
-    )
-    .messages({ "string.pattern.base": "Telegram ID faqat raqamlardan iborat boʻladi" }),
-  department: optionalText("Boʻlim"),
-  position: optionalText("Lavozim"),
-  // <input type="date"> gives YYYY-MM-DD; check the day exists (no 2026-02-30).
-  hiredAt: Joi.string()
-    .allow("")
-    .pattern(/^\d{4}-\d{2}-\d{2}$/)
-    .custom((value: string, helpers) =>
-      new Date(`${value}T00:00:00Z`).toISOString().startsWith(value)
-        ? value
-        : helpers.error("string.pattern.base"),
-    )
-    .messages({ "string.pattern.base": "Sanani toʻgʻri kiriting" }),
-});
+export function createEmployeeFormSchema(t: Translator) {
+  return Joi.object<EmployeeFormValues>({
+    fullName: fullNameRule(t),
+    phone: phoneRule(t),
+    telegramId: Joi.string()
+      .allow("")
+      .trim()
+      .pattern(/^[1-9]\d{0,18}$/)
+      .custom((value: string, helpers) =>
+        BigInt(value) > MAX_BIGINT ? helpers.error("string.pattern.base") : value,
+      )
+      .messages({ "string.pattern.base": t("employees.employeeForm.telegramIdFaqatRaqamlardan") }),
+    department: optionalText(t, t("employees.employeeForm.bolim")),
+    position: optionalText(t, t("employees.employeeForm.lavozim")),
+    // <input type="date"> gives YYYY-MM-DD; check the day exists (no 2026-02-30).
+    hiredAt: Joi.string()
+      .allow("")
+      .pattern(/^\d{4}-\d{2}-\d{2}$/)
+      .custom((value: string, helpers) =>
+        new Date(`${value}T00:00:00Z`).toISOString().startsWith(value)
+          ? value
+          : helpers.error("string.pattern.base"),
+      )
+      .messages({ "string.pattern.base": t("employees.employeeForm.sananiTogriKiriting") }),
+  });
+}
 
 /** Values are already normalized by the schema; empty fields are left out of the request. */
 export function toCreateUserDto(values: EmployeeFormValues): CreateUserDto {

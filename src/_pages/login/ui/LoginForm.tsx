@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { joiResolver } from "@hookform/resolvers/joi";
@@ -19,15 +19,18 @@ import {
   LOGIN_PASSWORD_MAX_LENGTH,
   LOGIN_USERNAME_MAX_LENGTH,
   loginFormDefaults,
-  loginFormSchema,
+  createLoginFormSchema,
   type LoginFormValues,
 } from "../model/login-form";
+import { useTranslations } from "next-intl";
 
 export function LoginForm() {
+  const t = useTranslations();
   const router = useRouter();
   const session = useSession();
   const loginMutation = useLogin();
 
+  const loginFormSchema = useMemo(() => createLoginFormSchema(t), [t]);
   const {
     register,
     handleSubmit,
@@ -64,12 +67,12 @@ export function LoginForm() {
         {loginMutation.isError ? (
           <Alert variant="destructive">
             <CircleAlert />
-            <AlertDescription>{getLoginErrorMessage(loginMutation.error)}</AlertDescription>
+            <AlertDescription>{getLoginErrorMessage(t, loginMutation.error)}</AlertDescription>
           </Alert>
         ) : null}
 
         <Field data-invalid={!!errors.username} data-disabled={isPending}>
-          <FieldLabel htmlFor="username">Login</FieldLabel>
+          <FieldLabel htmlFor="username">{t("common.login")}</FieldLabel>
           <Input
             id="username"
             autoComplete="username"
@@ -83,7 +86,7 @@ export function LoginForm() {
         </Field>
 
         <Field data-invalid={!!errors.password} data-disabled={isPending}>
-          <FieldLabel htmlFor="password">Parol</FieldLabel>
+          <FieldLabel htmlFor="password">{t("login.loginForm.parol")}</FieldLabel>
           <PasswordInput
             id="password"
             autoComplete="current-password"
@@ -98,7 +101,7 @@ export function LoginForm() {
         <Field>
           <Button type="submit" disabled={isPending}>
             {isPending ? <Spinner data-icon="inline-start" /> : null}
-            Kirish
+            {t("login.loginForm.kirish")}
           </Button>
         </Field>
       </FieldGroup>

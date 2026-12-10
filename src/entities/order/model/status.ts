@@ -1,4 +1,5 @@
-/** Handoff §10: the fixed status flow of an order. */
+
+import type { Translator } from "@/shared/i18n";/** Handoff §10: the fixed status flow of an order. */
 export const ORDER_STATUSES = [
   "NEW",
   "IN_PROGRESS",
@@ -9,14 +10,14 @@ export const ORDER_STATUSES = [
 ] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
-export const orderStatusLabels: Record<OrderStatus, string> = {
-  NEW: "Yangi",
-  IN_PROGRESS: "Jarayonda",
-  DELIVERED: "Topshirildi",
-  ACCEPTED: "Qabul qilindi",
-  CLOSED: "Yopildi",
-  CANCELLED: "Bekor qilindi",
-};
+export const orderStatusLabels = (t: Translator): Record<OrderStatus, string> => ({
+  NEW: t("order.status.NEW"),
+  IN_PROGRESS: t("order.status.IN_PROGRESS"),
+  DELIVERED: t("order.status.DELIVERED"),
+  ACCEPTED: t("order.status.ACCEPTED"),
+  CLOSED: t("order.status.CLOSED"),
+  CANCELLED: t("order.status.CANCELLED"),
+});
 
 /** Orders still being worked on or waiting to close: the list's default. */
 export const OPEN_ORDER_STATUSES: readonly OrderStatus[] = [
@@ -78,16 +79,16 @@ export function moveTakesDate(to: OrderStatus): to is "DELIVERED" | "ACCEPTED" {
 export const WORK_TYPES = ["NEW_PROJECT", "NEW_MODULE", "CHANGE", "SUPPORT"] as const;
 export type WorkType = (typeof WORK_TYPES)[number];
 
-export const workTypeLabels: Record<WorkType, string> = {
-  NEW_PROJECT: "Yangi loyiha",
-  NEW_MODULE: "Yangi modul",
-  CHANGE: "Oʻzgartirish",
-  SUPPORT: "Texnik yordam",
-};
+export const workTypeLabels = (t: Translator): Record<WorkType, string> => ({
+  NEW_PROJECT: t("order.workType.NEW_PROJECT"),
+  NEW_MODULE: t("order.workType.NEW_MODULE"),
+  CHANGE: t("order.workType.CHANGE"),
+  SUPPORT: t("order.workType.SUPPORT"),
+});
 
-export const workTypeHints: Record<WorkType, string> = {
-  NEW_PROJECT: "Butunlay yangi tizim",
-  NEW_MODULE: "Mavjud loyihaga qoʻshimcha",
-  CHANGE: "Bor ishni oʻzgartirish",
-  SUPPORT: "Qoʻllab-quvvatlash",
-};
+export const workTypeHints = (t: Translator): Record<WorkType, string> => ({
+  NEW_PROJECT: t("order.workTypeHint.NEW_PROJECT"),
+  NEW_MODULE: t("order.workTypeHint.NEW_MODULE"),
+  CHANGE: t("order.workTypeHint.CHANGE"),
+  SUPPORT: t("order.workTypeHint.SUPPORT"),
+});

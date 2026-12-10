@@ -2,6 +2,7 @@ import Joi from "joi";
 import { getRoleDescription, getRoleLabel } from "@/shared/auth";
 import type { RoleDto } from "@/shared/api";
 import type { CreateRoleDto, UpdateRoleDto } from "../api/roles";
+import type { Translator } from "@/shared/i18n";
 
 /** Backend limits (CreateRoleDto, handoff §6). */
 export const ROLE_KEY_MAX_LENGTH = 50;
@@ -14,32 +15,34 @@ export type RoleFormValues = { name: string; key: string; description: string };
 
 export const emptyRoleFormValues: RoleFormValues = { name: "", key: "", description: "" };
 
-export const roleFormSchema = Joi.object<RoleFormValues>({
-  name: Joi.string()
-    .trim()
-    .max(ROLE_NAME_MAX_LENGTH)
-    .required()
-    .messages({
-      "string.empty": "Rol nomini kiriting",
-      "any.required": "Rol nomini kiriting",
-      "string.max": `Nom ${ROLE_NAME_MAX_LENGTH} belgidan oshmasligi kerak`,
-    }),
-  // Not editable after creation; an existing role's key is valid already.
-  key: Joi.string()
-    .pattern(ROLE_KEY_PATTERN)
-    .required()
-    .messages({
-      "string.empty": "Kalitni kiriting",
-      "any.required": "Kalitni kiriting",
-      "string.pattern.base":
-        "2–50 belgi: kichik lotin harflari, raqamlar va _ ; harf bilan boshlanadi",
-    }),
-  description: Joi.string()
-    .allow("")
-    .trim()
-    .max(ROLE_DESCRIPTION_MAX_LENGTH)
-    .messages({ "string.max": `Tavsif ${ROLE_DESCRIPTION_MAX_LENGTH} belgidan oshmasligi kerak` }),
-});
+export function createRoleFormSchema(t: Translator) {
+  return Joi.object<RoleFormValues>({
+    name: Joi.string()
+      .trim()
+      .max(ROLE_NAME_MAX_LENGTH)
+      .required()
+      .messages({
+        "string.empty": t("settings.roleForm.rolNominiKiriting"),
+        "any.required": t("settings.roleForm.rolNominiKiriting"),
+        "string.max": t("settings.roleForm.nomBelgidanOshmasligiKerak", { roleNameMaxLength: ROLE_NAME_MAX_LENGTH }),
+      }),
+    // Not editable after creation; an existing role's key is valid already.
+    key: Joi.string()
+      .pattern(ROLE_KEY_PATTERN)
+      .required()
+      .messages({
+        "string.empty": t("settings.roleForm.kalitniKiriting"),
+        "any.required": t("settings.roleForm.kalitniKiriting"),
+        "string.pattern.base":
+          t("settings.roleForm.n250BelgiKichik"),
+      }),
+    description: Joi.string()
+      .allow("")
+      .trim()
+      .max(ROLE_DESCRIPTION_MAX_LENGTH)
+      .messages({ "string.max": t("settings.roleForm.tavsifBelgidanOshmasligiKerak", { roleDescriptionMaxLength: ROLE_DESCRIPTION_MAX_LENGTH }) }),
+  });
+}
 
 /**
  * A key made from the name while the admin has not typed one: "Bosh hisobchi" → "bosh_hisobchi".
@@ -68,11 +71,11 @@ export function toCreateRoleDto(values: RoleFormValues, permissionKeys: Iterable
 }
 
 /** The form shows what the list shows: Uzbek text for unrenamed system roles. */
-export function toRoleFormValues(role: RoleDto): RoleFormValues {
+export function toRoleFormValues(t: Translator, role: RoleDto): RoleFormValues {
   return {
-    name: getRoleLabel(role.key, role.name),
+    name: getRoleLabel(t, role.key, role.name),
     key: role.key,
-    description: getRoleDescription(role.key, role.description) ?? "",
+    description: getRoleDescription(t, role.key, role.description) ?? "",
   };
 }
 

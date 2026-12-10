@@ -49,6 +49,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { useOrderPartChange, type PartChange } from "../api/order-parts";
 import { PART_NAME_MAX_LENGTH, getPartError } from "../model/part-error";
+import { useTranslations } from "next-intl";
 
 type View = "active" | "archived";
 
@@ -60,6 +61,7 @@ type NameTarget = { mode: "create" } | { mode: "rename"; part: OrderPart };
  * Backend or Frontend.
  */
 export function OrderPartsSettingsPage() {
+  const t = useTranslations();
   const { user } = useSession();
   const [view, setView] = useState<View>("active");
   const [dialog, setDialog] = useState<NameTarget | null>(null);
@@ -75,8 +77,8 @@ export function OrderPartsSettingsPage() {
           <EmptyMedia variant="icon">
             <ShieldX />
           </EmptyMedia>
-          <EmptyTitle>Ruxsat yoʻq</EmptyTitle>
-          <EmptyDescription>Buyurtma qismlarini boshqarish uchun ruxsatingiz yoʻq.</EmptyDescription>
+          <EmptyTitle>{t("common.ruxsatYoq")}</EmptyTitle>
+          <EmptyDescription>{t("settings.orderPartsSettingsPage.buyurtmaQismlariniBoshqarishUchun")}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     );
@@ -93,16 +95,16 @@ export function OrderPartsSettingsPage() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Tabs value={view} onValueChange={(value) => setView(value as View)}>
           <TabsList>
-            <TabsTrigger value="active">Faol</TabsTrigger>
+            <TabsTrigger value="active">{t("common.faol")}</TabsTrigger>
             <TabsTrigger value="archived">
               <Archive />
-              Arxiv
+              {t("common.arxiv")}
             </TabsTrigger>
           </TabsList>
         </Tabs>
         <Button onClick={() => openDialog({ mode: "create" })}>
           <PlusIcon data-icon="inline-start" />
-          Yangi qism
+          {t("settings.orderPartsSettingsPage.yangiQism")}
         </Button>
       </div>
       <PartsTable
@@ -124,6 +126,7 @@ function PartsTable({
   canDelete: boolean;
   onRename: (part: OrderPart) => void;
 }) {
+  const t = useTranslations();
   const parts = useQuery(orderQueries.parts(view === "active" ? "false" : "true"));
   const change = useOrderPartChange();
   const [deleting, setDeleting] = useState<OrderPart | null>(null);
@@ -142,11 +145,11 @@ function PartsTable({
     return (
       <Alert variant="destructive">
         <CircleAlert />
-        <AlertTitle>Qismlarni yuklab boʻlmadi</AlertTitle>
-        <AlertDescription>{getPartError(parts.error)}</AlertDescription>
+        <AlertTitle>{t("settings.partsTable.qismlarniYuklabBolmadi")}</AlertTitle>
+        <AlertDescription>{getPartError(t, parts.error)}</AlertDescription>
         <AlertAction>
           <Button size="sm" variant="outline" onClick={() => parts.refetch()}>
-            Qayta urinish
+            {t("common.qaytaUrinish")}
           </Button>
         </AlertAction>
       </Alert>
@@ -158,11 +161,11 @@ function PartsTable({
       <Empty className="border">
         <EmptyHeader>
           <EmptyMedia variant="icon">{active ? <Layers /> : <Archive />}</EmptyMedia>
-          <EmptyTitle>{active ? "Qismlar yoʻq" : "Arxiv boʻsh"}</EmptyTitle>
+          <EmptyTitle>{active ? t("settings.partsTable.qismlarYoq") : t("common.arxivBosh")}</EmptyTitle>
           <EmptyDescription>
             {active
-              ? "Buyurtma jamoasida kim nima qilishi: masalan, Backend, Frontend yoki Dizayn."
-              : "Arxivlangan qismlar shu yerda koʻrinadi."}
+              ? t("settings.partsTable.buyurtmaJamoasidaKimNima")
+              : t("settings.partsTable.arxivlanganQismlarShuYerda")}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
@@ -172,7 +175,7 @@ function PartsTable({
   const run = (next: PartChange, done: string) =>
     change.mutate(next, {
       onSuccess: () => toast.success(done),
-      onError: (error) => toast.error(getPartError(error)),
+      onError: (error) => toast.error(getPartError(t, error)),
     });
   const busyId =
     change.isPending && change.variables && "id" in change.variables ? change.variables.id : null;
@@ -184,9 +187,9 @@ function PartsTable({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Qism</TableHead>
+            <TableHead>{t("settings.partsTable.qism")}</TableHead>
             <TableHead>
-              <span className="sr-only">Amallar</span>
+              <span className="sr-only">{t("common.amallar")}</span>
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -199,7 +202,7 @@ function PartsTable({
                   {active ? (
                     <>
                       <ActionButton
-                        label="Nomini oʻzgartirish"
+                        label={t("common.nominiOzgartirish")}
                         tone="info"
                         disabled={change.isPending}
                         onClick={() => onRename(part)}
@@ -207,11 +210,11 @@ function PartsTable({
                         <PencilIcon />
                       </ActionButton>
                       <ActionButton
-                        label="Arxivlash"
+                        label={t("common.arxivlash")}
                         tone="warning"
                         disabled={change.isPending}
                         onClick={() =>
-                          run({ kind: "archive", id: part.id }, "Qism arxivlandi")
+                          run({ kind: "archive", id: part.id }, t("settings.partsTable.qismArxivlandi"))
                         }
                       >
                         {busy(part.id, "archive") ? <Spinner /> : <ArchiveIcon />}
@@ -220,18 +223,18 @@ function PartsTable({
                   ) : (
                     <>
                       <ActionButton
-                        label="Arxivdan tiklash"
+                        label={t("common.arxivdanTiklash")}
                         tone="success"
                         disabled={change.isPending}
                         onClick={() =>
-                          run({ kind: "restore", id: part.id }, "Qism tiklandi")
+                          run({ kind: "restore", id: part.id }, t("settings.partsTable.qismTiklandi"))
                         }
                       >
                         {busy(part.id, "restore") ? <Spinner /> : <ArchiveRestoreIcon />}
                       </ActionButton>
                       {canDelete ? (
                         <ActionButton
-                          label="Butunlay oʻchirish"
+                          label={t("common.butunlayOchirish")}
                           tone="destructive"
                           disabled={change.isPending}
                           onClick={() => setDeleting(part)}
@@ -249,27 +252,27 @@ function PartsTable({
       </Table>
       <p className="border-t px-4 py-3 text-sm text-muted-foreground">
         {active
-          ? "Arxivlangan qism uni olgan odamlarda qoladi, lekin uni yangidan berib boʻlmaydi."
-          : "Butunlay faqat xato qoʻshilgan, hech kimga (hozir yoki oldin) berilmagan qism oʻchiriladi."}
+          ? t("settings.partsTable.arxivlanganQismUniOlgan")
+          : t("settings.partsTable.butunlayFaqatXatoQoshilgan")}
       </p>
       <AlertDialog open={!!deleting} onOpenChange={(open) => !open && setDeleting(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{deleting?.name} butunlay oʻchirilsinmi?</AlertDialogTitle>
+            <AlertDialogTitle>{t("settings.partsTable.butunlayOchirilsinmi", { name: deleting?.name ?? "" })}</AlertDialogTitle>
             <AlertDialogDescription>
-              Qism roʻyxatdan oʻchiriladi. Buni ortga qaytarib boʻlmaydi.
+              {t("settings.partsTable.qismRoyxatdanOchiriladiBuni")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Bekor qilish</AlertDialogCancel>
+            <AlertDialogCancel>{t("common.bekorQilish")}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               onClick={() =>
                 deleting &&
-                run({ kind: "delete", id: deleting.id }, "Qism butunlay oʻchirildi")
+                run({ kind: "delete", id: deleting.id }, t("settings.partsTable.qismButunlayOchirildi"))
               }
             >
-              Butunlay oʻchirish
+              {t("common.butunlayOchirish")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -308,6 +311,7 @@ function NameForm({
   change: ReturnType<typeof useOrderPartChange>;
   onDone: () => void;
 }) {
+  const t = useTranslations();
   // Unique per form: a page kept mounted in the background may hold the same form.
   const formId = useId();
   const inputId = useId();
@@ -318,7 +322,7 @@ function NameForm({
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    if (!trimmed) return setError("Nomini kiriting");
+    if (!trimmed) return setError(t("common.nominiKiriting"));
     if (target.mode === "rename" && trimmed === target.part.name) return onDone();
     setError(null);
     change.mutate(
@@ -327,10 +331,10 @@ function NameForm({
         : { kind: "rename", id: target.part.id, name: trimmed },
       {
         onSuccess: () => {
-          toast.success(target.mode === "create" ? "Qism qoʻshildi" : "Qism nomi oʻzgardi");
+          toast.success(target.mode === "create" ? t("settings.nameForm.qismQoshildi") : t("settings.nameForm.qismNomiOzgardi"));
           onDone();
         },
-        onError: (failure) => setError(getPartError(failure)),
+        onError: (failure) => setError(getPartError(t, failure)),
       },
     );
   };
@@ -338,23 +342,23 @@ function NameForm({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{target.mode === "create" ? "Yangi qism" : "Qism nomi"}</DialogTitle>
+        <DialogTitle>{target.mode === "create" ? t("settings.nameForm.yangiQism") : t("settings.nameForm.qismNomi")}</DialogTitle>
         <DialogDescription>
           {target.mode === "create"
-            ? "Jamoada kim nima qilishi: masalan, Mobil ilova."
-            : "Yangi nom bu qismni olgan hamma odamda koʻrinadi."}
+            ? t("settings.nameForm.jamoadaKimNimaQilishi")
+            : t("settings.nameForm.yangiNomBuQismni")}
         </DialogDescription>
       </DialogHeader>
       <form id={formId} onSubmit={submit} noValidate>
         <FieldGroup>
           <Field data-invalid={!!error} data-disabled={change.isPending}>
-            <FieldLabel htmlFor={inputId}>Nomi</FieldLabel>
+            <FieldLabel htmlFor={inputId}>{t("common.nomi")}</FieldLabel>
             <Input
               id={inputId}
               autoFocus
               autoComplete="off"
               maxLength={PART_NAME_MAX_LENGTH}
-              placeholder="Masalan: Backend"
+              placeholder={t("settings.nameForm.masalanBackend")}
               disabled={change.isPending}
               aria-invalid={!!error}
               value={name}
@@ -367,12 +371,12 @@ function NameForm({
       <DialogFooter>
         <DialogClose asChild>
           <Button variant="outline" disabled={change.isPending}>
-            Bekor qilish
+            {t("common.bekorQilish")}
           </Button>
         </DialogClose>
         <Button type="submit" form={formId} disabled={change.isPending}>
           {change.isPending ? <Spinner data-icon="inline-start" /> : null}
-          {target.mode === "create" ? "Qoʻshish" : "Saqlash"}
+          {target.mode === "create" ? t("common.qoshish") : t("common.saqlash")}
         </Button>
       </DialogFooter>
     </>

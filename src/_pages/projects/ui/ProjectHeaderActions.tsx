@@ -32,6 +32,7 @@ import { getProjectActionError } from "../model/project-error";
 import { ProjectFormDialog } from "./ProjectFormDialog";
 import { ProjectManagerDialog } from "./ProjectManagerDialog";
 import { projectDoneMessages } from "./ProjectRowActions";
+import { useTranslations } from "next-intl";
 
 type Confirm = "archive" | "delete";
 
@@ -46,6 +47,7 @@ export function ProjectHeaderActions({
   project: ProjectCard;
   permissions: readonly string[];
 }) {
+  const t = useTranslations();
   const router = useRouter();
   const action = useProjectAction(project.id);
   const [editing, setEditing] = useState(false);
@@ -63,10 +65,10 @@ export function ProjectHeaderActions({
   const run = (kind: Confirm) =>
     action.mutate(kind, {
       onSuccess: () => {
-        toast.success(projectDoneMessages[kind]);
+        toast.success(projectDoneMessages(t)[kind]);
         if (kind === "delete") router.replace(projectsRoute({ clientId: project.client.id }));
       },
-      onError: (error) => toast.error(getProjectActionError(error)),
+      onError: (error) => toast.error(getProjectActionError(t, error)),
     });
 
   return (
@@ -75,13 +77,13 @@ export function ProjectHeaderActions({
       {canUpdate ? (
         <Button variant="outline" onClick={() => setEditing(true)}>
           <PencilIcon data-icon="inline-start" />
-          Tahrirlash
+          {t("common.tahrirlash")}
         </Button>
       ) : null}
       {hasMenu ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="icon" aria-label="Boshqa amallar">
+            <Button variant="outline" size="icon" aria-label={t("common.boshqaAmallar")}>
               {action.isPending ? <Spinner /> : <EllipsisIcon />}
             </Button>
           </DropdownMenuTrigger>
@@ -89,14 +91,14 @@ export function ProjectHeaderActions({
             {canUpdate ? (
               <DropdownMenuItem onSelect={() => setChangingManager(true)}>
                 <RefreshCwIcon />
-                Menejerni almashtirish
+                {t("common.menejerniAlmashtirish")}
               </DropdownMenuItem>
             ) : null}
             {canUpdate && (canArchive || canDelete) ? <DropdownMenuSeparator /> : null}
             {canArchive ? (
               <DropdownMenuItem disabled={action.isPending} onSelect={() => setConfirm("archive")}>
                 <ArchiveIcon />
-                Arxivlash
+                {t("common.arxivlash")}
               </DropdownMenuItem>
             ) : null}
             {canDelete ? (
@@ -106,7 +108,7 @@ export function ProjectHeaderActions({
                 onSelect={() => setConfirm("delete")}
               >
                 <Trash2Icon />
-                Butunlay oʻchirish
+                {t("common.butunlayOchirish")}
               </DropdownMenuItem>
             ) : null}
           </DropdownMenuContent>
@@ -135,22 +137,22 @@ export function ProjectHeaderActions({
           <AlertDialogHeader>
             <AlertDialogTitle>
               {confirm === "delete"
-                ? `${project.name} butunlay oʻchirilsinmi?`
-                : `${project.name} arxivlansinmi?`}
+                ? t("common.deleteForever", { name: project.name })
+                : t("projects.projectHeaderActions.arxivlansinmi", { name: project.name })}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {confirm === "delete"
-                ? "Loyiha va uning menejer tarixi oʻchiriladi. Buni ortga qaytarib boʻlmaydi."
-                : "Loyiha roʻyxatdan va yon paneldan yashiriladi, keyin arxivdan tiklash mumkin."}
+                ? t("projects.projectHeaderActions.loyihaVaUningMenejer")
+                : t("projects.projectHeaderActions.loyihaRoyxatdanVaYon")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Bekor qilish</AlertDialogCancel>
+            <AlertDialogCancel>{t("common.bekorQilish")}</AlertDialogCancel>
             <AlertDialogAction
               variant={confirm === "delete" ? "destructive" : "default"}
               onClick={() => confirm && run(confirm)}
             >
-              {confirm === "delete" ? "Butunlay oʻchirish" : "Arxivlash"}
+              {confirm === "delete" ? t("common.butunlayOchirish") : t("common.arxivlash")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

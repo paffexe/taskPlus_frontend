@@ -19,6 +19,7 @@ import { Spinner } from "@/shared/ui/spinner";
 import { Textarea } from "@/shared/ui/textarea";
 import { REASON_MAX_LENGTH } from "../config/limits";
 import { getRequestActionError } from "../model/request-error";
+import { useTranslations } from "next-intl";
 
 type PersonFormProps = {
   title: string;
@@ -79,6 +80,7 @@ export function PersonForm({
   onBusyChange,
   onDone,
 }: PersonFormProps & { onBusyChange: (busy: boolean) => void; onDone: () => void }) {
+  const t = useTranslations();
   const formId = useId();
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -97,7 +99,7 @@ export function PersonForm({
     } catch (failure) {
       onBusyChange(false);
       setPending(false);
-      setError(getRequestActionError(failure));
+      setError(getRequestActionError(t, failure));
     }
   };
 
@@ -122,7 +124,7 @@ export function PersonForm({
           </Field>
           <Field data-disabled={pending}>
             <FieldLabel htmlFor={`${formId}-reason`}>
-              Sabab <span className="font-normal text-muted-foreground">(ixtiyoriy)</span>
+              {t("common.sabab")}{" "}<span className="font-normal text-muted-foreground">{t("common.ixtiyoriy")}</span>
             </FieldLabel>
             <Textarea
               id={`${formId}-reason`}
@@ -140,7 +142,7 @@ export function PersonForm({
       <DialogFooter>
         <DialogClose asChild>
           <Button variant="outline" disabled={pending}>
-            Bekor qilish
+            {t("common.bekorQilish")}
           </Button>
         </DialogClose>
         <Button type="submit" form={formId} disabled={pending || !changed}>

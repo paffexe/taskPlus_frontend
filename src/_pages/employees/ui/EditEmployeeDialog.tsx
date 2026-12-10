@@ -23,6 +23,7 @@ import { usersQueries, type UserCardDto } from "../api/users";
 import { getEmployeeActionError } from "../model/employee-error";
 import { useEmployeeEditForm } from "../model/use-employee-edit-form";
 import { EmployeeFormFields } from "./EmployeeFormFields";
+import { useTranslations } from "next-intl";
 
 type EditEmployeeDialogProps = {
   employeeId: number;
@@ -39,17 +40,18 @@ export function EditEmployeeDialog({
   open,
   onOpenChange,
 }: EditEmployeeDialogProps) {
+  const t = useTranslations();
   const card = useQuery({ ...usersQueries.detail(employeeId), enabled: open });
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[calc(100svh-2rem)] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Xodimni tahrirlash</DialogTitle>
+          <DialogTitle>{t("employees.editEmployeeDialog.xodimniTahrirlash")}</DialogTitle>
           <DialogDescription>
             {fullName} ·{" "}
             <Link href={employeeRoute(employeeId)} className="underline underline-offset-4">
-              Kartani ochish
+              {t("employees.editEmployeeDialog.kartaniOchish")}
             </Link>
           </DialogDescription>
         </DialogHeader>
@@ -61,14 +63,14 @@ export function EditEmployeeDialog({
           <>
             <Alert variant="destructive">
               <CircleAlert />
-              <AlertDescription>{getEmployeeActionError(card.error)}</AlertDescription>
+              <AlertDescription>{getEmployeeActionError(t, card.error)}</AlertDescription>
             </Alert>
             <DialogFooter>
               <DialogClose asChild>
-                <Button variant="outline">Yopish</Button>
+                <Button variant="outline">{t("common.yopish")}</Button>
               </DialogClose>
               <Button onClick={() => card.refetch()} disabled={card.isFetching}>
-                Qayta urinish
+                {t("common.qaytaUrinish")}
               </Button>
             </DialogFooter>
           </>
@@ -81,6 +83,7 @@ export function EditEmployeeDialog({
 }
 
 function EditForm({ employee, onDone }: { employee: UserCardDto; onDone: () => void }) {
+  const t = useTranslations();
   // Unique per form: a page kept mounted in the background may hold the same form.
   const formId = useId();
   const { form, onSubmit, isPending } = useEmployeeEditForm(employee, { onSaved: onDone });
@@ -104,12 +107,12 @@ function EditForm({ employee, onDone }: { employee: UserCardDto; onDone: () => v
       <DialogFooter>
         <DialogClose asChild>
           <Button variant="outline" disabled={isPending}>
-            Bekor qilish
+            {t("common.bekorQilish")}
           </Button>
         </DialogClose>
         <Button type="submit" form={formId} disabled={!isDirty || isPending}>
           {isPending ? <Spinner data-icon="inline-start" /> : null}
-          Saqlash
+          {t("common.saqlash")}
         </Button>
       </DialogFooter>
     </>

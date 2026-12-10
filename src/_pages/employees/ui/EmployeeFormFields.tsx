@@ -12,6 +12,7 @@ import {
   TEXT_MAX_LENGTH,
   type EmployeeFormValues,
 } from "../model/employee-form";
+import { useTranslations } from "next-intl";
 
 type EmployeeFormFieldsProps = {
   form: UseFormReturn<EmployeeFormValues>;
@@ -28,6 +29,7 @@ export function EmployeeFormFields({
   idPrefix,
   autoFocus = false,
 }: EmployeeFormFieldsProps) {
+  const t = useTranslations();
   const {
     register,
     control,
@@ -53,7 +55,7 @@ export function EmployeeFormFields({
   return (
     <>
       <Field data-invalid={!!errors.fullName} data-disabled={disabled}>
-        <FieldLabel htmlFor={id("fullName")}>F.I.Sh.</FieldLabel>
+        <FieldLabel htmlFor={id("fullName")}>{t("employees.employeeFormFields.fullName")}</FieldLabel>
         <Input
           autoComplete="off"
           autoFocus={autoFocus}
@@ -65,7 +67,7 @@ export function EmployeeFormFields({
 
       <div className="grid gap-5 sm:grid-cols-2">
         <Field data-invalid={!!errors.phone} data-disabled={disabled}>
-          <FieldLabel htmlFor={id("phone")}>Telefon raqami</FieldLabel>
+          <FieldLabel htmlFor={id("phone")}>{t("common.telefonRaqami")}</FieldLabel>
           <Controller
             control={control}
             name="phone"
@@ -86,7 +88,7 @@ export function EmployeeFormFields({
           <FieldError errors={[errors.phone]} />
         </Field>
         <Field data-invalid={!!errors.telegramId} data-disabled={disabled}>
-          <FieldLabel htmlFor={id("telegramId")}>Telegram ID</FieldLabel>
+          <FieldLabel htmlFor={id("telegramId")}>{t("employees.employeeFormFields.telegramId")}</FieldLabel>
           <Input
             inputMode="numeric"
             autoComplete="off"
@@ -95,27 +97,27 @@ export function EmployeeFormFields({
           {errors.telegramId ? (
             <FieldError errors={[errors.telegramId]} />
           ) : (
-            <FieldDescription>Faqat raqamlar, @username emas.</FieldDescription>
+            <FieldDescription>{t("employees.employeeFormFields.faqatRaqamlarUsernameEmas")}</FieldDescription>
           )}
         </Field>
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
         <Field data-invalid={!!errors.department} data-disabled={disabled}>
-          <FieldLabel htmlFor={id("department")}>Boʻlim</FieldLabel>
+          <FieldLabel htmlFor={id("department")}>{t("common.bolim")}</FieldLabel>
           <Input
             autoComplete="off"
-            placeholder="Masalan, IT"
+            placeholder={t("employees.employeeFormFields.masalanIt")}
             maxLength={TEXT_MAX_LENGTH}
             {...fieldProps("department")}
           />
           <FieldError errors={[errors.department]} />
         </Field>
         <Field data-invalid={!!errors.position} data-disabled={disabled}>
-          <FieldLabel htmlFor={id("position")}>Lavozim</FieldLabel>
+          <FieldLabel htmlFor={id("position")}>{t("common.lavozim")}</FieldLabel>
           <Input
             autoComplete="off"
-            placeholder="Masalan, dasturchi"
+            placeholder={t("employees.employeeFormFields.masalanDasturchi")}
             maxLength={TEXT_MAX_LENGTH}
             {...fieldProps("position")}
           />
@@ -125,7 +127,7 @@ export function EmployeeFormFields({
 
       <div className="grid gap-5 sm:grid-cols-2">
         <Field data-invalid={!!errors.hiredAt} data-disabled={disabled}>
-          <FieldLabel htmlFor={id("hiredAt")}>Ishga kirgan sana</FieldLabel>
+          <FieldLabel htmlFor={id("hiredAt")}>{t("employees.employeeFormFields.ishgaKirganSana")}</FieldLabel>
           <Controller
             control={control}
             name="hiredAt"

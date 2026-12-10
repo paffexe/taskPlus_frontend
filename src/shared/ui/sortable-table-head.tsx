@@ -6,6 +6,7 @@ import { cn } from "@/shared/lib/cn";
 import { nextSort, type SortState } from "@/shared/lib/sorting";
 import { TableHead } from "./table";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
+import { useTranslations } from "next-intl";
 
 /** A table's order and how to change it, handed to each sortable header. */
 export type TableSorting<F extends string> = {
@@ -33,15 +34,16 @@ export function SortableTableHead<F extends string>({
   children,
   className,
 }: SortableTableHeadProps<F>) {
+  const t = useTranslations();
   const { sort, fallback, onChange } = sorting;
   const active = sort.field === field;
   const next = nextSort(sort, field, fallback);
   const hint =
     next.field !== field
-      ? "Saralashni bekor qilish"
+      ? t("shared.sortableTableHead.saralashniBekorQilish")
       : next.order === "asc"
-        ? "Oʻsish boʻyicha saralash"
-        : "Kamayish boʻyicha saralash";
+        ? t("shared.sortableTableHead.osishBoyichaSaralash")
+        : t("shared.sortableTableHead.kamayishBoyichaSaralash");
 
   return (
     <TableHead

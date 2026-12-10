@@ -1,11 +1,27 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
-export const metadata: Metadata = { title: "Loyihalar" };
+export async function metadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return { title: t("projects.metadata.title") };
+}
 
-export const projectCardMetadata: Metadata = { title: "Loyiha" };
+export async function projectCardMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return { title: t("projects.metadata.projectCard") };
+}
 
-export const projectOrdersMetadata: Metadata = { title: "Loyiha buyurtmalari" };
+export async function projectOrdersMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return { title: t("projects.metadata.projectOrders") };
+}
 
-export const projectRequestsMetadata: Metadata = { title: "Loyiha soʻrovlari" };
+export async function projectRequestsMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return { title: t("projects.metadata.projectRequests") };
+}
 
-export const projectHistoryMetadata: Metadata = { title: "Loyiha tarixi" };
+export async function projectHistoryMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return { title: t("projects.metadata.projectHistory") };
+}

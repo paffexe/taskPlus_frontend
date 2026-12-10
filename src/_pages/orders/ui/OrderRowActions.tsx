@@ -20,17 +20,19 @@ import { IconActionButton as ActionButton } from "@/shared/ui/icon-action-button
 import { Spinner } from "@/shared/ui/spinner";
 import { performOrderAction, type OrderAction } from "../api/order-mutations";
 import { getOrderActionError } from "../model/order-error";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
-export const orderDoneMessages: Record<OrderAction, string> = {
-  archive: "Buyurtma arxivlandi",
-  restore: "Buyurtma arxivdan tiklandi",
-  delete: "Buyurtma butunlay oʻchirildi",
-};
+export const orderDoneMessages = (t: Translator): Record<OrderAction, string> => ({
+  archive: t("orders.orderRowActions.archive"),
+  restore: t("orders.orderRowActions.restore"),
+  delete: t("orders.orderRowActions.delete"),
+});
 
 /** Why a parent keeps the order read-only, or null. */
-export function parentArchivedReason(order: Pick<OrderListItem, "client" | "project">): string | null {
-  if (order.client.archivedAt) return "mijoz arxivda, avval uni tiklang";
-  if (order.project.archivedAt) return "loyiha arxivda, avval uni tiklang";
+export function parentArchivedReason(t: Translator, order: Pick<OrderListItem, "client" | "project">): string | null {
+  if (order.client.archivedAt) return t("orders.orderRowActions.mijozArxivdaAvvalUni");
+  if (order.project.archivedAt) return t("orders.orderRowActions.loyihaArxivdaAvvalUni");
   return null;
 }
 
@@ -45,6 +47,7 @@ export function OrderRowActions({
   order: OrderListItem;
   permissions: readonly string[];
 }) {
+  const t = useTranslations();
   const queryClient = useQueryClient();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [pending, setPending] = useState<OrderAction | null>(null);
@@ -60,21 +63,21 @@ export function OrderRowActions({
       await performOrderAction(queryClient, order.id, action);
       const undo: OrderAction | null =
         action === "archive" ? "restore" : action === "restore" ? "archive" : null;
-      toast.success(isUndo ? "Amal bekor qilindi" : orderDoneMessages[action], {
+      toast.success(isUndo ? t("common.amalBekorQilindi") : orderDoneMessages(t)[action], {
         action:
           !isUndo && undo
-            ? { label: "Qaytarish", onClick: () => void run(undo, { isUndo: true }) }
+            ? { label: t("common.qaytarish"), onClick: () => void run(undo, { isUndo: true }) }
             : undefined,
       });
     } catch (error) {
-      toast.error(getOrderActionError(error));
+      toast.error(getOrderActionError(t, error));
     } finally {
       setPending(null);
     }
   };
 
   const busy = pending !== null;
-  const locked = parentArchivedReason(order);
+  const locked = parentArchivedReason(t, order);
 
   return (
     // Above the row's stretched link, so these buttons get the clicks.
@@ -82,7 +85,7 @@ export function OrderRowActions({
       {canArchive ? (
         archived ? (
           <ActionButton
-            label="Arxivdan tiklash"
+            label={t("common.arxivdanTiklash")}
             tone="success"
             disabled={busy}
             lockedReason={locked}
@@ -92,7 +95,7 @@ export function OrderRowActions({
           </ActionButton>
         ) : (
           <ActionButton
-            label="Arxivlash"
+            label={t("common.arxivlash")}
             tone="warning"
             disabled={busy}
             lockedReason={locked}
@@ -106,7 +109,7 @@ export function OrderRowActions({
       {canDelete && archived ? (
         <>
           <ActionButton
-            label="Butunlay oʻchirish"
+            label={t("common.butunlayOchirish")}
             tone="destructive"
             disabled={busy}
             onClick={() => setConfirmDelete(true)}
@@ -116,16 +119,15 @@ export function OrderRowActions({
           <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>{order.moduleName} butunlay oʻchirilsinmi?</AlertDialogTitle>
+                <AlertDialogTitle>{t("orders.orderRowActions.butunlayOchirilsinmi", { moduleName: order.moduleName })}</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Buyurtma, uning jamoasi va menejer tarixi oʻchiriladi. Buni ortga qaytarib
-                  boʻlmaydi.
+                  {t("orders.orderRowActions.buyurtmaUningJamoasiVa")}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Bekor qilish</AlertDialogCancel>
+                <AlertDialogCancel>{t("common.bekorQilish")}</AlertDialogCancel>
                 <AlertDialogAction variant="destructive" onClick={() => void run("delete")}>
-                  Butunlay oʻchirish
+                  {t("common.butunlayOchirish")}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>

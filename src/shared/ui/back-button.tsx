@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeftIcon } from "lucide-react";
 import { cn } from "cn";
 import { Button } from "./button";
+import { useTranslations } from "next-intl";
 
 /** The browser's Navigation API: not in every browser, and not in TypeScript's DOM types yet. */
 type NavigationApi = { canGoBack?: boolean };
@@ -30,6 +31,7 @@ type BackButtonProps = {
  * `fallbackHref` underneath, so Cmd/Ctrl-click and middle-click open that page in a new tab.
  */
 export function BackButton({ fallbackHref, className }: BackButtonProps) {
+  const t = useTranslations();
   const router = useRouter();
 
   const handleClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
@@ -46,7 +48,7 @@ export function BackButton({ fallbackHref, className }: BackButtonProps) {
     <Button variant="ghost" size="sm" className={cn("-ml-2 self-start", className)} asChild>
       <Link href={fallbackHref} onClick={handleClick}>
         <ArrowLeftIcon data-icon="inline-start" />
-        Orqaga
+        {t("shared.backButton.orqaga")}
       </Link>
     </Button>
   );

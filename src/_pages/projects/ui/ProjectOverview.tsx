@@ -7,9 +7,11 @@ import { clientRoute, projectsRoute } from "@/shared/config";
 import { formatDate } from "@/shared/lib/format-date";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 import { useCurrentProject } from "../model/project-context";
+import { useTranslations } from "next-intl";
 
 /** "Umumiy" tab (/projects/[id]): the description and the project's details. */
 export function ProjectOverview() {
+  const t = useTranslations();
   const project = useCurrentProject();
 
   return (
@@ -17,14 +19,14 @@ export function ProjectOverview() {
       <div className="flex min-w-0 flex-col gap-6">
         <Card>
           <CardHeader>
-            <CardTitle>Tavsif</CardTitle>
-            <CardDescription>Loyiha nima va kim uchun</CardDescription>
+            <CardTitle>{t("common.tavsif")}</CardTitle>
+            <CardDescription>{t("projects.projectOverview.loyihaNimaVaKim")}</CardDescription>
           </CardHeader>
           <CardContent>
             {project.description ? (
               <p className="text-sm whitespace-pre-line">{project.description}</p>
             ) : (
-              <p className="text-sm text-muted-foreground">Tavsif yozilmagan.</p>
+              <p className="text-sm text-muted-foreground">{t("projects.projectOverview.tavsifYozilmagan")}</p>
             )}
           </CardContent>
         </Card>
@@ -32,11 +34,11 @@ export function ProjectOverview() {
 
       <Card className="lg:sticky lg:top-6">
         <CardHeader>
-          <CardTitle>Maʼlumotlar</CardTitle>
+          <CardTitle>{t("common.malumotlar")}</CardTitle>
         </CardHeader>
         <CardContent>
           <dl className="flex flex-col gap-3 text-sm">
-            <DetailRow label="Mijoz">
+            <DetailRow label={t("common.mijoz")}>
               <Link
                 href={clientRoute(project.client.id)}
                 className="underline-offset-4 hover:underline"
@@ -45,7 +47,7 @@ export function ProjectOverview() {
               </Link>
             </DetailRow>
             {project.client.parent ? (
-              <DetailRow label="Bosh kompaniya">
+              <DetailRow label={t("common.boshKompaniya")}>
                 <Link
                   href={clientRoute(project.client.parent.id)}
                   className="underline-offset-4 hover:underline"
@@ -54,7 +56,7 @@ export function ProjectOverview() {
                 </Link>
               </DetailRow>
             ) : null}
-            <DetailRow label="Masʼul menejer">
+            <DetailRow label={t("common.masulMenejer")}>
               <Link
                 href={projectsRoute({ managerId: project.manager.id })}
                 className="underline decoration-transparent underline-offset-4 hover:decoration-current"
@@ -62,16 +64,16 @@ export function ProjectOverview() {
                 <ManagerName manager={project.manager} className="justify-end" />
               </Link>
             </DetailRow>
-            <DetailRow label="Holat">{project.status.name}</DetailRow>
-            <DetailRow label="Qoʻshilgan">{formatDate(project.createdAt)}</DetailRow>
-            <DetailRow label="Oʻzgartirilgan">{formatDate(project.updatedAt)}</DetailRow>
+            <DetailRow label={t("common.holat")}>{project.status.name}</DetailRow>
+            <DetailRow label={t("common.qoshilgan")}>{formatDate(project.createdAt)}</DetailRow>
+            <DetailRow label={t("common.ozgartirilgan")}>{formatDate(project.updatedAt)}</DetailRow>
             {project.archivedAt ? (
-              <DetailRow label="Arxivlangan">{formatDate(project.archivedAt)}</DetailRow>
+              <DetailRow label={t("common.arxivlangan")}>{formatDate(project.archivedAt)}</DetailRow>
             ) : null}
           </dl>
           {project.manager.active ? null : (
             <p className="mt-3 text-xs text-muted-foreground">
-              Masʼul menejer endi ishlamaydi. Loyihaga yangi menejer tayinlang.
+              {t("projects.projectOverview.masulMenejerEndiIshlamaydi")}
             </p>
           )}
         </CardContent>

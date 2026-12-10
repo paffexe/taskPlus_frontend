@@ -16,6 +16,7 @@ import {
 import { parentArchivedReason, requestAccess } from "../model/request-access";
 import { getRequestActionError } from "../model/request-error";
 import { ConfirmRequestAction } from "./ConfirmRequestAction";
+import { useTranslations } from "next-intl";
 
 /**
  * Row buttons: start / done on the user's own requests, archive / restore (undo from the
@@ -35,6 +36,7 @@ export function RequestRowActions({
   moving: boolean;
   onMove: (to: RequestStatus) => void;
 }) {
+  const t = useTranslations();
   const queryClient = useQueryClient();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [pending, setPending] = useState<RequestAction | null>(null);
@@ -50,28 +52,28 @@ export function RequestRowActions({
       await performRequestAction(queryClient, request.id, action);
       const undo: RequestAction | null =
         action === "archive" ? "restore" : action === "restore" ? "archive" : null;
-      toast.success(isUndo ? "Amal bekor qilindi" : requestDoneMessages[action], {
+      toast.success(isUndo ? t("common.amalBekorQilindi") : requestDoneMessages(t)[action], {
         action:
           !isUndo && undo
-            ? { label: "Qaytarish", onClick: () => void run(undo, { isUndo: true }) }
+            ? { label: t("common.qaytarish"), onClick: () => void run(undo, { isUndo: true }) }
             : undefined,
       });
     } catch (error) {
-      toast.error(getRequestActionError(error));
+      toast.error(getRequestActionError(t, error));
     } finally {
       setPending(null);
     }
   };
 
   const busy = pending !== null || moving;
-  const locked = parentArchivedReason(request);
+  const locked = parentArchivedReason(t, request);
 
   return (
     // Above the row's stretched link, so these buttons get the clicks.
     <div className="relative z-10 flex items-center justify-end gap-0.5">
       {request.status === "ASSIGNED" && canMove("IN_PROGRESS") ? (
         <ActionButton
-          label="Ishni boshlash"
+          label={t("common.ishniBoshlash")}
           tone="info"
           disabled={busy}
           onClick={() => onMove("IN_PROGRESS")}
@@ -81,7 +83,7 @@ export function RequestRowActions({
       ) : null}
       {canMove("DONE") ? (
         <ActionButton
-          label="Bajarildi"
+          label={t("common.bajarildi")}
           tone="success"
           disabled={busy}
           onClick={() => onMove("DONE")}
@@ -92,7 +94,7 @@ export function RequestRowActions({
       {canArchive ? (
         archived ? (
           <ActionButton
-            label="Arxivdan tiklash"
+            label={t("common.arxivdanTiklash")}
             tone="success"
             disabled={busy}
             lockedReason={locked}
@@ -102,7 +104,7 @@ export function RequestRowActions({
           </ActionButton>
         ) : (
           <ActionButton
-            label="Arxivlash"
+            label={t("common.arxivlash")}
             tone="warning"
             disabled={busy}
             lockedReason={locked}
@@ -115,7 +117,7 @@ export function RequestRowActions({
       {access.canDelete ? (
         <>
           <ActionButton
-            label="Butunlay oʻchirish"
+            label={t("common.butunlayOchirish")}
             tone="destructive"
             disabled={busy}
             onClick={() => setConfirmDelete(true)}

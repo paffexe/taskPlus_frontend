@@ -1,3 +1,7 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
-export const metadata: Metadata = { title: "Kirish" };
+export async function metadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return { title: t("login.metadata.title") };
+}

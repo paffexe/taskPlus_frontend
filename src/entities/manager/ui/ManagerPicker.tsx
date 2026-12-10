@@ -18,6 +18,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { Spinner } from "@/shared/ui/spinner";
 import { managerQueries, type ManagerOption } from "../api/managers";
 import { ManagerName } from "./ManagerName";
+import { useTranslations } from "next-intl";
 
 /** The picked manager; `active: false` for one who left (still shown, can't be picked again). */
 export type PickedManager = { id: number; fullName: string; active?: boolean };
@@ -66,6 +67,7 @@ export function ManagerPicker({
   className,
   ref,
 }: ManagerPickerProps) {
+  const t = useTranslations();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   // Loaded when the list opens: the picked value already carries the name.
@@ -104,7 +106,7 @@ export function ManagerPicker({
             type="button"
             variant="ghost"
             size="sm"
-            aria-label={value ? `Menejer: ${value.fullName}. Almashtirish` : "Menejer tayinlash"}
+            aria-label={value ? t("manager.managerPicker.menejerAlmashtirish", { fullName: value.fullName }) : t("manager.managerPicker.menejerTayinlash")}
             aria-expanded={open}
             disabled={disabled || busy}
             className={cn(
@@ -117,7 +119,7 @@ export function ManagerPicker({
             ) : (
               <span className="inline-flex items-center gap-1.5 text-muted-foreground">
                 <UserRoundPlusIcon />
-                {placeholder ?? "Tayinlash"}
+                {placeholder ?? t("manager.managerPicker.tayinlash")}
               </span>
             )}
             {busy ? (
@@ -139,8 +141,8 @@ export function ManagerPicker({
             className={cn("w-full justify-between font-normal aria-invalid:border-destructive", className)}
           >
             <span className={cn("truncate", !value && "text-muted-foreground")}>
-              {value ? value.fullName : (noneLabel ?? placeholder ?? "Menejerni tanlang")}
-              {left ? <span className="text-muted-foreground"> (ishdan ketgan)</span> : null}
+              {value ? value.fullName : (noneLabel ?? placeholder ?? t("manager.managerPicker.menejerniTanlang"))}
+              {left ? <span className="text-muted-foreground"> {" "}{t("manager.managerPicker.ishdanKetgan")}</span> : null}
             </span>
             <ChevronsUpDownIcon className="text-muted-foreground" />
           </Button>
@@ -159,8 +161,8 @@ export function ManagerPicker({
           </InputGroupAddon>
           <InputGroupInput
             autoFocus
-            placeholder="Ism-familiya"
-            aria-label="Menejerni qidirish"
+            placeholder={t("common.ismFamiliya")}
+            aria-label={t("manager.managerPicker.menejerniQidirish")}
             maxLength={100}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
@@ -171,7 +173,7 @@ export function ManagerPicker({
             </InputGroupAddon>
           ) : null}
         </InputGroup>
-        <div role="listbox" aria-label="Menejerlar" className="max-h-64 overflow-y-auto">
+        <div role="listbox" aria-label={t("manager.managerPicker.menejerlar")} className="max-h-64 overflow-y-auto">
           {noneLabel && !needle ? (
             <Option selected={!value} onClick={() => pick(null)}>
               <UserRoundXIcon className="size-4 shrink-0 text-muted-foreground" />
@@ -179,14 +181,14 @@ export function ManagerPicker({
             </Option>
           ) : null}
           {managers.isError ? (
-            <Message>Roʻyxatni yuklab boʻlmadi.</Message>
+            <Message>{t("common.royxatniYuklabBolmadi")}</Message>
           ) : !managers.data ? (
-            <Message>Yuklanmoqda…</Message>
+            <Message>{t("common.yuklanmoqda")}</Message>
           ) : options.length === 0 ? (
             <Message>
               {needle
-                ? "Bunday menejer topilmadi."
-                : "Tanlash mumkin boʻlgan menejer yoʻq: xodimga “Menejer” yoki “Rahbar” rolini bering."}
+                ? t("manager.managerPicker.bundayMenejerTopilmadi")
+                : t("manager.managerPicker.tanlashMumkinBolganMenejer")}
             </Message>
           ) : (
             options.map((manager) => (

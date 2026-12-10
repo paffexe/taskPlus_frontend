@@ -27,6 +27,8 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/shared/ui/em
 import { Skeleton } from "@/shared/ui/skeleton";
 import { orderAccess } from "../model/order-access";
 import { useCurrentOrder } from "../model/order-context";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
 /** Either half of the tab: the amounts, or the payments themselves. */
 export function canSeePayments(permissions: readonly string[]): boolean {
@@ -38,6 +40,7 @@ export function canSeePayments(permissions: readonly string[]): boolean {
 
 /** "Toʻlovlar" tab (/orders/[id]/payments): what is owed, what was paid, what was spent. */
 export function OrderPayments() {
+  const t = useTranslations();
   const order = useCurrentOrder();
   const { user } = useSession();
   const permissions = user?.permissions ?? [];
@@ -45,8 +48,8 @@ export function OrderPayments() {
     return (
       <Empty className="border">
         <EmptyHeader>
-          <EmptyTitle>Ruxsat yoʻq</EmptyTitle>
-          <EmptyDescription>Toʻlovlarni koʻrish uchun ruxsatingiz yoʻq.</EmptyDescription>
+          <EmptyTitle>{t("common.ruxsatYoq")}</EmptyTitle>
+          <EmptyDescription>{t("orders.orderPayments.tolovlarniKorishUchunRuxsatingiz")}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     );
@@ -75,13 +78,14 @@ export function OrderPaymentsCard({
   order: OrderCard;
   permissions: readonly string[];
 }) {
+  const t = useTranslations();
   if (!hasPermission(permissions, "orders.read_amounts")) return null;
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between gap-3">
-        <CardTitle>Toʻlovlar</CardTitle>
+        <CardTitle>{t("orders.orderPaymentsCard.tolovlar")}</CardTitle>
         <Button variant="outline" size="sm" asChild>
-          <Link href={orderPaymentsRoute(order.id)}>Toʻlovlarga oʻtish</Link>
+          <Link href={orderPaymentsRoute(order.id)}>{t("orders.orderPaymentsCard.tolovlargaOtish")}</Link>
         </Button>
       </CardHeader>
       <CardContent>
@@ -92,12 +96,13 @@ export function OrderPaymentsCard({
 }
 
 function PaymentProgress({ orderId }: { orderId: number }) {
+  const t = useTranslations();
   const query = useQuery(transactionQueries.orderSummary(orderId));
   if (query.data) return <Progress summary={query.data} />;
   if (query.isError) {
     return (
       <LoadError onRetry={() => void query.refetch()} busy={query.isFetching}>
-        Toʻlov holatini yuklab boʻlmadi.
+        {t("orders.paymentProgress.tolovHolatiniYuklabBolmadi")}
       </LoadError>
     );
   }
@@ -105,6 +110,7 @@ function PaymentProgress({ orderId }: { orderId: number }) {
 }
 
 function Progress({ summary }: { summary: PaymentSummary }) {
+  const t = useTranslations();
   const { agreedAmount, paid, owed, currency, draftsCount } = summary;
   const overpaid = owed.startsWith("-");
   // For the bar only: a float is close enough.
@@ -114,19 +120,19 @@ function Progress({ summary }: { summary: PaymentSummary }) {
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
         <div className="flex flex-col">
           <span className="text-sm text-muted-foreground">
-            {overpaid ? "Mijoz ortiqcha toʻlagan" : "Mijoz yana toʻlashi kerak"}
+            {overpaid ? t("orders.progress.mijozOrtiqchaTolagan") : t("orders.progress.mijozYanaTolashiKerak")}
           </span>
           <span className="text-2xl font-semibold tracking-tight tabular-nums">
             {formatMoney(absMoney(owed), currency)}
           </span>
         </div>
         <span className="text-sm text-muted-foreground tabular-nums">
-          {groupDigits(agreedAmount)} dan {groupDigits(paid)} toʻlangan
+          {t("orders.progress.danTolangan", { agreedAmount: groupDigits(agreedAmount), paid: groupDigits(paid) })}
         </span>
       </div>
       <div
         role="progressbar"
-        aria-label="Toʻlangan qismi"
+        aria-label={t("orders.progress.tolanganQismi")}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(percent)}
@@ -136,7 +142,7 @@ function Progress({ summary }: { summary: PaymentSummary }) {
       </div>
       {draftsCount > 0 ? (
         <span className="text-sm text-warning">
-          {draftsCount} ta toʻlov hali tasdiqlanmagan va hisobga kirmagan.
+          {t("orders.progress.taTolovHaliTasdiqlanmagan", { draftsCount })}
         </span>
       ) : null}
     </div>
@@ -151,6 +157,7 @@ function OrderTransactions({
   order: OrderCard;
   permissions: readonly string[];
 }) {
+  const t = useTranslations();
   const query = useQuery(
     transactionQueries.list({
       orderId: order.id,
@@ -187,24 +194,24 @@ function OrderTransactions({
   return (
     <>
       <TransactionsCard
-        title="Mijoz toʻlovlari"
-        action={addButton("INCOME", "Toʻlov qoʻshish")}
-        empty="Mijoz hali toʻlamagan."
+        title={t("orders.orderTransactions.mijozTolovlari")}
+        action={addButton("INCOME", t("orders.orderTransactions.tolovQoshish"))}
+        empty={t("orders.orderTransactions.mijozHaliTolamagan")}
         items={items.filter(isIncome)}
         query={query}
         permissions={permissions}
       />
       <TransactionsCard
-        title="Xarajatlar"
-        action={addButton("EXPENSE", "Xarajat qoʻshish")}
-        empty="Bu buyurtma uchun xarajat kiritilmagan."
+        title={t("orders.orderTransactions.xarajatlar")}
+        action={addButton("EXPENSE", t("orders.orderTransactions.xarajatQoshish"))}
+        empty={t("orders.orderTransactions.buBuyurtmaUchunXarajat")}
         items={items.filter((item) => !isIncome(item))}
         query={query}
         permissions={permissions}
       />
       {query.data && query.data.total > items.length ? (
         <p className="text-sm text-muted-foreground">
-          Faqat oxirgi {items.length} tasi koʻrsatildi (jami {query.data.total} ta).
+          {t("orders.orderTransactions.faqatOxirgiTasiKorsatildi", { itemsCount: items.length, total: query.data.total })}
         </p>
       ) : null}
       {canAdd ? (
@@ -239,6 +246,7 @@ function TransactionsCard({
   query: { isPending: boolean; isError: boolean; isFetching: boolean; data?: unknown; refetch: () => unknown };
   permissions: readonly string[];
 }) {
+  const t = useTranslations();
   return (
     <Card className="gap-0 pb-0">
       <CardHeader className="flex flex-row items-center justify-between gap-3 pb-4">
@@ -253,7 +261,7 @@ function TransactionsCard({
         ) : query.isError && !query.data ? (
           <div className="px-(--card-spacing) py-4">
             <LoadError onRetry={() => void query.refetch()} busy={query.isFetching}>
-              Roʻyxatni yuklab boʻlmadi.
+              {t("common.royxatniYuklabBolmadi")}
             </LoadError>
           </div>
         ) : items.length === 0 ? (
@@ -271,13 +279,13 @@ function TransactionsCard({
                       href={transactionRoute(item.id)}
                       className="text-sm font-medium break-words outline-none after:absolute after:inset-0 focus-visible:underline"
                     >
-                      {rowTitle(item)}
+                      {rowTitle(t, item)}
                     </Link>
                     {item.status === "DRAFT" ? <TransactionStatusBadge item={item} /> : null}
                   </div>
                   <span className="text-xs text-muted-foreground tabular-nums">
                     {formatDate(item.paidAt)}
-                    {item.method ? `, ${paymentMethodLabels[item.method]}` : ""}
+                    {item.method ? `, ${paymentMethodLabels(t)[item.method]}` : ""}
                     {item.reason ? `, ${item.reason}` : ""}
                   </span>
                 </div>
@@ -295,14 +303,14 @@ function TransactionsCard({
 }
 
 /** Inside an order, its name says nothing: the stage or what was bought does. */
-function rowTitle(item: TransactionListItem): string {
+function rowTitle(t: Translator, item: TransactionListItem): string {
   if (item.type === "REVERSAL") {
-    return item.reversed?.type === "INCOME" ? "Mijozga qaytarildi" : "Xarajat qaytarildi";
+    return item.reversed?.type === "INCOME" ? t("orders.orderPayments.mijozgaQaytarildi") : t("orders.orderPayments.xarajatQaytarildi");
   }
   if (item.type === "INCOME") {
-    return item.stage ? `${paymentStageLabels[item.stage]} toʻlov` : "Toʻlov";
+    return item.stage ? t("orders.orderPayments.stagePayment", { value: paymentStageLabels(t)[item.stage] }) : t("orders.orderPayments.payment");
   }
-  return item.description ?? "Xarajat";
+  return item.description ?? t("orders.orderPayments.xarajat");
 }
 
 function LoadError({
@@ -314,11 +322,12 @@ function LoadError({
   busy: boolean;
   children: ReactNode;
 }) {
+  const t = useTranslations();
   return (
     <div className="flex flex-wrap items-center gap-3 text-sm">
       <span className="text-muted-foreground">{children}</span>
       <Button size="sm" variant="outline" onClick={onRetry} disabled={busy}>
-        Qayta urinish
+        {t("common.qaytaUrinish")}
       </Button>
     </div>
   );

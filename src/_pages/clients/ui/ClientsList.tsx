@@ -22,9 +22,11 @@ import {
 } from "../model/client-filters";
 import { ClientsTable, ClientsTableSkeleton } from "./ClientsTable";
 import { ClientsToolbar } from "./ClientsToolbar";
+import { useTranslations } from "next-intl";
 
 /** `actions`: page buttons shown at the end of the filter row. */
 export function ClientsList({ actions }: { actions?: ReactNode }) {
+  const t = useTranslations();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -106,8 +108,8 @@ export function ClientsList({ actions }: { actions?: ReactNode }) {
             <EmptyMedia variant="icon">
               <ShieldX />
             </EmptyMedia>
-            <EmptyTitle>Ruxsat yoʻq</EmptyTitle>
-            <EmptyDescription>Mijozlar roʻyxatini koʻrish uchun ruxsatingiz yoʻq.</EmptyDescription>
+            <EmptyTitle>{t("common.ruxsatYoq")}</EmptyTitle>
+            <EmptyDescription>{t("clients.clientsList.mijozlarRoyxatiniKorishUchun")}</EmptyDescription>
           </EmptyHeader>
         </Empty>
       );
@@ -117,11 +119,11 @@ export function ClientsList({ actions }: { actions?: ReactNode }) {
         {toolbar}
         <Alert variant="destructive">
           <CircleAlert />
-          <AlertTitle>Mijozlarni yuklab boʻlmadi</AlertTitle>
+          <AlertTitle>{t("clients.clientsList.mijozlarniYuklabBolmadi")}</AlertTitle>
           <AlertDescription>
             {query.error instanceof ApiError
-              ? "Serverda xatolik yuz berdi. Keyinroq qayta urinib koʻring."
-              : "Server bilan bogʻlanib boʻlmadi. Internet aloqasini tekshiring."}
+              ? t("shared.errors.server")
+              : t("shared.errors.network")}
           </AlertDescription>
           <AlertAction>
             <Button
@@ -130,7 +132,7 @@ export function ClientsList({ actions }: { actions?: ReactNode }) {
               onClick={() => query.refetch()}
               disabled={query.isFetching}
             >
-              Qayta urinish
+              {t("common.qaytaUrinish")}
             </Button>
           </AlertAction>
         </Alert>

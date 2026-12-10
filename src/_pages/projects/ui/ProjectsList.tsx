@@ -27,12 +27,14 @@ import { ProjectFormDialog } from "./ProjectFormDialog";
 import { ProjectManagerDialog } from "./ProjectManagerDialog";
 import { ProjectsTable, ProjectsTableSkeleton } from "./ProjectsTable";
 import { ProjectsToolbar } from "./ProjectsToolbar";
+import { useTranslations } from "next-intl";
 
 /** Query parameter that opens the "new project" form (a client card's "Loyiha qoʻshish"). */
 const CREATE_PARAM = "new";
 
 /** Projects of every client, with search, filters and pages (handoff §8). */
 export function ProjectsList() {
+  const t = useTranslations();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -140,7 +142,7 @@ export function ProjectsList() {
   const addButton = canCreate ? (
     <Button onClick={() => setCreating(true)}>
       <PlusIcon data-icon="inline-start" />
-      Yangi loyiha
+      {t("common.yangiLoyiha")}
     </Button>
   ) : null;
 
@@ -149,7 +151,7 @@ export function ProjectsList() {
       {canUpdate && manager && managerProjectCount > 0 ? (
         <Button variant="outline" onClick={() => setReassigning(true)}>
           <ArrowRightLeftIcon data-icon="inline-start" />
-          Boshqa menejerga oʻtkazish
+          {t("common.boshqaMenejergaOtkazish")}
         </Button>
       ) : null}
       {addButton}
@@ -199,8 +201,8 @@ export function ProjectsList() {
             <EmptyMedia variant="icon">
               <ShieldX />
             </EmptyMedia>
-            <EmptyTitle>Ruxsat yoʻq</EmptyTitle>
-            <EmptyDescription>Loyihalar roʻyxatini koʻrish uchun ruxsatingiz yoʻq.</EmptyDescription>
+            <EmptyTitle>{t("common.ruxsatYoq")}</EmptyTitle>
+            <EmptyDescription>{t("projects.projectsList.loyihalarRoyxatiniKorishUchun")}</EmptyDescription>
           </EmptyHeader>
         </Empty>
       );
@@ -210,11 +212,11 @@ export function ProjectsList() {
         {toolbar}
         <Alert variant="destructive">
           <CircleAlert />
-          <AlertTitle>Loyihalarni yuklab boʻlmadi</AlertTitle>
+          <AlertTitle>{t("projects.projectsList.loyihalarniYuklabBolmadi")}</AlertTitle>
           <AlertDescription>
             {query.error instanceof ApiError
-              ? "Serverda xatolik yuz berdi. Keyinroq qayta urinib koʻring."
-              : "Server bilan bogʻlanib boʻlmadi. Internet aloqasini tekshiring."}
+              ? t("shared.errors.server")
+              : t("shared.errors.network")}
           </AlertDescription>
           <AlertAction>
             <Button
@@ -223,7 +225,7 @@ export function ProjectsList() {
               onClick={() => query.refetch()}
               disabled={query.isFetching}
             >
-              Qayta urinish
+              {t("common.qaytaUrinish")}
             </Button>
           </AlertAction>
         </Alert>

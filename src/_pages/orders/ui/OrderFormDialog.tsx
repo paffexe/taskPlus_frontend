@@ -70,6 +70,7 @@ import {
   toUpdateOrderDto,
   type OrderFormValues,
 } from "../model/order-form";
+import { useTranslations } from "next-intl";
 
 type OrderFormDialogProps = {
   open: boolean;
@@ -127,6 +128,7 @@ function OrderForm({
   onBusyChange: (busy: boolean) => void;
   onDone: () => void;
 }) {
+  const t = useTranslations();
   // Unique per form: a page kept mounted in the background may hold the same form.
   const formId = useId();
   const router = useRouter();
@@ -150,7 +152,7 @@ function OrderForm({
     getFieldState,
     formState: { errors, isDirty },
   } = useForm<OrderFormValues>({
-    resolver: joiResolver(orderFormSchema(canReadAmounts)),
+    resolver: joiResolver(orderFormSchema(t, canReadAmounts)),
     defaultValues: initial,
   });
 
@@ -158,9 +160,9 @@ function OrderForm({
 
   const failure = createOrder.error ?? updateOrder.error;
   useEffect(() => {
-    const field = failure ? getOrderFormError(failure).field : undefined;
+    const field = failure ? getOrderFormError(t, failure).field : undefined;
     if (field) setFocus(field);
-  }, [failure, setFocus]);
+  }, [failure, setFocus, t]);
 
   const [startedAt, deliveredAt, acceptedAt] = useWatch({
     control,
@@ -168,14 +170,14 @@ function OrderForm({
   });
 
   const onSubmit = handleSubmit((values) => {
-    const dateProblem = checkOrderDates(values, today, startPlanned);
+    const dateProblem = checkOrderDates(t, values, today, startPlanned);
     if (dateProblem) {
       setError(dateProblem.field, { type: "rule", message: dateProblem.message });
       setFocus(dateProblem.field);
       return;
     }
     const onError = (error: unknown) => {
-      const { field, message } = getOrderFormError(error);
+      const { field, message } = getOrderFormError(t, error);
       setError(field ?? "root", { type: "server", message });
     };
     if (order) {
@@ -183,7 +185,7 @@ function OrderForm({
       if (Object.keys(dto).length === 0) return onDone();
       updateOrder.mutate(dto, {
         onSuccess: () => {
-          toast.success("Oʻzgarishlar saqlandi");
+          toast.success(t("common.ozgarishlarSaqlandi"));
           onDone();
         },
         onError,
@@ -192,7 +194,7 @@ function OrderForm({
     }
     createOrder.mutate(toCreateOrderDto(values, today), {
       onSuccess: (card) => {
-        toast.success("Buyurtma qoʻshildi");
+        toast.success(t("orders.orderForm.buyurtmaQoshildi"));
         onDone();
         router.push(orderRoute(card.id));
       },
@@ -203,11 +205,11 @@ function OrderForm({
   return (
     <>
       <DialogHeader className="border-b p-4 pr-12">
-        <DialogTitle>{order ? "Buyurtmani tahrirlash" : "Yangi buyurtma"}</DialogTitle>
+        <DialogTitle>{order ? t("orders.orderForm.buyurtmaniTahrirlash") : t("common.yangiBuyurtma")}</DialogTitle>
         <DialogDescription>
           {order
             ? `${order.moduleName}, ${order.project.name}`
-            : "Mijoz loyihadan olinadi. Buyurtma “Yangi” holatida yaratiladi."}
+            : t("orders.orderForm.mijozLoyihadanOlinadiBuyurtma")}
         </DialogDescription>
       </DialogHeader>
 
@@ -222,7 +224,7 @@ function OrderForm({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <Field data-invalid={!!errors.project} data-disabled={isPending}>
-              <FieldLabel htmlFor="order-project">Loyiha</FieldLabel>
+              <FieldLabel htmlFor="order-project">{t("common.loyiha")}</FieldLabel>
               <Controller
                 control={control}
                 name="project"
@@ -247,14 +249,14 @@ function OrderForm({
               ) : (
                 <FieldDescription>
                   {creating
-                    ? "Mijoz loyihadan olinadi."
-                    : "Faqat shu mijozning boshqa loyihasiga oʻtkazish mumkin."}
+                    ? t("orders.orderForm.mijozLoyihadanOlinadi")
+                    : t("orders.orderForm.faqatShuMijozningBoshqa")}
                 </FieldDescription>
               )}
             </Field>
 
             <Field data-invalid={!!errors.service} data-disabled={isPending}>
-              <FieldLabel htmlFor="order-service">Xizmat</FieldLabel>
+              <FieldLabel htmlFor="order-service">{t("common.xizmat")}</FieldLabel>
               <Controller
                 control={control}
                 name="service"
@@ -284,7 +286,7 @@ function OrderForm({
               {errors.service ? (
                 <FieldError errors={[errors.service]} />
               ) : canReadAmounts && creating ? (
-                <FieldDescription>Summa xizmat narxidan toʻldiriladi.</FieldDescription>
+                <FieldDescription>{t("orders.orderForm.summaXizmatNarxidanToldiriladi")}</FieldDescription>
               ) : null}
             </Field>
           </div>
@@ -294,7 +296,7 @@ function OrderForm({
             name="workType"
             render={({ field }) => (
               <FieldSet data-disabled={isPending}>
-                <FieldLegend variant="label">Ish turi</FieldLegend>
+                <FieldLegend variant="label">{t("common.ishTuri")}</FieldLegend>
                 <RadioGroup
                   value={field.value}
                   onValueChange={(value) => field.onChange(value as WorkType)}
@@ -311,8 +313,8 @@ function OrderForm({
                     >
                       <RadioGroupItem value={type} className="mt-0.5" />
                       <span className="flex flex-col">
-                        <span className="font-medium">{workTypeLabels[type]}</span>
-                        <span className="text-xs text-muted-foreground">{workTypeHints[type]}</span>
+                        <span className="font-medium">{workTypeLabels(t)[type]}</span>
+                        <span className="text-xs text-muted-foreground">{workTypeHints(t)[type]}</span>
                       </span>
                     </label>
                   ))}
@@ -322,12 +324,12 @@ function OrderForm({
           />
 
           <Field data-invalid={!!errors.moduleName} data-disabled={isPending}>
-            <FieldLabel htmlFor="order-module">Modul yoki ish nomi</FieldLabel>
+            <FieldLabel htmlFor="order-module">{t("orders.orderForm.modulYokiIshNomi")}</FieldLabel>
             <Input
               id="order-module"
               autoComplete="off"
               maxLength={MODULE_NAME_MAX_LENGTH}
-              placeholder="Masalan: Ombor moduli"
+              placeholder={t("orders.orderForm.masalanOmborModuli")}
               disabled={isPending}
               aria-invalid={!!errors.moduleName}
               {...register("moduleName")}
@@ -338,7 +340,7 @@ function OrderForm({
           <div className="grid gap-4 sm:grid-cols-2">
             {canReadAmounts ? (
               <Field data-invalid={!!errors.agreedAmount} data-disabled={isPending}>
-                <FieldLabel htmlFor="order-amount">Kelishilgan summa</FieldLabel>
+                <FieldLabel htmlFor="order-amount">{t("common.kelishilganSumma")}</FieldLabel>
                 <div className="flex gap-2">
                   <Controller
                     control={control}
@@ -350,7 +352,7 @@ function OrderForm({
                         value={field.value}
                         onChange={field.onChange}
                         onBlur={field.onBlur}
-                        placeholder="Masalan: 30 000 000"
+                        placeholder={t("orders.orderForm.amountExample")}
                         className="flex-1 tabular-nums"
                         disabled={isPending}
                         aria-invalid={!!errors.agreedAmount}
@@ -370,7 +372,7 @@ function OrderForm({
                         }}
                         disabled={isPending}
                       >
-                        <SelectTrigger className="w-24" aria-label="Valyuta">
+                        <SelectTrigger className="w-24" aria-label={t("common.valyuta")}>
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -391,7 +393,7 @@ function OrderForm({
             ) : null}
 
             <Field data-invalid={!!errors.soldBy} data-disabled={isPending}>
-              <FieldLabel htmlFor="order-sold-by">Sotgan xodim</FieldLabel>
+              <FieldLabel htmlFor="order-sold-by">{t("common.sotganXodim")}</FieldLabel>
               <Controller
                 control={control}
                 name="soldBy"
@@ -409,7 +411,7 @@ function OrderForm({
               {errors.soldBy ? (
                 <FieldError errors={[errors.soldBy]} />
               ) : (
-                <FieldDescription>Mijoz bilan kelishgan odam.</FieldDescription>
+                <FieldDescription>{t("orders.orderForm.mijozBilanKelishganOdam")}</FieldDescription>
               )}
             </Field>
           </div>
@@ -417,7 +419,7 @@ function OrderForm({
           {creating ? (
             <Field data-invalid={!!errors.manager} data-disabled={isPending}>
               <FieldLabel htmlFor="order-manager">
-                Masʼul menejer <span className="font-normal text-muted-foreground">(ixtiyoriy)</span>
+                {t("common.masulMenejer")}{" "}<span className="font-normal text-muted-foreground">{t("common.ixtiyoriy")}</span>
               </FieldLabel>
               <Controller
                 control={control}
@@ -429,7 +431,7 @@ function OrderForm({
                     value={field.value}
                     onChange={(manager) => field.onChange(manager)}
                     placeholder={
-                      projectManager ? `Loyiha menejeri: ${projectManager}` : "Loyiha menejeri"
+                      projectManager ? t("orders.orderForm.projectManagerIs", { projectManager }) : t("orders.orderForm.projectManager")
                     }
                     disabled={isPending}
                     invalid={!!errors.manager}
@@ -440,8 +442,7 @@ function OrderForm({
                 <FieldError errors={[errors.manager]} />
               ) : (
                 <FieldDescription>
-                  Tanlanmasa, loyihaning menejeri boʻladi. Keyin buyurtma sahifasidan almashtirish
-                  mumkin.
+                  {t("orders.orderForm.tanlanmasaLoyihaningMenejeriBoladi")}
                 </FieldDescription>
               )}
             </Field>
@@ -449,7 +450,7 @@ function OrderForm({
 
           <div className="grid gap-4 sm:grid-cols-3">
             <DateField
-              label="Kelishilgan sana"
+              label={t("common.kelishilganSana")}
               name="agreedAt"
               control={control}
               errors={errors}
@@ -457,7 +458,7 @@ function OrderForm({
               toYear={Number(today.slice(0, 4))}
             />
             <DateField
-              label={startPlanned ? "Boshlanish" : "Boshlangan"}
+              label={startPlanned ? t("common.boshlanish") : t("orders.orderForm.boshlangan")}
               optional
               name="startedAt"
               control={control}
@@ -466,10 +467,10 @@ function OrderForm({
               clearable={startPlanned || !order?.startedAt}
               disabled={isPending}
               toYear={Number(today.slice(0, 4)) + (startPlanned ? 5 : 0)}
-              hint={!startPlanned && startedAt ? "Ish boshlanganda qoʻyilgan" : undefined}
+              hint={!startPlanned && startedAt ? t("orders.orderForm.ishBoshlangandaQoyilgan") : undefined}
             />
             <DateField
-              label="Muddat"
+              label={t("common.muddat")}
               optional
               name="deadline"
               control={control}
@@ -485,7 +486,7 @@ function OrderForm({
             <div className="grid gap-4 sm:grid-cols-3">
               {order?.deliveredAt ? (
                 <DateField
-                  label="Topshirilgan"
+                  label={t("orders.orderForm.topshirilgan")}
                   name="deliveredAt"
                   control={control}
                   errors={errors}
@@ -495,7 +496,7 @@ function OrderForm({
               ) : null}
               {order?.acceptedAt ? (
                 <DateField
-                  label="Qabul qilingan"
+                  label={t("orders.orderForm.qabulQilingan")}
                   name="acceptedAt"
                   control={control}
                   errors={errors}
@@ -508,13 +509,13 @@ function OrderForm({
 
           <Field data-invalid={!!errors.note} data-disabled={isPending}>
             <FieldLabel htmlFor="order-note">
-              Izoh <span className="font-normal text-muted-foreground">(ixtiyoriy)</span>
+              {t("common.izoh")}{" "}<span className="font-normal text-muted-foreground">{t("common.ixtiyoriy")}</span>
             </FieldLabel>
             <Textarea
               id="order-note"
               rows={3}
               maxLength={NOTE_MAX_LENGTH}
-              placeholder="Mijozning talablari, kelishuv shartlari…"
+              placeholder={t("orders.orderForm.mijozningTalablariKelishuvShartlari")}
               disabled={isPending}
               aria-invalid={!!errors.note}
               {...register("note")}
@@ -527,7 +528,7 @@ function OrderForm({
       <DialogFooter className="m-0 border-t p-4">
         <DialogClose asChild>
           <Button variant="outline" disabled={isPending}>
-            Bekor qilish
+            {t("common.bekorQilish")}
           </Button>
         </DialogClose>
         <Button
@@ -536,7 +537,7 @@ function OrderForm({
           disabled={isPending || (!creating && (!isDirty || isOrderLocked(order.status)))}
         >
           {isPending ? <Spinner data-icon="inline-start" /> : null}
-          {creating ? "Buyurtmani qoʻshish" : "Saqlash"}
+          {creating ? t("orders.orderForm.buyurtmaniQoshish") : t("common.saqlash")}
         </Button>
       </DialogFooter>
     </>
@@ -566,13 +567,14 @@ function DateField({
   toYear: number;
   hint?: ReactNode;
 }) {
+  const t = useTranslations();
   const id = `order-${name}`;
   const error = errors[name];
   return (
     <Field data-invalid={!!error} data-disabled={disabled}>
       <FieldLabel htmlFor={id}>
         {label}
-        {optional ? <span className="font-normal text-muted-foreground"> (ixtiyoriy)</span> : null}
+        {optional ? <span className="font-normal text-muted-foreground"> {" "}{t("common.ixtiyoriy")}</span> : null}
       </FieldLabel>
       <Controller
         control={control}
@@ -584,7 +586,7 @@ function DateField({
             value={field.value}
             onChange={field.onChange}
             onBlur={field.onBlur}
-            placeholder="KK.OO.YYYY"
+            placeholder={t("common.dateFormat")}
             fromYear={2015}
             toYear={toYear}
             clearable={clearable}

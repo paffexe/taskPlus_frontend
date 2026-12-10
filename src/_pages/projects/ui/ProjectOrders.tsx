@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { CircleAlert, ClipboardList, PlusIcon, ShieldX } from "lucide-react";
 import { OPEN_ORDER_STATUSES, OrdersCompactTable, orderQueries } from "@/entities/order";
-import { ApiError, NETWORK_ERROR_TEXT, SERVER_ERROR_TEXT, useSession } from "@/shared/api";
+import { ApiError, useSession, ERROR_KEYS } from "@/shared/api";
 import { hasPermission, hasScopedPermission } from "@/shared/auth";
 import { ordersRoute } from "@/shared/config";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/shared/ui/alert";
@@ -21,6 +21,7 @@ import {
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { useCurrentProject } from "../model/project-context";
+import { useTranslations } from "next-intl";
 
 type View = "open" | "all";
 
@@ -29,6 +30,7 @@ const PAGE_SIZE = 20;
 
 /** "Buyurtmalar" tab (/projects/[id]/orders): the project's orders, newest first. */
 export function ProjectOrders() {
+  const t = useTranslations();
   const project = useCurrentProject();
   const { user } = useSession();
   const permissions = user?.permissions ?? [];
@@ -61,8 +63,8 @@ export function ProjectOrders() {
           <EmptyMedia variant="icon">
             <ShieldX />
           </EmptyMedia>
-          <EmptyTitle>Ruxsat yoʻq</EmptyTitle>
-          <EmptyDescription>Buyurtmalarni koʻrish uchun ruxsatingiz yoʻq.</EmptyDescription>
+          <EmptyTitle>{t("common.ruxsatYoq")}</EmptyTitle>
+          <EmptyDescription>{t("projects.projectOrders.buyurtmalarniKorishUchunRuxsatingiz")}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     );
@@ -72,7 +74,7 @@ export function ProjectOrders() {
     <Button asChild>
       <Link href={ordersRoute({ projectId: project.id, create: true })}>
         <PlusIcon data-icon="inline-start" />
-        Yangi buyurtma
+        {t("common.yangiBuyurtma")}
       </Link>
     </Button>
   ) : null;
@@ -83,14 +85,14 @@ export function ProjectOrders() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Tabs value={view} onValueChange={(value) => setView(value as View)}>
           <TabsList>
-            <TabsTrigger value="open">Ochiqlari</TabsTrigger>
-            <TabsTrigger value="all">Hammasi</TabsTrigger>
+            <TabsTrigger value="open">{t("common.ochiqlari")}</TabsTrigger>
+            <TabsTrigger value="all">{t("common.hammasi")}</TabsTrigger>
           </TabsList>
         </Tabs>
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" asChild>
             <Link href={ordersRoute({ projectId: project.id, allStatuses: view === "all" })}>
-              Roʻyxatda ochish
+              {t("projects.projectOrders.royxatdaOchish")}
             </Link>
           </Button>
           {createButton}
@@ -106,13 +108,13 @@ export function ProjectOrders() {
       ) : orders.isError ? (
         <Alert variant="destructive">
           <CircleAlert />
-          <AlertTitle>Buyurtmalarni yuklab boʻlmadi</AlertTitle>
+          <AlertTitle>{t("projects.projectOrders.buyurtmalarniYuklabBolmadi")}</AlertTitle>
           <AlertDescription>
-            {orders.error instanceof ApiError ? SERVER_ERROR_TEXT : NETWORK_ERROR_TEXT}
+            {orders.error instanceof ApiError ? t(ERROR_KEYS.server) : t(ERROR_KEYS.network)}
           </AlertDescription>
           <AlertAction>
             <Button size="sm" variant="outline" onClick={() => orders.refetch()}>
-              Qayta urinish
+              {t("common.qaytaUrinish")}
             </Button>
           </AlertAction>
         </Alert>
@@ -122,11 +124,11 @@ export function ProjectOrders() {
             <EmptyMedia variant="icon">
               <ClipboardList />
             </EmptyMedia>
-            <EmptyTitle>{view === "open" ? "Ochiq buyurtma yoʻq" : "Buyurtmalar yoʻq"}</EmptyTitle>
+            <EmptyTitle>{view === "open" ? t("projects.projectOrders.ochiqBuyurtmaYoq") : t("projects.projectOrders.buyurtmalarYoq")}</EmptyTitle>
             <EmptyDescription>
               {view === "open"
-                ? "Bu loyihada hozir ishlanayotgan buyurtma yoʻq."
-                : "Bu loyiha boʻyicha hali buyurtma qoʻshilmagan."}
+                ? t("projects.projectOrders.buLoyihadaHozirIshlanayotgan")
+                : t("projects.projectOrders.buLoyihaBoyichaHali")}
             </EmptyDescription>
           </EmptyHeader>
           {createButton ? <EmptyContent>{createButton}</EmptyContent> : null}
@@ -136,12 +138,11 @@ export function ProjectOrders() {
           <OrdersCompactTable orders={orders.data.items} />
           {total > orders.data.items.length ? (
             <p className="text-sm text-muted-foreground">
-              Oxirgi {orders.data.items.length} tasi koʻrsatildi, jami {total} ta.{" "}
-              <Link
+              {t("projects.projectOrders.oxirgiTasiKorsatildiJami", { length: orders.data.items.length, total })}{" "}<Link
                 href={ordersRoute({ projectId: project.id, allStatuses: view === "all" })}
                 className="font-medium text-foreground underline underline-offset-4"
               >
-                Hammasini roʻyxatda koʻrish
+                {t("projects.projectOrders.hammasiniRoyxatdaKorish")}
               </Link>
             </p>
           ) : null}

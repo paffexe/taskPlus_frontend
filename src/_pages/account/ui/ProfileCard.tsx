@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Controller, useForm } from "react-hook-form";
 import { joiResolver } from "@hookform/resolvers/joi";
@@ -25,21 +25,23 @@ import { Spinner } from "@/shared/ui/spinner";
 import { profileQueries, useUpdateProfile, type ProfileDto } from "../api/profile";
 import { getProfileErrorMessage } from "../model/account-error";
 import {
-  profileFormSchema,
+  createProfileFormSchema,
   toProfileFormValues,
   toUpdateProfileDto,
   type ProfileFormValues,
 } from "../model/profile-form";
+import { useTranslations } from "next-intl";
 
 /** Shown only to users with `users.read` + `users.update` (see AccountContent). */
 export function ProfileCard({ userId }: { userId: number }) {
+  const t = useTranslations();
   const profile = useQuery(profileQueries.detail(userId));
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Shaxsiy maʼlumotlar</CardTitle>
-        <CardDescription>Ismingiz va telefon raqamingizni yangilang.</CardDescription>
+        <CardTitle>{t("account.profileCard.shaxsiyMalumotlar")}</CardTitle>
+        <CardDescription>{t("account.profileCard.ismingizVaTelefonRaqamingizni")}</CardDescription>
       </CardHeader>
       {profile.data ? (
         <ProfileForm userId={userId} profile={profile.data} />
@@ -47,7 +49,7 @@ export function ProfileCard({ userId }: { userId: number }) {
         <CardContent>
           <Alert variant="destructive">
             <CircleAlert />
-            <AlertDescription>{getProfileErrorMessage(profile.error)}</AlertDescription>
+            <AlertDescription>{getProfileErrorMessage(t, profile.error)}</AlertDescription>
           </Alert>
         </CardContent>
       ) : (
@@ -61,9 +63,11 @@ export function ProfileCard({ userId }: { userId: number }) {
 }
 
 function ProfileForm({ userId, profile }: { userId: number; profile: ProfileDto }) {
+  const t = useTranslations();
   // Unique per form: a page kept mounted in the background may hold the same form.
   const formId = useId();
   const updateProfile = useUpdateProfile(userId);
+  const profileFormSchema = useMemo(() => createProfileFormSchema(t), [t]);
   const {
     register,
     handleSubmit,
@@ -79,7 +83,7 @@ function ProfileForm({ userId, profile }: { userId: number; profile: ProfileDto 
     updateProfile.mutate(toUpdateProfileDto(values), {
       onSuccess: (saved) => {
         reset(toProfileFormValues(saved));
-        toast.success("Maʼlumotlar saqlandi");
+        toast.success(t("account.profileForm.malumotlarSaqlandi"));
       },
     });
   });
@@ -94,12 +98,12 @@ function ProfileForm({ userId, profile }: { userId: number; profile: ProfileDto 
             {updateProfile.isError ? (
               <Alert variant="destructive">
                 <CircleAlert />
-                <AlertDescription>{getProfileErrorMessage(updateProfile.error)}</AlertDescription>
+                <AlertDescription>{getProfileErrorMessage(t, updateProfile.error)}</AlertDescription>
               </Alert>
             ) : null}
 
             <Field data-invalid={!!errors.fullName} data-disabled={isPending}>
-              <FieldLabel htmlFor="fullName">F.I.Sh.</FieldLabel>
+              <FieldLabel htmlFor="fullName">{t("account.profileForm.fISh")}</FieldLabel>
               <Input
                 id="fullName"
                 autoComplete="name"
@@ -112,7 +116,7 @@ function ProfileForm({ userId, profile }: { userId: number; profile: ProfileDto 
             </Field>
 
             <Field data-invalid={!!errors.phone} data-disabled={isPending}>
-              <FieldLabel htmlFor="phone">Telefon raqami</FieldLabel>
+              <FieldLabel htmlFor="phone">{t("common.telefonRaqami")}</FieldLabel>
               <Controller
                 control={control}
                 name="phone"
@@ -137,7 +141,7 @@ function ProfileForm({ userId, profile }: { userId: number; profile: ProfileDto 
       <CardFooter className="justify-end">
         <Button type="submit" form={formId} disabled={!isDirty || isPending}>
           {isPending ? <Spinner data-icon="inline-start" /> : null}
-          Saqlash
+          {t("common.saqlash")}
         </Button>
       </CardFooter>
     </>

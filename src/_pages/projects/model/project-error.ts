@@ -1,36 +1,31 @@
-import {
-  ApiError,
-  FORBIDDEN_TEXT,
-  NETWORK_ERROR_TEXT as NETWORK_ERROR,
-  SERVER_ERROR_TEXT as SERVER_ERROR,
-  TOO_MANY_REQUESTS_TEXT as TOO_MANY_REQUESTS,
-} from "@/shared/api";
+import { ApiError, ERROR_KEYS } from "@/shared/api";
 import type { ProjectFormValues } from "./project-form";
+import type { Translator } from "@/shared/i18n";
 
 const MANAGER_CANT =
-  "Bu xodim menejer boʻla olmaydi: u ishdan ketgan yoki unda “Menejer” / “Rahbar” roli yoʻq.";
+  (t: Translator) => t("projects.projectError.buXodimMenejerBola");
 
 /** Exact English messages (handoff §8) → Uzbek. */
-const messages: Record<string, string> = {
-  "Client not found": "Mijoz topilmadi yoki oʻchirilgan. Boshqasini tanlang.",
-  "Restore the client first": "Mijoz arxivda: avval mijozni arxivdan tiklang.",
+const messages = (t: Translator): Record<string, string> => ({
+  "Client not found": t("projects.projectError.mijozTopilmadiYokiOchirilgan"),
+  "Restore the client first": t("projects.projectError.mijozArxivdaAvvalMijozni"),
   "managerId is required: the client has no active manager":
-    "Mijozning faol menejeri yoʻq: masʼul menejerni tanlang.",
-  "managerId must be an active manager or head": MANAGER_CANT,
+    t("projects.projectError.mijozningFaolMenejeriYoq"),
+  "managerId must be an active manager or head": MANAGER_CANT(t),
   "toManagerId must be an active manager or head":
-    "Yangi menejer ishdan ketgan yoki unda “Menejer” / “Rahbar” roli yoʻq.",
-  "fromManagerId and toManagerId must differ": "Loyihalar allaqachon shu menejerda.",
-  "statusId must be an active status": "Bu status arxivda yoki oʻchirilgan. Boshqasini tanlang.",
-  "Restore the project first": "Avval loyihani arxivdan tiklang.",
-  "Project is already archived": "Loyiha allaqachon arxivda.",
-  "Project is not archived": "Loyiha arxivda emas.",
+    t("projects.projectError.yangiMenejerIshdanKetgan"),
+  "fromManagerId and toManagerId must differ": t("projects.projectError.loyihalarAllaqachonShuMenejerda"),
+  "statusId must be an active status": t("projects.projectError.buStatusArxivdaYoki"),
+  "Restore the project first": t("projects.projectError.avvalLoyihaniArxivdanTiklang"),
+  "Project is already archived": t("projects.projectError.loyihaAllaqachonArxivda"),
+  "Project is not archived": t("projects.projectError.loyihaArxivdaEmas"),
   "Only archived projects can be deleted permanently":
-    "Faqat arxivdagi loyihani butunlay oʻchirish mumkin.",
-  "Project not found": "Loyiha topilmadi. Ehtimol, u oʻchirilgan.",
+    t("projects.projectError.faqatArxivdagiLoyihaniButunlay"),
+  "Project not found": t("projects.projectError.loyihaTopilmadiEhtimolU"),
   "Project is still used by other records":
-    "Loyihaning buyurtmalari yoki oʻzgartirish soʻrovlari bor (arxivdagilari ham): avval ularni butunlay oʻchiring.",
-  "Status not found": "Status topilmadi. Ehtimol, u oʻchirilgan.",
-};
+    t("projects.projectError.loyihaningBuyurtmalariYokiOzgartirish"),
+  "Status not found": t("projects.projectError.statusTopilmadiEhtimolU"),
+});
 
 /** Which form field a message is about. */
 const messageFields: Record<string, keyof ProjectFormValues> = {
@@ -41,47 +36,49 @@ const messageFields: Record<string, keyof ProjectFormValues> = {
   "statusId must be an active status": "statusId",
 };
 
-function commonError(error: ApiError): string {
-  if (error.status === 403) return FORBIDDEN_TEXT;
-  if (error.status === 429) return TOO_MANY_REQUESTS;
-  return SERVER_ERROR;
+function commonError(t: Translator, error: ApiError): string {
+  if (error.status === 403) return t(ERROR_KEYS.forbidden);
+  if (error.status === 429) return t(ERROR_KEYS.tooManyRequests);
+  return t(ERROR_KEYS.server);
 }
 
 /** Archive, restore, delete, manager change and reassign errors. */
-export function getProjectActionError(error: unknown): string {
-  if (!(error instanceof ApiError)) return NETWORK_ERROR;
-  const known = messages[error.message];
+export function getProjectActionError(t: Translator, error: unknown): string {
+  if (!(error instanceof ApiError)) return t(ERROR_KEYS.network);
+  const known = messages(t)[error.message];
   if (known) return known;
-  if (error.status === 409) return "Tiklab boʻlmadi: shu mijozda bu nomli loyiha endi bor.";
-  if (error.status === 404) return messages["Project not found"];
+  if (error.status === 409) return t("projects.projectError.tiklabBolmadiShuMijozda");
+  // i18n-ignore
+  if (error.status === 404) return messages(t)["Project not found"];
   if (error.status === 400) {
     if (error.messages.some((text) => text.startsWith("reason"))) {
-      return "Sabab 500 belgidan oshmasin.";
+      return t("common.reasonMax");
     }
-    return "Maʼlumotlar notoʻgʻri. Qayta urinib koʻring.";
+    return t("projects.projectError.malumotlarNotogriQaytaUrinib");
   }
-  return commonError(error);
+  return commonError(t, error);
 }
 
 export type ProjectFormError = { field?: keyof ProjectFormValues; message: string };
 
 /** Errors from POST /projects and PATCH /projects/:id. */
-export function getProjectFormError(error: unknown): ProjectFormError {
-  if (!(error instanceof ApiError)) return { message: NETWORK_ERROR };
-  const known = messages[error.message];
+export function getProjectFormError(t: Translator, error: unknown): ProjectFormError {
+  if (!(error instanceof ApiError)) return { message: t(ERROR_KEYS.network) };
+  const known = messages(t)[error.message];
   if (known) return { field: messageFields[error.message], message: known };
   if (error.status === 409) {
-    return { field: "name", message: "Bu mijozda shu nomli loyiha allaqachon bor" };
+    return { field: "name", message: t("projects.projectError.buMijozdaShuNomli") };
   }
   if (error.status === 400) {
     for (const text of error.messages) {
-      if (text.startsWith("name")) return { field: "name", message: "Nomini tekshiring" };
+      if (text.startsWith("name")) return { field: "name", message: t("common.checkName") };
       if (text.startsWith("description")) {
-        return { field: "description", message: "Tavsifni tekshiring" };
+        return { field: "description", message: t("common.checkDescription") };
       }
     }
-    return { message: "Maʼlumotlar notoʻgʻri. Maydonlarni tekshiring." };
+    return { message: t("projects.projectError.malumotlarNotogriMaydonlarniTekshiring") };
   }
-  if (error.status === 404) return { message: messages["Project not found"] };
-  return { message: commonError(error) };
+  // i18n-ignore
+  if (error.status === 404) return { message: messages(t)["Project not found"] };
+  return { message: commonError(t, error) };
 }

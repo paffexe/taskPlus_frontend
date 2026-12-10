@@ -1,12 +1,33 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
-export const metadata: Metadata = { title: "Buyurtmalar" };
+export async function metadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return { title: t("orders.metadata.title") };
+}
 
-export const orderCardMetadata: Metadata = { title: "Buyurtma" };
+export async function orderCardMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return { title: t("orders.metadata.orderCard") };
+}
 
-export const orderTeamMetadata: Metadata = { title: "Buyurtma jamoasi" };
+export async function orderTeamMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return { title: t("orders.metadata.orderTeam") };
+}
 
-export const orderPaymentsMetadata: Metadata = { title: "Buyurtma toʻlovlari" };
-export const orderScheduleMetadata: Metadata = { title: "Buyurtma toʻlov jadvali" };
-export const orderHistoryMetadata: Metadata = { title: "Buyurtma tarixi" };
+export async function orderPaymentsMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return { title: t("orders.metadata.orderPayments") };
+}
+
+export async function orderScheduleMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return { title: t("orders.metadata.orderSchedule") };
+}
+
+export async function orderHistoryMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return { title: t("orders.metadata.orderHistory") };
+}
 

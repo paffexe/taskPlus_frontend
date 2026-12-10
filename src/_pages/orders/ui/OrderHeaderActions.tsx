@@ -45,6 +45,7 @@ import { OrderFormDialog } from "./OrderFormDialog";
 import { OrderManagerDialog } from "./OrderManagerDialog";
 import { orderDoneMessages } from "./OrderRowActions";
 import { moveLabel, useOrderStatusMove } from "./OrderStatusDialog";
+import { useTranslations } from "next-intl";
 
 type Confirm = "archive" | "delete";
 
@@ -69,6 +70,7 @@ export function OrderHeaderActions({
   order: OrderCard;
   permissions: readonly string[];
 }) {
+  const t = useTranslations();
   const router = useRouter();
   const action = useOrderAction(order.id);
   const [editing, setEditing] = useState(false);
@@ -87,10 +89,10 @@ export function OrderHeaderActions({
   const run = (kind: Confirm) =>
     action.mutate(kind, {
       onSuccess: () => {
-        toast.success(orderDoneMessages[kind]);
+        toast.success(orderDoneMessages(t)[kind]);
         if (kind === "delete") router.replace(ordersRoute({ projectId: order.project.id }));
       },
-      onError: (error) => toast.error(getOrderActionError(error)),
+      onError: (error) => toast.error(getOrderActionError(t, error)),
     });
 
   return (
@@ -103,19 +105,19 @@ export function OrderHeaderActions({
           onClick={() => statusMove.request(order, to)}
         >
           {busy && index === 0 ? <Spinner data-icon="inline-start" /> : moveIcons[to]}
-          {moveLabel(order.status, to)}
+          {moveLabel(t, order.status, to)}
         </Button>
       ))}
       {access.canEdit ? (
         <Button variant="outline" onClick={() => setEditing(true)}>
           <PencilIcon data-icon="inline-start" />
-          Tahrirlash
+          {t("common.tahrirlash")}
         </Button>
       ) : null}
       {hasMenu ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="icon" aria-label="Boshqa amallar">
+            <Button variant="outline" size="icon" aria-label={t("common.boshqaAmallar")}>
               {action.isPending ? <Spinner /> : <EllipsisIcon />}
             </Button>
           </DropdownMenuTrigger>
@@ -123,13 +125,13 @@ export function OrderHeaderActions({
             {access.canEdit ? (
               <DropdownMenuItem onSelect={() => setChangingManager(true)}>
                 <RefreshCwIcon />
-                Menejerni almashtirish
+                {t("common.menejerniAlmashtirish")}
               </DropdownMenuItem>
             ) : null}
             {canGoBack ? (
               <DropdownMenuItem onSelect={() => statusMove.requestBack(order)}>
                 <HistoryIcon />
-                Oldingi holatga qaytarish
+                {t("common.oldingiHolatgaQaytarish")}
               </DropdownMenuItem>
             ) : null}
             {canCancel ? (
@@ -138,7 +140,7 @@ export function OrderHeaderActions({
                 onSelect={() => statusMove.request(order, "CANCELLED")}
               >
                 <BanIcon />
-                Bekor qilish
+                {t("common.bekorQilish")}
               </DropdownMenuItem>
             ) : null}
             {(access.canEdit || canGoBack || canCancel) && (access.canArchive || access.canDelete) ? (
@@ -147,7 +149,7 @@ export function OrderHeaderActions({
             {access.canArchive ? (
               <DropdownMenuItem disabled={action.isPending} onSelect={() => setConfirm("archive")}>
                 <ArchiveIcon />
-                Arxivlash
+                {t("common.arxivlash")}
               </DropdownMenuItem>
             ) : null}
             {access.canDelete ? (
@@ -157,7 +159,7 @@ export function OrderHeaderActions({
                 onSelect={() => setConfirm("delete")}
               >
                 <Trash2Icon />
-                Butunlay oʻchirish
+                {t("common.butunlayOchirish")}
               </DropdownMenuItem>
             ) : null}
           </DropdownMenuContent>
@@ -188,22 +190,22 @@ export function OrderHeaderActions({
           <AlertDialogHeader>
             <AlertDialogTitle>
               {confirm === "delete"
-                ? `${order.moduleName} butunlay oʻchirilsinmi?`
-                : `${order.moduleName} arxivlansinmi?`}
+                ? t("orders.orderHeaderActions.butunlayOchirilsinmi", { moduleName: order.moduleName })
+                : t("orders.orderHeaderActions.arxivlansinmi", { moduleName: order.moduleName })}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {confirm === "delete"
-                ? "Buyurtma, uning jamoasi va menejer tarixi oʻchiriladi. Buni ortga qaytarib boʻlmaydi."
-                : "Buyurtma roʻyxatdan yashiriladi va oʻzgartirib boʻlmaydi; keyin arxivdan tiklash mumkin."}
+                ? t("orders.orderHeaderActions.buyurtmaUningJamoasiVa")
+                : t("orders.orderHeaderActions.buyurtmaRoyxatdanYashiriladiVa")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Bekor qilish</AlertDialogCancel>
+            <AlertDialogCancel>{t("common.bekorQilish")}</AlertDialogCancel>
             <AlertDialogAction
               variant={confirm === "delete" ? "destructive" : "default"}
               onClick={() => confirm && run(confirm)}
             >
-              {confirm === "delete" ? "Butunlay oʻchirish" : "Arxivlash"}
+              {confirm === "delete" ? t("common.butunlayOchirish") : t("common.arxivlash")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -33,11 +33,13 @@ import {
   type EmployeeSortField,
 } from "../model/employee-filters";
 import { EmployeeRowActions } from "./EmployeeRowActions";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
 /** Columns after "ID", which the backend can't sort by. */
-const plainColumns = ["Xodim", "Telefon", "Boʻlim", "Rollar", "Holat"];
+const plainColumns = (t: Translator) => [t("employees.employeesTable.xodim"), t("employees.employeesTable.telefon"), t("employees.employeesTable.bolim"), t("employees.employeesTable.rollar"), t("employees.employeesTable.holat")];
 /** Screen-reader name of the last (buttons) column. */
-const ACTIONS_COLUMN = "Amallar";
+const ACTIONS_COLUMN = (t: Translator) => t("employees.employeesTable.amallar");
 
 type EmployeesTableProps = {
   users: UserListItemDto[];
@@ -58,6 +60,7 @@ export function EmployeesTable({
   isUpdating,
   onResetFilters,
 }: EmployeesTableProps) {
+  const t = useTranslations();
   if (users.length === 0) {
     return <EmployeesEmpty filters={filters} onResetFilters={onResetFilters} />;
   }
@@ -71,13 +74,13 @@ export function EmployeesTable({
         <TableHeader>
           <TableRow>
             <SortableTableHead field="id" sorting={sorting} className="w-0">
-              ID
+              {t("common.id")}
             </SortableTableHead>
-            {plainColumns.map((column) => (
+            {plainColumns(t).map((column) => (
               <TableHead key={column}>{column}</TableHead>
             ))}
             <TableHead>
-              <span className="sr-only">{ACTIONS_COLUMN}</span>
+              <span className="sr-only">{ACTIONS_COLUMN(t)}</span>
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -99,7 +102,7 @@ export function EmployeesTable({
                       {user.fullName}
                     </Link>
                     <span className="truncate text-xs text-muted-foreground">
-                      {user.username ?? "Saytga kirish yoʻq"}
+                      {user.username ?? t("employees.employeesTable.saytgaKirishYoq")}
                     </span>
                   </div>
                 </div>
@@ -124,12 +127,12 @@ export function EmployeesTable({
                   <div className="flex flex-wrap gap-1">
                     {user.roles.map((role) => (
                       <Badge key={role.id} variant="secondary">
-                        {getRoleLabel(role.key, role.name)}
+                        {getRoleLabel(t, role.key, role.name)}
                       </Badge>
                     ))}
                   </div>
                 ) : (
-                  <Muted>Rol yoʻq</Muted>
+                  <Muted>{t("employees.employeesTable.rolYoq")}</Muted>
                 )}
               </TableCell>
               <TableCell>
@@ -157,11 +160,12 @@ function Muted({ children }: { children: React.ReactNode }) {
 }
 
 function StatusBadge({ user }: { user: UserListItemDto }) {
+  const t = useTranslations();
   if (user.archivedAt) {
     return (
       <Badge variant="secondary">
         <Archive data-icon="inline-start" />
-        Arxivda
+        {t("common.arxivda")}
       </Badge>
     );
   }
@@ -172,7 +176,7 @@ function StatusBadge({ user }: { user: UserListItemDto }) {
         aria-hidden
         className={cn("size-1.5 rounded-full", active ? "bg-success" : "bg-muted-foreground")}
       />
-      {active ? "Faol" : "Nofaol"}
+      {active ? t("common.faol") : t("common.nofaol")}
     </Badge>
   );
 }
@@ -181,6 +185,7 @@ function EmployeesEmpty({
   filters,
   onResetFilters,
 }: Pick<EmployeesTableProps, "filters" | "onResetFilters">) {
+  const t = useTranslations();
   const filtered = hasActiveFilters(filters);
   const archiveOnly = filters.archived === "true" && !filters.search && !filters.status && !filters.roleId;
 
@@ -191,20 +196,20 @@ function EmployeesEmpty({
           {archiveOnly ? <Archive /> : filtered ? <SearchX /> : <Users />}
         </EmptyMedia>
         <EmptyTitle>
-          {archiveOnly ? "Arxiv boʻsh" : filtered ? "Hech narsa topilmadi" : "Hali xodimlar yoʻq"}
+          {archiveOnly ? t("common.arxivBosh") : filtered ? t("common.hechNarsaTopilmadi") : t("employees.employeesEmpty.haliXodimlarYoq")}
         </EmptyTitle>
         <EmptyDescription>
           {archiveOnly
-            ? "Arxivlangan xodimlar shu yerda koʻrinadi."
+            ? t("employees.employeesEmpty.arxivlanganXodimlarShuYerda")
             : filtered
-              ? "Qidiruv yoki filtrlarni oʻzgartirib koʻring."
-              : "Qoʻshilgan xodimlar shu yerda koʻrinadi."}
+              ? t("employees.employeesEmpty.qidiruvYokiFiltrlarniOzgartirib")
+              : t("employees.employeesEmpty.qoshilganXodimlarShuYerda")}
         </EmptyDescription>
       </EmptyHeader>
       {filtered ? (
         <EmptyContent>
           <Button variant="outline" size="sm" onClick={onResetFilters}>
-            Filtrlarni tozalash
+            {t("common.filtrlarniTozalash")}
           </Button>
         </EmptyContent>
       ) : null}
@@ -214,6 +219,7 @@ function EmployeesEmpty({
 
 /** Placeholder rows while the first page loads. */
 export function EmployeesTableSkeleton({ withToolbar = true }: { withToolbar?: boolean }) {
+  const t = useTranslations();
   return (
     <div className="flex flex-col gap-4" aria-busy>
       {withToolbar ? (
@@ -227,11 +233,11 @@ export function EmployeesTableSkeleton({ withToolbar = true }: { withToolbar?: b
         <Table>
           <TableHeader>
             <TableRow>
-              {["ID", ...plainColumns].map((column) => (
+              {["ID", ...plainColumns(t)].map((column) => (
                 <TableHead key={column}>{column}</TableHead>
               ))}
               <TableHead>
-                <span className="sr-only">{ACTIONS_COLUMN}</span>
+                <span className="sr-only">{ACTIONS_COLUMN(t)}</span>
               </TableHead>
             </TableRow>
           </TableHeader>

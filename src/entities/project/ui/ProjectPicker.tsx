@@ -9,6 +9,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/shared/ui/input-
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { Spinner } from "@/shared/ui/spinner";
 import { projectQueries, type ProjectListItem } from "../api/projects";
+import { useTranslations } from "next-intl";
 
 const SEARCH_DELAY_MS = 250;
 /** Projects offered at a time; more are found by typing. */
@@ -42,12 +43,14 @@ export function ProjectPicker({
   value,
   onChange,
   clientId,
-  placeholder = "Loyihani tanlang",
+  placeholder: placeholderProp,
   disabled,
   invalid,
   className,
   ref,
 }: ProjectPickerProps) {
+  const t = useTranslations();
+  const placeholder = placeholderProp ?? t("common.chooseProject");
   const [open, setOpen] = useState(false);
   const [searchText, setSearchText] = useState("");
   const [search, setSearch] = useState("");
@@ -115,8 +118,8 @@ export function ProjectPicker({
           </InputGroupAddon>
           <InputGroupInput
             autoFocus
-            placeholder="Loyiha yoki mijoz nomi"
-            aria-label="Loyihani qidirish"
+            placeholder={t("project.projectPicker.loyihaYokiMijozNomi")}
+            aria-label={t("project.projectPicker.loyihaniQidirish")}
             maxLength={100}
             value={searchText}
             onChange={(event) => setSearchText(event.target.value)}
@@ -127,18 +130,18 @@ export function ProjectPicker({
             </InputGroupAddon>
           ) : null}
         </InputGroup>
-        <div role="listbox" aria-label="Loyihalar" className="max-h-64 overflow-y-auto">
+        <div role="listbox" aria-label={t("common.loyihalar")} className="max-h-64 overflow-y-auto">
           {projects.isError ? (
-            <Message>Roʻyxatni yuklab boʻlmadi.</Message>
+            <Message>{t("common.royxatniYuklabBolmadi")}</Message>
           ) : !projects.data ? (
-            <Message>Yuklanmoqda…</Message>
+            <Message>{t("common.yuklanmoqda")}</Message>
           ) : options.length === 0 ? (
             <Message>
               {search
-                ? "Bunday loyiha topilmadi."
+                ? t("project.projectPicker.bundayLoyihaTopilmadi")
                 : clientId
-                  ? "Bu mijozda boshqa faol loyiha yoʻq."
-                  : "Faol loyihalar yoʻq."}
+                  ? t("project.projectPicker.buMijozdaBoshqaFaol")
+                  : t("project.projectPicker.faolLoyihalarYoq")}
             </Message>
           ) : (
             options.map((project) => {
@@ -164,7 +167,9 @@ export function ProjectPicker({
                     <span className="truncate">{project.name}</span>
                     <span className="truncate text-xs text-muted-foreground">
                       {project.client.name}
-                      {project.client.parent ? ` (${project.client.parent.name} filiali)` : ""}
+                      {project.client.parent
+                        ? ` ${t("project.projectPicker.branchOf", { company: project.client.parent.name })}`
+                        : ""}
                     </span>
                   </span>
                   {selected ? <CheckIcon className="size-4" /> : null}
@@ -175,7 +180,7 @@ export function ProjectPicker({
         </div>
         {projects.data && projects.data.total > options.length ? (
           <p className="px-2 pb-1 text-xs text-muted-foreground">
-            Yana {projects.data.total - options.length} ta: nomini yozib qidiring.
+            {t("common.moreSearchByName", { value: projects.data.total - options.length })}
           </p>
         ) : null}
       </PopoverContent>

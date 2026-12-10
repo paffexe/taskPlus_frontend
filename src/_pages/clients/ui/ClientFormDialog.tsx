@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, useMemo } from "react";
 import { Controller, useFieldArray, useForm, useWatch, type FieldPath } from "react-hook-form";
 import { joiResolver } from "@hookform/resolvers/joi";
 import { useRouter } from "next/navigation";
@@ -53,7 +53,7 @@ import {
   CONTACT_NAME_MAX_LENGTH,
   MAX_NEW_CONTACTS,
   TELEGRAM_INPUT_MAX_LENGTH,
-  clientFormSchema,
+  createClientFormSchema,
   emptyContactRow,
   inheritedManager,
   isManagerChanged,
@@ -71,6 +71,7 @@ import {
   announceManagerChange,
   useManagerProjectCount,
 } from "./ManagerChangeFields";
+import { useTranslations } from "next-intl";
 
 type ClientFormDialogProps = {
   open: boolean;
@@ -135,6 +136,7 @@ type ClientFormProps = {
 } & ({ mode: "create"; navigateOnCreate: boolean } | { mode: "edit"; client: ClientEditTarget });
 
 function ClientForm(props: ClientFormProps) {
+  const t = useTranslations();
   // Unique per form: a page kept mounted in the background may hold the same form.
   const formId = useId();
   const { initial, onBusyChange, onDone, mode } = props;
@@ -150,6 +152,7 @@ function ClientForm(props: ClientFormProps) {
   // After a save whose manager change failed: what is already saved, so it isn't sent again.
   const [saved, setSaved] = useState<ClientEditTarget | null>(null);
 
+  const clientFormSchema = useMemo(() => createClientFormSchema(t), [t]);
   const form = useForm<ClientFormValues>({
     resolver: joiResolver(clientFormSchema),
     defaultValues: initial,
@@ -192,9 +195,9 @@ function ClientForm(props: ClientFormProps) {
   const [rowOf, setRowOf] = useState<number[]>([]);
   const failure = createClient.error ?? updateClient.error;
   useEffect(() => {
-    const field = failure ? getClientFormError(failure, rowOf).field : undefined;
+    const field = failure ? getClientFormError(t, failure, rowOf).field : undefined;
     if (field) setFocus(field);
-  }, [failure, rowOf, setFocus]);
+  }, [failure, rowOf, setFocus, t]);
 
   const showError = (field: FieldPath<ClientFormValues> | undefined, message: string) =>
     setError(field ?? "root", { type: "server", message });
@@ -214,7 +217,7 @@ function ClientForm(props: ClientFormProps) {
           card = await updateClient.mutateAsync(dto);
           setSaved({ ...base, ...card, branchesCount: base.branchesCount });
         } catch (failure) {
-          const { field, message } = getClientFormError(failure);
+          const { field, message } = getClientFormError(t, failure);
           return showError(field, message);
         }
       }
@@ -228,21 +231,21 @@ function ClientForm(props: ClientFormProps) {
             moveProjectsFrom: move && values.moveProjects ? move.from.id : undefined,
           });
           onDone(result.card);
-          announceManagerChange(queryClient, result, {
+          announceManagerChange(t, queryClient, result, {
             from: oldManager,
             reason,
-            title: sendFields ? "Oʻzgarishlar saqlandi" : undefined,
+            title: sendFields ? t("common.ozgarishlarSaqlandi") : undefined,
           });
         } catch (failure) {
-          const message = getManagerError(failure);
+          const message = getManagerError(t, failure);
           showError(
             "manager",
-            sendFields ? `Boshqa oʻzgarishlar saqlandi, lekin menejer almashmadi. ${message}` : message,
+            sendFields ? t("clients.clientForm.boshqaOzgarishlarSaqlandiLekin", { message }) : message,
           );
         }
         return;
       }
-      toast.success("Oʻzgarishlar saqlandi");
+      toast.success(t("common.ozgarishlarSaqlandi"));
       onDone(card);
       return;
     }
@@ -251,12 +254,12 @@ function ClientForm(props: ClientFormProps) {
     setRowOf(sentRows);
     createClient.mutate(dto, {
       onSuccess: (card) => {
-        toast.success(card.parent ? "Filial qoʻshildi" : "Mijoz qoʻshildi");
+        toast.success(card.parent ? t("clients.clientForm.filialQoshildi") : t("clients.clientForm.mijozQoshildi"));
         onDone(card);
         if (props.mode === "create" && props.navigateOnCreate) router.push(clientRoute(card.id));
       },
       onError: (failure) => {
-        const { field, message } = getClientFormError(failure, sentRows);
+        const { field, message } = getClientFormError(t, failure, sentRows);
         showError(field, message);
       },
     });
@@ -270,14 +273,14 @@ function ClientForm(props: ClientFormProps) {
     <>
       <DialogHeader className="border-b p-4 pr-12">
         <DialogTitle>
-          {editing ? "Mijozni tahrirlash" : initial.parent ? "Yangi filial" : "Yangi mijoz"}
+          {editing ? t("clients.clientForm.mijozniTahrirlash") : initial.parent ? t("clients.clientForm.yangiFilial") : t("clients.clientForm.yangiMijoz")}
         </DialogTitle>
         <DialogDescription>
           {editing
             ? editing.name
             : initial.parent
-              ? `${initial.parent.name} kompaniyasining filiali`
-              : "Kompaniya yoki uning filiali, va u yerda kimga murojaat qilish."}
+              ? t("clients.clientForm.kompaniyasiningFiliali", { name: initial.parent.name })
+              : t("clients.clientForm.kompaniyaYokiUningFiliali")}
         </DialogDescription>
       </DialogHeader>
 
@@ -291,7 +294,7 @@ function ClientForm(props: ClientFormProps) {
           ) : null}
 
           <FieldSet>
-            <FieldLegend variant="label">Turi</FieldLegend>
+            <FieldLegend variant="label">{t("clients.clientForm.turi")}</FieldLegend>
             <Controller
               control={control}
               name="kind"
@@ -306,8 +309,8 @@ function ClientForm(props: ClientFormProps) {
                     <Field orientation="horizontal">
                       <RadioGroupItem value="head" id="client-kind-head" />
                       <FieldContent>
-                        <FieldTitle>Bosh kompaniya</FieldTitle>
-                        <FieldDescription>Mustaqil mijoz</FieldDescription>
+                        <FieldTitle>{t("common.boshKompaniya")}</FieldTitle>
+                        <FieldDescription>{t("clients.clientForm.mustaqilMijoz")}</FieldDescription>
                       </FieldContent>
                     </Field>
                   </FieldLabel>
@@ -319,8 +322,8 @@ function ClientForm(props: ClientFormProps) {
                         disabled={lockedHead}
                       />
                       <FieldContent>
-                        <FieldTitle>Filial</FieldTitle>
-                        <FieldDescription>Boshqa kompaniyaga tegishli</FieldDescription>
+                        <FieldTitle>{t("clients.clientForm.filial")}</FieldTitle>
+                        <FieldDescription>{t("clients.clientForm.boshqaKompaniyagaTegishli")}</FieldDescription>
                       </FieldContent>
                     </Field>
                   </FieldLabel>
@@ -329,14 +332,14 @@ function ClientForm(props: ClientFormProps) {
             />
             {lockedHead ? (
               <FieldDescription>
-                Filiallari bor kompaniyani filialga aylantirib boʻlmaydi.
+                {t("clients.clientForm.filiallariBorKompaniyaniFilialga")}
               </FieldDescription>
             ) : null}
           </FieldSet>
 
           {isBranch ? (
             <Field data-invalid={!!errors.parent} data-disabled={isPending}>
-              <FieldLabel htmlFor="client-parent">Bosh kompaniya</FieldLabel>
+              <FieldLabel htmlFor="client-parent">{t("common.boshKompaniya")}</FieldLabel>
               <Controller
                 control={control}
                 name="parent"
@@ -363,7 +366,7 @@ function ClientForm(props: ClientFormProps) {
           ) : null}
 
           <Field data-invalid={!!errors.name} data-disabled={isPending}>
-            <FieldLabel htmlFor="client-name">Nomi</FieldLabel>
+            <FieldLabel htmlFor="client-name">{t("common.nomi")}</FieldLabel>
             <Input
               id="client-name"
               autoComplete="off"
@@ -378,15 +381,15 @@ function ClientForm(props: ClientFormProps) {
             ) : (
               <FieldDescription>
                 {isBranch
-                  ? "Masalan: Chilonzor filiali. Bir kompaniyaning filiallari har xil nomlanadi."
-                  : "Bir xil nomli ikkita kompaniya boʻlmaydi."}
+                  ? t("clients.clientForm.masalanChilonzorFilialiBir")
+                  : t("clients.clientForm.birXilNomliIkkita")}
               </FieldDescription>
             )}
           </Field>
 
           <Field data-invalid={!!errors.manager} data-disabled={isPending}>
             <FieldLabel htmlFor="client-manager">
-              Masʼul menejer <span className="font-normal text-muted-foreground">(ixtiyoriy)</span>
+              {t("common.masulMenejer")}{" "}<span className="font-normal text-muted-foreground">{t("common.ixtiyoriy")}</span>
             </FieldLabel>
             <Controller
               control={control}
@@ -397,7 +400,7 @@ function ClientForm(props: ClientFormProps) {
                   ref={field.ref}
                   value={field.value}
                   onChange={(manager) => field.onChange(manager)}
-                  noneLabel="Menejersiz"
+                  noneLabel={t("common.menejersiz")}
                   disabled={isPending}
                   invalid={!!errors.manager}
                 />
@@ -409,11 +412,16 @@ function ClientForm(props: ClientFormProps) {
               <FieldDescription>
                 {editing
                   ? managerChanged && oldManager
-                    ? `Oldingi menejer: ${oldManager.fullName}${oldManager.active ? "" : " (ishdan ketgan)"}.`
-                    : "Almashtirilsa, menejer tarixida saqlanadi."
+                    ? t(
+                        oldManager.active
+                          ? "clients.clientForm.previousManager"
+                          : "clients.clientForm.previousManagerLeft",
+                        { fullName: oldManager.fullName },
+                      )
+                    : t("clients.clientForm.almashtirilsaMenejerTarixidaSaqlanadi")
                   : isBranch
-                    ? "Bosh kompaniyaning menejeri oʻzi tanlanadi; boshqasini ham tanlash mumkin."
-                    : "Mijoz bilan ishlaydigan xodim. Keyin almashtirish mumkin."}
+                    ? t("clients.clientForm.boshKompaniyaningMenejeriOzi")
+                    : t("clients.clientForm.mijozBilanIshlaydiganXodim")}
               </FieldDescription>
             )}
           </Field>
@@ -432,13 +440,13 @@ function ClientForm(props: ClientFormProps) {
 
           <Field data-invalid={!!errors.note} data-disabled={isPending}>
             <FieldLabel htmlFor="client-note">
-              Izoh <span className="font-normal text-muted-foreground">(ixtiyoriy)</span>
+              {t("common.izoh")}{" "}<span className="font-normal text-muted-foreground">{t("common.ixtiyoriy")}</span>
             </FieldLabel>
             <Textarea
               id="client-note"
               rows={3}
               maxLength={CLIENT_NOTE_MAX_LENGTH}
-              placeholder="Manzil, ish vaqti, qanday kelishilgan…"
+              placeholder={t("clients.clientForm.manzilIshVaqtiQanday")}
               disabled={isPending}
               aria-invalid={!!errors.note}
               {...register("note")}
@@ -450,18 +458,18 @@ function ClientForm(props: ClientFormProps) {
             <FieldSet>
               <div className="flex items-baseline justify-between gap-2">
                 <FieldLegend variant="label" className="mb-0">
-                  Kontaktlar
+                  {t("common.kontaktlar")}
                 </FieldLegend>
-                <span className="text-xs text-muted-foreground">Keyin ham qoʻshish mumkin</span>
+                <span className="text-xs text-muted-foreground">{t("clients.clientForm.keyinHamQoshishMumkin")}</span>
               </div>
               <div className="flex flex-col gap-3">
                 <div
                   aria-hidden
                   className="hidden grid-cols-[minmax(0,1.3fr)_minmax(0,1.1fr)_minmax(0,1fr)_2rem] gap-2 text-xs text-muted-foreground sm:grid"
                 >
-                  <span>Ism-familiya</span>
-                  <span>Telefon</span>
-                  <span>Telegram</span>
+                  <span>{t("common.ismFamiliya")}</span>
+                  <span>{t("common.telefon")}</span>
+                  <span>{t("clients.clientForm.telegram")}</span>
                 </div>
                 {contacts.fields.map((row, index) => {
                   const rowErrors = errors.contacts?.[index];
@@ -475,8 +483,8 @@ function ClientForm(props: ClientFormProps) {
                       className="grid grid-cols-[minmax(0,1fr)_2rem] gap-2 border-b pb-3 last:border-b-0 last:pb-0 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1.1fr)_minmax(0,1fr)_2rem] sm:border-b-0 sm:pb-0"
                     >
                       <Input
-                        placeholder="Ism-familiya"
-                        aria-label={`${n}-kontakt: ism-familiya`}
+                        placeholder={t("common.ismFamiliya")}
+                        aria-label={t("clients.clientForm.kontaktIsmFamiliya", { n })}
                         autoComplete="off"
                         maxLength={CONTACT_NAME_MAX_LENGTH}
                         disabled={isPending}
@@ -487,7 +495,7 @@ function ClientForm(props: ClientFormProps) {
                         type="button"
                         variant="ghost"
                         size="icon"
-                        aria-label={`${n}-kontaktni olib tashlash`}
+                        aria-label={t("clients.clientForm.kontaktniOlibTashlash", { n })}
                         className="text-muted-foreground sm:order-last"
                         disabled={isPending}
                         onClick={() =>
@@ -501,7 +509,7 @@ function ClientForm(props: ClientFormProps) {
                       <Input
                         type="tel"
                         inputMode="tel"
-                        aria-label={`${n}-kontakt: telefon`}
+                        aria-label={t("clients.clientForm.kontaktTelefon", { n })}
                         autoComplete="off"
                         className="tabular-nums"
                         maxLength={24}
@@ -511,7 +519,7 @@ function ClientForm(props: ClientFormProps) {
                       />
                       <span className="sm:hidden" />
                       <TelegramInput
-                        aria-label={`${n}-kontakt: Telegram`}
+                        aria-label={t("clients.clientForm.kontaktTelegram", { n })}
                         disabled={isPending}
                         aria-invalid={!!rowErrors?.telegram}
                         {...register(`contacts.${index}.telegram`)}
@@ -536,7 +544,7 @@ function ClientForm(props: ClientFormProps) {
                   onClick={() => contacts.append({ ...emptyContactRow })}
                 >
                   <PlusIcon data-icon="inline-start" />
-                  Yana kontakt
+                  {t("clients.clientForm.yanaKontakt")}
                 </Button>
               ) : null}
             </FieldSet>
@@ -547,12 +555,12 @@ function ClientForm(props: ClientFormProps) {
       <DialogFooter className="m-0 border-t p-4">
         <DialogClose asChild>
           <Button variant="outline" disabled={isPending}>
-            Bekor qilish
+            {t("common.bekorQilish")}
           </Button>
         </DialogClose>
         <Button type="submit" form={formId} disabled={isPending || (!!editing && !isDirty)}>
           {isPending ? <Spinner data-icon="inline-start" /> : null}
-          {editing ? "Saqlash" : initial.parent ? "Filialni qoʻshish" : "Mijozni qoʻshish"}
+          {editing ? t("common.saqlash") : initial.parent ? t("clients.clientForm.filialniQoshish") : t("clients.clientForm.mijozniQoshish")}
         </Button>
       </DialogFooter>
     </>
@@ -561,13 +569,14 @@ function ClientForm(props: ClientFormProps) {
 
 /** Telegram username with a fixed "@" in front. */
 export function TelegramInput(props: React.ComponentProps<typeof InputGroupInput>) {
+  const t = useTranslations();
   return (
     <InputGroup>
       <InputGroupAddon>
         <InputGroupText>@</InputGroupText>
       </InputGroupAddon>
       <InputGroupInput
-        placeholder="username"
+        placeholder={t("clients.clientForm.usernamePlaceholder")}
         autoComplete="off"
         autoCapitalize="none"
         spellCheck={false}

@@ -24,8 +24,10 @@ import {
   type ProjectFilters,
 } from "../model/project-filters";
 import { ProjectRowActions } from "./ProjectRowActions";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
-const ACTIONS_COLUMN = "Amallar";
+const ACTIONS_COLUMN = (t: Translator) => t("projects.projectsTable.amallar");
 
 type ProjectsTableProps = {
   projects: ProjectListItem[];
@@ -48,6 +50,7 @@ export function ProjectsTable({
   onResetFilters,
   createAction,
 }: ProjectsTableProps) {
+  const t = useTranslations();
   if (projects.length === 0) {
     return (
       <ProjectsEmpty filters={filters} onResetFilters={onResetFilters} createAction={createAction} />
@@ -63,19 +66,19 @@ export function ProjectsTable({
         <TableHeader>
           <TableRow>
             <SortableTableHead field="id" sorting={sorting} className="w-0">
-              ID
+              {t("common.id")}
             </SortableTableHead>
             <SortableTableHead field="name" sorting={sorting}>
-              Loyiha
+              {t("common.loyiha")}
             </SortableTableHead>
-            <TableHead className="hidden md:table-cell">Mijoz</TableHead>
-            <TableHead className="hidden sm:table-cell">Menejer</TableHead>
-            <TableHead>Status</TableHead>
+            <TableHead className="hidden md:table-cell">{t("common.mijoz")}</TableHead>
+            <TableHead className="hidden sm:table-cell">{t("common.menejer")}</TableHead>
+            <TableHead>{t("common.status")}</TableHead>
             <SortableTableHead field="createdAt" sorting={sorting} className="hidden lg:table-cell">
-              Qoʻshilgan
+              {t("common.qoshilgan")}
             </SortableTableHead>
             <TableHead>
-              <span className="sr-only">{ACTIONS_COLUMN}</span>
+              <span className="sr-only">{ACTIONS_COLUMN(t)}</span>
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -116,6 +119,7 @@ export function ProjectsTable({
 }
 
 function ProjectName({ project }: { project: ProjectListItem }) {
+  const t = useTranslations();
   const archived = !!project.archivedAt || !!project.client.archivedAt;
   return (
     <div className="flex items-center gap-3">
@@ -136,7 +140,7 @@ function ProjectName({ project }: { project: ProjectListItem }) {
           {archived ? (
             <Badge variant="secondary">
               <Archive data-icon="inline-start" />
-              {project.archivedAt ? "Arxivda" : "Mijoz arxivda"}
+              {project.archivedAt ? t("common.arxivda") : t("common.mijozArxivda")}
             </Badge>
           ) : null}
         </div>
@@ -180,6 +184,7 @@ function ProjectsEmpty({
   onResetFilters,
   createAction,
 }: Pick<ProjectsTableProps, "filters" | "onResetFilters" | "createAction">) {
+  const t = useTranslations();
   const filtered = hasActiveProjectFilters(filters);
   const archiveOnly =
     filters.archived === "true" &&
@@ -203,19 +208,19 @@ function ProjectsEmpty({
         </EmptyMedia>
         <EmptyTitle>
           {archiveOnly
-            ? "Arxiv boʻsh"
+            ? t("common.arxivBosh")
             : clientOnly
-              ? "Bu mijozda hali loyiha yoʻq"
+              ? t("projects.projectsEmpty.buMijozdaHaliLoyiha")
               : filtered
-                ? "Hech narsa topilmadi"
-                : "Hali loyihalar yoʻq"}
+                ? t("common.hechNarsaTopilmadi")
+                : t("projects.projectsEmpty.haliLoyihalarYoq")}
         </EmptyTitle>
         <EmptyDescription>
           {archiveOnly
-            ? "Arxivlangan loyihalar va arxivdagi mijozlarning loyihalari shu yerda koʻrinadi."
+            ? t("projects.projectsEmpty.arxivlanganLoyihalarVaArxivdagi")
             : filtered && !clientOnly
-              ? "Boshqa nom bilan qidirib koʻring yoki filtrlarni oʻzgartiring."
-              : "Loyiha — mijozning dasturi yoki tizimi: masalan, CRM. Buyurtmalar keyin loyihalarga bogʻlanadi."}
+              ? t("projects.projectsEmpty.boshqaNomBilanQidirib")
+              : t("projects.projectsEmpty.loyihaMijozningDasturiYoki")}
         </EmptyDescription>
       </EmptyHeader>
       {clientOnly && createAction ? (
@@ -223,7 +228,7 @@ function ProjectsEmpty({
       ) : filtered ? (
         <EmptyContent>
           <Button variant="outline" size="sm" onClick={onResetFilters}>
-            Filtrlarni tozalash
+            {t("common.filtrlarniTozalash")}
           </Button>
         </EmptyContent>
       ) : createAction ? (
@@ -235,6 +240,7 @@ function ProjectsEmpty({
 
 /** Placeholder rows while the first page loads. */
 export function ProjectsTableSkeleton({ withToolbar = true }: { withToolbar?: boolean }) {
+  const t = useTranslations();
   return (
     <div className="flex flex-col gap-4" aria-busy>
       {withToolbar ? (
@@ -250,14 +256,14 @@ export function ProjectsTableSkeleton({ withToolbar = true }: { withToolbar?: bo
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-0">ID</TableHead>
-              <TableHead>Loyiha</TableHead>
-              <TableHead className="hidden md:table-cell">Mijoz</TableHead>
-              <TableHead className="hidden sm:table-cell">Menejer</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="hidden lg:table-cell">Qoʻshilgan</TableHead>
+              <TableHead className="w-0">{t("common.id")}</TableHead>
+              <TableHead>{t("common.loyiha")}</TableHead>
+              <TableHead className="hidden md:table-cell">{t("common.mijoz")}</TableHead>
+              <TableHead className="hidden sm:table-cell">{t("common.menejer")}</TableHead>
+              <TableHead>{t("common.status")}</TableHead>
+              <TableHead className="hidden lg:table-cell">{t("common.qoshilgan")}</TableHead>
               <TableHead>
-                <span className="sr-only">{ACTIONS_COLUMN}</span>
+                <span className="sr-only">{ACTIONS_COLUMN(t)}</span>
               </TableHead>
             </TableRow>
           </TableHeader>

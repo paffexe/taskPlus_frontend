@@ -16,6 +16,8 @@ import {
 import { Textarea } from "@/shared/ui/textarea";
 import type { SetClientManagerResult } from "../api/client-mutations";
 import { getManagerError } from "../model/client-error";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
 /**
  * How many active projects of this very company (not its branches') `managerId` manages: when
@@ -63,23 +65,23 @@ export function ManagerChangeFields({
   onMoveCheckedChange,
   disabled,
 }: ManagerChangeFieldsProps) {
+  const t = useTranslations();
   return (
     <>
       <Field data-disabled={disabled}>
         <FieldLabel htmlFor={`${idPrefix}-reason`}>
-          Almashtirish sababi{" "}
-          <span className="font-normal text-muted-foreground">(ixtiyoriy)</span>
+          {t("clients.managerChangeFields.almashtirishSababi")}{" "}<span className="font-normal text-muted-foreground">{t("common.ixtiyoriy")}</span>
         </FieldLabel>
         <Textarea
           id={`${idPrefix}-reason`}
           rows={2}
           maxLength={MANAGER_REASON_MAX_LENGTH}
-          placeholder="Masalan: Aziz taʼtilga chiqdi"
+          placeholder={t("clients.managerChangeFields.masalanAzizTatilgaChiqdi")}
           disabled={disabled}
           value={reason}
           onChange={(event) => onReasonChange(event.target.value)}
         />
-        <FieldDescription>Menejer tarixida saqlanadi.</FieldDescription>
+        <FieldDescription>{t("common.menejerTarixidaSaqlanadi")}</FieldDescription>
       </Field>
       {move ? (
         <FieldLabel htmlFor={`${idPrefix}-move`}>
@@ -91,11 +93,13 @@ export function ManagerChangeFields({
               disabled={disabled}
             />
             <FieldContent>
-              <FieldTitle>Loyihalarini ham oʻtkazish</FieldTitle>
+              <FieldTitle>{t("clients.managerChangeFields.loyihalariniHamOtkazish")}</FieldTitle>
               <FieldDescription>
-                {move.from.fullName} shu kompaniyadagi {move.count} ta loyihaning menejeri. Ular
-                ham {move.to.fullName}ga oʻtadi. Filiallar loyihalari oʻzgarmaydi.
-              </FieldDescription>
+                {t("clients.managerChangeFields.projectsMoveNote", {
+                  from: move.from.fullName,
+                  count: move.count,
+                  to: move.to.fullName,
+                })}</FieldDescription>
             </FieldContent>
           </Field>
         </FieldLabel>
@@ -108,7 +112,7 @@ export function ManagerChangeFields({
  * The toast after a manager change. When moving the projects failed (the manager is saved),
  * the toast offers to move them again.
  */
-export function announceManagerChange(
+export function announceManagerChange(t: Translator, 
   queryClient: QueryClient,
   { card, moveError }: SetClientManagerResult,
   {
@@ -133,18 +137,18 @@ export function announceManagerChange(
           clientId: card.id,
           ...(reason ? { reason } : {}),
         });
-        toast.success(`${result.moved} ta loyiha oʻtkazildi`);
+        toast.success(t("common.projectsMoved", { moved: result.moved }));
       } catch (failure) {
-        toast.error(getManagerError(failure));
+        toast.error(getManagerError(t, failure));
       } finally {
         await queryClient.invalidateQueries({ queryKey: PROJECTS_QUERY_KEY });
       }
     };
-    toast.error("Menejer almashtirildi, lekin loyihalarni oʻtkazib boʻlmadi", {
+    toast.error(t("clients.managerChangeFields.menejerAlmashtirildiLekinLoyihalarni"), {
       duration: 15_000,
-      action: { label: "Qayta urinish", onClick: () => void retry() },
+      action: { label: t("clients.managerChangeFields.qaytaUrinish"), onClick: () => void retry() },
     });
     return;
   }
-  toast.success(title ?? (card.manager ? "Menejer almashtirildi" : "Menejer olib tashlandi"));
+  toast.success(title ?? (card.manager ? t("clients.managerChangeFields.menejerAlmashtirildi") : t("clients.managerChangeFields.menejerOlibTashlandi")));
 }

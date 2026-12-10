@@ -45,13 +45,15 @@ import {
   dateRuleError,
   getRequestActionError,
 } from "../model/request-error";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
 /** What a status button says: the step, as the user takes it. */
-export function moveLabel(from: RequestStatus, to: RequestStatus): string {
-  if (to === "REJECTED") return "Rad etish";
-  if (from === "REJECTED") return "Qayta ochish";
-  if (from === "DONE") return "Qayta ishlashga qaytarish";
-  return to === "DONE" ? "Bajarildi" : "Ishni boshlash";
+export function moveLabel(t: Translator, from: RequestStatus, to: RequestStatus): string {
+  if (to === "REJECTED") return t("changeRequests.requestMoveDialog.radEtish");
+  if (from === "REJECTED") return t("changeRequests.requestMoveDialog.qaytaOchish");
+  if (from === "DONE") return t("changeRequests.requestMoveDialog.qaytaIshlashgaQaytarish");
+  return to === "DONE" ? t("changeRequests.requestMoveDialog.bajarildi") : t("changeRequests.requestMoveDialog.ishniBoshlash");
 }
 
 type MovedRequest = Pick<RequestListItem, "id" | "title" | "status" | "receivedOn">;
@@ -68,6 +70,7 @@ export function useRequestMove({
   /** `change_requests.update`: may also send a done request back. */
   canUpdate: boolean;
 }) {
+  const t = useTranslations();
   const move = useMoveRequest();
   const [pending, setPending] = useState<Pending | null>(null);
   const [open, setOpen] = useState(false);
@@ -76,8 +79,8 @@ export function useRequestMove({
     move.mutate(
       { id: request.id, status: to },
       {
-        onSuccess: () => toast.success(`Holat: ${requestStatusLabels[to]}`),
-        onError: (error) => toast.error(getRequestActionError(error)),
+        onSuccess: () => toast.success(t("common.statusValue", { value: requestStatusLabels(t)[to] })),
+        onError: (error) => toast.error(getRequestActionError(t, error)),
       },
     );
 
@@ -90,14 +93,14 @@ export function useRequestMove({
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Ish boshlansinmi?</AlertDialogTitle>
+          <AlertDialogTitle>{t("changeRequests.useRequestMove.ishBoshlansinmi")}</AlertDialogTitle>
           <AlertDialogDescription>
-            “{pending.request.title}” “{requestStatusLabels.IN_PROGRESS}” holatiga oʻtadi.
+            {t("changeRequests.useRequestMove.holatigaOtadi", { title: pending.request.title, status: requestStatusLabels(t).IN_PROGRESS })}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Bekor qilish</AlertDialogCancel>
-          <AlertDialogAction onClick={() => start(pending)}>Ishni boshlash</AlertDialogAction>
+          <AlertDialogCancel>{t("common.bekorQilish")}</AlertDialogCancel>
+          <AlertDialogAction onClick={() => start(pending)}>{t("common.ishniBoshlash")}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -143,39 +146,39 @@ function MoveDialog({
 }
 
 /** The dialog's words for each kind of move. */
-function moveTexts({ request, to }: Pending, canUpdate: boolean) {
+function moveTexts(t: Translator, { request, to }: Pending, canUpdate: boolean) {
   const title = `“${request.title}”`;
   if (to === "DONE") {
     return {
-      heading: "Bajarildi deb belgilash",
+      heading: t("changeRequests.requestMoveDialog.doneHeading"),
       description: canUpdate
-        ? `${title}. Adashsangiz, sababini yozib ortga qaytarishingiz mumkin.`
-        : `${title}. Uni faqat menejer ortga qaytara oladi.`,
-      placeholder: "Masalan: hisobotdagi xato tuzatildi",
-      submit: "Saqlash",
+        ? t("changeRequests.requestMoveDialog.adashsangizSababiniYozibOrtga", { title })
+        : t("changeRequests.requestMoveDialog.uniFaqatMenejerOrtga", { title }),
+      placeholder: t("changeRequests.requestMoveDialog.masalanHisobotdagiXatoTuzatildi"),
+      submit: t("changeRequests.requestMoveDialog.doneSubmit"),
     };
   }
   if (to === "REJECTED") {
     return {
-      heading: "Soʻrovni rad etish",
-      description: `${title} bajarilmaydi. Keyin qayta ochish mumkin.`,
-      placeholder: "Masalan: mijoz fikridan qaytdi",
-      submit: "Rad etish",
+      heading: t("changeRequests.requestMoveDialog.rejectHeading"),
+      description: t("changeRequests.requestMoveDialog.bajarilmaydiKeyinQaytaOchish", { title }),
+      placeholder: t("changeRequests.requestMoveDialog.masalanMijozFikridanQaytdi"),
+      submit: t("changeRequests.requestMoveDialog.radEtish"),
     };
   }
   if (request.status === "DONE") {
     return {
-      heading: "Qayta ishlashga qaytarish",
-      description: `${title} yana “${requestStatusLabels.IN_PROGRESS}” boʻladi, bajarilgan sanasi oʻchiriladi.`,
-      placeholder: "Masalan: mijoz xatoni yana koʻrdi",
-      submit: "Qaytarish",
+      heading: t("changeRequests.requestMoveDialog.qaytaIshlashgaQaytarish"),
+      description: t("changeRequests.requestMoveDialog.yanaBoladiBajarilganSanasi", { title, status: requestStatusLabels(t).IN_PROGRESS }),
+      placeholder: t("changeRequests.requestMoveDialog.masalanMijozXatoniYana"),
+      submit: t("changeRequests.requestMoveDialog.sendBackSubmit"),
     };
   }
   return {
-    heading: "Soʻrovni qayta ochish",
-    description: `${title} “${requestStatusLabels[to]}” holatiga qaytadi.`,
-    placeholder: "Masalan: mijoz yana soʻradi",
-    submit: "Qayta ochish",
+    heading: t("changeRequests.requestMoveDialog.reopenHeading"),
+    description: t("changeRequests.requestMoveDialog.holatigaQaytadi", { title, value: requestStatusLabels(t)[to] }),
+    placeholder: t("changeRequests.requestMoveDialog.masalanMijozYanaSoradi"),
+    submit: t("changeRequests.requestMoveDialog.qaytaOchish"),
   };
 }
 
@@ -190,6 +193,7 @@ function MoveForm({
   onBusyChange: (busy: boolean) => void;
   onDone: () => void;
 }) {
+  const t = useTranslations();
   const formId = useId();
   const move = useMoveRequest();
   const today = todayDateOnly();
@@ -200,7 +204,7 @@ function MoveForm({
   const [error, setError] = useState<string | null>(null);
   const withDate = to === "DONE";
   const reasonRequired = moveNeedsReason(request.status, to);
-  const texts = moveTexts({ request, to }, canUpdate);
+  const texts = moveTexts(t, { request, to }, canUpdate);
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -208,13 +212,13 @@ function MoveForm({
     const badDate = !withDate
       ? null
       : !date
-        ? "Sanani tanlang"
+        ? t("common.sananiTanlang")
         : date > today
-          ? FUTURE_DATE_TEXT
+          ? FUTURE_DATE_TEXT(t)
           : date < request.receivedOn
-            ? beforeDateText("receivedOn")
+            ? beforeDateText(t, "receivedOn")
             : null;
-    const badReason = reasonRequired && !why ? "Sababini yozing" : null;
+    const badReason = reasonRequired && !why ? t("common.sababiniYozing") : null;
     setDateError(badDate);
     setReasonError(badReason);
     setError(null);
@@ -230,16 +234,16 @@ function MoveForm({
       {
         onSuccess: () => {
           onBusyChange(false);
-          toast.success(`Holat: ${requestStatusLabels[to]}`);
+          toast.success(t("common.statusValue", { value: requestStatusLabels(t)[to] }));
           onDone();
         },
         onError: (failure) => {
           onBusyChange(false);
           // Date rules come back naming doneOn: show them on the date field.
           const dateRule =
-            failure instanceof ApiError ? failure.messages.map(dateRuleError).find(Boolean) : null;
+            failure instanceof ApiError ? failure.messages.map((text) => dateRuleError(t, text)).find(Boolean) : null;
           if (withDate && dateRule) setDateError(dateRule.message);
-          else setError(getRequestActionError(failure));
+          else setError(getRequestActionError(t, failure));
         },
       },
     );
@@ -261,7 +265,7 @@ function MoveForm({
           ) : null}
           {withDate ? (
             <Field data-invalid={!!dateError} data-disabled={move.isPending}>
-              <FieldLabel htmlFor={`${formId}-date`}>Bajarilgan sana</FieldLabel>
+              <FieldLabel htmlFor={`${formId}-date`}>{t("common.bajarilganSana")}</FieldLabel>
               <DatePicker
                 id={`${formId}-date`}
                 value={date}
@@ -277,17 +281,17 @@ function MoveForm({
               {dateError ? (
                 <FieldError>{dateError}</FieldError>
               ) : (
-                <FieldDescription>Bugun boʻlmasa, haqiqiy sanani tanlang.</FieldDescription>
+                <FieldDescription>{t("changeRequests.moveForm.bugunBolmasaHaqiqiySanani")}</FieldDescription>
               )}
             </Field>
           ) : null}
           <Field data-invalid={!!reasonError} data-disabled={move.isPending}>
             <FieldLabel htmlFor={`${formId}-reason`}>
               {reasonRequired ? (
-                "Sabab"
+                t("common.sabab")
               ) : (
                 <>
-                  Izoh <span className="font-normal text-muted-foreground">(ixtiyoriy)</span>
+                  {t("common.izoh")}{" "}<span className="font-normal text-muted-foreground">{t("common.ixtiyoriy")}</span>
                 </>
               )}
             </FieldLabel>
@@ -308,7 +312,7 @@ function MoveForm({
             {reasonError ? (
               <FieldError>{reasonError}</FieldError>
             ) : (
-              <FieldDescription>Soʻrov tarixida saqlanadi.</FieldDescription>
+              <FieldDescription>{t("changeRequests.moveForm.sorovTarixidaSaqlanadi")}</FieldDescription>
             )}
           </Field>
         </FieldGroup>
@@ -316,7 +320,7 @@ function MoveForm({
       <DialogFooter>
         <DialogClose asChild>
           <Button variant="outline" disabled={move.isPending}>
-            Bekor qilish
+            {t("common.bekorQilish")}
           </Button>
         </DialogClose>
         <Button

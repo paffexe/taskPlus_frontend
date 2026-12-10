@@ -51,6 +51,7 @@ import { Spinner } from "@/shared/ui/spinner";
 import { useSetUserAccess } from "../api/access";
 import type { UserCardDto } from "../api/users";
 import { getEmployeeActionError } from "../model/employee-error";
+import { useTranslations } from "next-intl";
 
 type EmployeeAccessCardProps = {
   employee: UserCardDto;
@@ -59,23 +60,23 @@ type EmployeeAccessCardProps = {
 
 /** Roles and extra permissions (PUT /users/:id/access, handoff §6). */
 export function EmployeeAccessCard({ employee, currentUser }: EmployeeAccessCardProps) {
+  const t = useTranslations();
   const isSelf = currentUser.id === employee.id;
   const canManage = hasPermission(currentUser.permissions, "users.manage_access");
   const readOnlyReason = isSelf
-    ? "Oʻz rol va ruxsatlaringizni boshqa administrator oʻzgartiradi."
+    ? t("employees.employeeAccessCard.ozRolVaRuxsatlaringizni")
     : employee.archivedAt
-      ? "Arxivdagi xodimning ruxsatlarini oʻzgartirish uchun avval uni tiklang."
+      ? t("employees.employeeAccessCard.arxivdagiXodimningRuxsatlariniOzgartirish")
       : !canManage
-        ? "Rol va ruxsat berish uchun sizda ruxsat yoʻq."
+        ? t("employees.employeeAccessCard.rolVaRuxsatBerish")
         : null;
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Rollar va ruxsatlar</CardTitle>
+        <CardTitle>{t("common.rollarVaRuxsatlar")}</CardTitle>
         <CardDescription>
-          Xodim nimalarni koʻra olishi va qila olishini belgilaydi. Rol bir nechta ruxsatni
-          birdaniga beradi; kerak boʻlsa, alohida ruxsat ham qoʻshish mumkin.
+          {t("employees.employeeAccessCard.xodimNimalarniKoraOlishi")}
         </CardDescription>
       </CardHeader>
       {readOnlyReason ? (
@@ -101,37 +102,38 @@ function accessKey(employee: UserCardDto): string {
 // ── Read-only ────────────────────────────────────────────────────────────────
 
 function AccessSummary({ employee, note }: { employee: UserCardDto; note: string }) {
+  const t = useTranslations();
   return (
     <>
       <CardContent className="flex flex-col gap-4 text-sm">
         <div className="flex flex-col gap-2">
-          <div className="font-medium">Rollar</div>
+          <div className="font-medium">{t("common.rollar")}</div>
           {employee.roles.length ? (
             <div className="flex flex-wrap gap-1.5">
               {employee.roles.map((role) => (
                 <Badge key={role.id} variant="secondary">
-                  {getRoleLabel(role.key, role.name)}
+                  {getRoleLabel(t, role.key, role.name)}
                 </Badge>
               ))}
             </div>
           ) : (
-            <p className="text-muted-foreground">Rol berilmagan.</p>
+            <p className="text-muted-foreground">{t("employees.accessSummary.rolBerilmagan")}</p>
           )}
         </div>
         <div className="flex flex-col gap-2">
-          <div className="font-medium">Qoʻshimcha ruxsatlar</div>
+          <div className="font-medium">{t("employees.accessSummary.qoshimchaRuxsatlar")}</div>
           {employee.extraPermissions.length ? (
             <ul className="flex list-disc flex-col gap-1 pl-5">
               {employee.extraPermissions.map((key) => (
-                <li key={key}>{getPermissionLabel(key)}</li>
+                <li key={key}>{getPermissionLabel(t, key)}</li>
               ))}
             </ul>
           ) : (
-            <p className="text-muted-foreground">Yoʻq.</p>
+            <p className="text-muted-foreground">{t("employees.accessSummary.yoq")}</p>
           )}
         </div>
         <p className="text-muted-foreground">
-          Jami {employee.effectivePermissions.length} ta ruxsat (rollar va qoʻshimchalar).
+          {t("employees.accessSummary.jamiTaRuxsatRollar", { length: employee.effectivePermissions.length })}
         </p>
       </CardContent>
       <CardFooter>
@@ -153,6 +155,7 @@ function AccessEditor({
   /** GET /roles needs `roles.read`; without it the current roles are kept as they are. */
   canReadRoles: boolean;
 }) {
+  const t = useTranslations();
   const roles = useQuery({ ...rolesQueries.list(), enabled: canReadRoles });
   const catalogue = useQuery(permissionQueries.catalogue());
   const setAccess = useSetUserAccess(employee.id);
@@ -182,7 +185,7 @@ function AccessEditor({
   const save = () =>
     setAccess.mutate(
       { roleIds: [...roleIds], permissionKeys: [...extras] },
-      { onSuccess: () => toast.success("Rol va ruxsatlar saqlandi") },
+      { onSuccess: () => toast.success(t("employees.accessEditor.rolVaRuxsatlarSaqlandi")) },
     );
   const discard = () => {
     setRoleIds(savedRoleIds);
@@ -198,12 +201,12 @@ function AccessEditor({
         {setAccess.isError ? (
           <Alert variant="destructive">
             <CircleAlert />
-            <AlertDescription>{getEmployeeActionError(setAccess.error)}</AlertDescription>
+            <AlertDescription>{getEmployeeActionError(t, setAccess.error)}</AlertDescription>
           </Alert>
         ) : null}
 
         <FieldSet>
-          <FieldLegend variant="label">Rollar</FieldLegend>
+          <FieldLegend variant="label">{t("common.rollar")}</FieldLegend>
           {!canReadRoles ? (
             <RolesWithoutCatalogue employee={employee} />
           ) : roles.isPending ? (
@@ -217,7 +220,7 @@ function AccessEditor({
                   key={role.id}
                   role={role}
                   checked={roleIds.has(role.id)}
-                  lockReason={roleLockReason(actor, role)}
+                  lockReason={roleLockReason(t, actor, role)}
                   disabled={isPending}
                   onChange={(on) => setRoleIds((set) => toggle(set, role.id, on))}
                 />
@@ -244,20 +247,20 @@ function AccessEditor({
       <CardFooter className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
           {selectedSuperAdmin
-            ? "Super admin — barcha ruxsatlar"
+            ? t("employees.accessEditor.superAdminBarchaRuxsatlar")
             : total !== null
-              ? `Jami: ${total} ta ruxsat`
-              : `Qoʻshimcha: ${extras.size} ta ruxsat`}
+              ? t("employees.accessEditor.jamiTaRuxsat", { total })
+              : t("employees.accessEditor.qoshimchaTaRuxsat", { size: extras.size })}
         </p>
         <div className="flex gap-2">
           {dirty ? (
             <Button variant="ghost" disabled={isPending} onClick={discard}>
-              Bekor qilish
+              {t("common.bekorQilish")}
             </Button>
           ) : null}
           <Button disabled={!dirty || isPending} onClick={save}>
             {isPending ? <Spinner data-icon="inline-start" /> : null}
-            Saqlash
+            {t("common.saqlash")}
           </Button>
         </div>
       </CardFooter>
@@ -278,9 +281,10 @@ function RoleOption({
   disabled: boolean;
   onChange: (on: boolean) => void;
 }) {
+  const t = useTranslations();
   const id = `role-${role.id}`;
   const locked = lockReason !== null;
-  const description = getRoleDescription(role.key, role.description);
+  const description = getRoleDescription(t, role.key, role.description);
   return (
     <Field orientation="horizontal" data-disabled={locked || disabled}>
       <Checkbox
@@ -291,9 +295,9 @@ function RoleOption({
       />
       <FieldContent>
         <FieldLabel htmlFor={id} className="flex flex-wrap items-center gap-2">
-          {getRoleLabel(role.key, role.name)}
+          {getRoleLabel(t, role.key, role.name)}
           <span className="text-xs font-normal text-muted-foreground">
-            {role.key === SUPER_ADMIN_ROLE ? "barcha ruxsatlar" : `${role.permissions.length} ta ruxsat`}
+            {role.key === SUPER_ADMIN_ROLE ? t("employees.roleOption.barchaRuxsatlar") : t("employees.roleOption.taRuxsat", { length: role.permissions.length })}
           </span>
         </FieldLabel>
         {lockReason ? (
@@ -307,22 +311,22 @@ function RoleOption({
 }
 
 function RolesWithoutCatalogue({ employee }: { employee: UserCardDto }) {
+  const t = useTranslations();
   return (
     <div className="flex flex-col gap-2 text-sm">
       <div className="flex flex-wrap gap-1.5">
         {employee.roles.length ? (
           employee.roles.map((role) => (
             <Badge key={role.id} variant="secondary">
-              {getRoleLabel(role.key, role.name)}
+              {getRoleLabel(t, role.key, role.name)}
             </Badge>
           ))
         ) : (
-          <span className="text-muted-foreground">Rol berilmagan.</span>
+          <span className="text-muted-foreground">{t("employees.rolesWithoutCatalogue.rolBerilmagan")}</span>
         )}
       </div>
       <p className="text-muted-foreground">
-        Rollarni almashtirish uchun rollarni koʻrish ruxsati kerak. Qoʻshimcha ruxsatlarni
-        oʻzgartirish mumkin.
+        {t("employees.rolesWithoutCatalogue.rollarniAlmashtirishUchunRollarni")}
       </p>
     </div>
   );
@@ -351,6 +355,7 @@ function ExtraPermissions({
   disabled: boolean;
   onChange: (keys: string[], on: boolean) => void;
 }) {
+  const t = useTranslations();
   // Open from the start when the employee already has extras, so they are visible.
   const [open, setOpen] = useState(extras.size > 0);
 
@@ -359,8 +364,7 @@ function ExtraPermissions({
       <CollapsibleTrigger asChild>
         <Button variant="ghost" className="-mx-2 justify-between px-2">
           <span className="flex items-center gap-2">
-            Qoʻshimcha ruxsatlar
-            {extras.size ? <Badge variant="secondary">{extras.size}</Badge> : null}
+            {t("employees.extraPermissions.qoshimchaRuxsatlar")}{extras.size ? <Badge variant="secondary">{extras.size}</Badge> : null}
           </span>
           <ChevronDownIcon
             data-icon="inline-end"
@@ -373,7 +377,7 @@ function ExtraPermissions({
           <Alert>
             <ShieldCheck />
             <AlertDescription>
-              Super admin barcha ruxsatlarga ega — qoʻshimcha ruxsat kerak emas.
+              {t("employees.extraPermissions.superAdminBarchaRuxsatlarga")}
             </AlertDescription>
           </Alert>
         ) : null}
@@ -387,7 +391,7 @@ function ExtraPermissions({
             idPrefix="permission"
             bulk={!selectedSuperAdmin}
             disabled={disabled}
-            lockedHint="Sizda yoʻq ruxsatni bera yoki olib qoʻya olmaysiz"
+            lockedHint={t("employees.extraPermissions.sizdaYoqRuxsatniBera")}
             getState={(key) => {
               const viaRole = fromRoles.has(key) && !extras.has(key);
               const locked = !viaRole && !canChangePermission(actor, key);
@@ -395,7 +399,7 @@ function ExtraPermissions({
                 checked: viaRole || extras.has(key) || selectedSuperAdmin,
                 disabled: viaRole || locked || selectedSuperAdmin,
                 locked,
-                note: viaRole && !selectedSuperAdmin ? "rol orqali" : null,
+                note: viaRole && !selectedSuperAdmin ? t("employees.extraPermissions.rolOrqali") : null,
               };
             }}
             onChange={onChange}
@@ -407,13 +411,13 @@ function ExtraPermissions({
 }
 
 function LoadError({ onRetry }: { onRetry: () => void }) {
+  const t = useTranslations();
   return (
     <Alert variant="destructive">
       <CircleAlert />
       <AlertDescription className="flex flex-wrap items-center gap-2">
-        Roʻyxatni yuklab boʻlmadi.
-        <Button variant="link" className="h-auto p-0" onClick={onRetry}>
-          Qayta urinish
+        {t("common.royxatniYuklabBolmadi")}<Button variant="link" className="h-auto p-0" onClick={onRetry}>
+          {t("common.qaytaUrinish")}
         </Button>
       </AlertDescription>
     </Alert>

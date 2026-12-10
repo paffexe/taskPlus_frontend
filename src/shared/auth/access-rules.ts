@@ -1,3 +1,4 @@
+import type { Translator } from "@/shared/i18n";
 /**
  * What the signed-in admin may change in someone's access — the same rules the backend
  * enforces (handoff §6), used to disable checkboxes instead of failing on save.
@@ -18,14 +19,15 @@ export function toActor(user: { roles: string[]; permissions: string[] }): Actor
 
 /** Why a role can't be given or taken away by this actor, or null if it can. */
 export function roleLockReason(
+  t: Translator,
   actor: Actor,
   role: { key: string; permissions: readonly string[] },
 ): string | null {
   if (actor.isSuperAdmin) return null;
-  if (role.key === SUPER_ADMIN_ROLE) return "Bu rolni faqat super admin bera oladi";
+  if (role.key === SUPER_ADMIN_ROLE) return t("shared.accessRules.buRolniFaqatSuper");
   // Rule 2: adding or removing a role changes all of its permissions.
   if (role.permissions.some((key) => !actor.permissions.has(key))) {
-    return "Bu rolning ayrim ruxsatlari sizda yoʻq";
+    return t("shared.accessRules.buRolningAyrimRuxsatlari");
   }
   return null;
 }

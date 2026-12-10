@@ -43,6 +43,7 @@ import {
   weekOf,
   type ScheduleFilters,
 } from "../model/schedule-filters";
+import { useTranslations } from "next-intl";
 
 const SEARCH_DELAY_MS = 300;
 const OVERDUE: readonly ScheduleStatus[] = ["OVERDUE"];
@@ -61,6 +62,7 @@ export function ScheduleToolbar({
   onChange: (patch: Partial<ScheduleFilters>) => void;
   onReset: () => void;
 }) {
+  const t = useTranslations();
   // Others see only their own orders: there is no one to filter by.
   const seesAll = hasPermission(permissions, "orders.read.all");
 
@@ -91,8 +93,8 @@ export function ScheduleToolbar({
         <InputGroupInput
           type="search"
           className="[&::-webkit-search-cancel-button]:appearance-none"
-          placeholder="Buyurtma, loyiha, mijoz yoki izoh"
-          aria-label="Rejadagi toʻlovlarni qidirish"
+          placeholder={t("scheduledPayments.scheduleToolbar.buyurtmaLoyihaMijozYoki")}
+          aria-label={t("scheduledPayments.scheduleToolbar.rejadagiTolovlarniQidirish")}
           maxLength={100}
           value={searchText}
           onChange={(event) => setSearchText(event.target.value)}
@@ -101,7 +103,7 @@ export function ScheduleToolbar({
           <InputGroupAddon align="inline-end">
             <InputGroupButton
               size="icon-xs"
-              aria-label="Qidiruvni tozalash"
+              aria-label={t("common.qidiruvniTozalash")}
               onClick={() => setSearchText("")}
             >
               <XIcon />
@@ -115,10 +117,10 @@ export function ScheduleToolbar({
       {seesAll ? (
         <ManagerPicker
           value={
-            filters.managerId ? (manager ?? { id: filters.managerId, fullName: "Menejer" }) : null
+            filters.managerId ? (manager ?? { id: filters.managerId, fullName: t("common.menejer") }) : null
           }
           onChange={(picked) => onChange({ managerId: picked?.id ?? null })}
-          noneLabel="Barcha menejerlar"
+          noneLabel={t("common.barchaMenejerlar")}
           className="w-full min-w-0 sm:w-42"
         />
       ) : null}
@@ -133,7 +135,7 @@ export function ScheduleToolbar({
         onClick={() => onChange({ statuses: overdueOnly ? OWED_SCHEDULE_STATUSES : OVERDUE })}
       >
         <ClockAlertIcon data-icon="inline-start" />
-        Muddati oʻtganlar
+        {t("scheduledPayments.scheduleToolbar.muddatiOtganlar")}
       </Button>
 
       <Button
@@ -145,7 +147,7 @@ export function ScheduleToolbar({
         }
       >
         <CalendarRangeIcon data-icon="inline-start" />
-        Shu hafta
+        {t("scheduledPayments.scheduleToolbar.shuHafta")}
       </Button>
 
       <MoreFilters filters={filters} permissions={permissions} onChange={onChange} />
@@ -153,7 +155,7 @@ export function ScheduleToolbar({
       {hasActiveScheduleFilters(filters) ? (
         <Button variant="ghost" className="justify-self-start" onClick={onReset}>
           <XIcon data-icon="inline-start" />
-          Tozalash
+          {t("common.tozalash")}
         </Button>
       ) : null}
     </div>
@@ -168,14 +170,15 @@ function StatusFilter({
   value: readonly ScheduleStatus[];
   onChange: (value: readonly ScheduleStatus[]) => void;
 }) {
+  const t = useTranslations();
   const all = value.length === 0;
   const label = all
-    ? "Hammasi"
+    ? t("common.hammasi")
     : sameStatuses(value, OWED_SCHEDULE_STATUSES)
-      ? "Toʻlanmaganlar"
+      ? t("scheduledPayments.statusFilter.tolanmaganlar")
       : value.length === 1
-        ? scheduleStatusLabels[value[0]]
-        : `${value.length} ta`;
+        ? scheduleStatusLabels(t)[value[0]]
+        : t("common.countItems", { valueCount: value.length });
   const toggle = (status: ScheduleStatus, checked: boolean) => {
     const current = all ? SCHEDULE_STATUSES : value;
     const next = checked ? [...current, status] : current.filter((s) => s !== status);
@@ -192,12 +195,12 @@ function StatusFilter({
     <Popover>
       <PopoverTrigger asChild>
         <Button variant="outline" className="w-full min-w-0 justify-start font-normal sm:w-auto">
-          <span className="text-muted-foreground">Holat:</span>
+          <span className="text-muted-foreground">{t("common.holat2")}</span>
           <span className="truncate font-medium">{label}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-60 p-1.5">
-        <div role="group" aria-label="Holatlar">
+        <div role="group" aria-label={t("common.holatlar")}>
           {SCHEDULE_STATUSES.map((status) => (
             <label
               key={status}
@@ -218,10 +221,10 @@ function StatusFilter({
             className="flex-1"
             onClick={() => onChange(OWED_SCHEDULE_STATUSES)}
           >
-            Toʻlanmaganlar
+            {t("scheduledPayments.statusFilter.tolanmaganlar")}
           </Button>
           <Button size="sm" variant="ghost" className="flex-1" onClick={() => onChange([])}>
-            Hammasi
+            {t("common.hammasi")}
           </Button>
         </div>
       </PopoverContent>
@@ -239,6 +242,7 @@ function MoreFilters({
   permissions: readonly string[];
   onChange: (patch: Partial<ScheduleFilters>) => void;
 }) {
+  const t = useTranslations();
   const count = countMoreFilters(filters);
   const seesClients = hasPermission(permissions, "clients.read");
   const seesProjects = hasPermission(permissions, "projects.read");
@@ -261,31 +265,30 @@ function MoreFilters({
       <PopoverTrigger asChild>
         <Button variant="outline" className="w-full sm:w-auto">
           <ListFilterIcon data-icon="inline-start" />
-          Filtrlar
-          {count > 0 ? (
+          {t("common.filtrlar")}{count > 0 ? (
             <Badge className="h-4.5 min-w-4.5 rounded-full px-1 tabular-nums">{count}</Badge>
           ) : null}
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="flex w-80 flex-col gap-3 p-3">
         <FilterRow
-          label="Muddat oraligʻi"
+          label={t("scheduledPayments.moreFilters.muddatOraligi")}
           onClear={datesSet ? () => onChange({ dueFrom: "", dueTo: "" }) : undefined}
         >
           <div className="grid grid-cols-2 gap-2">
             <DatePicker
-              aria-label="Dan"
+              aria-label={t("scheduledPayments.moreFilters.dan")}
               value={filters.dueFrom}
               onChange={(dueFrom) => onChange({ dueFrom })}
-              placeholder="Dan"
+              placeholder={t("scheduledPayments.moreFilters.dan")}
               fromYear={2015}
               toYear={year + 5}
             />
             <DatePicker
-              aria-label="Gacha"
+              aria-label={t("scheduledPayments.moreFilters.gacha")}
               value={filters.dueTo}
               onChange={(dueTo) => onChange({ dueTo })}
-              placeholder="Gacha"
+              placeholder={t("scheduledPayments.moreFilters.gacha")}
               fromYear={2015}
               toYear={year + 5}
               aria-invalid={reversed || undefined}
@@ -293,34 +296,34 @@ function MoreFilters({
           </div>
           {reversed ? (
             <span className="mt-1 block text-xs text-destructive">
-              “Gacha” sanasi “Dan”dan oldin boʻlmasin.
+              {t("scheduledPayments.moreFilters.gachaSanasiDanDan")}
             </span>
           ) : datesSet ? (
             <span className="mt-1 block text-xs text-muted-foreground">
-              Sanasi yoʻq (qabulni kutayotgan) toʻlovlar chiqmaydi.
+              {t("scheduledPayments.moreFilters.sanasiYoqQabulniKutayotgan")}
             </span>
           ) : null}
         </FilterRow>
         {seesClients ? (
           <FilterRow
-            label="Mijoz"
+            label={t("common.mijoz")}
             onClear={filters.clientId ? () => onChange({ clientId: null }) : undefined}
           >
             <CompanyPicker
               level="all"
               value={
                 filters.clientId
-                  ? { id: filters.clientId, name: client.data?.name ?? "Mijoz" }
+                  ? { id: filters.clientId, name: client.data?.name ?? t("common.mijoz") }
                   : null
               }
               onChange={(picked) => onChange({ clientId: picked.id })}
-              placeholder="Barcha mijozlar"
+              placeholder={t("common.barchaMijozlar")}
             />
           </FilterRow>
         ) : null}
         {seesProjects ? (
           <FilterRow
-            label="Loyiha"
+            label={t("common.loyiha")}
             onClear={filters.projectId ? () => onChange({ projectId: null }) : undefined}
           >
             <ProjectPicker
@@ -328,28 +331,28 @@ function MoreFilters({
                 filters.projectId
                   ? project.data
                     ? { id: project.data.id, name: project.data.name, client: project.data.client }
-                    : { id: filters.projectId, name: "Loyiha", client: { id: 0, name: "" } }
+                    : { id: filters.projectId, name: t("common.loyiha"), client: { id: 0, name: "" } }
                   : null
               }
               clientId={filters.clientId ?? undefined}
               onChange={(picked) => onChange({ projectId: picked.id })}
-              placeholder="Barcha loyihalar"
+              placeholder={t("common.barchaLoyihalar")}
             />
           </FilterRow>
         ) : null}
-        <FilterRow label="Arxiv">
+        <FilterRow label={t("common.arxiv")}>
           <Select
             value={filters.archived}
             onValueChange={(value) => onChange({ archived: value as ScheduleArchivedFilter })}
           >
-            <SelectTrigger className="w-full" aria-label="Arxiv">
+            <SelectTrigger className="w-full" aria-label={t("common.arxiv")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                <SelectItem value="false">Joriylari</SelectItem>
-                <SelectItem value="true">Arxivdagilar</SelectItem>
-                <SelectItem value="all">Hammasi</SelectItem>
+                <SelectItem value="false">{t("scheduledPayments.moreFilters.joriylari")}</SelectItem>
+                <SelectItem value="true">{t("common.arxivdagilar")}</SelectItem>
+                <SelectItem value="all">{t("common.hammasi")}</SelectItem>
               </SelectGroup>
             </SelectContent>
           </Select>
@@ -363,7 +366,7 @@ function MoreFilters({
             }
           >
             <XIcon data-icon="inline-start" />
-            Bu filtrlarni tozalash
+            {t("common.buFiltrlarniTozalash")}
           </Button>
         ) : null}
       </PopoverContent>
@@ -380,6 +383,7 @@ function FilterRow({
   onClear?: () => void;
   children: ReactNode;
 }) {
+  const t = useTranslations();
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-sm font-medium">{label}</span>
@@ -389,7 +393,7 @@ function FilterRow({
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={`${label} filtrini olib tashlash`}
+            aria-label={t("common.removeFilter", { label })}
             onClick={onClear}
           >
             <XIcon />

@@ -1,5 +1,6 @@
 import { hasPermission } from "@/shared/auth";
 import { settingsRoutes } from "@/shared/config";
+import type { Translator } from "@/shared/i18n";
 
 export type SettingsSection = {
   title: string;
@@ -20,40 +21,40 @@ export function canManageLogins(permissions: readonly string[]): boolean {
  * Settings pages, in sidebar order (sub-items of "Sozlamalar"). /settings opens the first
  * one the user may see.
  */
-export const settingsSections: readonly SettingsSection[] = [
+export const settingsSections = (t: Translator): readonly SettingsSection[] => [
   {
-    title: "Rollar va ruxsatlar",
+    title: t("settings.sections.rollarVaRuxsatlar"),
     href: settingsRoutes.roles,
     isVisible: (permissions) => hasPermission(permissions, "roles.read"),
   },
   {
-    title: "Saytga kirish",
+    title: t("settings.sections.saytgaKirish"),
     href: settingsRoutes.logins,
     isVisible: canManageLogins,
   },
   {
-    title: "Loyiha statuslari",
+    title: t("settings.sections.loyihaStatuslari"),
     href: settingsRoutes.projectStatuses,
     isVisible: (permissions) => hasPermission(permissions, "projects.manage_statuses"),
   },
   {
-    title: "Xizmat kategoriyalari",
+    title: t("settings.sections.xizmatKategoriyalari"),
     href: settingsRoutes.serviceCategories,
     isVisible: (permissions) => hasPermission(permissions, "services.manage_categories"),
   },
   {
-    title: "Buyurtma qismlari",
+    title: t("settings.sections.buyurtmaQismlari"),
     href: settingsRoutes.orderParts,
     isVisible: (permissions) => hasPermission(permissions, "orders.manage_parts"),
   },
   {
-    title: "Menejer ulushlari",
+    title: t("settings.sections.menejerUlushlari"),
     href: settingsRoutes.shares,
     isVisible: (permissions) => hasPermission(permissions, "shares.read"),
   },
 ];
 
 /** The first settings page `permissions` allow, or null when there is none. */
-export function firstSettingsSection(permissions: readonly string[]): SettingsSection | null {
-  return settingsSections.find((section) => section.isVisible(permissions)) ?? null;
+export function firstSettingsSection(t: Translator, permissions: readonly string[]): SettingsSection | null {
+  return settingsSections(t).find((section) => section.isVisible(permissions)) ?? null;
 }

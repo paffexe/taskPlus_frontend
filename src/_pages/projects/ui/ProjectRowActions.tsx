@@ -21,12 +21,14 @@ import { IconActionButton as ActionButton } from "@/shared/ui/icon-action-button
 import { Spinner } from "@/shared/ui/spinner";
 import { performProjectAction, type ProjectAction } from "../api/project-mutations";
 import { getProjectActionError } from "../model/project-error";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
-export const projectDoneMessages: Record<ProjectAction, string> = {
-  archive: "Loyiha arxivlandi",
-  restore: "Loyiha arxivdan tiklandi",
-  delete: "Loyiha butunlay oʻchirildi",
-};
+export const projectDoneMessages = (t: Translator): Record<ProjectAction, string> => ({
+  archive: t("projects.projectRowActions.archive"),
+  restore: t("projects.projectRowActions.restore"),
+  delete: t("projects.projectRowActions.delete"),
+});
 
 /**
  * Row buttons: pin to the sidebar (active projects), archive / restore (undo from the toast)
@@ -39,6 +41,7 @@ export function ProjectRowActions({
   project: ProjectListItem;
   permissions: readonly string[];
 }) {
+  const t = useTranslations();
   const queryClient = useQueryClient();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [pending, setPending] = useState<ProjectAction | null>(null);
@@ -55,21 +58,21 @@ export function ProjectRowActions({
       await performProjectAction(queryClient, project.id, action);
       const undo: ProjectAction | null =
         action === "archive" ? "restore" : action === "restore" ? "archive" : null;
-      toast.success(isUndo ? "Amal bekor qilindi" : projectDoneMessages[action], {
+      toast.success(isUndo ? t("common.amalBekorQilindi") : projectDoneMessages(t)[action], {
         action:
           !isUndo && undo
-            ? { label: "Qaytarish", onClick: () => void run(undo, { isUndo: true }) }
+            ? { label: t("common.qaytarish"), onClick: () => void run(undo, { isUndo: true }) }
             : undefined,
       });
     } catch (error) {
-      toast.error(getProjectActionError(error));
+      toast.error(getProjectActionError(t, error));
     } finally {
       setPending(null);
     }
   };
 
   const busy = pending !== null;
-  const locked = clientArchived ? "mijoz arxivda, avval uni tiklang" : null;
+  const locked = clientArchived ? t("projects.projectRowActions.mijozArxivdaAvvalUni") : null;
 
   return (
     // Above the row's stretched link, so these buttons get the clicks.
@@ -78,7 +81,7 @@ export function ProjectRowActions({
       {canArchive ? (
         archived ? (
           <ActionButton
-            label="Arxivdan tiklash"
+            label={t("common.arxivdanTiklash")}
             tone="success"
             disabled={busy}
             lockedReason={locked}
@@ -88,7 +91,7 @@ export function ProjectRowActions({
           </ActionButton>
         ) : (
           <ActionButton
-            label="Arxivlash"
+            label={t("common.arxivlash")}
             tone="warning"
             disabled={busy}
             lockedReason={locked}
@@ -102,7 +105,7 @@ export function ProjectRowActions({
       {canDelete && archived ? (
         <>
           <ActionButton
-            label="Butunlay oʻchirish"
+            label={t("common.butunlayOchirish")}
             tone="destructive"
             disabled={busy}
             onClick={() => setConfirmDelete(true)}
@@ -112,15 +115,15 @@ export function ProjectRowActions({
           <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>{project.name} butunlay oʻchirilsinmi?</AlertDialogTitle>
+                <AlertDialogTitle>{t("common.deleteForever", { name: project.name })}</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Loyiha va uning menejer tarixi oʻchiriladi. Buni ortga qaytarib boʻlmaydi.
+                  {t("projects.projectRowActions.loyihaVaUningMenejer")}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Bekor qilish</AlertDialogCancel>
+                <AlertDialogCancel>{t("common.bekorQilish")}</AlertDialogCancel>
                 <AlertDialogAction variant="destructive" onClick={() => void run("delete")}>
-                  Butunlay oʻchirish
+                  {t("common.butunlayOchirish")}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>

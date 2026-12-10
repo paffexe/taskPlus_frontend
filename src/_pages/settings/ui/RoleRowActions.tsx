@@ -21,12 +21,14 @@ import { Spinner } from "@/shared/ui/spinner";
 import { performRoleAction, undoRoleAction, type RoleAction } from "../api/roles";
 import { getRoleActionError } from "../model/role-error";
 import { roleArchiveLockReason, type RoleActor } from "../model/role-rules";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
-const doneMessages: Record<RoleAction, string> = {
-  archive: "Rol arxivlandi",
-  restore: "Rol arxivdan tiklandi",
-  delete: "Rol butunlay oʻchirildi",
-};
+const doneMessages = (t: Translator): Record<RoleAction, string> => ({
+  archive: t("settings.roleRowActions.archive"),
+  restore: t("settings.roleRowActions.restore"),
+  delete: t("settings.roleRowActions.delete"),
+});
 
 type RoleRowActionsProps = {
   role: RoleDto;
@@ -40,12 +42,13 @@ type RoleRowActionsProps = {
  * good (archived roles only, after a confirmation).
  */
 export function RoleRowActions({ role, actor, permissions, onOpen }: RoleRowActionsProps) {
+  const t = useTranslations();
   const queryClient = useQueryClient();
   const [pending, setPending] = useState<RoleAction | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const archived = !!role.archivedAt;
-  const label = getRoleLabel(role.key, role.name);
+  const label = getRoleLabel(t, role.key, role.name);
   const canUpdate = hasPermission(permissions, "roles.update") && !archived;
   const canArchive = hasPermission(permissions, "roles.archive") && !role.isSystem;
   const canDelete = hasPermission(permissions, "roles.hard_delete") && !role.isSystem && archived;
@@ -56,17 +59,17 @@ export function RoleRowActions({ role, actor, permissions, onOpen }: RoleRowActi
     try {
       await performRoleAction(queryClient, role.id, action);
       const undo = undoRoleAction[action];
-      toast.success(isUndo ? "Amal bekor qilindi" : doneMessages[action], {
+      toast.success(isUndo ? t("common.amalBekorQilindi") : doneMessages(t)[action], {
         action:
           !isUndo && undo
             ? {
-                label: "Qaytarish",
+                label: t("common.qaytarish"),
                 onClick: () => void run(undo, { isUndo: true }),
               }
             : undefined,
       });
     } catch (error) {
-      toast.error(getRoleActionError(error));
+      toast.error(getRoleActionError(t, error));
     } finally {
       setPending(null);
     }
@@ -77,7 +80,7 @@ export function RoleRowActions({ role, actor, permissions, onOpen }: RoleRowActi
   return (
     <div className="flex items-center justify-end gap-0.5">
       <IconActionButton
-        label={canUpdate ? "Tahrirlash" : "Koʻrish"}
+        label={canUpdate ? t("common.tahrirlash") : t("common.korish")}
         tone="info"
         disabled={busy}
         onClick={onOpen}
@@ -88,7 +91,7 @@ export function RoleRowActions({ role, actor, permissions, onOpen }: RoleRowActi
       {canArchive ? (
         archived ? (
           <IconActionButton
-            label="Arxivdan tiklash"
+            label={t("common.arxivdanTiklash")}
             tone="success"
             disabled={busy}
             onClick={() => run("restore")}
@@ -97,10 +100,10 @@ export function RoleRowActions({ role, actor, permissions, onOpen }: RoleRowActi
           </IconActionButton>
         ) : (
           <IconActionButton
-            label="Arxivlash"
+            label={t("common.arxivlash")}
             tone="warning"
             disabled={busy}
-            lockedReason={roleArchiveLockReason(actor, role)}
+            lockedReason={roleArchiveLockReason(t, actor, role)}
             onClick={() => run("archive")}
           >
             {pending === "archive" ? <Spinner /> : <ArchiveIcon />}
@@ -111,7 +114,7 @@ export function RoleRowActions({ role, actor, permissions, onOpen }: RoleRowActi
       {canDelete ? (
         <>
           <IconActionButton
-            label="Butunlay oʻchirish"
+            label={t("common.butunlayOchirish")}
             tone="destructive"
             disabled={busy}
             onClick={() => setConfirmDelete(true)}
@@ -121,15 +124,15 @@ export function RoleRowActions({ role, actor, permissions, onOpen }: RoleRowActi
           <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>“{label}” roli butunlay oʻchirilsinmi?</AlertDialogTitle>
+                <AlertDialogTitle>{t("settings.roleRowActions.roliButunlayOchirilsinmi", { label })}</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Rol va uning ruxsatlar roʻyxati oʻchib ketadi. Buni qaytarib boʻlmaydi.
+                  {t("settings.roleRowActions.rolVaUningRuxsatlar")}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Bekor qilish</AlertDialogCancel>
+                <AlertDialogCancel>{t("common.bekorQilish")}</AlertDialogCancel>
                 <AlertDialogAction variant="destructive" onClick={() => void run("delete")}>
-                  Oʻchirish
+                  {t("common.ochirish")}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>

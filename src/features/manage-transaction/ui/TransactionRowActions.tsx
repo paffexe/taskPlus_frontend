@@ -9,6 +9,7 @@ import { Spinner } from "@/shared/ui/spinner";
 import { useDraftAction } from "../model/use-draft-action";
 import { ApproveDialog } from "./ApproveDialog";
 import { DeleteDraftDialog } from "./DeleteDraftDialog";
+import { useTranslations } from "next-intl";
 
 /** Row buttons of a draft: approve, archive / restore, delete. Approved rows have none. */
 export function TransactionRowActions({
@@ -18,6 +19,7 @@ export function TransactionRowActions({
   transaction: TransactionListItem;
   permissions: readonly string[];
 }) {
+  const t = useTranslations();
   const access = transactionAccess(transaction, permissions);
   const { pending, run } = useDraftAction(transaction.id);
   const [approving, setApproving] = useState(false);
@@ -38,14 +40,14 @@ export function TransactionRowActions({
             onClick={() => setApproving(true)}
           >
             <CheckIcon data-icon="inline-start" />
-            <span className="max-sm:sr-only">Tasdiqlash</span>
+            <span className="max-sm:sr-only">{t("common.tasdiqlash")}</span>
           </Button>
           <ApproveDialog transaction={transaction} open={approving} onOpenChange={setApproving} />
         </>
       ) : null}
       {access.canArchive ? (
         <IconActionButton
-          label="Arxivlash"
+          label={t("common.arxivlash")}
           tone="warning"
           disabled={busy}
           onClick={() => void run("archive")}
@@ -55,7 +57,7 @@ export function TransactionRowActions({
       ) : null}
       {access.canRestore ? (
         <IconActionButton
-          label="Arxivdan tiklash"
+          label={t("common.arxivdanTiklash")}
           tone="success"
           disabled={busy}
           onClick={() => void run("restore")}
@@ -66,7 +68,7 @@ export function TransactionRowActions({
       {access.canDelete ? (
         <>
           <IconActionButton
-            label="Butunlay oʻchirish"
+            label={t("common.butunlayOchirish")}
             tone="destructive"
             disabled={busy}
             onClick={() => setDeleting(true)}

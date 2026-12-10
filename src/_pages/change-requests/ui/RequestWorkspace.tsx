@@ -24,7 +24,7 @@ import {
 } from "@/entities/change-request";
 import { ManagerName } from "@/entities/manager";
 import { OrderStatusBadge } from "@/entities/order";
-import { ApiError, NETWORK_ERROR_TEXT, SERVER_ERROR_TEXT, useSession } from "@/shared/api";
+import { ApiError, useSession, ERROR_KEYS } from "@/shared/api";
 import { hasPermission, hasScopedPermission } from "@/shared/auth";
 import {
   changeRequestHistoryRoute,
@@ -55,6 +55,7 @@ import { requestAccess } from "../model/request-access";
 import { RequestContext } from "../model/request-context";
 import { getRequestActionError } from "../model/request-error";
 import { RequestHeaderActions } from "./RequestHeaderActions";
+import { useTranslations } from "next-intl";
 
 /**
  * The request page around its tabs (/change-requests/[id] layout): the header with the
@@ -76,6 +77,7 @@ function parseId(value: string | string[] | undefined): number | null {
 }
 
 function RequestWorkspace({ children }: { children: ReactNode }) {
+  const t = useTranslations();
   const params = useParams<{ id: string }>();
   const id = parseId(params.id);
   const segment = useSelectedLayoutSegment();
@@ -93,8 +95,8 @@ function RequestWorkspace({ children }: { children: ReactNode }) {
       <PlainLayout>
         <Alert variant="destructive">
           <CircleAlert />
-          <AlertTitle>Soʻrov maʼlumotlarini yuklab boʻlmadi</AlertTitle>
-          <AlertDescription>{status ? SERVER_ERROR_TEXT : NETWORK_ERROR_TEXT}</AlertDescription>
+          <AlertTitle>{t("changeRequests.requestWorkspace.sorovMalumotlariniYuklabBolmadi")}</AlertTitle>
+          <AlertDescription>{status ? t(ERROR_KEYS.server) : t(ERROR_KEYS.network)}</AlertDescription>
           <AlertAction>
             <Button
               size="sm"
@@ -102,7 +104,7 @@ function RequestWorkspace({ children }: { children: ReactNode }) {
               onClick={() => card.refetch()}
               disabled={card.isFetching}
             >
-              Qayta urinish
+              {t("common.qaytaUrinish")}
             </Button>
           </AlertAction>
         </Alert>
@@ -128,7 +130,7 @@ function RequestWorkspace({ children }: { children: ReactNode }) {
               {access.archived ? (
                 <Badge variant="outline">
                   <ArchiveIcon data-icon="inline-start" />
-                  Arxivda
+                  {t("common.arxivda")}
                 </Badge>
               ) : null}
             </div>
@@ -143,11 +145,11 @@ function RequestWorkspace({ children }: { children: ReactNode }) {
 
       <div className="flex flex-col gap-6">
         <RouteTabs
-          label="Soʻrov boʻlimlari"
+          label={t("changeRequests.requestWorkspace.sorovBolimlari")}
           tabs={[
-            { label: "Umumiy", href: changeRequestRoute(request.id), active: segment === null },
+            { label: t("common.umumiy"), href: changeRequestRoute(request.id), active: segment === null },
             {
-              label: "Tarix",
+              label: t("common.tarix"),
               href: changeRequestHistoryRoute(request.id),
               active: segment === "history",
             },
@@ -163,26 +165,27 @@ type WithPermissions = { request: RequestCard; permissions: readonly string[] };
 
 /** Under the title: which project and client, who is responsible, its id. */
 function RequestMeta({ request, permissions }: WithPermissions) {
+  const t = useTranslations();
   const { project, client } = request;
   return (
     <dl className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
-      <MetaItem label="Loyiha">
+      <MetaItem label={t("common.loyiha")}>
         <MaybeLink href={hasPermission(permissions, "projects.read") && projectRoute(project.id)}>
           {project.name}
         </MaybeLink>
       </MetaItem>
-      <MetaItem label="Mijoz">
+      <MetaItem label={t("common.mijoz")}>
         <MaybeLink href={hasPermission(permissions, "clients.read") && clientRoute(client.id)}>
           {client.name}
         </MaybeLink>
         {client.parent ? (
-          <span className="font-normal text-muted-foreground"> ({client.parent.name} filiali)</span>
+          <span className="font-normal text-muted-foreground"> {" "}{t("common.branchOf", { name: client.parent.name })}</span>
         ) : null}
       </MetaItem>
-      <MetaItem label="Menejer">
+      <MetaItem label={t("common.menejer")}>
         <ManagerName manager={request.manager} />
       </MetaItem>
-      <MetaItem label="ID">
+      <MetaItem label={t("common.id")}>
         <span className="tabular-nums">{request.id}</span>
       </MetaItem>
     </dl>
@@ -210,22 +213,22 @@ function MaybeLink({ href, children }: { href: string | false; children: ReactNo
 
 /** What the status alone doesn't say: where it went, why it was refused or sent back, how late. */
 function StatusNotice({ request, permissions }: WithPermissions) {
+  const t = useTranslations();
   const last = request.history.at(-1);
   if (request.order) {
     return (
       <Alert>
         <ClipboardListIcon />
         <AlertTitle className="flex flex-wrap items-center gap-2">
-          {request.order.id}-buyurtmaga aylantirilgan
-          <OrderStatusBadge status={request.order.status} />
+          {t("changeRequests.statusNotice.buyurtmagaAylantirilgan", { id: request.order.id })}<OrderStatusBadge status={request.order.status} />
         </AlertTitle>
         <AlertDescription>
-          Ish va toʻlovlar endi buyurtmada yuritiladi, soʻrovni oʻzgartirib boʻlmaydi.
+          {t("changeRequests.statusNotice.ishVaTolovlarEndi")}
         </AlertDescription>
         {hasScopedPermission(permissions, "orders.read") ? (
           <AlertAction>
             <Button size="sm" variant="outline" asChild>
-              <Link href={orderRoute(request.order.id)}>Buyurtmaga oʻtish</Link>
+              <Link href={orderRoute(request.order.id)}>{t("changeRequests.statusNotice.buyurtmagaOtish")}</Link>
             </Button>
           </AlertAction>
         ) : null}
@@ -236,7 +239,7 @@ function StatusNotice({ request, permissions }: WithPermissions) {
     return (
       <Alert className="border-destructive/30">
         <BanIcon className="text-destructive" />
-        <AlertTitle>Soʻrov rad etilgan</AlertTitle>
+        <AlertTitle>{t("changeRequests.statusNotice.sorovRadEtilgan")}</AlertTitle>
         {last?.reason ? (
           <AlertDescription className="whitespace-pre-line">{last.reason}</AlertDescription>
         ) : null}
@@ -251,7 +254,7 @@ function StatusNotice({ request, permissions }: WithPermissions) {
       {sentBack ? (
         <Alert className="border-warning/40">
           <Undo2Icon className="text-warning" />
-          <AlertTitle>Qayta ishlashga qaytarilgan</AlertTitle>
+          <AlertTitle>{t("changeRequests.statusNotice.qaytaIshlashgaQaytarilgan")}</AlertTitle>
           {last?.reason ? (
             <AlertDescription className="whitespace-pre-line">{last.reason}</AlertDescription>
           ) : null}
@@ -260,8 +263,8 @@ function StatusNotice({ request, permissions }: WithPermissions) {
       {late ? (
         <Alert className="border-destructive/30">
           <ClockAlertIcon className="text-destructive" />
-          <AlertTitle>Muddat {request.daysLate} kun oʻtib ketdi</AlertTitle>
-          <AlertDescription>Muddat {formatDateOnly(request.deadline!)} edi.</AlertDescription>
+          <AlertTitle>{t("changeRequests.statusNotice.muddatKunOtibKetdi", { daysLate: request.daysLate ?? 0 })}</AlertTitle>
+          <AlertDescription>{t("changeRequests.statusNotice.muddatEdi", { deadline: formatDateOnly(request.deadline!) })}</AlertDescription>
         </Alert>
       ) : null}
     </>
@@ -270,19 +273,24 @@ function StatusNotice({ request, permissions }: WithPermissions) {
 
 /** Why the request is read-only, and the way back. */
 function ArchivedNotice({ request, canRestore }: { request: RequestCard; canRestore: boolean }) {
+  const t = useTranslations();
   if (request.client.archivedAt || request.project.archivedAt) {
     const client = !!request.client.archivedAt;
     return (
       <Alert>
         <ArchiveIcon />
-        <AlertTitle>{client ? "Mijoz arxivda" : "Loyiha arxivda"}</AlertTitle>
+        <AlertTitle>{client ? t("common.mijozArxivda") : t("common.loyihaArxivda")}</AlertTitle>
         <AlertDescription>
-          Soʻrovni oʻzgartirish uchun avval {client ? "mijozni" : "loyihani"} arxivdan tiklang.
+          {t(
+            client
+              ? "changeRequests.archivedNotice.restoreClientFirst"
+              : "changeRequests.archivedNotice.restoreProjectFirst",
+          )}
         </AlertDescription>
         <AlertAction>
           <Button size="sm" variant="outline" asChild>
             <Link href={client ? clientRoute(request.client.id) : projectRoute(request.project.id)}>
-              {client ? "Mijozga oʻtish" : "Loyihaga oʻtish"}
+              {client ? t("common.mijozgaOtish") : t("changeRequests.archivedNotice.loyihagaOtish")}
             </Link>
           </Button>
         </AlertAction>
@@ -293,9 +301,9 @@ function ArchivedNotice({ request, canRestore }: { request: RequestCard; canRest
   return (
     <Alert>
       <ArchiveIcon />
-      <AlertTitle>Soʻrov arxivda</AlertTitle>
+      <AlertTitle>{t("changeRequests.archivedNotice.sorovArxivda")}</AlertTitle>
       {request.status === "CONVERTED" ? null : (
-        <AlertDescription>Oʻzgartirish uchun avval tiklang.</AlertDescription>
+        <AlertDescription>{t("changeRequests.archivedNotice.ozgartirishUchunAvvalTiklang")}</AlertDescription>
       )}
       {canRestore ? (
         <AlertAction>
@@ -307,6 +315,7 @@ function ArchivedNotice({ request, canRestore }: { request: RequestCard; canRest
 }
 
 function RestoreButton({ id }: { id: number }) {
+  const t = useTranslations();
   const action = useRequestAction(id);
   return (
     <Button
@@ -316,8 +325,8 @@ function RestoreButton({ id }: { id: number }) {
       // Not `mutate`'s own callbacks: the card it saves hides this button before they would run.
       onClick={() =>
         action.mutateAsync("restore").then(
-          () => toast.success(requestDoneMessages.restore),
-          (error) => toast.error(getRequestActionError(error)),
+          () => toast.success(requestDoneMessages(t).restore),
+          (error) => toast.error(getRequestActionError(t, error)),
         )
       }
     >
@@ -326,18 +335,19 @@ function RestoreButton({ id }: { id: number }) {
       ) : (
         <ArchiveRestoreIcon data-icon="inline-start" />
       )}
-      Tiklash
+      {t("common.tiklash")}
     </Button>
   );
 }
 
 /** Not-found, no-access and error states: the back button and a title. */
 function PlainLayout({ children }: { children: ReactNode }) {
+  const t = useTranslations();
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
         <BackButton fallbackHref={routes.changeRequests} />
-        <h1 className="text-2xl font-semibold tracking-tight">Oʻzgartirish soʻrovi</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{t("changeRequests.plainLayout.ozgartirishSorovi")}</h1>
       </div>
       {children}
     </div>
@@ -345,6 +355,7 @@ function PlainLayout({ children }: { children: ReactNode }) {
 }
 
 function NotFound() {
+  const t = useTranslations();
   return (
     <PlainLayout>
       <Empty className="border">
@@ -352,14 +363,14 @@ function NotFound() {
           <EmptyMedia variant="icon">
             <GitPullRequestArrow />
           </EmptyMedia>
-          <EmptyTitle>Soʻrov topilmadi</EmptyTitle>
+          <EmptyTitle>{t("changeRequests.notFound.sorovTopilmadi")}</EmptyTitle>
           <EmptyDescription>
-            Havola notoʻgʻri, soʻrov butunlay oʻchirilgan yoki u sizga biriktirilmagan.
+            {t("changeRequests.notFound.havolaNotogriSorovButunlay")}
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           <Button variant="outline" size="sm" asChild>
-            <Link href={routes.changeRequests}>Soʻrovlar roʻyxatiga</Link>
+            <Link href={routes.changeRequests}>{t("changeRequests.notFound.sorovlarRoyxatiga")}</Link>
           </Button>
         </EmptyContent>
       </Empty>
@@ -368,6 +379,7 @@ function NotFound() {
 }
 
 function NoAccess() {
+  const t = useTranslations();
   return (
     <PlainLayout>
       <Empty className="border">
@@ -375,8 +387,8 @@ function NoAccess() {
           <EmptyMedia variant="icon">
             <ShieldX />
           </EmptyMedia>
-          <EmptyTitle>Ruxsat yoʻq</EmptyTitle>
-          <EmptyDescription>Oʻzgartirish soʻrovlarini koʻrish uchun ruxsatingiz yoʻq.</EmptyDescription>
+          <EmptyTitle>{t("common.ruxsatYoq")}</EmptyTitle>
+          <EmptyDescription>{t("changeRequests.noAccess.ozgartirishSorovlariniKorishUchun")}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     </PlainLayout>

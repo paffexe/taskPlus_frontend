@@ -2,6 +2,7 @@ import { getInitials } from "@/shared/lib/get-initials";
 import { cn } from "@/shared/lib/cn";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 import type { OrderTeamMember } from "../api/orders";
+import { useTranslations } from "next-intl";
 
 /** How many faces are drawn; the rest are counted ("+2"). */
 const SHOWN = 4;
@@ -14,8 +15,9 @@ export function OrderTeamAvatars({
   team: readonly OrderTeamMember[];
   className?: string;
 }) {
+  const t = useTranslations();
   if (team.length === 0) {
-    return <span className={cn("text-sm text-muted-foreground", className)}>Tayinlanmagan</span>;
+    return <span className={cn("text-sm text-muted-foreground", className)}>{t("order.orderTeamAvatars.tayinlanmagan")}</span>;
   }
   const shown = team.slice(0, SHOWN);
   const rest = team.length - shown.length;
@@ -37,7 +39,7 @@ export function OrderTeamAvatars({
           </TooltipTrigger>
           <TooltipContent>
             {member.user.fullName}
-            {member.user.active ? "" : " (ketgan)"}: {member.parts.map((part) => part.name).join(", ")}
+            {member.user.active ? "" : ` ${t("common.leftShort")}`}: {member.parts.map((part) => part.name).join(", ")}
           </TooltipContent>
         </Tooltip>
       ))}

@@ -1,48 +1,44 @@
-import {
-  ApiError,
-  FORBIDDEN_TEXT,
-  NETWORK_ERROR_TEXT,
-  SERVER_ERROR_TEXT,
-  TOO_MANY_REQUESTS_TEXT,
-} from "@/shared/api";
+import { ApiError, ERROR_KEYS } from "@/shared/api";
+import type { Translator } from "@/shared/i18n";
 
 /** Exact English messages (handoff §12) → Uzbek. */
-const messages: Record<string, string> = {
-  "paidAt must not be in the future": "Sana kelajakda boʻlmasin.",
-  "userId must be an employee": "Bu xodim arxivda yoki oʻchirilgan. Boshqasini tanlang.",
+const messages = (t: Translator): Record<string, string> => ({
+  "paidAt must not be in the future": t("manageTransaction.transactionError.sanaKelajakdaBolmasin"),
+  "userId must be an employee": t("manageTransaction.transactionError.buXodimArxivdaYoki"),
   "receivedById must be an employee":
-    "Pulni olgan xodim arxivda yoki oʻchirilgan. Boshqasini tanlang.",
-  "Restore the order first": "Buyurtma arxivda: avval uni tiklang.",
-  "Restore the project first": "Loyiha arxivda: avval loyihani tiklang.",
-  "Restore the client first": "Mijoz arxivda: avval mijozni tiklang.",
+    t("manageTransaction.transactionError.pulniOlganXodimArxivda"),
+  "Restore the order first": t("manageTransaction.transactionError.buyurtmaArxivdaAvvalUni"),
+  "Restore the project first": t("manageTransaction.transactionError.loyihaArxivdaAvvalLoyihani"),
+  "Restore the client first": t("manageTransaction.transactionError.mijozArxivdaAvvalMijozni"),
   "Approved transactions cannot be changed":
-    "Bu tranzaksiya allaqachon tasdiqlangan: uni faqat qaytarish mumkin.",
-  "Restore the transaction first": "Qoralama arxivda: avval uni tiklang.",
-  "Transaction is already archived": "Qoralama allaqachon arxivda.",
-  "Transaction is not archived": "Qoralama arxivda emas.",
+    t("manageTransaction.transactionError.buTranzaksiyaAllaqachonTasdiqlangan"),
+  "Restore the transaction first": t("manageTransaction.transactionError.qoralamaArxivdaAvvalUni"),
+  "Transaction is already archived": t("manageTransaction.transactionError.qoralamaAllaqachonArxivda"),
+  "Transaction is not archived": t("manageTransaction.transactionError.qoralamaArxivdaEmas"),
   "Only archived drafts can be deleted permanently":
-    "Faqat arxivdagi qoralamani butunlay oʻchirish mumkin.",
+    t("manageTransaction.transactionError.faqatArxivdagiQoralamaniButunlay"),
   "Set the manager's share on the order first: the fixed amount is in another currency":
-    "Menejer ulushi boshqa valyutada: avval buyurtma sahifasida ulushni belgilang.",
+    t("manageTransaction.transactionError.menejerUlushiBoshqaValyutada"),
   "The order's currency has changed: edit the payment first":
-    "Buyurtmaning valyutasi oʻzgargan: avval toʻlovni tahrirlab, saqlang.",
-  "Only approved transactions can be reversed": "Faqat tasdiqlangan tranzaksiyani qaytarish mumkin.",
-  "A reversal cannot be reversed": "Qaytarishning oʻzini qaytarib boʻlmaydi.",
-  "amount is more than what is left to reverse": "Summa qaytarish mumkin boʻlganidan koʻp.",
-  "Transaction is already fully reversed": "Bu tranzaksiya allaqachon toʻliq qaytarilgan.",
-  "Transaction not found": "Tranzaksiya topilmadi. Ehtimol, u oʻchirilgan.",
-  "Order not found": "Buyurtma topilmadi. Ehtimol, u oʻchirilgan.",
-};
+    t("manageTransaction.transactionError.buyurtmaningValyutasiOzgarganAvval"),
+  "Only approved transactions can be reversed": t("manageTransaction.transactionError.faqatTasdiqlanganTranzaksiyaniQaytarish"),
+  "A reversal cannot be reversed": t("manageTransaction.transactionError.qaytarishningOziniQaytaribBolmaydi"),
+  "amount is more than what is left to reverse": t("manageTransaction.transactionError.summaQaytarishMumkinBolganidan"),
+  "Transaction is already fully reversed": t("manageTransaction.transactionError.buTranzaksiyaAllaqachonToliq"),
+  "Transaction not found": t("manageTransaction.transactionError.tranzaksiyaTopilmadiEhtimolU"),
+  "Order not found": t("manageTransaction.transactionError.buyurtmaTopilmadiEhtimolU"),
+});
 
 /** Errors from any write to transactions. */
-export function getTransactionError(error: unknown): string {
-  if (!(error instanceof ApiError)) return NETWORK_ERROR_TEXT;
-  const known = messages[error.message];
+export function getTransactionError(t: Translator, error: unknown): string {
+  if (!(error instanceof ApiError)) return t(ERROR_KEYS.network);
+  const known = messages(t)[error.message];
   if (known) return known;
   // The forms check the same rules first, so this only shows if the two ever disagree.
-  if (error.status === 400) return "Maʼlumotlar notoʻgʻri. Maydonlarni tekshiring.";
-  if (error.status === 403) return FORBIDDEN_TEXT;
-  if (error.status === 404) return messages["Transaction not found"];
-  if (error.status === 429) return TOO_MANY_REQUESTS_TEXT;
-  return SERVER_ERROR_TEXT;
+  if (error.status === 400) return t("manageTransaction.transactionError.malumotlarNotogriMaydonlarniTekshiring");
+  if (error.status === 403) return t(ERROR_KEYS.forbidden);
+  // i18n-ignore
+  if (error.status === 404) return messages(t)["Transaction not found"];
+  if (error.status === 429) return t(ERROR_KEYS.tooManyRequests);
+  return t(ERROR_KEYS.server);
 }

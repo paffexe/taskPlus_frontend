@@ -7,26 +7,28 @@ import { workTypeLabels } from "../model/status";
 import { OrderDeadline } from "./OrderDeadline";
 import { OrderStatusBadge } from "./OrderStatusBadge";
 import { OrderTeamAvatars } from "./OrderTeamAvatars";
+import { useTranslations } from "next-intl";
 
 /**
  * A short list of orders where their project or client is already known (a project's
  * "Buyurtmalar" tab): name, status, team, deadline and — when it came — the amount.
  */
 export function OrdersCompactTable({ orders }: { orders: readonly OrderListItem[] }) {
+  const t = useTranslations();
   const withAmounts = orders.some((order) => order.agreedAmount !== undefined);
   return (
     <div className="rounded-lg border">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="w-0">ID</TableHead>
-            <TableHead>Buyurtma</TableHead>
-            <TableHead>Holat</TableHead>
-            <TableHead className="hidden md:table-cell">Jamoa</TableHead>
+            <TableHead className="w-0">{t("common.id")}</TableHead>
+            <TableHead>{t("common.buyurtma")}</TableHead>
+            <TableHead>{t("common.holat")}</TableHead>
+            <TableHead className="hidden md:table-cell">{t("common.jamoa")}</TableHead>
             {withAmounts ? (
-              <TableHead className="hidden text-right lg:table-cell">Summa</TableHead>
+              <TableHead className="hidden text-right lg:table-cell">{t("common.summa")}</TableHead>
             ) : null}
-            <TableHead>Muddat</TableHead>
+            <TableHead>{t("common.muddat")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -42,7 +44,7 @@ export function OrdersCompactTable({ orders }: { orders: readonly OrderListItem[
                     {order.moduleName}
                   </Link>
                   <span className="text-xs text-muted-foreground">
-                    {workTypeLabels[order.workType]}
+                    {workTypeLabels(t)[order.workType]}
                   </span>
                 </div>
               </TableCell>

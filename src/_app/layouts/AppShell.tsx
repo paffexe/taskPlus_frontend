@@ -33,6 +33,7 @@ import {
   useSidebar,
 } from "@/shared/ui/sidebar";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
+import { LanguageSwitcher } from "@/features/switch-language";
 import { HeaderAvatar } from "./HeaderAvatar";
 import {
   canApproveTransactions,
@@ -42,6 +43,7 @@ import {
   type NavItem,
 } from "./navigation";
 import { SessionGuard } from "./SessionGuard";
+import { useTranslations } from "next-intl";
 
 /** App-wide layout for every signed-in screen: sidebar + top bar + content. */
 export function AppShell({ children }: { children: ReactNode }) {
@@ -53,6 +55,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 }
 
 function Shell({ children }: { children: ReactNode }) {
+  const t = useTranslations();
   const pathname = usePathname();
   const { user } = useSession();
   const permissions = user?.permissions ?? [];
@@ -62,7 +65,7 @@ function Shell({ children }: { children: ReactNode }) {
     enabled: canApproveTransactions(permissions),
   });
   const items = withDraftCount(
-    withPinnedProjects(visibleNavigation(permissions), pinned),
+    withPinnedProjects(t, visibleNavigation(t, permissions), pinned),
     drafts.data ?? 0,
   );
 
@@ -71,7 +74,7 @@ function Shell({ children }: { children: ReactNode }) {
       <Sidebar collapsible="icon">
         <SidebarHeader>
           <div className="px-2 py-1.5 text-lg font-semibold tracking-tight group-data-[collapsible=icon]:hidden">
-            TaskPlus
+            {t("common.taskplus")}
           </div>
         </SidebarHeader>
         <SidebarContent>
@@ -103,7 +106,7 @@ function Shell({ children }: { children: ReactNode }) {
             <SignOutMenuItem />
           </SidebarMenu>
           <span className="px-2 text-xs text-sidebar-foreground/60 group-data-[collapsible=icon]:hidden">
-            v{env.appVersion}
+            {t("app.shell.v", { appVersion: env.appVersion })}
           </span>
         </SidebarFooter>
       </Sidebar>
@@ -113,6 +116,7 @@ function Shell({ children }: { children: ReactNode }) {
           <SidebarTrigger className="-ml-1" />
           <Separator orientation="vertical" className="mr-2 h-4" />
           <div className="ml-auto flex items-center gap-2">
+            <LanguageSwitcher />
             <ThemeToggle />
             <HeaderAvatar />
           </div>
@@ -125,21 +129,22 @@ function Shell({ children }: { children: ReactNode }) {
 
 /** Signs out of this device straight from the sidebar, without opening the account page. */
 function SignOutMenuItem() {
+  const t = useTranslations();
   const signOut = useSignOut();
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
-        tooltip="Chiqish"
+        tooltip={t("common.chiqish")}
         disabled={signOut.isPending}
         className="text-destructive hover:bg-destructive/10 hover:text-destructive active:bg-destructive/10 active:text-destructive"
         onClick={() =>
           signOut.mutate("this-device", {
-            onError: () => toast.error("Chiqib boʻlmadi. Qayta urinib koʻring."),
+            onError: () => toast.error(t("app.signOutMenuItem.chiqibBolmadiQaytaUrinib")),
           })
         }
       >
         {signOut.isPending ? <Spinner /> : <LogOutIcon />}
-        <span>Chiqish</span>
+        <span>{t("common.chiqish")}</span>
       </SidebarMenuButton>
     </SidebarMenuItem>
   );

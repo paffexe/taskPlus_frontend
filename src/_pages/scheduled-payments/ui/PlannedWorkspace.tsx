@@ -15,7 +15,7 @@ import {
   type PlannedCard,
 } from "@/entities/scheduled-payment";
 import { PlannedActions, plannedAccess } from "@/features/manage-scheduled-payment";
-import { ApiError, NETWORK_ERROR_TEXT, SERVER_ERROR_TEXT, useSession } from "@/shared/api";
+import { ApiError, useSession, ERROR_KEYS } from "@/shared/api";
 import { hasPermission, hasScopedPermission } from "@/shared/auth";
 import {
   clientRoute,
@@ -42,6 +42,7 @@ import {
 import { RouteTabs } from "@/shared/ui/route-tabs";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { PlannedContext } from "../model/planned-context";
+import { useTranslations } from "next-intl";
 
 /**
  * A planned payment's page around its tabs (/transactions/schedule/[id] layout): the header
@@ -63,6 +64,7 @@ function parseId(value: string | string[] | undefined): number | null {
 }
 
 function PlannedWorkspace({ children }: { children: ReactNode }) {
+  const t = useTranslations();
   const params = useParams<{ id: string }>();
   const id = parseId(params.id);
   const segment = useSelectedLayoutSegment();
@@ -70,7 +72,7 @@ function PlannedWorkspace({ children }: { children: ReactNode }) {
   const { user } = useSession();
   const permissions = user?.permissions ?? [];
   const card = useQuery({ ...scheduleQueries.detail(id ?? 0), enabled: id !== null });
-  const access = card.data ? plannedAccess(card.data, permissions) : null;
+  const access = card.data ? plannedAccess(t, card.data, permissions) : null;
   // The order's agreement date is the earliest due date: checked before moving it.
   const order = useQuery({
     ...orderQueries.detail(card.data?.order.id ?? 0),
@@ -89,11 +91,11 @@ function PlannedWorkspace({ children }: { children: ReactNode }) {
         <BackButton fallbackHref={transactionsRoutes.schedule} />
         <Alert variant="destructive">
           <CircleAlert />
-          <AlertTitle>Rejadagi toʻlovni yuklab boʻlmadi</AlertTitle>
-          <AlertDescription>{status ? SERVER_ERROR_TEXT : NETWORK_ERROR_TEXT}</AlertDescription>
+          <AlertTitle>{t("scheduledPayments.plannedWorkspace.rejadagiTolovniYuklabBolmadi")}</AlertTitle>
+          <AlertDescription>{status ? t(ERROR_KEYS.server) : t(ERROR_KEYS.network)}</AlertDescription>
           <AlertAction>
             <Button size="sm" variant="outline" onClick={() => card.refetch()} disabled={card.isFetching}>
-              Qayta urinish
+              {t("common.qaytaUrinish")}
             </Button>
           </AlertAction>
         </Alert>
@@ -110,13 +112,13 @@ function PlannedWorkspace({ children }: { children: ReactNode }) {
           <div className="flex min-w-0 flex-col gap-2">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <h1 className="min-w-0 text-2xl font-semibold tracking-tight break-words">
-                {plannedTitle(planned)}
+                {plannedTitle(t, planned)}
               </h1>
               <ScheduleStatusBadge status={planned.status} />
               {planned.archivedAt ? (
                 <Badge variant="outline">
                   <ArchiveIcon data-icon="inline-start" />
-                  Arxivda
+                  {t("common.arxivda")}
                 </Badge>
               ) : null}
             </div>
@@ -136,11 +138,11 @@ function PlannedWorkspace({ children }: { children: ReactNode }) {
 
       <div className="flex flex-col gap-6">
         <RouteTabs
-          label="Rejadagi toʻlov boʻlimlari"
+          label={t("scheduledPayments.plannedWorkspace.rejadagiTolovBolimlari")}
           tabs={[
-            { label: "Umumiy", href: scheduledPaymentRoute(planned.id), active: segment === null },
+            { label: t("common.umumiy"), href: scheduledPaymentRoute(planned.id), active: segment === null },
             {
-              label: "Muddat tarixi",
+              label: t("common.muddatTarixi"),
               href: scheduledPaymentHistoryRoute(planned.id),
               active: segment === "history",
             },
@@ -156,28 +158,29 @@ type WithPermissions = { planned: PlannedCard; permissions: readonly string[] };
 
 /** Under the title: which order, project and client, who is responsible, its id. */
 function PlannedMeta({ planned, permissions }: WithPermissions) {
+  const t = useTranslations();
   const { order, project, client } = planned;
   return (
     <dl className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
-      <MetaItem label="Buyurtma">
+      <MetaItem label={t("common.buyurtma")}>
         <MaybeLink href={hasScopedPermission(permissions, "orders.read") && orderRoute(order.id)}>
           {order.moduleName}
         </MaybeLink>
       </MetaItem>
-      <MetaItem label="Loyiha">
+      <MetaItem label={t("common.loyiha")}>
         <MaybeLink href={hasPermission(permissions, "projects.read") && projectRoute(project.id)}>
           {project.name}
         </MaybeLink>
       </MetaItem>
-      <MetaItem label="Mijoz">
+      <MetaItem label={t("common.mijoz")}>
         <MaybeLink href={hasPermission(permissions, "clients.read") && clientRoute(client.id)}>
           {client.name}
         </MaybeLink>
       </MetaItem>
-      <MetaItem label="Menejer">
+      <MetaItem label={t("common.menejer")}>
         <ManagerName manager={planned.manager} />
       </MetaItem>
-      <MetaItem label="ID">
+      <MetaItem label={t("common.id")}>
         <span className="tabular-nums">{planned.id}</span>
       </MetaItem>
     </dl>
@@ -204,12 +207,13 @@ function MaybeLink({ href, children }: { href: string | false; children: ReactNo
 
 /** What the status alone doesn't say: archived, cancelled and why, how late, what it waits for. */
 function Notices({ planned, permissions }: WithPermissions) {
+  const t = useTranslations();
   const parent = planned.client.archivedAt
-    ? "Mijoz arxivda"
+    ? t("common.mijozArxivda")
     : planned.project.archivedAt
-      ? "Loyiha arxivda"
+      ? t("common.loyihaArxivda")
       : planned.order.archivedAt
-        ? "Buyurtma arxivda"
+        ? t("common.buyurtmaArxivda")
         : null;
   const seesOrder = hasScopedPermission(permissions, "orders.read");
   return (
@@ -218,42 +222,41 @@ function Notices({ planned, permissions }: WithPermissions) {
         <Alert>
           <ArchiveIcon />
           <AlertTitle>{parent}</AlertTitle>
-          <AlertDescription>Oʻzgartirish uchun avval uni arxivdan tiklang.</AlertDescription>
+          <AlertDescription>{t("scheduledPayments.notices.ozgartirishUchunAvvalUni")}</AlertDescription>
         </Alert>
       ) : planned.archivedAt ? (
         <Alert>
           <ArchiveIcon />
-          <AlertTitle>Rejadagi toʻlov arxivda</AlertTitle>
+          <AlertTitle>{t("scheduledPayments.notices.rejadagiTolovArxivda")}</AlertTitle>
           <AlertDescription>
-            Unga bogʻlangan toʻlovlar buyurtmada “bogʻlanmagan” boʻlib koʻrinadi. Oʻzgartirish
-            uchun avval tiklang (“…” menyusida).
+            {t("scheduledPayments.notices.ungaBoglanganTolovlarBuyurtmada")}
           </AlertDescription>
         </Alert>
       ) : null}
       {planned.cancelledAt ? (
         <Alert className="border-destructive/30">
           <BanIcon className="text-destructive" />
-          <AlertTitle>Qoʻlda bekor qilingan</AlertTitle>
+          <AlertTitle>{t("scheduledPayments.notices.qoldaBekorQilingan")}</AlertTitle>
           <AlertDescription>
             {planned.cancelReason ? (
               <span className="block whitespace-pre-line">{planned.cancelReason}</span>
             ) : null}
             <span className="block text-xs tabular-nums">
-              {formatDateTime(planned.cancelledAt)}, {planned.cancelledBy?.fullName ?? "oʻchirilgan xodim"}
+              {formatDateTime(planned.cancelledAt)}, {planned.cancelledBy?.fullName ?? t("common.ochirilganXodim")}
             </span>
           </AlertDescription>
         </Alert>
       ) : planned.status === "CANCELLED" ? (
         <Alert>
           <BanIcon />
-          <AlertTitle>Buyurtma bekor qilingan</AlertTitle>
+          <AlertTitle>{t("scheduledPayments.notices.buyurtmaBekorQilingan")}</AlertTitle>
           <AlertDescription>
-            Shu sababli bu toʻlov ham kutilmaydi. Buyurtma qayta ochilsa, u yana kutiladi.
+            {t("scheduledPayments.notices.shuSababliBuTolov")}
           </AlertDescription>
           {seesOrder ? (
             <AlertAction>
               <Button size="sm" variant="outline" asChild>
-                <Link href={orderRoute(planned.order.id)}>Buyurtmaga oʻtish</Link>
+                <Link href={orderRoute(planned.order.id)}>{t("scheduledPayments.notices.buyurtmagaOtish")}</Link>
               </Button>
             </AlertAction>
           ) : null}
@@ -262,23 +265,23 @@ function Notices({ planned, permissions }: WithPermissions) {
       {planned.status === "OVERDUE" && planned.dueOn ? (
         <Alert className="border-destructive/30">
           <ClockAlertIcon className="text-destructive" />
-          <AlertTitle>Muddat {planned.daysLate} kun oʻtib ketdi</AlertTitle>
+          <AlertTitle>{t("scheduledPayments.notices.muddatKunOtibKetdi", { daysLate: planned.daysLate ?? 0 })}</AlertTitle>
           <AlertDescription className="tabular-nums">
-            {formatDateOnly(planned.dueOn)} gacha toʻlanishi kerak edi.
+            {t("scheduledPayments.notices.gachaTolanishiKerakEdi", { dueOn: formatDateOnly(planned.dueOn) })}
           </AlertDescription>
         </Alert>
       ) : null}
       {planned.status === "AWAITING_ACCEPTANCE" && planned.due.kind === "AFTER_ACCEPTANCE" ? (
         <Alert>
           <CalendarClockIcon />
-          <AlertTitle>Buyurtma qabul qilinishini kutmoqda</AlertTitle>
+          <AlertTitle>{t("scheduledPayments.notices.buyurtmaQabulQilinishiniKutmoqda")}</AlertTitle>
           <AlertDescription>
-            Mijoz ishni qabul qilganda sana oʻzi belgilanadi: {afterAcceptanceText(planned.due.afterAcceptanceDays)}.
+            {t("scheduledPayments.notices.mijozIshniQabulQilganda", { value: afterAcceptanceText(t, planned.due.afterAcceptanceDays) })}
           </AlertDescription>
           {seesOrder ? (
             <AlertAction>
               <Button size="sm" variant="outline" asChild>
-                <Link href={orderScheduleRoute(planned.order.id)}>Buyurtma jadvali</Link>
+                <Link href={orderScheduleRoute(planned.order.id)}>{t("scheduledPayments.notices.buyurtmaJadvali")}</Link>
               </Button>
             </AlertAction>
           ) : null}
@@ -289,6 +292,7 @@ function Notices({ planned, permissions }: WithPermissions) {
 }
 
 function NotFound() {
+  const t = useTranslations();
   return (
     <div className="flex flex-col gap-4">
       <BackButton fallbackHref={transactionsRoutes.schedule} />
@@ -297,14 +301,14 @@ function NotFound() {
           <EmptyMedia variant="icon">
             <CalendarClockIcon />
           </EmptyMedia>
-          <EmptyTitle>Rejadagi toʻlov topilmadi</EmptyTitle>
+          <EmptyTitle>{t("scheduledPayments.notFound.rejadagiTolovTopilmadi")}</EmptyTitle>
           <EmptyDescription>
-            Ehtimol, u oʻchirilgan yoki uni koʻrishga ruxsatingiz yoʻq.
+            {t("scheduledPayments.notFound.ehtimolUOchirilganYoki")}
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           <Button variant="outline" asChild>
-            <Link href={transactionsRoutes.schedule}>Toʻlov jadvaliga</Link>
+            <Link href={transactionsRoutes.schedule}>{t("scheduledPayments.notFound.tolovJadvaliga")}</Link>
           </Button>
         </EmptyContent>
       </Empty>
@@ -313,14 +317,15 @@ function NotFound() {
 }
 
 function NoAccess() {
+  const t = useTranslations();
   return (
     <Empty className="border">
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <ShieldX />
         </EmptyMedia>
-        <EmptyTitle>Ruxsat yoʻq</EmptyTitle>
-        <EmptyDescription>Toʻlov jadvalini koʻrish uchun ruxsatingiz yoʻq.</EmptyDescription>
+        <EmptyTitle>{t("common.ruxsatYoq")}</EmptyTitle>
+        <EmptyDescription>{t("scheduledPayments.noAccess.tolovJadvaliniKorishUchun")}</EmptyDescription>
       </EmptyHeader>
     </Empty>
   );

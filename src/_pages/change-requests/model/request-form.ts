@@ -6,6 +6,7 @@ import type { PickedProject } from "@/entities/project";
 import type { CreateRequestDto, UpdateRequestDto } from "../api/request-mutations";
 import { DESCRIPTION_MAX_LENGTH, SHORT_TEXT_MAX_LENGTH, TITLE_MAX_LENGTH } from "../config/limits";
 import { FUTURE_DATE_TEXT, beforeDateText } from "./request-error";
+import type { Translator } from "@/shared/i18n";
 
 export type RequestFormValues = {
   project: PickedProject | null;
@@ -38,48 +39,50 @@ export const REQUEST_FORM_FIELDS = [
   "assignee",
 ] as const satisfies readonly (keyof RequestFormValues)[];
 
-const tidy = (max: number) =>
+const tidy = (t: Translator, max: number) =>
   Joi.string()
     .allow("")
     .trim()
     .replace(/\s+/g, " ")
     .max(max)
-    .messages({ "string.max": `${max} belgidan oshmasin` });
+    .messages({ "string.max": t("changeRequests.requestForm.maxLength", { max }) });
 
-export const requestFormSchema = Joi.object<RequestFormValues>({
-  project: Joi.object().unknown(true).required().messages({
-    "any.required": "Loyihani tanlang",
-    "object.base": "Loyihani tanlang",
-  }),
-  title: tidy(TITLE_MAX_LENGTH)
-    .disallow("")
-    .required()
-    .messages({ "string.empty": "Mijoz nima soʻraganini yozing", "any.invalid": "Mijoz nima soʻraganini yozing" }),
-  description: Joi.string()
-    .allow("")
-    .trim()
-    .max(DESCRIPTION_MAX_LENGTH)
-    .messages({ "string.max": `${DESCRIPTION_MAX_LENGTH} belgidan oshmasin` }),
-  moduleName: tidy(SHORT_TEXT_MAX_LENGTH),
-  requestedBy: tidy(SHORT_TEXT_MAX_LENGTH),
-  receivedOn: Joi.string().required().messages({ "string.empty": "Kelgan sanani tanlang" }),
-  deadline: Joi.string().allow(""),
-  doneOn: Joi.string().allow(""),
-  manager: Joi.any(),
-  assignee: Joi.any(),
-});
+export function createRequestFormSchema(t: Translator) {
+  return Joi.object<RequestFormValues>({
+    project: Joi.object().unknown(true).required().messages({
+      "any.required": t("common.chooseProject"),
+      "object.base": t("common.chooseProject"),
+    }),
+    title: tidy(t, TITLE_MAX_LENGTH)
+      .disallow("")
+      .required()
+      .messages({ "string.empty": t("changeRequests.requestForm.mijozNimaSoraganiniYozing"), "any.invalid": t("changeRequests.requestForm.mijozNimaSoraganiniYozing") }),
+    description: Joi.string()
+      .allow("")
+      .trim()
+      .max(DESCRIPTION_MAX_LENGTH)
+      .messages({ "string.max": t("changeRequests.requestForm.maxLength", { max: DESCRIPTION_MAX_LENGTH }) }),
+    moduleName: tidy(t, SHORT_TEXT_MAX_LENGTH),
+    requestedBy: tidy(t, SHORT_TEXT_MAX_LENGTH),
+    receivedOn: Joi.string().required().messages({ "string.empty": t("changeRequests.requestForm.kelganSananiTanlang") }),
+    deadline: Joi.string().allow(""),
+    doneOn: Joi.string().allow(""),
+    manager: Joi.any(),
+    assignee: Joi.any(),
+  });
+}
 
 /** The date rules the backend checks (handoff §13), checked before sending. */
-export function checkRequestDates(
+export function checkRequestDates(t: Translator, 
   values: RequestFormValues,
   today: string,
 ): { field: "receivedOn" | "deadline" | "doneOn"; message: string } | null {
   for (const field of ["receivedOn", "doneOn"] as const) {
-    if (values[field] > today) return { field, message: FUTURE_DATE_TEXT };
+    if (values[field] > today) return { field, message: FUTURE_DATE_TEXT(t) };
   }
   for (const field of ["deadline", "doneOn"] as const) {
     if (values[field] && values[field] < values.receivedOn) {
-      return { field, message: beforeDateText("receivedOn") };
+      return { field, message: beforeDateText(t, "receivedOn") };
     }
   }
   return null;

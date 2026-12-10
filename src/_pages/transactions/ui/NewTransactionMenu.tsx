@@ -18,9 +18,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/shared/ui/dropdown-menu";
+import { useTranslations } from "next-intl";
 
 /** "Qoʻshish": income, an expense or a payout, whichever the user may enter. */
 export function NewTransactionMenu({ permissions }: { permissions: readonly string[] }) {
+  const t = useTranslations();
   // Kept while the dialog closes, so its text doesn't change on the way out.
   const [type, setType] = useState<EnteredType>("INCOME");
   const [open, setOpen] = useState(false);
@@ -38,8 +40,7 @@ export function NewTransactionMenu({ permissions }: { permissions: readonly stri
         <DropdownMenuTrigger asChild>
           <Button>
             <PlusIcon data-icon="inline-start" />
-            Qoʻshish
-            <ChevronDownIcon data-icon="inline-end" />
+            {t("common.qoshish")}<ChevronDownIcon data-icon="inline-end" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56">
@@ -47,18 +48,18 @@ export function NewTransactionMenu({ permissions }: { permissions: readonly stri
             <>
               <DropdownMenuItem onSelect={() => start("INCOME")}>
                 <ArrowDownLeftIcon />
-                Kirim
+                {t("transactions.newTransactionMenu.kirim")}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => start("EXPENSE")}>
                 <ReceiptTextIcon />
-                Xarajat
+                {t("common.xarajat")}
               </DropdownMenuItem>
             </>
           ) : null}
           {canPayOut ? (
             <DropdownMenuItem onSelect={() => start("PAYOUT")}>
               <HandCoinsIcon />
-              Xodimga toʻlov
+              {t("transactions.newTransactionMenu.xodimgaTolov")}
             </DropdownMenuItem>
           ) : null}
         </DropdownMenuContent>

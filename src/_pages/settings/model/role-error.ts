@@ -1,42 +1,37 @@
-import {
-  ApiError,
-  FORBIDDEN_TEXT,
-  GRANT_RULE_TEXT,
-  NETWORK_ERROR_TEXT,
-  SERVER_ERROR_TEXT,
-  TOO_MANY_REQUESTS_TEXT,
-  UNKNOWN_PERMISSION_TEXT,
-} from "@/shared/api";
+import { ApiError, ERROR_KEYS } from "@/shared/api";
 import type { RoleFormValues } from "./role-form";
+import type { Translator } from "@/shared/i18n";
 
 /** Backend messages about roles (roles.service.ts), keyed by their exact English text. */
-const roleMessages: Record<string, string> = {
+const roleMessages = (t: Translator): Record<string, string> => ({
   "The super admin role always has every permission":
-    "Super admin roli doim barcha ruxsatlarga ega.",
-  "You can't change a role you have": "Oʻzingizda bor rolni oʻzgartira olmaysiz.",
-  "System roles can't be archived": "Tizim rolini arxivlab boʻlmaydi.",
+    t("settings.roleError.superAdminRoliDoim"),
+  "You can't change a role you have": t("settings.roleError.ozingizdaBorRolniOzgartira"),
+  "System roles can't be archived": t("settings.roleError.tizimRoliniArxivlabBolmaydi"),
   "Role is still assigned to employees — remove it from them first":
-    "Bu rol hali xodimlarga biriktirilgan — avval ulardan olib tashlang.",
-  "Role is not archived": "Rol arxivda emas.",
-  "System roles can't be deleted": "Tizim rolini oʻchirib boʻlmaydi.",
+    t("settings.roleError.buRolHaliXodimlarga"),
+  "Role is not archived": t("settings.roleError.rolArxivdaEmas"),
+  "System roles can't be deleted": t("settings.roleError.tizimRoliniOchiribBolmaydi"),
   "Only archived roles can be deleted permanently":
-    "Faqat arxivdagi rolni butunlay oʻchirish mumkin.",
-  "Role not found": "Rol topilmadi. Ehtimol, u oʻchirilgan.",
-  "Restore the role first": "Avval rolni arxivdan tiklang.",
-  "You can't grant permissions you don't have": GRANT_RULE_TEXT,
-  "You do not have permission to do this": FORBIDDEN_TEXT,
-};
+    t("settings.roleError.faqatArxivdagiRolniButunlay"),
+  "Role not found": t("settings.roleError.rolTopilmadiEhtimolU"),
+  "Restore the role first": t("settings.roleError.avvalRolniArxivdanTiklang"),
+  "You can't grant permissions you don't have": t(ERROR_KEYS.grantRule),
+  "You do not have permission to do this": t(ERROR_KEYS.forbidden),
+});
 
 /** Errors from the archive, restore and delete actions, and the save requests. */
-export function getRoleActionError(error: unknown): string {
-  if (!(error instanceof ApiError)) return NETWORK_ERROR_TEXT;
-  const known = roleMessages[error.message];
+export function getRoleActionError(t: Translator, error: unknown): string {
+  if (!(error instanceof ApiError)) return t(ERROR_KEYS.network);
+  const known = roleMessages(t)[error.message];
   if (known) return known;
-  if (error.message.startsWith("Unknown permission:")) return UNKNOWN_PERMISSION_TEXT;
-  if (error.status === 403) return FORBIDDEN_TEXT;
-  if (error.status === 404) return roleMessages["Role not found"];
-  if (error.status === 429) return TOO_MANY_REQUESTS_TEXT;
-  return SERVER_ERROR_TEXT;
+  // i18n-ignore
+  if (error.message.startsWith("Unknown permission:")) return t(ERROR_KEYS.unknownPermission);
+  if (error.status === 403) return t(ERROR_KEYS.forbidden);
+  // i18n-ignore
+  if (error.status === 404) return roleMessages(t)["Role not found"];
+  if (error.status === 429) return t(ERROR_KEYS.tooManyRequests);
+  return t(ERROR_KEYS.server);
 }
 
 type RoleField = keyof RoleFormValues;
@@ -45,25 +40,25 @@ type RoleField = keyof RoleFormValues;
 export type RoleFormError = { field?: RoleField; message: string };
 
 /** 400 validation messages start with the field name (class-validator). */
-const invalidFieldMessages: Record<RoleField, string> = {
-  key: "2–50 belgi: kichik lotin harflari, raqamlar va _ ; harf bilan boshlanadi",
-  name: "Rol nomini tekshiring",
-  description: "Tavsifni tekshiring",
-};
+const invalidFieldMessages = (t: Translator): Record<RoleField, string> => ({
+  key: t("settings.roleError.key"),
+  name: t("settings.roleError.rolNominiTekshiring"),
+  description: t("common.checkDescription"),
+});
 
 /** Errors from POST /roles and PATCH /roles/:id. */
-export function getRoleFormError(error: unknown): RoleFormError {
-  if (!(error instanceof ApiError)) return { message: NETWORK_ERROR_TEXT };
+export function getRoleFormError(t: Translator, error: unknown): RoleFormError {
+  if (!(error instanceof ApiError)) return { message: t(ERROR_KEYS.network) };
   if (error.message === "key is already taken") {
-    return { field: "key", message: "Bu kalit band — boshqasini tanlang" };
+    return { field: "key", message: t("settings.roleError.buKalitBandBoshqasini") };
   }
   if (error.status === 400) {
     for (const message of error.messages) {
-      const field = (Object.keys(invalidFieldMessages) as RoleField[]).find((name) =>
+      const field = (Object.keys(invalidFieldMessages(t)) as RoleField[]).find((name) =>
         message.startsWith(`${name} `),
       );
-      if (field) return { field, message: invalidFieldMessages[field] };
+      if (field) return { field, message: invalidFieldMessages(t)[field] };
     }
   }
-  return { message: getRoleActionError(error) };
+  return { message: getRoleActionError(t, error) };
 }

@@ -22,9 +22,11 @@ import {
 import { ListPagination } from "@/shared/ui/list-pagination";
 import { EmployeesTable, EmployeesTableSkeleton } from "./EmployeesTable";
 import { EmployeesToolbar } from "./EmployeesToolbar";
+import { useTranslations } from "next-intl";
 
 /** `actions`: page buttons shown at the end of the filter row. */
 export function EmployeesList({ actions }: { actions?: ReactNode }) {
+  const t = useTranslations();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -90,8 +92,8 @@ export function EmployeesList({ actions }: { actions?: ReactNode }) {
             <EmptyMedia variant="icon">
               <ShieldX />
             </EmptyMedia>
-            <EmptyTitle>Ruxsat yoʻq</EmptyTitle>
-            <EmptyDescription>Xodimlar roʻyxatini koʻrish uchun ruxsatingiz yoʻq.</EmptyDescription>
+            <EmptyTitle>{t("common.ruxsatYoq")}</EmptyTitle>
+            <EmptyDescription>{t("employees.employeesList.xodimlarRoyxatiniKorishUchun")}</EmptyDescription>
           </EmptyHeader>
         </Empty>
       );
@@ -101,11 +103,11 @@ export function EmployeesList({ actions }: { actions?: ReactNode }) {
         {toolbar}
         <Alert variant="destructive">
           <CircleAlert />
-          <AlertTitle>Xodimlarni yuklab boʻlmadi</AlertTitle>
+          <AlertTitle>{t("employees.employeesList.xodimlarniYuklabBolmadi")}</AlertTitle>
           <AlertDescription>
             {query.error instanceof ApiError
-              ? "Serverda xatolik yuz berdi. Keyinroq qayta urinib koʻring."
-              : "Server bilan bogʻlanib boʻlmadi. Internet aloqasini tekshiring."}
+              ? t("shared.errors.server")
+              : t("shared.errors.network")}
           </AlertDescription>
           <AlertAction>
             <Button
@@ -114,7 +116,7 @@ export function EmployeesList({ actions }: { actions?: ReactNode }) {
               onClick={() => query.refetch()}
               disabled={query.isFetching}
             >
-              Qayta urinish
+              {t("common.qaytaUrinish")}
             </Button>
           </AlertAction>
         </Alert>

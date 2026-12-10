@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { joiResolver } from "@hookform/resolvers/joi";
 import { CircleAlert, PlusIcon } from "lucide-react";
@@ -27,20 +27,23 @@ import { useCreateUser } from "../api/create-user";
 import { getEmployeeFormError } from "../model/employee-error";
 import {
   emptyEmployeeFormValues,
-  employeeFormSchema,
+  createEmployeeFormSchema,
   toCreateUserDto,
   type EmployeeFormValues,
 } from "../model/employee-form";
 import { EmployeeFormFields } from "./EmployeeFormFields";
+import { useTranslations } from "next-intl";
 
 /** "Yangi xodim" button with the form in a dialog; shown only with `users.create`. */
 export function CreateEmployeeDialog() {
+  const t = useTranslations();
   // Unique per form: a page kept mounted in the background may hold the same form.
   const formId = useId();
   const router = useRouter();
   const { user } = useSession();
   const [open, setOpen] = useState(false);
   const createUser = useCreateUser();
+  const employeeFormSchema = useMemo(() => createEmployeeFormSchema(t), [t]);
   const form = useForm<EmployeeFormValues>({
     resolver: joiResolver(employeeFormSchema),
     defaultValues: emptyEmployeeFormValues,
@@ -56,9 +59,9 @@ export function CreateEmployeeDialog() {
   // Focus the field a server error is about once the inputs are enabled again.
   const { error } = createUser;
   useEffect(() => {
-    const field = error ? getEmployeeFormError(error).field : undefined;
+    const field = error ? getEmployeeFormError(t, error).field : undefined;
     if (field) setFocus(field);
-  }, [error, setFocus]);
+  }, [error, setFocus, t]);
 
   if (!hasPermission(user?.permissions ?? [], "users.create")) return null;
 
@@ -77,13 +80,13 @@ export function CreateEmployeeDialog() {
   const onSubmit = handleSubmit((values) => {
     createUser.mutate(toCreateUserDto(values), {
       onSuccess: (created) => {
-        toast.success("Xodim qoʻshildi");
+        toast.success(t("employees.createEmployeeDialog.xodimQoshildi"));
         close();
         // Continue on the new employee's card (roles, login and the rest are set there).
         router.push(employeeRoute(created.id));
       },
       onError: (failure) => {
-        const { field, message } = getEmployeeFormError(failure);
+        const { field, message } = getEmployeeFormError(t, failure);
         setError(field ?? "root", { type: "server", message });
       },
     });
@@ -94,14 +97,14 @@ export function CreateEmployeeDialog() {
       <DialogTrigger asChild>
         <Button>
           <PlusIcon data-icon="inline-start" />
-          Yangi xodim
+          {t("employees.createEmployeeDialog.yangiXodim")}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[calc(100svh-2rem)] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Yangi xodim</DialogTitle>
+          <DialogTitle>{t("employees.createEmployeeDialog.yangiXodim")}</DialogTitle>
           <DialogDescription>
-            Faqat F.I.Sh. majburiy — qolganini keyin ham toʻldirish mumkin.
+            {t("employees.createEmployeeDialog.faqatFISh")}
           </DialogDescription>
         </DialogHeader>
 
@@ -126,12 +129,12 @@ export function CreateEmployeeDialog() {
         <DialogFooter>
           <DialogClose asChild>
             <Button variant="outline" disabled={isPending}>
-              Bekor qilish
+              {t("common.bekorQilish")}
             </Button>
           </DialogClose>
           <Button type="submit" form={formId} disabled={isPending}>
             {isPending ? <Spinner data-icon="inline-start" /> : null}
-            Qoʻshish
+            {t("common.qoshish")}
           </Button>
         </DialogFooter>
       </DialogContent>

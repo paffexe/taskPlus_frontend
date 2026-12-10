@@ -1,5 +1,6 @@
 import { MONEY_PATTERN, type Currency } from "@/shared/lib/money";
 import type { FixedShareMode, ShareKind, ShareSetting } from "./share";
+import type { Translator } from "@/shared/i18n";
 
 /** `OWN`: the order has no share of its own, so the manager's usual one applies. */
 export type ShareChoice = ShareKind | "OWN";
@@ -40,12 +41,12 @@ export function parsePercent(text: string): string | null {
   return number >= 0.01 && number <= 100 ? value : null;
 }
 
-export function checkShareForm(values: ShareFormValues): ShareFormErrors {
+export function checkShareForm(t: Translator, values: ShareFormValues): ShareFormErrors {
   if (values.choice === "PERCENT" && !parsePercent(values.percent)) {
-    return { percent: values.percent.trim() ? "Foiz 0.01 dan 100 gacha boʻlsin" : "Foizni kiriting" };
+    return { percent: values.percent.trim() ? t("share.shareForm.foiz001Dan") : t("share.shareForm.foizniKiriting") };
   }
   if (values.choice === "FIXED" && !MONEY_PATTERN.test(values.fixedAmount)) {
-    return { fixedAmount: "Summani kiriting" };
+    return { fixedAmount: t("share.shareForm.fixedAmount") };
   }
   return {};
 }

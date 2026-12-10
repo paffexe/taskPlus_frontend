@@ -27,6 +27,8 @@ import { EmployeeLoginCard } from "./EmployeeLoginCard";
 import { EmployeeProfileCard } from "./EmployeeProfileCard";
 import { EmployeeStatusCard } from "./EmployeeStatusCard";
 import { EmployeeSummary } from "./EmployeeSummary";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
 /** "42" → 42; anything that is not a positive integer → null (the backend would say 400). */
 function parseId(value: string | string[] | undefined): number | null {
@@ -35,6 +37,7 @@ function parseId(value: string | string[] | undefined): number | null {
 }
 
 export function EmployeeCard() {
+  const t = useTranslations();
   const params = useParams<{ id: string }>();
   const id = parseId(params.id);
   const { user } = useSession();
@@ -47,14 +50,14 @@ export function EmployeeCard() {
     if (status === 404 || status === 400) return <NotFound />;
     if (status === 403) return <NoAccess />;
     return (
-      <CardLayoutHeader title="Xodim">
+      <CardLayoutHeader title={t("common.xodim")}>
         <Alert variant="destructive">
           <CircleAlert />
-          <AlertTitle>Xodim maʼlumotlarini yuklab boʻlmadi</AlertTitle>
+          <AlertTitle>{t("employees.employeeCard.xodimMalumotlariniYuklabBolmadi")}</AlertTitle>
           <AlertDescription>
             {status
-              ? "Serverda xatolik yuz berdi. Keyinroq qayta urinib koʻring."
-              : "Server bilan bogʻlanib boʻlmadi. Internet aloqasini tekshiring."}
+              ? t("shared.errors.server")
+              : t("shared.errors.network")}
           </AlertDescription>
           <AlertAction>
             <Button
@@ -63,7 +66,7 @@ export function EmployeeCard() {
               onClick={() => card.refetch()}
               disabled={card.isFetching}
             >
-              Qayta urinish
+              {t("common.qaytaUrinish")}
             </Button>
           </AlertAction>
         </Alert>
@@ -76,14 +79,13 @@ export function EmployeeCard() {
   const isSelf = user?.id === employee.id;
 
   return (
-    <CardLayoutHeader title={employee.fullName} description={describeJob(employee)}>
+    <CardLayoutHeader title={employee.fullName} description={describeJob(t, employee)}>
       {employee.archivedAt ? (
         <Alert>
           <ArchiveIcon />
-          <AlertTitle>Xodim arxivda</AlertTitle>
+          <AlertTitle>{t("employees.employeeCard.xodimArxivda")}</AlertTitle>
           <AlertDescription>
-            {formatDate(employee.archivedAt)} da arxivlangan. Roʻyxatlarda koʻrinmaydi va tizimga
-            kira olmaydi. Maʼlumotlarini oʻzgartirish uchun avval arxivdan tiklang.
+            {t("employees.employeeCard.daArxivlanganRoyxatlardaKorinmaydi", { archivedAt: formatDate(employee.archivedAt) })}
           </AlertDescription>
         </Alert>
       ) : null}
@@ -107,10 +109,10 @@ export function EmployeeCard() {
   );
 }
 
-function describeJob(employee: UserCardDto): string {
+function describeJob(t: Translator, employee: UserCardDto): string {
   return (
     [employee.position, employee.department].filter(Boolean).join(" · ") ||
-    "Lavozim va boʻlim koʻrsatilmagan"
+    t("employees.employeeCard.lavozimVaBolimKorsatilmagan")
   );
 }
 
@@ -136,19 +138,20 @@ function CardLayoutHeader({
 }
 
 function NotFound() {
+  const t = useTranslations();
   return (
-    <CardLayoutHeader title="Xodim">
+    <CardLayoutHeader title={t("common.xodim")}>
       <Empty className="border">
         <EmptyHeader>
           <EmptyMedia variant="icon">
             <UserX />
           </EmptyMedia>
-          <EmptyTitle>Xodim topilmadi</EmptyTitle>
-          <EmptyDescription>Havola notoʻgʻri yoki xodim butunlay oʻchirilgan.</EmptyDescription>
+          <EmptyTitle>{t("employees.notFound.xodimTopilmadi")}</EmptyTitle>
+          <EmptyDescription>{t("employees.notFound.havolaNotogriYokiXodim")}</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           <Button variant="outline" size="sm" asChild>
-            <Link href={routes.employees}>Xodimlar roʻyxatiga</Link>
+            <Link href={routes.employees}>{t("employees.notFound.xodimlarRoyxatiga")}</Link>
           </Button>
         </EmptyContent>
       </Empty>
@@ -157,16 +160,17 @@ function NotFound() {
 }
 
 function NoAccess() {
+  const t = useTranslations();
   return (
-    <CardLayoutHeader title="Xodim">
+    <CardLayoutHeader title={t("common.xodim")}>
       <Empty className="border">
         <EmptyHeader>
           <EmptyMedia variant="icon">
             <ShieldX />
           </EmptyMedia>
-          <EmptyTitle>Ruxsat yoʻq</EmptyTitle>
+          <EmptyTitle>{t("common.ruxsatYoq")}</EmptyTitle>
           <EmptyDescription>
-            Xodimlar maʼlumotlarini koʻrish uchun ruxsatingiz yoʻq.
+            {t("employees.noAccess.xodimlarMalumotlariniKorishUchun")}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>

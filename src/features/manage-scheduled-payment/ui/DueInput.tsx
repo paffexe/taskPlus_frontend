@@ -6,10 +6,12 @@ import { FieldDescription, FieldError, FieldLegend, FieldSet } from "@/shared/ui
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/shared/ui/input-group";
 import { RadioGroup, RadioGroupItem } from "@/shared/ui/radio-group";
 import { MAX_AFTER_ACCEPTANCE_DAYS, type DueKind, type DueValues } from "../model/planned-form";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
-const kinds: { value: DueKind; label: string }[] = [
-  { value: "DATE", label: "Aniq sanada" },
-  { value: "AFTER_ACCEPTANCE", label: "Qabul qilingandan keyin" },
+const kinds = (t: Translator): { value: DueKind; label: string }[] => [
+  { value: "DATE", label: t("manageScheduledPayment.dueInput.aniqSanada") },
+  { value: "AFTER_ACCEPTANCE", label: t("manageScheduledPayment.dueInput.qabulQilingandanKeyin") },
 ];
 
 /** "Qachon toʻlanadi": a date, or N days after the order is accepted. */
@@ -24,17 +26,18 @@ export function DueInput({
   error?: string;
   disabled: boolean;
 }) {
+  const t = useTranslations();
   const id = useId();
   return (
     <FieldSet data-invalid={!!error} data-disabled={disabled}>
-      <FieldLegend variant="label">Qachon toʻlanadi</FieldLegend>
+      <FieldLegend variant="label">{t("manageScheduledPayment.dueInput.qachonTolanadi")}</FieldLegend>
       <RadioGroup
         value={value.kind}
         onValueChange={(kind) => onChange({ ...value, kind: kind as DueKind })}
         disabled={disabled}
         className="grid grid-cols-1 gap-2 sm:grid-cols-2"
       >
-        {kinds.map((kind) => (
+        {kinds(t).map((kind) => (
           <label
             key={kind.value}
             className="flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-sm has-data-checked:border-primary has-data-checked:ring-1 has-data-checked:ring-primary"
@@ -47,10 +50,10 @@ export function DueInput({
       {value.kind === "DATE" ? (
         <DatePicker
           id={`${id}-date`}
-          aria-label="Toʻlov sanasi"
+          aria-label={t("manageScheduledPayment.dueInput.tolovSanasi")}
           value={value.dueOn}
           onChange={(dueOn) => onChange({ ...value, dueOn })}
-          placeholder="KK.OO.YYYY"
+          placeholder={t("common.dateFormat")}
           fromYear={2015}
           toYear={new Date().getFullYear() + 5}
           disabled={disabled}
@@ -60,7 +63,7 @@ export function DueInput({
         <InputGroup className="sm:w-60">
           <InputGroupInput
             id={`${id}-days`}
-            aria-label="Necha kundan keyin"
+            aria-label={t("manageScheduledPayment.dueInput.nechaKundanKeyin")}
             inputMode="numeric"
             maxLength={3}
             value={value.days}
@@ -72,7 +75,7 @@ export function DueInput({
             className="tabular-nums"
           />
           <InputGroupAddon align="inline-end">
-            <InputGroupText>kundan keyin</InputGroupText>
+            <InputGroupText>{t("manageScheduledPayment.dueInput.kundanKeyin")}</InputGroupText>
           </InputGroupAddon>
         </InputGroup>
       )}
@@ -80,8 +83,7 @@ export function DueInput({
         <FieldError>{error}</FieldError>
       ) : value.kind === "AFTER_ACCEPTANCE" ? (
         <FieldDescription>
-          Sana buyurtma qabul qilinganda aniqlanadi (0 — oʻsha kuni, eng koʻpi{" "}
-          {MAX_AFTER_ACCEPTANCE_DAYS}). Shungacha toʻlov “Qabulni kutmoqda” boʻladi.
+          {t("manageScheduledPayment.dueInput.sanaBuyurtmaQabulQilinganda", { maxAfterAcceptanceDays: MAX_AFTER_ACCEPTANCE_DAYS })}
         </FieldDescription>
       ) : null}
     </FieldSet>

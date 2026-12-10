@@ -9,9 +9,11 @@ import { loginUrl } from "@/shared/config";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { Spinner } from "@/shared/ui/spinner";
+import { useTranslations } from "next-intl";
 
 /** Renders the panel only for a signed-in user; otherwise sends them to the login page. */
 export function SessionGuard({ children }: { children: ReactNode }) {
+  const t = useTranslations();
   const router = useRouter();
   const { status, error, refetch, isRefetching } = useSession();
 
@@ -30,15 +32,15 @@ export function SessionGuard({ children }: { children: ReactNode }) {
       <main className="flex min-h-svh items-center justify-center p-6">
         <Alert variant="destructive" className="max-w-md">
           <CircleAlert />
-          <AlertTitle>Server bilan bogʻlanib boʻlmadi</AlertTitle>
+          <AlertTitle>{t("app.sessionGuard.serverBilanBoglanibBolmadi")}</AlertTitle>
           <AlertDescription>
             {forbidden
-              ? "Server bu manzildan kelgan soʻrovlarni qabul qilmayapti. Administratorga murojaat qiling."
-              : "Internet aloqasini tekshiring va qayta urinib koʻring."}
+              ? t("app.sessionGuard.serverBuManzildanKelgan")
+              : t("app.sessionGuard.internetAloqasiniTekshiringVa")}
           </AlertDescription>
           <AlertAction>
             <Button size="sm" variant="outline" onClick={() => refetch()} disabled={isRefetching}>
-              Qayta urinish
+              {t("common.qaytaUrinish")}
             </Button>
           </AlertAction>
         </Alert>

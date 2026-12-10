@@ -6,11 +6,14 @@ import { Button } from "@/shared/ui/button";
 import { IconActionButton } from "@/shared/ui/icon-action-button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 import { MAX_PINNED_PROJECTS, usePinnedProjects } from "../model/pinned-projects";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
-const FULL_REASON = `koʻpi bilan ${MAX_PINNED_PROJECTS} ta loyiha biriktiriladi`;
+const FULL_REASON = (t: Translator) => t("pinProject.pinProjectButton.kopiBilanTaLoyiha", { maxPinnedProjects: MAX_PINNED_PROJECTS });
 
 /** "Biriktirish" on the project page: puts the project under "Loyihalar" in the sidebar. */
 export function PinProjectButton({ projectId }: { projectId: number }) {
+  const t = useTranslations();
   const { isPinned, full, pin, unpin } = usePinnedProjects();
   const pinned = isPinned(projectId);
   const locked = !pinned && full;
@@ -24,7 +27,7 @@ export function PinProjectButton({ projectId }: { projectId: number }) {
       onClick={locked ? undefined : () => (pinned ? unpin(projectId) : pin(projectId))}
     >
       <PinIcon data-icon="inline-start" className={cn(pinned && "fill-current")} />
-      {pinned ? "Biriktirilgan" : "Biriktirish"}
+      {pinned ? t("pinProject.pinProjectButton.biriktirilgan") : t("common.biriktirish")}
     </Button>
   );
 
@@ -33,10 +36,10 @@ export function PinProjectButton({ projectId }: { projectId: number }) {
       <TooltipTrigger asChild>{button}</TooltipTrigger>
       <TooltipContent>
         {pinned
-          ? "Yon paneldan olib tashlash"
+          ? t("pinProject.pinProjectButton.yonPaneldanOlibTashlash")
           : locked
-            ? `Biriktirib boʻlmaydi: ${FULL_REASON}`
-            : "Yon panelda “Loyihalar” ostida koʻrsatish"}
+            ? t("pinProject.pinProjectButton.biriktiribBolmaydi", { fullReason: FULL_REASON(t) })
+            : t("pinProject.pinProjectButton.yonPaneldaLoyihalarOstida")}
       </TooltipContent>
     </Tooltip>
   );
@@ -44,13 +47,14 @@ export function PinProjectButton({ projectId }: { projectId: number }) {
 
 /** The same, as a small icon button for a table row. */
 export function PinProjectRowButton({ projectId }: { projectId: number }) {
+  const t = useTranslations();
   const { isPinned, full, pin, unpin } = usePinnedProjects();
   const pinned = isPinned(projectId);
   return (
     <IconActionButton
-      label={pinned ? "Yon paneldan olib tashlash" : "Yon panelga biriktirish"}
+      label={pinned ? t("pinProject.pinProjectRowButton.yonPaneldanOlibTashlash") : t("pinProject.pinProjectRowButton.yonPanelgaBiriktirish")}
       tone="info"
-      lockedReason={!pinned && full ? FULL_REASON : null}
+      lockedReason={!pinned && full ? FULL_REASON(t) : null}
       onClick={() => (pinned ? unpin(projectId) : pin(projectId))}
     >
       <PinIcon className={cn(pinned && "fill-current")} />

@@ -11,6 +11,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/shared/ui/alert-dialog";
+import { useTranslations } from "next-intl";
 
 type Confirmable = "archive" | "delete";
 
@@ -28,6 +29,7 @@ export function ConfirmPlannedAction({
   onClose: () => void;
   onConfirm: (action: Confirmable) => void;
 }) {
+  const t = useTranslations();
   // Keeps its text while the dialog fades out.
   const [shown, setShown] = useState<Confirmable>("archive");
   if (action && action !== shown) setShown(action);
@@ -38,22 +40,22 @@ export function ConfirmPlannedAction({
         <AlertDialogHeader>
           <AlertDialogTitle>
             {deleting
-              ? "Rejadagi toʻlov butunlay oʻchirilsinmi?"
-              : "Rejadagi toʻlov arxivlansinmi?"}
+              ? t("manageScheduledPayment.confirmPlannedAction.rejadagiTolovButunlayOchirilsinmi")
+              : t("manageScheduledPayment.confirmPlannedAction.rejadagiTolovArxivlansinmi")}
           </AlertDialogTitle>
           <AlertDialogDescription>
             {deleting
-              ? `“${title}”, uning muddat tarixi va toʻlovlarga bogʻlanishi oʻchiriladi; toʻlovlarning oʻzi qoladi. Buni ortga qaytarib boʻlmaydi.`
-              : `“${title}” jadvaldan yashiriladi, unga bogʻlangan toʻlovlar “bogʻlanmagan” boʻlib koʻrinadi; keyin arxivdan tiklash mumkin.`}
+              ? t("manageScheduledPayment.confirmPlannedAction.uningMuddatTarixiVa", { title })
+              : t("manageScheduledPayment.confirmPlannedAction.jadvaldanYashiriladiUngaBoglangan", { title })}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Bekor qilish</AlertDialogCancel>
+          <AlertDialogCancel>{t("common.bekorQilish")}</AlertDialogCancel>
           <AlertDialogAction
             variant={deleting ? "destructive" : "default"}
             onClick={() => onConfirm(shown)}
           >
-            {deleting ? "Butunlay oʻchirish" : "Arxivlash"}
+            {deleting ? t("common.butunlayOchirish") : t("common.arxivlash")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

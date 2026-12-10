@@ -11,6 +11,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/shared/ui/alert-dialog";
+import { useTranslations } from "next-intl";
 
 type Confirmable = "archive" | "delete";
 
@@ -28,6 +29,7 @@ export function ConfirmRequestAction({
   onClose: () => void;
   onConfirm: (action: Confirmable) => void;
 }) {
+  const t = useTranslations();
   // Keeps its text while the dialog fades out.
   const [shown, setShown] = useState<Confirmable>("archive");
   if (action && action !== shown) setShown(action);
@@ -37,21 +39,21 @@ export function ConfirmRequestAction({
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            {deleting ? "Soʻrov butunlay oʻchirilsinmi?" : "Soʻrov arxivlansinmi?"}
+            {deleting ? t("changeRequests.confirmRequestAction.sorovButunlayOchirilsinmi") : t("changeRequests.confirmRequestAction.sorovArxivlansinmi")}
           </AlertDialogTitle>
           <AlertDialogDescription>
             {deleting
-              ? `“${title}” va uning tarixi oʻchiriladi. Buni ortga qaytarib boʻlmaydi.`
-              : `“${title}” roʻyxatdan yashiriladi va oʻzgartirib boʻlmaydi; keyin arxivdan tiklash mumkin.`}
+              ? t("changeRequests.confirmRequestAction.vaUningTarixiOchiriladi", { title })
+              : t("changeRequests.confirmRequestAction.royxatdanYashiriladiVaOzgartirib", { title })}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Bekor qilish</AlertDialogCancel>
+          <AlertDialogCancel>{t("common.bekorQilish")}</AlertDialogCancel>
           <AlertDialogAction
             variant={deleting ? "destructive" : "default"}
             onClick={() => onConfirm(shown)}
           >
-            {deleting ? "Butunlay oʻchirish" : "Arxivlash"}
+            {deleting ? t("common.butunlayOchirish") : t("common.arxivlash")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

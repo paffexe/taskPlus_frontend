@@ -58,6 +58,7 @@ import { canSeePayments } from "./OrderPayments";
 import { OrderProgress } from "./OrderProgress";
 import { orderDoneMessages } from "./OrderRowActions";
 import { OrderShareNotice } from "./OrderShare";
+import { useTranslations } from "next-intl";
 
 /**
  * The order page around its tabs (/orders/[id] layout): the header with the order's
@@ -80,6 +81,7 @@ function parseId(value: string | string[] | undefined): number | null {
 }
 
 function OrderWorkspace({ children }: { children: ReactNode }) {
+  const t = useTranslations();
   const params = useParams<{ id: string }>();
   const id = parseId(params.id);
   const { user } = useSession();
@@ -96,11 +98,11 @@ function OrderWorkspace({ children }: { children: ReactNode }) {
       <PlainLayout>
         <Alert variant="destructive">
           <CircleAlert />
-          <AlertTitle>Buyurtma maʼlumotlarini yuklab boʻlmadi</AlertTitle>
+          <AlertTitle>{t("orders.orderWorkspace.buyurtmaMalumotlariniYuklabBolmadi")}</AlertTitle>
           <AlertDescription>
             {status
-              ? "Serverda xatolik yuz berdi. Keyinroq qayta urinib koʻring."
-              : "Server bilan bogʻlanib boʻlmadi. Internet aloqasini tekshiring."}
+              ? t("shared.errors.server")
+              : t("shared.errors.network")}
           </AlertDescription>
           <AlertAction>
             <Button
@@ -109,7 +111,7 @@ function OrderWorkspace({ children }: { children: ReactNode }) {
               onClick={() => card.refetch()}
               disabled={card.isFetching}
             >
-              Qayta urinish
+              {t("common.qaytaUrinish")}
             </Button>
           </AlertAction>
         </Alert>
@@ -132,11 +134,11 @@ function OrderWorkspace({ children }: { children: ReactNode }) {
                 {order.moduleName}
               </h1>
               <OrderStatusBadge status={order.status} />
-              <Badge variant="outline">{workTypeLabels[order.workType]}</Badge>
+              <Badge variant="outline">{workTypeLabels(t)[order.workType]}</Badge>
               {access.archived ? (
                 <Badge variant="outline">
                   <ArchiveIcon data-icon="inline-start" />
-                  Arxivda
+                  {t("common.arxivda")}
                 </Badge>
               ) : null}
             </div>
@@ -165,10 +167,11 @@ function OrderWorkspace({ children }: { children: ReactNode }) {
 
 /** Under the title: which project and client, who is responsible, its id. */
 function OrderMeta({ order }: { order: OrderCard }) {
+  const t = useTranslations();
   return (
     <dl className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
       <div className="flex min-w-0 gap-1.5">
-        <dt>Loyiha</dt>
+        <dt>{t("common.loyiha")}</dt>
         <dd className="min-w-0 font-medium text-foreground">
           <Link href={projectRoute(order.project.id)} className="underline-offset-4 hover:underline">
             {order.project.name}
@@ -176,27 +179,26 @@ function OrderMeta({ order }: { order: OrderCard }) {
         </dd>
       </div>
       <div className="flex min-w-0 gap-1.5">
-        <dt>Mijoz</dt>
+        <dt>{t("common.mijoz")}</dt>
         <dd className="min-w-0 font-medium text-foreground">
           <Link href={clientRoute(order.client.id)} className="underline-offset-4 hover:underline">
             {order.client.name}
           </Link>
           {order.client.parent ? (
             <span className="font-normal text-muted-foreground">
-              {" "}
-              ({order.client.parent.name} filiali)
+              {" "}{t("common.branchOf", { name: order.client.parent.name })}
             </span>
           ) : null}
         </dd>
       </div>
       <div className="flex min-w-0 gap-1.5">
-        <dt>Menejer</dt>
+        <dt>{t("common.menejer")}</dt>
         <dd className="min-w-0 font-medium text-foreground">
           <ManagerName manager={order.manager} />
         </dd>
       </div>
       <div className="flex gap-1.5">
-        <dt>ID</dt>
+        <dt>{t("common.id")}</dt>
         <dd className="font-medium text-foreground tabular-nums">{order.id}</dd>
       </div>
     </dl>
@@ -216,19 +218,20 @@ function OrderTabs({
   showPayments: boolean;
   showSchedule: boolean;
 }) {
+  const t = useTranslations();
   // The route below /orders/[id]: null on "Umumiy", "team" on "Jamoa", "history" on "Tarix".
   const segment = useSelectedLayoutSegment();
   return (
     <RouteTabs
-      label="Buyurtma boʻlimlari"
+      label={t("orders.orderTabs.buyurtmaBolimlari")}
       tabs={[
-        { label: "Umumiy", href: orderRoute(orderId), active: segment === null },
-        { label: "Jamoa", href: orderTeamRoute(orderId), active: segment === "team" },
+        { label: t("common.umumiy"), href: orderRoute(orderId), active: segment === null },
+        { label: t("common.jamoa"), href: orderTeamRoute(orderId), active: segment === "team" },
         // Developers see neither amounts nor payments.
         ...(showPayments
           ? [
               {
-                label: "Toʻlovlar",
+                label: t("orders.orderTabs.tolovlar"),
                 href: orderPaymentsRoute(orderId),
                 active: segment === "payments",
               },
@@ -237,15 +240,15 @@ function OrderTabs({
         ...(showSchedule
           ? [
               {
-                label: "Toʻlov jadvali",
+                label: t("common.tolovJadvali"),
                 href: orderScheduleRoute(orderId),
                 active: segment === "schedule",
               },
             ]
           : []),
-        { label: "Topshirishlar" },
-        { label: "Fayllar" },
-        { label: "Tarix", href: orderHistoryRoute(orderId), active: segment === "history" },
+        { label: t("orders.orderTabs.topshirishlar") },
+        { label: t("orders.orderTabs.fayllar") },
+        { label: t("common.tarix"), href: orderHistoryRoute(orderId), active: segment === "history" },
       ]}
     />
   );
@@ -253,16 +256,16 @@ function OrderTabs({
 
 /** A deadline that passed while the work isn't delivered yet. */
 function LateNotice({ order }: { order: OrderCard }) {
+  const t = useTranslations();
   if (!order.deadline || !order.daysLate || !UNDELIVERED_ORDER_STATUSES.includes(order.status)) {
     return null;
   }
   return (
     <Alert className="border-destructive/30">
       <ClockAlertIcon className="text-destructive" />
-      <AlertTitle>Muddat {order.daysLate} kun oʻtib ketdi</AlertTitle>
+      <AlertTitle>{t("orders.lateNotice.muddatKunOtibKetdi", { daysLate: order.daysLate })}</AlertTitle>
       <AlertDescription>
-        Muddat {formatDateOnly(order.deadline)} edi. Yangi muddat kelishilgan boʻlsa, buyurtmani
-        tahrirlang.
+        {t("orders.lateNotice.muddatEdiYangiMuddat", { deadline: formatDateOnly(order.deadline) })}
       </AlertDescription>
     </Alert>
   );
@@ -270,19 +273,24 @@ function LateNotice({ order }: { order: OrderCard }) {
 
 /** Why the order is read-only, and the way back. */
 function ArchivedNotice({ order, canRestore }: { order: OrderCard; canRestore: boolean }) {
+  const t = useTranslations();
   if (order.client.archivedAt || order.project.archivedAt) {
     const client = !!order.client.archivedAt;
     return (
       <Alert>
         <ArchiveIcon />
-        <AlertTitle>{client ? "Mijoz arxivda" : "Loyiha arxivda"}</AlertTitle>
+        <AlertTitle>{client ? t("common.mijozArxivda") : t("common.loyihaArxivda")}</AlertTitle>
         <AlertDescription>
-          Buyurtmani oʻzgartirish uchun avval {client ? "mijozni" : "loyihani"} arxivdan tiklang.
+          {t(
+            client
+              ? "orders.archivedNotice.restoreClientFirst"
+              : "orders.archivedNotice.restoreProjectFirst",
+          )}
         </AlertDescription>
         <AlertAction>
           <Button size="sm" variant="outline" asChild>
             <Link href={client ? clientRoute(order.client.id) : projectRoute(order.project.id)}>
-              {client ? "Mijozga oʻtish" : "Loyihaga oʻtish"}
+              {client ? t("common.mijozgaOtish") : t("orders.archivedNotice.loyihagaOtish")}
             </Link>
           </Button>
         </AlertAction>
@@ -293,9 +301,9 @@ function ArchivedNotice({ order, canRestore }: { order: OrderCard; canRestore: b
   return (
     <Alert>
       <ArchiveIcon />
-      <AlertTitle>Buyurtma arxivda</AlertTitle>
+      <AlertTitle>{t("common.buyurtmaArxivda")}</AlertTitle>
       <AlertDescription>
-        Arxivlangan. Oʻzgartirish uchun avval tiklang.
+        {t("orders.archivedNotice.arxivlanganOzgartirishUchunAvval")}
       </AlertDescription>
       {canRestore ? (
         <AlertAction>
@@ -308,6 +316,7 @@ function ArchivedNotice({ order, canRestore }: { order: OrderCard; canRestore: b
 
 /** "Tiklash" in the archived-order banner (`orders.archive`). */
 function RestoreButton({ order }: { order: OrderCard }) {
+  const t = useTranslations();
   const action = useOrderAction(order.id);
   return (
     <Button
@@ -317,8 +326,8 @@ function RestoreButton({ order }: { order: OrderCard }) {
       // Not `mutate`'s own callbacks: the card it saves hides this button before they would run.
       onClick={() =>
         action.mutateAsync("restore").then(
-          () => toast.success(orderDoneMessages.restore),
-          (error) => toast.error(getOrderActionError(error)),
+          () => toast.success(orderDoneMessages(t).restore),
+          (error) => toast.error(getOrderActionError(t, error)),
         )
       }
     >
@@ -327,18 +336,19 @@ function RestoreButton({ order }: { order: OrderCard }) {
       ) : (
         <ArchiveRestoreIcon data-icon="inline-start" />
       )}
-      Tiklash
+      {t("common.tiklash")}
     </Button>
   );
 }
 
 /** Not-found, no-access and error states: the back button and a "Buyurtma" title. */
 function PlainLayout({ children }: { children: ReactNode }) {
+  const t = useTranslations();
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
         <BackButton fallbackHref={routes.orders} />
-        <h1 className="text-2xl font-semibold tracking-tight">Buyurtma</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{t("common.buyurtma")}</h1>
       </div>
       {children}
     </div>
@@ -346,6 +356,7 @@ function PlainLayout({ children }: { children: ReactNode }) {
 }
 
 function NotFound() {
+  const t = useTranslations();
   return (
     <PlainLayout>
       <Empty className="border">
@@ -353,14 +364,14 @@ function NotFound() {
           <EmptyMedia variant="icon">
             <ClipboardList />
           </EmptyMedia>
-          <EmptyTitle>Buyurtma topilmadi</EmptyTitle>
+          <EmptyTitle>{t("orders.notFound.buyurtmaTopilmadi")}</EmptyTitle>
           <EmptyDescription>
-            Havola notoʻgʻri, buyurtma butunlay oʻchirilgan yoki u sizga biriktirilmagan.
+            {t("orders.notFound.havolaNotogriBuyurtmaButunlay")}
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           <Button variant="outline" size="sm" asChild>
-            <Link href={routes.orders}>Buyurtmalar roʻyxatiga</Link>
+            <Link href={routes.orders}>{t("orders.notFound.buyurtmalarRoyxatiga")}</Link>
           </Button>
         </EmptyContent>
       </Empty>
@@ -369,6 +380,7 @@ function NotFound() {
 }
 
 function NoAccess() {
+  const t = useTranslations();
   return (
     <PlainLayout>
       <Empty className="border">
@@ -376,8 +388,8 @@ function NoAccess() {
           <EmptyMedia variant="icon">
             <ShieldX />
           </EmptyMedia>
-          <EmptyTitle>Ruxsat yoʻq</EmptyTitle>
-          <EmptyDescription>Buyurtmalarni koʻrish uchun ruxsatingiz yoʻq.</EmptyDescription>
+          <EmptyTitle>{t("common.ruxsatYoq")}</EmptyTitle>
+          <EmptyDescription>{t("orders.noAccess.buyurtmalarniKorishUchunRuxsatingiz")}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     </PlainLayout>

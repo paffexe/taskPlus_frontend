@@ -11,7 +11,7 @@ import {
 } from "@/entities/change-request";
 import { managerQueries } from "@/entities/manager";
 import { projectQueries } from "@/entities/project";
-import { ApiError, NETWORK_ERROR_TEXT, SERVER_ERROR_TEXT, useSession } from "@/shared/api";
+import { ApiError, useSession, ERROR_KEYS } from "@/shared/api";
 import { hasPermission } from "@/shared/auth";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
@@ -31,12 +31,14 @@ import { RequestFormDialog } from "./RequestFormDialog";
 import { RequestManagerDialog } from "./RequestManagerDialog";
 import { RequestsTable, RequestsTableSkeleton } from "./RequestsTable";
 import { RequestsToolbar } from "./RequestsToolbar";
+import { useTranslations } from "next-intl";
 
 /** Query parameter that opens the "new request" form (a project's "Yangi soʻrov"). */
 const CREATE_PARAM = "new";
 
 /** Every change request the user may see. */
 export function RequestsList() {
+  const t = useTranslations();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -141,8 +143,8 @@ export function RequestsList() {
           <EmptyMedia variant="icon">
             <ShieldX />
           </EmptyMedia>
-          <EmptyTitle>Ruxsat yoʻq</EmptyTitle>
-          <EmptyDescription>Oʻzgartirish soʻrovlarini koʻrish uchun ruxsatingiz yoʻq.</EmptyDescription>
+          <EmptyTitle>{t("common.ruxsatYoq")}</EmptyTitle>
+          <EmptyDescription>{t("changeRequests.requestsList.ozgartirishSorovlariniKorishUchun")}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     );
@@ -151,7 +153,7 @@ export function RequestsList() {
   const addButton = canCreate ? (
     <Button onClick={() => setCreating(true)}>
       <PlusIcon data-icon="inline-start" />
-      Yangi soʻrov
+      {t("common.yangiSorov")}
     </Button>
   ) : null;
 
@@ -168,7 +170,7 @@ export function RequestsList() {
             {canUpdate && manager && managerRequestCount > 0 ? (
               <Button variant="outline" onClick={() => setReassigning(true)}>
                 <ArrowRightLeftIcon data-icon="inline-start" />
-                Boshqa menejerga oʻtkazish
+                {t("common.boshqaMenejergaOtkazish")}
               </Button>
             ) : null}
             {addButton}
@@ -201,9 +203,9 @@ export function RequestsList() {
       ) : query.isError ? (
         <Alert variant="destructive">
           <CircleAlert />
-          <AlertTitle>Soʻrovlarni yuklab boʻlmadi</AlertTitle>
+          <AlertTitle>{t("changeRequests.requestsList.sorovlarniYuklabBolmadi")}</AlertTitle>
           <AlertDescription>
-            {query.error instanceof ApiError ? SERVER_ERROR_TEXT : NETWORK_ERROR_TEXT}
+            {query.error instanceof ApiError ? t(ERROR_KEYS.server) : t(ERROR_KEYS.network)}
           </AlertDescription>
           <AlertAction>
             <Button
@@ -212,7 +214,7 @@ export function RequestsList() {
               onClick={() => query.refetch()}
               disabled={query.isFetching}
             >
-              Qayta urinish
+              {t("common.qaytaUrinish")}
             </Button>
           </AlertAction>
         </Alert>

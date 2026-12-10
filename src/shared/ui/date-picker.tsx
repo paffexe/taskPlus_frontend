@@ -2,13 +2,23 @@
 
 import * as React from "react"
 import { CalendarIcon } from "lucide-react"
-import { uz } from "react-day-picker/locale"
+import { ru, uz, uzCyrl } from "react-day-picker/locale"
 import type { Month } from "date-fns"
 import { cn } from "cn"
 
 import { Button } from "@/shared/ui/button"
 import { Calendar } from "@/shared/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover"
+import { useLocale, useTranslations } from "next-intl";
+import type { Locale } from "@/shared/i18n";
+
+/** The calendar's month and day names for each app language. */
+const dayPickerLocales: Record<Locale, typeof uz> = { uz, "uz-Cyrl": uzCyrl, ru }
+
+/** react-day-picker's locale for an app language. */
+export function getDayPickerLocale(locale: Locale): typeof uz {
+  return dayPickerLocales[locale]
+}
 
 /** "2025-03-15" → local Date (no time-zone shift), or undefined for "" / invalid. */
 function parseDateOnly(value: string): Date | undefined {
@@ -49,7 +59,7 @@ type DatePickerProps = Omit<React.ComponentProps<typeof Button>, "value" | "onCh
 function DatePicker({
   value,
   onChange,
-  placeholder = "Sanani tanlang",
+  placeholder,
   fromYear = 1990,
   toYear = new Date().getFullYear() + 1,
   clearable = false,
@@ -58,6 +68,8 @@ function DatePicker({
   onBlur,
   ...props
 }: DatePickerProps) {
+  const t = useTranslations();
+  const calendarLocale = getDayPickerLocale(useLocale())
   const [open, setOpen] = React.useState(false)
   const selected = parseDateOnly(value)
 
@@ -79,18 +91,18 @@ function DatePicker({
           {...props}
         >
           <CalendarIcon data-icon="inline-start" />
-          {selected ? formatDisplay(selected) : placeholder}
+          {selected ? formatDisplay(selected) : (placeholder ?? t("shared.datePicker.placeholder"))}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align="start">
         <Calendar
           mode="single"
-          locale={uz}
+          locale={calendarLocale}
           captionLayout="dropdown"
           // Browsers lack Uzbek month names in Intl ("M12"); use the locale's own.
           formatters={{
             formatMonthDropdown: (date) =>
-              uz.localize.month(date.getMonth() as Month, { width: "wide" }),
+              calendarLocale.localize.month(date.getMonth() as Month, { width: "wide" }),
           }}
           selected={selected}
           defaultMonth={selected}
@@ -113,7 +125,7 @@ function DatePicker({
                 setOpen(false)
               }}
             >
-              Tozalash
+              {t("common.tozalash")}
             </Button>
           </div>
         ) : null}

@@ -20,10 +20,5 @@ export {
   TRANSACTIONS_QUERY_KEY,
 } from "./query-keys";
 export {
-  FORBIDDEN_TEXT,
-  GRANT_RULE_TEXT,
-  NETWORK_ERROR_TEXT,
-  SERVER_ERROR_TEXT,
-  TOO_MANY_REQUESTS_TEXT,
-  UNKNOWN_PERMISSION_TEXT,
+  ERROR_KEYS,
 } from "./error-text";

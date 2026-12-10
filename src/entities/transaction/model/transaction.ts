@@ -5,6 +5,7 @@ import {
   type FixedShareMode,
   type ShareWarning,
 } from "@/entities/share/@x/transaction";
+import type { Translator } from "@/shared/i18n";
 
 /** Handoff §12. The three types people enter; a REVERSAL undoes an approved one. */
 export const ENTERED_TYPES = ["INCOME", "EXPENSE", "PAYOUT"] as const;
@@ -30,35 +31,35 @@ export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 export const PAYMENT_STAGES = ["FIRST", "INTERIM", "FINAL", "FULL"] as const;
 export type PaymentStage = (typeof PAYMENT_STAGES)[number];
 
-export const transactionTypeLabels: Record<TransactionType, string> = {
-  INCOME: "Kirim",
-  EXPENSE: "Xarajat",
-  PAYOUT: "Xodimga toʻlov",
-  REVERSAL: "Qaytarish",
-};
+export const transactionTypeLabels = (t: Translator): Record<TransactionType, string> => ({
+  INCOME: t("transaction.type.INCOME"),
+  EXPENSE: t("transaction.type.EXPENSE"),
+  PAYOUT: t("transaction.type.PAYOUT"),
+  REVERSAL: t("transaction.type.REVERSAL"),
+});
 
-export const transactionStatusLabels: Record<TransactionStatus, string> = {
-  DRAFT: "Qoralama",
-  APPROVED: "Tasdiqlangan",
-};
+export const transactionStatusLabels = (t: Translator): Record<TransactionStatus, string> => ({
+  DRAFT: t("transaction.status.DRAFT"),
+  APPROVED: t("transaction.status.APPROVED"),
+});
 
-export const paymentMethodLabels: Record<PaymentMethod, string> = {
-  CASH: "Naqd",
-  UZCARD: "Uzcard",
-  HUMO: "Humo",
-  VISA: "Visa",
-  BANK_TRANSFER: "Bank oʻtkazmasi",
-  CLICK: "Click",
-  PAYME: "Payme",
-  OTHER: "Boshqa",
-};
+export const paymentMethodLabels = (t: Translator): Record<PaymentMethod, string> => ({
+  CASH: t("transaction.paymentMethod.CASH"),
+  UZCARD: t("transaction.paymentMethod.UZCARD"),
+  HUMO: t("transaction.paymentMethod.HUMO"),
+  VISA: t("transaction.paymentMethod.VISA"),
+  BANK_TRANSFER: t("transaction.paymentMethod.BANK_TRANSFER"),
+  CLICK: t("transaction.paymentMethod.CLICK"),
+  PAYME: t("transaction.paymentMethod.PAYME"),
+  OTHER: t("transaction.paymentMethod.OTHER"),
+});
 
-export const paymentStageLabels: Record<PaymentStage, string> = {
-  FIRST: "Birinchi",
-  INTERIM: "Oraliq",
-  FINAL: "Yakuniy",
-  FULL: "Toʻliq",
-};
+export const paymentStageLabels = (t: Translator): Record<PaymentStage, string> => ({
+  FIRST: t("transaction.paymentStage.FIRST"),
+  INTERIM: t("transaction.paymentStage.INTERIM"),
+  FINAL: t("transaction.paymentStage.FINAL"),
+  FULL: t("transaction.paymentStage.FULL"),
+});
 
 /** An employee a transaction names; `active: false` = left or archived. */
 export type TransactionPerson = { id: number; fullName: string; active: boolean };
@@ -169,21 +170,21 @@ export function cashFlow(
 }
 
 /** What the transaction is about: the order, what was bought, or who was paid. */
-export function transactionTitle(item: TransactionListItem): string {
+export function transactionTitle(t: Translator, item: TransactionListItem): string {
   if (item.description) return item.description;
   if (item.user) return item.user.fullName;
   if (item.order) return item.order.moduleName;
-  return item.reversed ? transactionTypeLabels[item.reversed.type] : transactionTypeLabels[item.type];
+  return item.reversed ? transactionTypeLabels(t)[item.reversed.type] : transactionTypeLabels(t)[item.type];
 }
 
 /** Under the title: "Kirim, Sharq Savdo", "Qaytarish: ortiqcha toʻlangan". */
-export function transactionSubtitle(item: TransactionListItem): string {
-  const label = transactionTypeLabels[item.type];
+export function transactionSubtitle(t: Translator, item: TransactionListItem): string {
+  const label = transactionTypeLabels(t)[item.type];
   switch (item.type) {
     case "INCOME":
       return item.order ? `${label}, ${item.order.client.name}` : label;
     case "EXPENSE":
-      return item.order ? `${label}, ${item.order.moduleName} uchun` : label;
+      return item.order ? t("transaction.transaction.uchun", { label, moduleName: item.order.moduleName }) : label;
     case "PAYOUT":
       return label;
     case "REVERSAL":
@@ -192,13 +193,13 @@ export function transactionSubtitle(item: TransactionListItem): string {
 }
 
 /** How a manager's share was worked out: "10%", "1 000 000 UZS, har toʻlovdan oz-ozdan". */
-export function shareBasis(
+export function shareBasis(t: Translator, 
   row: Pick<ShareRow, "kind" | "percent" | "fixedAmount" | "fixedMode">,
   currency: Currency,
 ): string | null {
   if (row.kind === "PERCENT" && row.percent) return `${row.percent}%`;
   if (row.kind === "FIXED" && row.fixedAmount) {
-    const mode = fixedShareModeLabels[row.fixedMode ?? "PROPORTIONAL"];
+    const mode = fixedShareModeLabels(t)[row.fixedMode ?? "PROPORTIONAL"];
     return `${formatMoney(row.fixedAmount, currency)}, ${mode.charAt(0).toLowerCase()}${mode.slice(1)}`;
   }
   return null;

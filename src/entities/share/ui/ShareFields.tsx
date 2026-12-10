@@ -29,6 +29,8 @@ import {
   type ShareFormErrors,
   type ShareFormValues,
 } from "../model/share-form";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
 /** The order a share is set for. */
 export type ShareOrder = {
@@ -50,10 +52,10 @@ type ShareFieldsProps = {
   order: ShareOrder | null;
 };
 
-const modeHints: Record<FixedShareMode, string> = {
-  PROPORTIONAL: "Mijoz yarmini toʻlasa, menejer ham ulushining yarmini oladi.",
-  FIRST_PAYMENTS: "Ulush darhol beriladi. Toʻlov yetmasa, qolgani keyingisidan.",
-};
+const modeHints = (t: Translator): Record<FixedShareMode, string> => ({
+  PROPORTIONAL: t("share.modeHint.PROPORTIONAL"),
+  FIRST_PAYMENTS: t("share.modeHint.FIRST_PAYMENTS"),
+});
 
 /** Payment used in the percent example when there is no order amount to use. */
 const EXAMPLE_PAYMENT = "10000000";
@@ -67,29 +69,30 @@ export function ShareFields({
   idPrefix,
   order,
 }: ShareFieldsProps) {
+  const t = useTranslations();
   const choices: { value: ShareChoice; label: string; hint: string }[] = [
-    ...(order ? [{ value: "OWN" as const, label: "Odatdagi ulushi", hint: order.usual }] : []),
+    ...(order ? [{ value: "OWN" as const, label: t("share.shareFields.odatdagiUlushi"), hint: order.usual }] : []),
     {
       value: "NONE",
-      label: shareKindLabels.NONE,
-      hint: order ? "Bu buyurtmadan ulush olmaydi" : "Faqat oylik oladi",
+      label: shareKindLabels(t).NONE,
+      hint: order ? t("share.shareFields.buBuyurtmadanUlushOlmaydi") : t("share.shareFields.faqatOylikOladi"),
     },
-    { value: "PERCENT", label: shareKindLabels.PERCENT, hint: "Har bir toʻlovdan foiz" },
+    { value: "PERCENT", label: shareKindLabels(t).PERCENT, hint: t("share.shareFields.harBirTolovdanFoiz") },
     {
       value: "FIXED",
-      label: shareKindLabels.FIXED,
+      label: shareKindLabels(t).FIXED,
       hint: !order
-        ? "Har bir buyurtma uchun bir xil summa"
+        ? t("share.shareFields.harBirBuyurtmaUchun")
         : order.currency
-          ? `Buyurtma valyutasida: ${order.currency}`
-          : "Buyurtma valyutasida",
+          ? t("share.shareFields.inOrderCurrency", { currency: order.currency })
+          : t("share.shareFields.orderCurrency"),
     },
   ];
 
   return (
     <>
       <FieldSet>
-        <FieldLegend variant="label">Ulush turi</FieldLegend>
+        <FieldLegend variant="label">{t("share.shareFields.ulushTuri")}</FieldLegend>
         <RadioGroup
           value={values.choice}
           onValueChange={(value) => onChange({ choice: value as ShareChoice })}
@@ -138,11 +141,12 @@ function OptionCard({
 }
 
 function PercentField({ values, onChange, errors, disabled, idPrefix, order }: ShareFieldsProps) {
+  const t = useTranslations();
   const id = `${idPrefix}-percent`;
   const percent = parsePercent(values.percent);
   return (
     <Field data-invalid={!!errors.percent} data-disabled={disabled}>
-      <FieldLabel htmlFor={id}>Foiz</FieldLabel>
+      <FieldLabel htmlFor={id}>{t("share.percentField.foiz")}</FieldLabel>
       <InputGroup className="max-w-40">
         <InputGroupInput
           id={id}
@@ -165,22 +169,23 @@ function PercentField({ values, onChange, errors, disabled, idPrefix, order }: S
       {errors.percent ? (
         <FieldError>{errors.percent}</FieldError>
       ) : percent ? (
-        <FieldDescription>{percentExampleText(percent, order)}</FieldDescription>
+        <FieldDescription>{percentExampleText(t, percent, order)}</FieldDescription>
       ) : null}
     </Field>
   );
 }
 
-function percentExampleText(percent: string, order: ShareOrder | null): string {
+function percentExampleText(t: Translator, percent: string, order: ShareOrder | null): string {
   if (order?.agreedAmount && order.currency) {
     const share = percentShareExample(order.agreedAmount, percent);
-    return `Buyurtma toʻliq toʻlansa (${formatMoney(order.agreedAmount, order.currency)}), menejer ${formatMoney(share, order.currency)} oladi.`;
+    return t("share.shareFields.buyurtmaToliqTolansaMenejer", { agreedAmount: formatMoney(order.agreedAmount, order.currency), share: formatMoney(share, order.currency) });
   }
   const share = percentShareExample(EXAMPLE_PAYMENT, percent);
-  return `Masalan, ${formatMoney(EXAMPLE_PAYMENT, "UZS")} toʻlovdan ${formatMoney(share, "UZS")} oladi.`;
+  return t("share.shareFields.masalanTolovdanOladi", { examplePayment: formatMoney(EXAMPLE_PAYMENT, "UZS"), share: formatMoney(share, "UZS") });
 }
 
 function FixedFields({ values, onChange, errors, disabled, idPrefix, order }: ShareFieldsProps) {
+  const t = useTranslations();
   const id = `${idPrefix}-amount`;
   // The order's own amount when it is known; else an order ten times the share.
   const total = order?.agreedAmount ?? (values.fixedAmount ? `${values.fixedAmount}0` : null);
@@ -191,7 +196,7 @@ function FixedFields({ values, onChange, errors, disabled, idPrefix, order }: Sh
   return (
     <>
       <Field data-invalid={!!errors.fixedAmount} data-disabled={disabled}>
-        <FieldLabel htmlFor={id}>Summa</FieldLabel>
+        <FieldLabel htmlFor={id}>{t("common.summa")}</FieldLabel>
         <div className="flex max-w-sm items-center gap-2">
           <MoneyInput
             id={id}
@@ -211,7 +216,7 @@ function FixedFields({ values, onChange, errors, disabled, idPrefix, order }: Sh
               onValueChange={(value) => onChange({ currency: value as Currency })}
               disabled={disabled}
             >
-              <SelectTrigger className="w-24 shrink-0" aria-label="Valyuta">
+              <SelectTrigger className="w-24 shrink-0" aria-label={t("common.valyuta")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -230,12 +235,12 @@ function FixedFields({ values, onChange, errors, disabled, idPrefix, order }: Sh
       </Field>
 
       <FieldSet>
-        <FieldLegend variant="label">Menejer bu pulni qachon oladi?</FieldLegend>
+        <FieldLegend variant="label">{t("share.fixedFields.menejerBuPulniQachon")}</FieldLegend>
         {example ? (
           <FieldDescription>
-            {order?.agreedAmount ? "Bu buyurtmada: " : "Misol: "}
-            {currency ? formatMoney(example, currency) : groupDigits(example)} ni mijoz ikki marta
-            boʻlib toʻlasa.
+            {t(order?.agreedAmount ? "share.fixedFields.exampleThisOrder" : "share.fixedFields.example", {
+              amount: currency ? formatMoney(example, currency) : groupDigits(example),
+            })}
           </FieldDescription>
         ) : null}
         <RadioGroup
@@ -245,7 +250,7 @@ function FixedFields({ values, onChange, errors, disabled, idPrefix, order }: Sh
           className="grid-cols-1 sm:grid-cols-2"
         >
           {FIXED_SHARE_MODES.map((mode) => (
-            <OptionCard key={mode} value={mode} label={fixedShareModeLabels[mode]} hint={modeHints[mode]}>
+            <OptionCard key={mode} value={mode} label={fixedShareModeLabels(t)[mode]} hint={modeHints(t)[mode]}>
               {example ? (
                 <PaymentsExample total={example} fixedAmount={values.fixedAmount} mode={mode} />
               ) : null}
@@ -267,14 +272,15 @@ function PaymentsExample({
   fixedAmount: string;
   mode: FixedShareMode;
 }) {
+  const t = useTranslations();
   return (
     <span className="mt-auto grid grid-cols-[auto_1fr_1fr] gap-x-2 gap-y-1 border-t pt-2.5 text-xs tabular-nums">
       <span />
-      <span className="text-right text-muted-foreground">Mijoz toʻlaydi</span>
-      <span className="text-right text-muted-foreground">Menejer oladi</span>
+      <span className="text-right text-muted-foreground">{t("share.paymentsExample.mijozTolaydi")}</span>
+      <span className="text-right text-muted-foreground">{t("share.paymentsExample.menejerOladi")}</span>
       {fixedShareExample(total, fixedAmount, mode).map((payment, index) => (
         <span key={index} className="contents">
-          <span className="text-muted-foreground">{index + 1}-toʻlov</span>
+          <span className="text-muted-foreground">{t("share.paymentsExample.tolov", { value: index + 1 })}</span>
           <span className="text-right">{groupDigits(payment.paid)}</span>
           <span className="text-right font-medium">{groupDigits(payment.share)}</span>
         </span>

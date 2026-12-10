@@ -3,6 +3,7 @@ import type { ClientRef } from "@/entities/client";
 import type { PickedManager } from "@/entities/manager";
 import type { ProjectCard } from "@/entities/project";
 import type { CreateProjectDto, UpdateProjectDto } from "../api/project-mutations";
+import type { Translator } from "@/shared/i18n";
 
 /** Backend limits (handoff §8). */
 export const PROJECT_NAME_MAX_LENGTH = 200;
@@ -26,24 +27,24 @@ const ref = (message: string) =>
   });
 
 /** `creating`: the client and manager are asked too. */
-export const projectFormSchema = (creating: boolean) =>
+export const projectFormSchema = (t: Translator, creating: boolean) =>
   Joi.object<ProjectFormValues>({
-    client: creating ? ref("Mijozni tanlang") : Joi.any(),
+    client: creating ? ref(t("projects.projectForm.mijozniTanlang")) : Joi.any(),
     name: Joi.string()
       .trim()
       .replace(/\s+/g, " ")
       .max(PROJECT_NAME_MAX_LENGTH)
       .required()
       .messages({
-        "string.empty": "Nomini kiriting",
-        "any.required": "Nomini kiriting",
-        "string.max": `Nomi ${PROJECT_NAME_MAX_LENGTH} belgidan oshmasin`,
+        "string.empty": t("projects.projectForm.nominiKiriting"),
+        "any.required": t("projects.projectForm.nominiKiriting"),
+        "string.max": t("projects.projectForm.nomiBelgidanOshmasin", { projectNameMaxLength: PROJECT_NAME_MAX_LENGTH }),
       }),
     description: Joi.string()
       .allow("")
       .trim()
       .max(PROJECT_DESCRIPTION_MAX_LENGTH)
-      .messages({ "string.max": `Tavsif ${PROJECT_DESCRIPTION_MAX_LENGTH} belgidan oshmasin` }),
+      .messages({ "string.max": t("projects.projectForm.tavsifBelgidanOshmasin", { projectDescriptionMaxLength: PROJECT_DESCRIPTION_MAX_LENGTH }) }),
     // Left empty, the backend gives the client's manager (or asks for one if it has none).
     manager: Joi.any(),
     statusId: Joi.number().allow(null),

@@ -1,35 +1,31 @@
-import {
-  ApiError,
-  FORBIDDEN_TEXT,
-  NETWORK_ERROR_TEXT,
-  SERVER_ERROR_TEXT,
-  TOO_MANY_REQUESTS_TEXT,
-} from "@/shared/api";
+import { ApiError, ERROR_KEYS } from "@/shared/api";
+import type { Translator } from "@/shared/i18n";
 
 /** Exact English messages (handoff §10, order parts) → Uzbek. */
-const messages: Record<string, string> = {
-  "Restore the part first": "Avval qismni arxivdan tiklang.",
-  "Part is already archived": "Qism allaqachon arxivda.",
-  "Part is not archived": "Qism arxivda emas.",
+const messages = (t: Translator): Record<string, string> => ({
+  "Restore the part first": t("settings.partError.avvalQismniArxivdanTiklang"),
+  "Part is already archived": t("settings.partError.qismAllaqachonArxivda"),
+  "Part is not archived": t("settings.partError.qismArxivdaEmas"),
   "Only archived parts can be deleted permanently":
-    "Faqat arxivdagi qismni butunlay oʻchirish mumkin.",
+    t("settings.partError.faqatArxivdagiQismniButunlay"),
   "Part is still used by other records":
-    "Bu qism kimgadir berilgan (hozir yoki oldin): uni butunlay oʻchirib boʻlmaydi.",
-  "Part not found": "Qism topilmadi. Ehtimol, u oʻchirilgan.",
-  "name is already taken": "Shu nomli qism allaqachon bor.",
-};
+    t("settings.partError.buQismKimgadirBerilgan"),
+  "Part not found": t("settings.partError.qismTopilmadiEhtimolU"),
+  "name is already taken": t("settings.partError.shuNomliQismAllaqachon"),
+});
 
-export function getPartError(error: unknown): string {
-  if (!(error instanceof ApiError)) return NETWORK_ERROR_TEXT;
-  const known = messages[error.message];
+export function getPartError(t: Translator, error: unknown): string {
+  if (!(error instanceof ApiError)) return t(ERROR_KEYS.network);
+  const known = messages(t)[error.message];
   if (known) return known;
   if (error.status === 400 && error.messages.some((text) => text.startsWith("name"))) {
-    return `Nomi 1–${PART_NAME_MAX_LENGTH} belgi boʻlsin.`;
+    return t("settings.partError.nomi1BelgiBolsin", { partNameMaxLength: PART_NAME_MAX_LENGTH });
   }
-  if (error.status === 404) return messages["Part not found"];
-  if (error.status === 403) return FORBIDDEN_TEXT;
-  if (error.status === 429) return TOO_MANY_REQUESTS_TEXT;
-  return SERVER_ERROR_TEXT;
+  // i18n-ignore
+  if (error.status === 404) return messages(t)["Part not found"];
+  if (error.status === 403) return t(ERROR_KEYS.forbidden);
+  if (error.status === 429) return t(ERROR_KEYS.tooManyRequests);
+  return t(ERROR_KEYS.server);
 }
 
 /** Backend limit. */

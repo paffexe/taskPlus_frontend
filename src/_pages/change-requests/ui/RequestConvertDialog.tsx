@@ -64,6 +64,7 @@ import {
 } from "../model/convert-form";
 import { getRequestFormError } from "../model/request-error";
 import { DateField } from "./DateField";
+import { useTranslations } from "next-intl";
 
 /** Turns a request the client pays for into an order (handoff §13). */
 export function RequestConvertDialog({
@@ -100,6 +101,7 @@ function ConvertForm({
   onBusyChange: (busy: boolean) => void;
   onDone: () => void;
 }) {
+  const t = useTranslations();
   const formId = useId();
   const router = useRouter();
   const { user } = useSession();
@@ -120,7 +122,7 @@ function ConvertForm({
     getFieldState,
     formState: { errors },
   } = useForm<ConvertFormValues>({
-    resolver: joiResolver(convertFormSchema(!!member)),
+    resolver: joiResolver(convertFormSchema(t, !!member)),
     defaultValues: convertFormValues(request, today),
   });
 
@@ -129,12 +131,12 @@ function ConvertForm({
   // Fields are disabled while saving, so the one at fault gets focus once they are back.
   const failure = convert.error;
   useEffect(() => {
-    const field = failure ? getRequestFormError(failure, CONVERT_FORM_FIELDS).field : undefined;
+    const field = failure ? getRequestFormError(t, failure, CONVERT_FORM_FIELDS).field : undefined;
     if (field && field !== "partIds") setFocus(field);
-  }, [failure, setFocus]);
+  }, [failure, setFocus, t]);
 
   const onSubmit = handleSubmit(async (values) => {
-    const dateProblem = checkConvertDates(values, today);
+    const dateProblem = checkConvertDates(t, values, today);
     if (dateProblem) {
       setError(dateProblem.field, { type: "rule", message: dateProblem.message });
       setFocus(dateProblem.field);
@@ -143,13 +145,13 @@ function ConvertForm({
     try {
       // Awaited, not `mutate` callbacks: a converted request takes this dialog off the page.
       const card = await convert.mutateAsync(toConvertDto(values, today, !!member));
-      toast.success("Buyurtma yaratildi");
+      toast.success(t("changeRequests.convertForm.buyurtmaYaratildi"));
       onDone();
       if (card.order && hasScopedPermission(user?.permissions ?? [], "orders.read")) {
         router.push(orderRoute(card.order.id));
       }
     } catch (error) {
-      const { field, message } = getRequestFormError(error, CONVERT_FORM_FIELDS);
+      const { field, message } = getRequestFormError(t, error, CONVERT_FORM_FIELDS);
       setError(field ?? "root", { type: "server", message });
     }
   });
@@ -157,9 +159,9 @@ function ConvertForm({
   return (
     <>
       <DialogHeader className="border-b p-4 pr-12">
-        <DialogTitle>Buyurtmaga aylantirish</DialogTitle>
+        <DialogTitle>{t("common.buyurtmagaAylantirish")}</DialogTitle>
         <DialogDescription>
-          {request.title}, {request.project.name}. Keyin soʻrovni oʻzgartirib boʻlmaydi.
+          {t("changeRequests.convertForm.keyinSorovniOzgartiribBolmaydi", { title: request.title, name: request.project.name })}
         </DialogDescription>
       </DialogHeader>
 
@@ -174,7 +176,7 @@ function ConvertForm({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <Field data-invalid={!!errors.service} data-disabled={isPending}>
-              <FieldLabel htmlFor={`${formId}-service`}>Xizmat</FieldLabel>
+              <FieldLabel htmlFor={`${formId}-service`}>{t("common.xizmat")}</FieldLabel>
               <Controller
                 control={control}
                 name="service"
@@ -204,7 +206,7 @@ function ConvertForm({
             </Field>
 
             <Field data-invalid={!!errors.agreedAmount} data-disabled={isPending}>
-              <FieldLabel htmlFor={`${formId}-amount`}>Kelishilgan summa</FieldLabel>
+              <FieldLabel htmlFor={`${formId}-amount`}>{t("common.kelishilganSumma")}</FieldLabel>
               <div className="flex gap-2">
                 <Controller
                   control={control}
@@ -216,7 +218,7 @@ function ConvertForm({
                       value={field.value}
                       onChange={field.onChange}
                       onBlur={field.onBlur}
-                      placeholder="Masalan: 500 000"
+                      placeholder={t("changeRequests.convertForm.amountExample")}
                       className="min-w-0 flex-1 tabular-nums"
                       disabled={isPending}
                       aria-invalid={!!errors.agreedAmount}
@@ -228,7 +230,7 @@ function ConvertForm({
                   name="currency"
                   render={({ field }) => (
                     <Select value={field.value} onValueChange={field.onChange} disabled={isPending}>
-                      <SelectTrigger className="w-24" aria-label="Valyuta">
+                      <SelectTrigger className="w-24" aria-label={t("common.valyuta")}>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -249,7 +251,7 @@ function ConvertForm({
           </div>
 
           <Field data-invalid={!!errors.moduleName} data-disabled={isPending}>
-            <FieldLabel htmlFor={`${formId}-module`}>Modul yoki ish nomi</FieldLabel>
+            <FieldLabel htmlFor={`${formId}-module`}>{t("changeRequests.convertForm.modulYokiIshNomi")}</FieldLabel>
             <Input
               id={`${formId}-module`}
               autoComplete="off"
@@ -279,7 +281,7 @@ function ConvertForm({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <Field data-invalid={!!errors.manager} data-disabled={isPending}>
-              <FieldLabel htmlFor={`${formId}-manager`}>Masʼul menejer</FieldLabel>
+              <FieldLabel htmlFor={`${formId}-manager`}>{t("common.masulMenejer")}</FieldLabel>
               <Controller
                 control={control}
                 name="manager"
@@ -298,12 +300,12 @@ function ConvertForm({
                 <FieldError errors={[errors.manager]} />
               ) : request.manager.active ? null : (
                 <FieldDescription>
-                  {request.manager.fullName} endi menejer emas: boshqasini tanlang.
+                  {t("changeRequests.convertForm.endiMenejerEmasBoshqasini", { fullName: request.manager.fullName })}
                 </FieldDescription>
               )}
             </Field>
             <Field data-invalid={!!errors.soldBy} data-disabled={isPending}>
-              <FieldLabel htmlFor={`${formId}-sold-by`}>Sotgan xodim</FieldLabel>
+              <FieldLabel htmlFor={`${formId}-sold-by`}>{t("common.sotganXodim")}</FieldLabel>
               <Controller
                 control={control}
                 name="soldBy"
@@ -313,7 +315,7 @@ function ConvertForm({
                     ref={field.ref}
                     value={field.value}
                     onChange={field.onChange}
-                    placeholder="Masʼul menejer"
+                    placeholder={t("common.masulMenejer")}
                     disabled={isPending}
                     invalid={!!errors.soldBy}
                   />
@@ -322,7 +324,7 @@ function ConvertForm({
               {errors.soldBy ? (
                 <FieldError errors={[errors.soldBy]} />
               ) : (
-                <FieldDescription>Mijoz bilan kelishgan odam.</FieldDescription>
+                <FieldDescription>{t("changeRequests.convertForm.mijozBilanKelishganOdam")}</FieldDescription>
               )}
             </Field>
           </div>
@@ -331,14 +333,14 @@ function ConvertForm({
             <DateField
               control={control}
               name="agreedAt"
-              label="Kelishilgan sana"
+              label={t("common.kelishilganSana")}
               disabled={isPending}
               toYear={thisYear}
             />
             <DateField
               control={control}
               name="startedAt"
-              label="Boshlanish"
+              label={t("common.boshlanish")}
               optional
               disabled={isPending}
               toYear={thisYear + 5}
@@ -346,7 +348,7 @@ function ConvertForm({
             <DateField
               control={control}
               name="deadline"
-              label="Muddat"
+              label={t("common.muddat")}
               optional
               disabled={isPending}
               toYear={thisYear + 5}
@@ -355,13 +357,13 @@ function ConvertForm({
 
           <Field data-invalid={!!errors.note} data-disabled={isPending}>
             <FieldLabel htmlFor={`${formId}-note`}>
-              Izoh <span className="font-normal text-muted-foreground">(ixtiyoriy)</span>
+              {t("common.izoh")}{" "}<span className="font-normal text-muted-foreground">{t("common.ixtiyoriy")}</span>
             </FieldLabel>
             <Textarea
               id={`${formId}-note`}
               rows={2}
               maxLength={ORDER_NOTE_MAX_LENGTH}
-              placeholder="Kelishuv shartlari…"
+              placeholder={t("changeRequests.convertForm.kelishuvShartlari")}
               disabled={isPending}
               aria-invalid={!!errors.note}
               {...register("note")}
@@ -374,12 +376,12 @@ function ConvertForm({
       <DialogFooter className="m-0 border-t p-4">
         <DialogClose asChild>
           <Button variant="outline" disabled={isPending}>
-            Bekor qilish
+            {t("common.bekorQilish")}
           </Button>
         </DialogClose>
         <Button type="submit" form={formId} disabled={isPending}>
           {isPending ? <Spinner data-icon="inline-start" /> : null}
-          Buyurtma yaratish
+          {t("changeRequests.convertForm.buyurtmaYaratish")}
         </Button>
       </DialogFooter>
     </>
@@ -400,6 +402,7 @@ function PartsField({
   error: string | undefined;
   disabled: boolean;
 }) {
+  const t = useTranslations();
   const parts = useQuery(orderQueries.parts("false"));
   const toggle = (id: number) => {
     if (value.includes(id)) onChange(value.filter((other) => other !== id));
@@ -408,15 +411,15 @@ function PartsField({
   return (
     <FieldSet data-invalid={!!error} data-disabled={disabled} className="gap-2">
       <FieldLegend variant="label" className="mb-2">
-        {name} nima ish qiladi
+        {t("changeRequests.partsField.nimaIshQiladi", { name })}
       </FieldLegend>
       {parts.isPending ? (
         <Skeleton className="h-7 w-48" />
       ) : parts.isError ? (
-        <FieldError>Qismlar roʻyxatini yuklab boʻlmadi.</FieldError>
+        <FieldError>{t("changeRequests.partsField.qismlarRoyxatiniYuklabBolmadi")}</FieldError>
       ) : parts.data.length === 0 ? (
         <FieldError>
-          Qismlar roʻyxati boʻsh: avval Sozlamalarda Backend, Frontend kabi qismlarni qoʻshing.
+          {t("changeRequests.partsField.qismlarRoyxatiBoshAvval")}
         </FieldError>
       ) : (
         <div className="flex flex-wrap gap-1.5">
@@ -447,7 +450,7 @@ function PartsField({
       {error ? (
         <FieldError>{error}</FieldError>
       ) : (
-        <FieldDescription>Ijrochi buyurtma jamoasiga qoʻshiladi.</FieldDescription>
+        <FieldDescription>{t("changeRequests.partsField.ijrochiBuyurtmaJamoasigaQoshiladi")}</FieldDescription>
       )}
     </FieldSet>
   );

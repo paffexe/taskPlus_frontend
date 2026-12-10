@@ -1,5 +1,6 @@
 import { cn } from "@/shared/lib/cn";
 import { orderStatusLabels, type OrderStatus } from "../model/status";
+import { useTranslations } from "next-intl";
 
 /** Colour by meaning: waiting, in work, with the client, sent back, done, closed, dropped. */
 const tones: Record<OrderStatus, string> = {
@@ -19,6 +20,7 @@ export function OrderStatusBadge({
   status: OrderStatus;
   className?: string;
 }) {
+  const t = useTranslations();
   return (
     <span
       className={cn(
@@ -28,7 +30,7 @@ export function OrderStatusBadge({
       )}
     >
       <span aria-hidden className="size-1.5 rounded-full bg-(--dot)" />
-      {orderStatusLabels[status]}
+      {orderStatusLabels(t)[status]}
     </span>
   );
 }

@@ -7,6 +7,7 @@ import { MONEY_PATTERN, type Currency } from "@/shared/lib/money";
 import type { ConvertRequestDto } from "../api/request-mutations";
 import { ORDER_NOTE_MAX_LENGTH, SHORT_TEXT_MAX_LENGTH } from "../config/limits";
 import { FUTURE_DATE_TEXT, beforeDateText } from "./request-error";
+import type { Translator } from "@/shared/i18n";
 
 /** The order a request is turned into. */
 export type ConvertFormValues = {
@@ -45,47 +46,47 @@ const picked = (message: string) =>
   Joi.object().unknown(true).required().messages({ "any.required": message, "object.base": message });
 
 /** `withParts`: the assignee joins the order's team, so their parts are asked for. */
-export const convertFormSchema = (withParts: boolean) =>
+export const convertFormSchema = (t: Translator, withParts: boolean) =>
   Joi.object<ConvertFormValues>({
-    service: picked("Xizmatni tanlang"),
+    service: picked(t("common.chooseService")),
     moduleName: Joi.string()
       .trim()
       .replace(/\s+/g, " ")
       .max(SHORT_TEXT_MAX_LENGTH)
       .required()
       .messages({
-        "string.empty": "Modul yoki ish nomini kiriting",
-        "string.max": `Nomi ${SHORT_TEXT_MAX_LENGTH} belgidan oshmasin`,
+        "string.empty": t("changeRequests.convertForm.modulYokiIshNomini"),
+        "string.max": t("changeRequests.convertForm.nomiBelgidanOshmasin", { shortTextMaxLength: SHORT_TEXT_MAX_LENGTH }),
       }),
     agreedAmount: Joi.string().pattern(MONEY_PATTERN).required().messages({
-      "string.empty": "Kelishilgan summani kiriting",
-      "string.pattern.base": "Summa 1 dan katta butun son boʻlsin",
+      "string.empty": t("changeRequests.convertForm.kelishilganSummaniKiriting"),
+      "string.pattern.base": t("changeRequests.convertForm.summa1DanKatta"),
     }),
     currency: Joi.string().required(),
-    manager: picked("Masʼul menejerni tanlang"),
+    manager: picked(t("changeRequests.convertForm.masulMenejerniTanlang")),
     soldBy: Joi.any(),
-    agreedAt: Joi.string().required().messages({ "string.empty": "Kelishilgan sanani tanlang" }),
+    agreedAt: Joi.string().required().messages({ "string.empty": t("changeRequests.convertForm.kelishilganSananiTanlang") }),
     startedAt: Joi.string().allow(""),
     deadline: Joi.string().allow(""),
     note: Joi.string()
       .allow("")
       .trim()
       .max(ORDER_NOTE_MAX_LENGTH)
-      .messages({ "string.max": `Izoh ${ORDER_NOTE_MAX_LENGTH} belgidan oshmasin` }),
+      .messages({ "string.max": t("changeRequests.convertForm.izohBelgidanOshmasin", { orderNoteMaxLength: ORDER_NOTE_MAX_LENGTH }) }),
     partIds: withParts
-      ? Joi.array().min(1).messages({ "array.min": "Kamida bitta qism tanlang" })
+      ? Joi.array().min(1).messages({ "array.min": t("changeRequests.convertForm.kamidaBittaQismTanlang") })
       : Joi.any(),
   });
 
 /** The order's date rules (handoff §10): its start is still a plan, so it may be in the future. */
-export function checkConvertDates(
+export function checkConvertDates(t: Translator, 
   values: ConvertFormValues,
   today: string,
 ): { field: "agreedAt" | "startedAt" | "deadline"; message: string } | null {
-  if (values.agreedAt > today) return { field: "agreedAt", message: FUTURE_DATE_TEXT };
+  if (values.agreedAt > today) return { field: "agreedAt", message: FUTURE_DATE_TEXT(t) };
   for (const field of ["startedAt", "deadline"] as const) {
     if (values[field] && values[field] < values.agreedAt) {
-      return { field, message: beforeDateText("agreedAt") };
+      return { field, message: beforeDateText(t, "agreedAt") };
     }
   }
   return null;

@@ -21,12 +21,14 @@ import { performClientAction, type ClientAction } from "../api/client-mutations"
 import type { ClientListItem } from "../api/clients";
 import { getClientActionError } from "../model/client-error";
 import { ClientFormDialog } from "./ClientFormDialog";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
-const doneMessages: Record<ClientAction, string> = {
-  archive: "Mijoz arxivlandi",
-  restore: "Mijoz arxivdan tiklandi",
-  delete: "Mijoz butunlay oʻchirildi",
-};
+const doneMessages = (t: Translator): Record<ClientAction, string> => ({
+  archive: t("clients.clientRowActions.archive"),
+  restore: t("clients.clientRowActions.restore"),
+  delete: t("clients.clientRowActions.delete"),
+});
 
 type ClientRowActionsProps = {
   client: ClientListItem;
@@ -38,6 +40,7 @@ type ClientRowActionsProps = {
  * permanent delete for archived clients (asks first).
  */
 export function ClientRowActions({ client, permissions }: ClientRowActionsProps) {
+  const t = useTranslations();
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -55,14 +58,14 @@ export function ClientRowActions({ client, permissions }: ClientRowActionsProps)
       await performClientAction(queryClient, client.id, action);
       const undo: ClientAction | null =
         action === "archive" ? "restore" : action === "restore" ? "archive" : null;
-      toast.success(isUndo ? "Amal bekor qilindi" : doneMessages[action], {
+      toast.success(isUndo ? t("common.amalBekorQilindi") : doneMessages(t)[action], {
         action:
           !isUndo && undo
-            ? { label: "Qaytarish", onClick: () => void run(undo, { isUndo: true }) }
+            ? { label: t("common.qaytarish"), onClick: () => void run(undo, { isUndo: true }) }
             : undefined,
       });
     } catch (error) {
-      toast.error(getClientActionError(error));
+      toast.error(getClientActionError(t, error));
     } finally {
       setPending(null);
     }
@@ -76,7 +79,7 @@ export function ClientRowActions({ client, permissions }: ClientRowActionsProps)
       {canUpdate && !archived ? (
         <>
           <ActionButton
-            label="Tahrirlash"
+            label={t("common.tahrirlash")}
             tone="info"
             disabled={busy}
             onClick={() => setEditing(true)}
@@ -90,7 +93,7 @@ export function ClientRowActions({ client, permissions }: ClientRowActionsProps)
       {canArchive ? (
         archived ? (
           <ActionButton
-            label="Arxivdan tiklash"
+            label={t("common.arxivdanTiklash")}
             tone="success"
             disabled={busy}
             onClick={() => run("restore")}
@@ -99,10 +102,10 @@ export function ClientRowActions({ client, permissions }: ClientRowActionsProps)
           </ActionButton>
         ) : (
           <ActionButton
-            label="Arxivlash"
+            label={t("common.arxivlash")}
             tone="warning"
             disabled={busy}
-            lockedReason={client.branchesCount > 0 ? "avval filiallarini arxivlang" : null}
+            lockedReason={client.branchesCount > 0 ? t("clients.clientRowActions.avvalFiliallariniArxivlang") : null}
             onClick={() => run("archive")}
           >
             {pending === "archive" ? <Spinner /> : <ArchiveIcon />}
@@ -113,7 +116,7 @@ export function ClientRowActions({ client, permissions }: ClientRowActionsProps)
       {canDelete && archived ? (
         <>
           <ActionButton
-            label="Butunlay oʻchirish"
+            label={t("common.butunlayOchirish")}
             tone="destructive"
             disabled={busy}
             onClick={() => setConfirmDelete(true)}
@@ -123,15 +126,15 @@ export function ClientRowActions({ client, permissions }: ClientRowActionsProps)
           <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>{client.name} butunlay oʻchirilsinmi?</AlertDialogTitle>
+                <AlertDialogTitle>{t("common.deleteForever", { name: client.name })}</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Mijoz va uning barcha kontaktlari oʻchiriladi. Buni ortga qaytarib boʻlmaydi.
+                  {t("clients.clientRowActions.mijozVaUningBarcha")}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Bekor qilish</AlertDialogCancel>
+                <AlertDialogCancel>{t("common.bekorQilish")}</AlertDialogCancel>
                 <AlertDialogAction variant="destructive" onClick={() => void run("delete")}>
-                  Butunlay oʻchirish
+                  {t("common.butunlayOchirish")}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>

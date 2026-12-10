@@ -1,13 +1,6 @@
-import {
-  ApiError,
-  FORBIDDEN_TEXT,
-  GRANT_RULE_TEXT,
-  NETWORK_ERROR_TEXT as NETWORK_ERROR,
-  SERVER_ERROR_TEXT as SERVER_ERROR,
-  TOO_MANY_REQUESTS_TEXT as TOO_MANY_REQUESTS,
-  UNKNOWN_PERMISSION_TEXT,
-} from "@/shared/api";
+import { ApiError, ERROR_KEYS } from "@/shared/api";
 import type { EmployeeFormValues } from "./employee-form";
+import type { Translator } from "@/shared/i18n";
 
 type EmployeeField = keyof EmployeeFormValues;
 
@@ -15,95 +8,98 @@ type EmployeeField = keyof EmployeeFormValues;
 export type EmployeeFormError = { field?: EmployeeField; message: string };
 
 /** 409 `"<field> is already taken"` (handoff §6). */
-const conflicts: Record<string, EmployeeFormError> = {
+const conflicts = (t: Translator): Record<string, EmployeeFormError> => ({
   "phone is already taken": {
     field: "phone",
-    message: "Bu telefon raqami boshqa xodimga biriktirilgan",
+    message: t("employees.employeeError.buTelefonRaqamiBoshqa"),
   },
   "telegramId is already taken": {
     field: "telegramId",
-    message: "Bu Telegram ID boshqa xodimga biriktirilgan",
+    message: t("employees.employeeError.buTelegramIdBoshqa"),
   },
-};
+});
 
 /**
  * 400 validation messages start with the field name (class-validator). The form checks the
  * same rules first, so these only show if the two ever disagree.
  */
-const invalidFieldMessages: Record<EmployeeField, string> = {
-  fullName: "F.I.Sh. ni tekshiring",
-  phone: "Telefon raqamini tekshiring",
-  telegramId: "Telegram ID faqat raqamlardan iborat boʻladi",
-  department: "Boʻlimni tekshiring",
-  position: "Lavozimni tekshiring",
-  hiredAt: "Sanani toʻgʻri kiriting",
-};
+const invalidFieldMessages = (t: Translator): Record<EmployeeField, string> => ({
+  fullName: t("employees.employeeError.fullName"),
+  phone: t("employees.employeeError.phone"),
+  telegramId: t("employees.employeeError.telegramId"),
+  department: t("employees.employeeError.department"),
+  position: t("employees.employeeError.position"),
+  hiredAt: t("employees.employeeError.hiredAt"),
+});
 
 /**
  * Messages from the access rules and status checks (handoff §6), keyed by their exact
  * English text. A 403 with one of these is shown to the user as it is, translated.
  */
-const actionMessages: Record<string, string> = {
-  "You can't deactivate yourself": "Oʻzingizni bloklay olmaysiz.",
-  "You can't archive yourself": "Oʻzingizni arxivlay olmaysiz.",
-  "You can't delete yourself": "Oʻzingizni oʻchira olmaysiz.",
+const actionMessages = (t: Translator): Record<string, string> => ({
+  "You can't deactivate yourself": t("employees.employeeError.ozingizniBloklayOlmaysiz"),
+  "You can't archive yourself": t("employees.employeeError.ozingizniArxivlayOlmaysiz"),
+  "You can't delete yourself": t("employees.employeeError.ozingizniOchiraOlmaysiz"),
   "You can't change a user who has more access than you":
-    "Sizdan koʻproq ruxsatga ega xodimni oʻzgartira olmaysiz.",
-  "At least one active super admin must remain": "Kamida bitta faol super admin qolishi kerak.",
-  "Restore the employee before editing": "Tahrirlash uchun avval xodimni arxivdan tiklang.",
-  "Restore the employee first": "Avval xodimni arxivdan tiklang.",
-  "Employee is already archived": "Xodim allaqachon arxivda.",
-  "Employee is not archived": "Xodim arxivda emas.",
+    t("employees.employeeError.sizdanKoproqRuxsatgaEga"),
+  "At least one active super admin must remain": t("employees.employeeError.kamidaBittaFaolSuper"),
+  "Restore the employee before editing": t("employees.employeeError.tahrirlashUchunAvvalXodimni"),
+  "Restore the employee first": t("employees.employeeError.avvalXodimniArxivdanTiklang"),
+  "Employee is already archived": t("employees.employeeError.xodimAllaqachonArxivda"),
+  "Employee is not archived": t("employees.employeeError.xodimArxivdaEmas"),
   "Only archived employees can be deleted permanently":
-    "Faqat arxivdagi xodimni butunlay oʻchirish mumkin.",
-  "Employee not found": "Xodim topilmadi. Ehtimol, u oʻchirilgan.",
+    t("employees.employeeError.faqatArxivdagiXodimniButunlay"),
+  "Employee not found": t("employees.employeeError.xodimTopilmadiEhtimolU"),
   "Employee is still used by other records":
-    "Xodim mijoz, loyiha, buyurtma yoki soʻrovning masʼul menejeri, soʻrov ijrochisi, buyurtmani sotgan yoki jamoasida boʻlgan: ismi tarixda qoladi. Uni arxivlang.",
-  "You do not have permission to do this": FORBIDDEN_TEXT,
-  "You can't change your own access": "Oʻz rol va ruxsatlaringizni oʻzgartira olmaysiz.",
-  "You can't grant permissions you don't have": GRANT_RULE_TEXT,
+    t("employees.employeeError.xodimMijozLoyihaBuyurtma"),
+  "You do not have permission to do this": t(ERROR_KEYS.forbidden),
+  "You can't change your own access": t("employees.employeeError.ozRolVaRuxsatlaringizni"),
+  "You can't grant permissions you don't have": t(ERROR_KEYS.grantRule),
   "Only a super admin can give or remove the super admin role":
-    "Super admin rolini faqat super admin bera yoki olib qoʻya oladi.",
-};
+    t("employees.employeeError.superAdminRoliniFaqat"),
+});
 
 /** Messages that name an item: "Unknown role: 7", "Unknown permission: orders.read". */
-const unknownItemMessages: [prefix: string, message: string][] = [
-  ["Unknown role:", "Tanlangan rollardan biri oʻchirilgan. Sahifani yangilang."],
-  ["Unknown permission:", UNKNOWN_PERMISSION_TEXT],
+const unknownItemMessages = (t: Translator): [prefix: string, message: string][] => [
+  // i18n-ignore
+  ["Unknown role:", t("employees.employeeError.tanlanganRollardanBiriOchirilgan")],
+  // i18n-ignore
+  ["Unknown permission:", t(ERROR_KEYS.unknownPermission)],
 ];
 
 /** Errors from the status, archive and delete actions. */
-export function getEmployeeActionError(error: unknown): string {
-  if (!(error instanceof ApiError)) return NETWORK_ERROR;
-  const known = actionMessages[error.message];
+export function getEmployeeActionError(t: Translator, error: unknown): string {
+  if (!(error instanceof ApiError)) return t(ERROR_KEYS.network);
+  const known = actionMessages(t)[error.message];
   if (known) return known;
-  const unknownItem = unknownItemMessages.find(([prefix]) => error.message.startsWith(prefix));
+  const unknownItem = unknownItemMessages(t).find(([prefix]) => error.message.startsWith(prefix));
   if (unknownItem) return unknownItem[1];
-  if (error.status === 403) return FORBIDDEN_TEXT;
-  if (error.status === 404) return actionMessages["Employee not found"];
-  if (error.status === 429) return TOO_MANY_REQUESTS;
-  return SERVER_ERROR;
+  if (error.status === 403) return t(ERROR_KEYS.forbidden);
+  // i18n-ignore
+  if (error.status === 404) return actionMessages(t)["Employee not found"];
+  if (error.status === 429) return t(ERROR_KEYS.tooManyRequests);
+  return t(ERROR_KEYS.server);
 }
 
 /** Errors from POST /users and PATCH /users/:id. */
-export function getEmployeeFormError(error: unknown): EmployeeFormError {
-  if (!(error instanceof ApiError)) return { message: NETWORK_ERROR };
+export function getEmployeeFormError(t: Translator, error: unknown): EmployeeFormError {
+  if (!(error instanceof ApiError)) return { message: t(ERROR_KEYS.network) };
 
-  const conflict = conflicts[error.message];
+  const conflict = conflicts(t)[error.message];
   if (conflict) return conflict;
-  const known = actionMessages[error.message];
+  const known = actionMessages(t)[error.message];
   if (known) return { message: known };
 
   if (error.status === 400) {
     for (const message of error.messages) {
-      const field = (Object.keys(invalidFieldMessages) as EmployeeField[]).find((name) =>
+      const field = (Object.keys(invalidFieldMessages(t)) as EmployeeField[]).find((name) =>
         message.startsWith(`${name} `),
       );
-      if (field) return { field, message: invalidFieldMessages[field] };
+      if (field) return { field, message: invalidFieldMessages(t)[field] };
     }
-    return { message: "Maʼlumotlar notoʻgʻri. Maydonlarni tekshiring." };
+    return { message: t("employees.employeeError.malumotlarNotogriMaydonlarniTekshiring") };
   }
-  if (error.status === 403) return { message: FORBIDDEN_TEXT };
-  if (error.status === 429) return { message: TOO_MANY_REQUESTS };
-  return { message: SERVER_ERROR };
+  if (error.status === 403) return { message: t(ERROR_KEYS.forbidden) };
+  if (error.status === 429) return { message: t(ERROR_KEYS.tooManyRequests) };
+  return { message: t(ERROR_KEYS.server) };
 }

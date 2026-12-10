@@ -29,6 +29,7 @@ import { RadioGroup, RadioGroupItem } from "@/shared/ui/radio-group";
 import { Spinner } from "@/shared/ui/spinner";
 import { useLinkIncome } from "../api/schedule-mutations";
 import { getScheduleError } from "../model/schedule-error";
+import { useTranslations } from "next-intl";
 
 const NONE = "none";
 
@@ -78,6 +79,7 @@ function LinkForm({
   onBusyChange: (busy: boolean) => void;
   onDone: () => void;
 }) {
+  const t = useTranslations();
   const link = useLinkIncome();
   const current = linkedItemOf(schedule, income.transactionId);
   // Cancelled by hand can't take money; the one it already has stays as a choice.
@@ -100,10 +102,10 @@ function LinkForm({
     onBusyChange(true);
     try {
       await link.mutateAsync({ transactionId: income.transactionId, scheduledPaymentId: target });
-      toast.success(target === null ? "Toʻlov rejadan ajratildi" : "Toʻlov rejaga bogʻlandi");
+      toast.success(target === null ? t("manageScheduledPayment.linkForm.tolovRejadanAjratildi") : t("manageScheduledPayment.linkForm.tolovRejagaBoglandi"));
       onDone();
     } catch (error) {
-      setFailure(getScheduleError(error));
+      setFailure(getScheduleError(t, error));
     } finally {
       onBusyChange(false);
     }
@@ -112,10 +114,10 @@ function LinkForm({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Qaysi rejadagi toʻlov uchun</DialogTitle>
+        <DialogTitle>{t("manageScheduledPayment.linkForm.qaysiRejadagiTolovUchun")}</DialogTitle>
         <DialogDescription className="tabular-nums">
           {formatMoney(income.amount, schedule.currency)}, {formatDateTime(income.paidAt)}
-          {income.status === "DRAFT" ? " (qoralama: tasdiqlangach hisobga kiradi)" : ""}
+          {income.status === "DRAFT" ? ` ${t("manageScheduledPayment.linkForm.draftNote")}` : ""}
         </DialogDescription>
       </DialogHeader>
       <div className="flex flex-col gap-3">
@@ -127,7 +129,7 @@ function LinkForm({
         ) : null}
         {choices.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            Bu buyurtmada rejadagi toʻlov yoʻq. Avval toʻlovni rejalashtiring.
+            {t("manageScheduledPayment.linkForm.buBuyurtmadaRejadagiTolov")}
           </p>
         ) : (
           <RadioGroup
@@ -135,7 +137,7 @@ function LinkForm({
             onValueChange={setPicked}
             disabled={link.isPending}
             className="gap-2"
-            aria-label="Rejadagi toʻlovlar"
+            aria-label={t("manageScheduledPayment.linkForm.rejadagiTolovlar")}
           >
             {choices.map((item) => (
               <label
@@ -145,12 +147,14 @@ function LinkForm({
                 <RadioGroupItem value={String(item.id)} />
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium">{plannedTitle(item)}</span>
+                    <span className="font-medium">{plannedTitle(t, item)}</span>
                     <ScheduleStatusBadge status={item.status} />
                   </span>
                   <span className="text-sm text-muted-foreground tabular-nums">
-                    {formatMoney(item.amount, item.currency)} · {item.dueOn ? formatDateOnly(item.dueOn) : dueText(item.due)}
-                    {item.left !== "0" ? ` · ${groupDigits(item.left)} qoldi` : ""}
+                    {formatMoney(item.amount, item.currency)} · {item.dueOn ? formatDateOnly(item.dueOn) : dueText(t, item.due)}
+                    {item.left !== "0"
+                      ? ` · ${t("manageScheduledPayment.linkForm.left", { amount: groupDigits(item.left) })}`
+                      : ""}
                   </span>
                 </span>
               </label>
@@ -158,7 +162,7 @@ function LinkForm({
             {current ? (
               <label className="flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 text-sm has-data-checked:border-primary has-data-checked:ring-1 has-data-checked:ring-primary">
                 <RadioGroupItem value={NONE} />
-                Hech qaysi biriga bogʻlanmagan
+                {t("manageScheduledPayment.linkForm.hechQaysiBirigaBoglanmagan")}
               </label>
             ) : null}
           </RadioGroup>
@@ -167,12 +171,12 @@ function LinkForm({
       <DialogFooter>
         <DialogClose asChild>
           <Button variant="outline" disabled={link.isPending}>
-            Bekor qilish
+            {t("common.bekorQilish")}
           </Button>
         </DialogClose>
         <Button onClick={() => void submit()} disabled={link.isPending || choices.length === 0}>
           {link.isPending ? <Spinner data-icon="inline-start" /> : null}
-          Saqlash
+          {t("common.saqlash")}
         </Button>
       </DialogFooter>
     </>

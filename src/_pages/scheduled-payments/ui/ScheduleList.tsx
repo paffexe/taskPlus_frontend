@@ -10,7 +10,7 @@ import {
   scheduleQueries,
   type ScheduleSortField,
 } from "@/entities/scheduled-payment";
-import { ApiError, NETWORK_ERROR_TEXT, SERVER_ERROR_TEXT, useSession } from "@/shared/api";
+import { ApiError, useSession, ERROR_KEYS } from "@/shared/api";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/shared/ui/empty";
@@ -27,9 +27,11 @@ import {
 } from "../model/schedule-filters";
 import { ScheduleTable, ScheduleTableSkeleton, ScheduleTotals } from "./ScheduleTable";
 import { ScheduleToolbar } from "./ScheduleToolbar";
+import { useTranslations } from "next-intl";
 
 /** Every planned payment of the orders the user may see: who owes what, and when. */
 export function ScheduleList() {
+  const t = useTranslations();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -90,8 +92,8 @@ export function ScheduleList() {
           <EmptyMedia variant="icon">
             <ShieldX />
           </EmptyMedia>
-          <EmptyTitle>Ruxsat yoʻq</EmptyTitle>
-          <EmptyDescription>Toʻlov jadvalini koʻrish uchun ruxsatingiz yoʻq.</EmptyDescription>
+          <EmptyTitle>{t("common.ruxsatYoq")}</EmptyTitle>
+          <EmptyDescription>{t("scheduledPayments.scheduleList.tolovJadvaliniKorishUchun")}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     );
@@ -139,9 +141,9 @@ export function ScheduleList() {
       ) : query.isError ? (
         <Alert variant="destructive">
           <CircleAlert />
-          <AlertTitle>Toʻlov jadvalini yuklab boʻlmadi</AlertTitle>
+          <AlertTitle>{t("scheduledPayments.scheduleList.tolovJadvaliniYuklabBolmadi")}</AlertTitle>
           <AlertDescription>
-            {query.error instanceof ApiError ? SERVER_ERROR_TEXT : NETWORK_ERROR_TEXT}
+            {query.error instanceof ApiError ? t(ERROR_KEYS.server) : t(ERROR_KEYS.network)}
           </AlertDescription>
           <AlertAction>
             <Button
@@ -150,7 +152,7 @@ export function ScheduleList() {
               onClick={() => query.refetch()}
               disabled={query.isFetching}
             >
-              Qayta urinish
+              {t("common.qaytaUrinish")}
             </Button>
           </AlertAction>
         </Alert>

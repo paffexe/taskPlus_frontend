@@ -9,7 +9,7 @@ import {
   RequestsCompactTable,
   requestQueries,
 } from "@/entities/change-request";
-import { ApiError, NETWORK_ERROR_TEXT, SERVER_ERROR_TEXT, useSession } from "@/shared/api";
+import { ApiError, useSession, ERROR_KEYS } from "@/shared/api";
 import { hasPermission, hasScopedPermission } from "@/shared/auth";
 import { changeRequestsRoute } from "@/shared/config";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/shared/ui/alert";
@@ -25,6 +25,7 @@ import {
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { useCurrentProject } from "../model/project-context";
+import { useTranslations } from "next-intl";
 
 type View = "open" | "all";
 
@@ -36,6 +37,7 @@ const PAGE_SIZE = 20;
  * this project, newest first.
  */
 export function ProjectRequests() {
+  const t = useTranslations();
   const project = useCurrentProject();
   const { user } = useSession();
   const permissions = user?.permissions ?? [];
@@ -66,8 +68,8 @@ export function ProjectRequests() {
           <EmptyMedia variant="icon">
             <ShieldX />
           </EmptyMedia>
-          <EmptyTitle>Ruxsat yoʻq</EmptyTitle>
-          <EmptyDescription>Oʻzgartirish soʻrovlarini koʻrish uchun ruxsatingiz yoʻq.</EmptyDescription>
+          <EmptyTitle>{t("common.ruxsatYoq")}</EmptyTitle>
+          <EmptyDescription>{t("projects.projectRequests.ozgartirishSorovlariniKorishUchun")}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     );
@@ -78,7 +80,7 @@ export function ProjectRequests() {
     <Button asChild>
       <Link href={changeRequestsRoute({ projectId: project.id, create: true })}>
         <PlusIcon data-icon="inline-start" />
-        Yangi soʻrov
+        {t("common.yangiSorov")}
       </Link>
     </Button>
   ) : null;
@@ -89,13 +91,13 @@ export function ProjectRequests() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Tabs value={view} onValueChange={(value) => setView(value as View)}>
           <TabsList>
-            <TabsTrigger value="all">Hammasi</TabsTrigger>
-            <TabsTrigger value="open">Ochiqlari</TabsTrigger>
+            <TabsTrigger value="all">{t("common.hammasi")}</TabsTrigger>
+            <TabsTrigger value="open">{t("common.ochiqlari")}</TabsTrigger>
           </TabsList>
         </Tabs>
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" asChild>
-            <Link href={listHref}>Roʻyxatda ochish</Link>
+            <Link href={listHref}>{t("projects.projectRequests.royxatdaOchish")}</Link>
           </Button>
           {createButton}
         </div>
@@ -110,13 +112,13 @@ export function ProjectRequests() {
       ) : requests.isError ? (
         <Alert variant="destructive">
           <CircleAlert />
-          <AlertTitle>Soʻrovlarni yuklab boʻlmadi</AlertTitle>
+          <AlertTitle>{t("projects.projectRequests.sorovlarniYuklabBolmadi")}</AlertTitle>
           <AlertDescription>
-            {requests.error instanceof ApiError ? SERVER_ERROR_TEXT : NETWORK_ERROR_TEXT}
+            {requests.error instanceof ApiError ? t(ERROR_KEYS.server) : t(ERROR_KEYS.network)}
           </AlertDescription>
           <AlertAction>
             <Button size="sm" variant="outline" onClick={() => requests.refetch()}>
-              Qayta urinish
+              {t("common.qaytaUrinish")}
             </Button>
           </AlertAction>
         </Alert>
@@ -126,11 +128,11 @@ export function ProjectRequests() {
             <EmptyMedia variant="icon">
               <GitPullRequestArrow />
             </EmptyMedia>
-            <EmptyTitle>{view === "open" ? "Ochiq soʻrov yoʻq" : "Soʻrovlar yoʻq"}</EmptyTitle>
+            <EmptyTitle>{view === "open" ? t("projects.projectRequests.ochiqSorovYoq") : t("projects.projectRequests.sorovlarYoq")}</EmptyTitle>
             <EmptyDescription>
               {view === "open"
-                ? "Bu loyihada hozir bajarilishi kerak boʻlgan soʻrov yoʻq."
-                : "Mijoz bu loyihada hali hech narsani oʻzgartirishni soʻramagan."}
+                ? t("projects.projectRequests.buLoyihadaHozirBajarilishi")
+                : t("projects.projectRequests.mijozBuLoyihadaHali")}
             </EmptyDescription>
           </EmptyHeader>
           {createButton ? <EmptyContent>{createButton}</EmptyContent> : null}
@@ -140,12 +142,11 @@ export function ProjectRequests() {
           <RequestsCompactTable requests={requests.data.items} />
           {total > requests.data.items.length ? (
             <p className="text-sm text-muted-foreground">
-              Oxirgi {requests.data.items.length} tasi koʻrsatildi, jami {total} ta.{" "}
-              <Link
+              {t("projects.projectRequests.oxirgiTasiKorsatildiJami", { length: requests.data.items.length, total })}{" "}<Link
                 href={listHref}
                 className="font-medium text-foreground underline underline-offset-4"
               >
-                Hammasini roʻyxatda koʻrish
+                {t("projects.projectRequests.hammasiniRoyxatdaKorish")}
               </Link>
             </p>
           ) : null}

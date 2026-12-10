@@ -26,6 +26,7 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import { Spinner } from "@/shared/ui/spinner";
 import { useSetOrderTeam } from "../api/order-mutations";
 import { getOrderActionError } from "../model/order-error";
+import { useTranslations } from "next-intl";
 
 /** Backend limits (handoff §10). */
 const MAX_PARTS = 10;
@@ -80,6 +81,7 @@ function TeamForm({
   onBusyChange: (busy: boolean) => void;
   onDone: () => void;
 }) {
+  const t = useTranslations();
   const formId = useId();
   const parts = useQuery(orderQueries.parts("false"));
   const save = useSetOrderTeam(order.id);
@@ -118,12 +120,12 @@ function TeamForm({
       {
         onSuccess: () => {
           onBusyChange(false);
-          toast.success("Jamoa saqlandi");
+          toast.success(t("orders.teamForm.jamoaSaqlandi"));
           onDone();
         },
         onError: (failure) => {
           onBusyChange(false);
-          setError(getOrderActionError(failure));
+          setError(getOrderActionError(t, failure));
         },
       },
     );
@@ -132,9 +134,9 @@ function TeamForm({
   return (
     <>
       <DialogHeader className="border-b p-4 pr-12">
-        <DialogTitle>Jamoa</DialogTitle>
+        <DialogTitle>{t("common.jamoa")}</DialogTitle>
         <DialogDescription>
-          {order.moduleName}. Har kimga kamida bitta qism belgilang.
+          {t("orders.teamForm.harKimgaKamidaBitta", { moduleName: order.moduleName })}
         </DialogDescription>
       </DialogHeader>
 
@@ -154,18 +156,17 @@ function TeamForm({
         ) : parts.isError ? (
           <Alert variant="destructive">
             <CircleAlert />
-            <AlertDescription>Qismlar roʻyxatini yuklab boʻlmadi.</AlertDescription>
+            <AlertDescription>{t("orders.teamForm.qismlarRoyxatiniYuklabBolmadi")}</AlertDescription>
           </Alert>
         ) : activeParts.length === 0 ? (
           <Alert>
             <CircleAlert />
             <AlertDescription>
-              Qismlar roʻyxati boʻsh: avval Backend, Frontend kabi qismlarni qoʻshing.
-              {canManageParts ? (
+              {t("orders.teamForm.qismlarRoyxatiBoshAvval")}{canManageParts ? (
                 <>
                   {" "}
                   <Link href={settingsRoutes.orderParts} className="font-medium underline underline-offset-4">
-                    Sozlamalarga oʻtish
+                    {t("orders.teamForm.sozlamalargaOtish")}
                   </Link>
                 </>
               ) : null}
@@ -174,7 +175,7 @@ function TeamForm({
         ) : null}
 
         {rows.length === 0 ? (
-          <p className="py-4 text-center text-sm text-muted-foreground">Hali hech kim yoʻq.</p>
+          <p className="py-4 text-center text-sm text-muted-foreground">{t("orders.teamForm.haliHechKimYoq")}</p>
         ) : (
           <ul className="flex flex-col divide-y">
             {rows.map((row) => {
@@ -195,14 +196,14 @@ function TeamForm({
                     <span className={cn("min-w-0 flex-1 truncate font-medium", !row.user.active && "text-muted-foreground")}>
                       {row.user.fullName}
                       {row.user.active ? null : (
-                        <span className="font-normal"> (ketgan)</span>
+                        <span className="font-normal"> {" "}{t("common.leftShort")}</span>
                       )}
                     </span>
                     <Button
                       type="button"
                       variant="ghost"
                       size="icon-sm"
-                      aria-label={`${row.user.fullName}ni jamoadan olib tashlash`}
+                      aria-label={t("orders.teamForm.niJamoadanOlibTashlash", { fullName: row.user.fullName })}
                       disabled={save.isPending}
                       onClick={() =>
                         setRows((current) => current.filter((item) => item.user.id !== row.user.id))
@@ -213,7 +214,7 @@ function TeamForm({
                   </div>
                   <div
                     role="group"
-                    aria-label={`${row.user.fullName}ning qismlari`}
+                    aria-label={t("orders.teamForm.ningQismlari", { fullName: row.user.fullName })}
                     className="flex flex-wrap gap-1.5 pl-11"
                   >
                     {offered.map((part) => {
@@ -237,13 +238,13 @@ function TeamForm({
                         >
                           {on ? <CheckIcon className="size-3" /> : null}
                           {part.name}
-                          {part.archivedAt ? <span className="text-xs opacity-70">(arxiv)</span> : null}
+                          {part.archivedAt ? <span className="text-xs opacity-70">{t("orders.teamForm.arxiv")}</span> : null}
                         </button>
                       );
                     })}
                   </div>
                   {invalid ? (
-                    <p className="pl-11 text-sm text-destructive">Kamida bitta qism tanlang</p>
+                    <p className="pl-11 text-sm text-destructive">{t("common.kamidaBittaQismTanlang")}</p>
                   ) : null}
                 </li>
               );
@@ -262,25 +263,24 @@ function TeamForm({
               ]);
             }}
             excludeIds={rows.map((row) => row.user.id)}
-            placeholder="Xodim qoʻshish…"
+            placeholder={t("orders.teamForm.xodimQoshish")}
             disabled={save.isPending}
           />
         ) : null}
         <p className="text-xs text-muted-foreground">
-          Olib tashlangan odam buyurtma tarixida qoladi. Qismlar roʻyxati Sozlamalarda
-          oʻzgartiriladi.
+          {t("orders.teamForm.olibTashlanganOdamBuyurtma")}
         </p>
       </form>
 
       <DialogFooter className="m-0 border-t p-4">
         <DialogClose asChild>
           <Button variant="outline" disabled={save.isPending}>
-            Bekor qilish
+            {t("common.bekorQilish")}
           </Button>
         </DialogClose>
         <Button type="submit" form={formId} disabled={save.isPending || parts.isPending}>
           {save.isPending ? <Spinner data-icon="inline-start" /> : null}
-          Saqlash
+          {t("common.saqlash")}
         </Button>
       </DialogFooter>
     </>

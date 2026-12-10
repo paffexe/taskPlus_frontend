@@ -43,22 +43,24 @@ import { useMoveOrder } from "../api/order-mutations";
 import { REASON_MAX_LENGTH } from "../config/limits";
 import { dateRuleError, getOrderActionError } from "../model/order-error";
 import { OrderMoveBackDialog } from "./OrderMoveBackDialog";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
 /** What a status button says: the step, as the user takes it. */
-export function moveLabel(from: OrderStatus, to: OrderStatus): string {
+export function moveLabel(t: Translator, from: OrderStatus, to: OrderStatus): string {
   switch (to) {
     case "IN_PROGRESS":
-      return "Ishni boshlash";
+      return t("orders.orderStatusDialog.ishniBoshlash");
     case "DELIVERED":
-      return "Topshirildi";
+      return t("orders.orderStatusDialog.topshirildi");
     case "ACCEPTED":
-      return "Qabul qilindi";
+      return t("orders.orderStatusDialog.qabulQilindi");
     case "CLOSED":
-      return "Yopish";
+      return t("orders.orderStatusDialog.yopish");
     case "CANCELLED":
-      return "Bekor qilish";
+      return t("orders.orderStatusDialog.bekorQilish");
     case "NEW":
-      return "Qayta ochish";
+      return t("orders.orderStatusDialog.qaytaOchish");
   }
 }
 
@@ -83,6 +85,7 @@ export function useOrderStatusMove({
   canMoveBack: boolean;
   onMoved?: (to: OrderStatus) => void;
 }) {
+  const t = useTranslations();
   const move = useMoveOrder();
   const [pending, setPending] = useState<Pending | null>(null);
   const [open, setOpen] = useState(false);
@@ -92,10 +95,10 @@ export function useOrderStatusMove({
       { id: order.id, status: to },
       {
         onSuccess: () => {
-          toast.success(`Holat: ${orderStatusLabels[to]}`);
+          toast.success(t("common.statusValue", { value: orderStatusLabels(t)[to] }));
           onMoved?.(to);
         },
-        onError: (error) => toast.error(getOrderActionError(error)),
+        onError: (error) => toast.error(getOrderActionError(t, error)),
       },
     );
 
@@ -160,13 +163,13 @@ function moveHasForm(to: OrderStatus): boolean {
 }
 
 /** What it takes to undo the move, as the dialogs say it. */
-function undoText(from: OrderStatus, to: OrderStatus, canMoveBack: boolean): string {
+function undoText(t: Translator, from: OrderStatus, to: OrderStatus, canMoveBack: boolean): string {
   if (!isBackMove(to, from)) {
-    return `Uni toʻgʻridan-toʻgʻri “${orderStatusLabels[from]}” holatiga qaytarib boʻlmaydi.`;
+    return t("orders.orderStatusDialog.uniTogridanTogriHolatiga", { value: orderStatusLabels(t)[from] });
   }
   return canMoveBack
-    ? "Adashsangiz, sababini yozib ortga qaytarishingiz mumkin."
-    : "Uni faqat maxsus ruxsati bor xodim ortga qaytara oladi.";
+    ? t("orders.orderStatusDialog.adashsangizSababiniYozibOrtga")
+    : t("orders.orderStatusDialog.uniFaqatMaxsusRuxsati");
 }
 
 /** "Are you sure?" before a move that isn't simply taken back. */
@@ -185,36 +188,37 @@ function ConfirmMoveDialog({
   onOpenChange: (open: boolean) => void;
   onConfirm: () => void;
 }) {
+  const t = useTranslations();
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{confirmTitle(order.status, to)}</AlertDialogTitle>
+          <AlertDialogTitle>{confirmTitle(t, order.status, to)}</AlertDialogTitle>
           <AlertDialogDescription>
             {to === "CLOSED"
-              ? `${order.moduleName} yopiladi. Yopilgan buyurtmani oʻzgartirib boʻlmaydi.`
-              : `${order.moduleName} “${orderStatusLabels[to]}” holatiga oʻtadi.`}{" "}
-            {undoText(order.status, to, canMoveBack)}
+              ? t("orders.confirmMoveDialog.yopiladiYopilganBuyurtmaniOzgartirib", { moduleName: order.moduleName })
+              : t("orders.confirmMoveDialog.holatigaOtadi", { moduleName: order.moduleName, value: orderStatusLabels(t)[to] })}{" "}
+            {undoText(t, order.status, to, canMoveBack)}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           {/* Not "Bekor qilish": here that means cancelling the order. */}
-          <AlertDialogCancel>Ortga</AlertDialogCancel>
-          <AlertDialogAction onClick={onConfirm}>{moveLabel(order.status, to)}</AlertDialogAction>
+          <AlertDialogCancel>{t("common.ortga")}</AlertDialogCancel>
+          <AlertDialogAction onClick={onConfirm}>{moveLabel(t, order.status, to)}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
   );
 }
 
-function confirmTitle(from: OrderStatus, to: OrderStatus): string {
+function confirmTitle(t: Translator, from: OrderStatus, to: OrderStatus): string {
   switch (to) {
     case "IN_PROGRESS":
-      return "Ish boshlansinmi?";
+      return t("orders.orderStatusDialog.ishBoshlansinmi");
     case "CLOSED":
-      return "Buyurtma yopilsinmi?";
+      return t("orders.orderStatusDialog.buyurtmaYopilsinmi");
     default:
-      return "Holat oʻzgartirilsinmi?";
+      return t("orders.orderStatusDialog.holatOzgartirilsinmi");
   }
 }
 
@@ -254,11 +258,11 @@ function OrderStatusDialog({
   );
 }
 
-const titles: Partial<Record<OrderStatus, string>> = {
-  DELIVERED: "Topshirildi deb belgilash",
-  ACCEPTED: "Qabul qilindi deb belgilash",
-  CANCELLED: "Buyurtmani bekor qilish",
-};
+const titles = (t: Translator): Partial<Record<OrderStatus, string>> => ({
+  DELIVERED: t("orders.orderStatusDialog.titles.DELIVERED"),
+  ACCEPTED: t("orders.orderStatusDialog.titles.ACCEPTED"),
+  CANCELLED: t("orders.orderStatusDialog.titles.CANCELLED"),
+});
 
 function StatusForm({
   order,
@@ -273,6 +277,7 @@ function StatusForm({
   onBusyChange: (busy: boolean) => void;
   onDone: () => void;
 }) {
+  const t = useTranslations();
   const formId = useId();
   const move = useMoveOrder();
   const today = todayDateOnly();
@@ -285,8 +290,8 @@ function StatusForm({
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     if (withDate) {
-      if (!date) return setDateError("Sanani tanlang");
-      if (date > today) return setDateError("Kelajakdagi sana boʻlmaydi");
+      if (!date) return setDateError(t("common.sananiTanlang"));
+      if (date > today) return setDateError(t("common.kelajakdagiSanaBolmaydi"));
     }
     setDateError(null);
     setError(null);
@@ -302,16 +307,16 @@ function StatusForm({
       {
         onSuccess: () => {
           onBusyChange(false);
-          toast.success(`Holat: ${orderStatusLabels[to]}`);
+          toast.success(t("common.statusValue", { value: orderStatusLabels(t)[to] }));
           onDone();
         },
         onError: (failure) => {
           onBusyChange(false);
           // Date rules come back naming deliveredAt / acceptedAt: show them on the date field.
           const dateRule =
-            failure instanceof ApiError ? failure.messages.map(dateRuleError).find(Boolean) : null;
+            failure instanceof ApiError ? failure.messages.map((text) => dateRuleError(t, text)).find(Boolean) : null;
           if (withDate && dateRule) setDateError(dateRule.message);
-          else setError(getOrderActionError(failure));
+          else setError(getOrderActionError(t, failure));
         },
       },
     );
@@ -320,13 +325,13 @@ function StatusForm({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{titles[to]}</DialogTitle>
+        <DialogTitle>{titles(t)[to]}</DialogTitle>
         <DialogDescription>
           {to === "DELIVERED"
-            ? `${order.moduleName} mijozga topshirildi.`
+            ? t("orders.statusForm.mijozgaTopshirildi", { moduleName: order.moduleName })
             : to === "ACCEPTED"
-              ? `Mijoz ${order.moduleName} ishini qabul qildi. ${undoText(order.status, to, canMoveBack)}`
-              : `${order.moduleName}. Bekor qilingan buyurtmani oʻzgartirib boʻlmaydi. Qayta ochilsa, “${orderStatusLabels.NEW}” holatidan boshlanadi.`}
+              ? t("orders.statusForm.mijozIshiniQabulQildi", { moduleName: order.moduleName, value: undoText(t, order.status, to, canMoveBack) })
+              : t("orders.statusForm.bekorQilinganBuyurtmaniOzgartirib", { moduleName: order.moduleName, NEW: orderStatusLabels(t).NEW })}
         </DialogDescription>
       </DialogHeader>
       <form id={formId} onSubmit={submit} noValidate>
@@ -340,7 +345,7 @@ function StatusForm({
           {withDate ? (
             <Field data-invalid={!!dateError} data-disabled={move.isPending}>
               <FieldLabel htmlFor="order-status-date">
-                {to === "DELIVERED" ? "Topshirilgan sana" : "Qabul qilingan sana"}
+                {to === "DELIVERED" ? t("orders.statusForm.topshirilganSana") : t("orders.statusForm.qabulQilinganSana")}
               </FieldLabel>
               <DatePicker
                 id="order-status-date"
@@ -355,26 +360,26 @@ function StatusForm({
                 <FieldError>{dateError}</FieldError>
               ) : (
                 <FieldDescription>
-                  Bugun boʻlmasa, haqiqiy sanani tanlang. Kelajakdagi sana boʻlmaydi.
+                  {t("orders.statusForm.bugunBolmasaHaqiqiySanani")}
                 </FieldDescription>
               )}
             </Field>
           ) : (
             <Field data-disabled={move.isPending}>
               <FieldLabel htmlFor="order-status-reason">
-                Sabab <span className="font-normal text-muted-foreground">(ixtiyoriy)</span>
+                {t("common.sabab")}{" "}<span className="font-normal text-muted-foreground">{t("common.ixtiyoriy")}</span>
               </FieldLabel>
               <Textarea
                 id="order-status-reason"
                 rows={3}
                 autoFocus
                 maxLength={REASON_MAX_LENGTH}
-                placeholder="Masalan: mijoz loyihani toʻxtatdi"
+                placeholder={t("orders.statusForm.masalanMijozLoyihaniToxtatdi")}
                 disabled={move.isPending}
                 value={reason}
                 onChange={(event) => setReason(event.target.value)}
               />
-              <FieldDescription>Amallar tarixida saqlanadi.</FieldDescription>
+              <FieldDescription>{t("orders.statusForm.amallarTarixidaSaqlanadi")}</FieldDescription>
             </Field>
           )}
         </FieldGroup>
@@ -382,7 +387,7 @@ function StatusForm({
       <DialogFooter>
         <DialogClose asChild>
           <Button variant="outline" disabled={move.isPending}>
-            {to === "CANCELLED" ? "Ortga" : "Bekor qilish"}
+            {to === "CANCELLED" ? t("common.ortga") : t("common.bekorQilish")}
           </Button>
         </DialogClose>
         <Button
@@ -392,7 +397,7 @@ function StatusForm({
           disabled={move.isPending}
         >
           {move.isPending ? <Spinner data-icon="inline-start" /> : null}
-          {to === "CANCELLED" ? "Bekor qilish" : "Saqlash"}
+          {to === "CANCELLED" ? t("common.bekorQilish") : t("common.saqlash")}
         </Button>
       </DialogFooter>
     </>

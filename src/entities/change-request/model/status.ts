@@ -1,4 +1,5 @@
-/** Handoff §13: the fixed status flow of a change request. */
+
+import type { Translator } from "@/shared/i18n";/** Handoff §13: the fixed status flow of a change request. */
 export const REQUEST_STATUSES = [
   "RECEIVED",
   "ASSIGNED",
@@ -9,14 +10,14 @@ export const REQUEST_STATUSES = [
 ] as const;
 export type RequestStatus = (typeof REQUEST_STATUSES)[number];
 
-export const requestStatusLabels: Record<RequestStatus, string> = {
-  RECEIVED: "Yangi",
-  ASSIGNED: "Biriktirildi",
-  IN_PROGRESS: "Jarayonda",
-  DONE: "Bajarildi",
-  REJECTED: "Rad etildi",
-  CONVERTED: "Buyurtmaga aylandi",
-};
+export const requestStatusLabels = (t: Translator): Record<RequestStatus, string> => ({
+  RECEIVED: t("changeRequest.status.RECEIVED"),
+  ASSIGNED: t("changeRequest.status.ASSIGNED"),
+  IN_PROGRESS: t("changeRequest.status.IN_PROGRESS"),
+  DONE: t("changeRequest.status.DONE"),
+  REJECTED: t("changeRequest.status.REJECTED"),
+  CONVERTED: t("changeRequest.status.CONVERTED"),
+});
 
 /** Still to be done: the list's default. Only these may change their assignee or manager. */
 export const OPEN_REQUEST_STATUSES: readonly RequestStatus[] = [

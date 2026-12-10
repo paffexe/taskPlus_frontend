@@ -2,6 +2,7 @@ import { BanIcon, CheckIcon } from "lucide-react";
 import type { OrderCard, OrderStatus } from "@/entities/order";
 import { cn } from "@/shared/lib/cn";
 import { formatDateOnly } from "@/shared/lib/format-date";
+import { useTranslations } from "next-intl";
 
 type Step = { label: string; date: string | null };
 
@@ -20,17 +21,18 @@ const reachedStep: Record<OrderStatus, number> = {
  * Kelishildi → Ish boshlandi → Topshirildi → Qabul qilindi → Yopildi.
  */
 export function OrderProgress({ order }: { order: OrderCard }) {
+  const t = useTranslations();
   const steps: Step[] = [
-    { label: "Kelishildi", date: order.agreedAt },
-    { label: "Ish boshlandi", date: order.startedAt },
-    { label: "Topshirildi", date: order.deliveredAt },
-    { label: "Qabul qilindi", date: order.acceptedAt },
-    { label: "Yopildi", date: null },
+    { label: t("orders.orderProgress.kelishildi"), date: order.agreedAt },
+    { label: t("orders.orderProgress.ishBoshlandi"), date: order.startedAt },
+    { label: t("common.topshirildi"), date: order.deliveredAt },
+    { label: t("common.qabulQilindi"), date: order.acceptedAt },
+    { label: t("orders.orderProgress.yopildi"), date: null },
   ];
   const reached = reachedStep[order.status];
 
   return (
-    <section aria-label="Buyurtma bosqichlari" className="rounded-xl border px-5 py-4">
+    <section aria-label={t("orders.orderProgress.buyurtmaBosqichlari")} className="rounded-xl border px-5 py-4">
       <ol className="grid gap-3 sm:grid-cols-5 sm:gap-0">
         {steps.map((step, index) => {
           const state =
@@ -43,9 +45,9 @@ export function OrderProgress({ order }: { order: OrderCard }) {
                   : "todo";
           const hint =
             state === "todo" && index === 2 && order.deadline
-              ? `Muddat: ${formatDateOnly(order.deadline)}`
+              ? t("orders.orderProgress.muddat", { deadline: formatDateOnly(order.deadline) })
               : order.status === "NEW" && index === 1 && order.startedAt
-                ? `Reja: ${formatDateOnly(order.startedAt)}`
+                ? t("orders.orderProgress.reja", { startedAt: formatDateOnly(order.startedAt) })
                 : step.date && state !== "todo"
                   ? formatDateOnly(step.date)
                   : null;
@@ -92,7 +94,7 @@ export function OrderProgress({ order }: { order: OrderCard }) {
       {order.status === "CANCELLED" ? (
         <p className="mt-3 flex items-center gap-2 border-t pt-3 text-sm text-muted-foreground">
           <BanIcon className="size-4 shrink-0 text-destructive" />
-          Buyurtma bekor qilingan. Oʻzgartirish uchun avval qayta oching.
+          {t("orders.orderProgress.buyurtmaBekorQilinganOzgartirish")}
         </p>
       ) : null}
     </section>

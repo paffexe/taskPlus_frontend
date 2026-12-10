@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, useMemo } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { joiResolver } from "@hookform/resolvers/joi";
 import { useRouter } from "next/navigation";
@@ -35,13 +35,14 @@ import {
   REQUEST_FORM_FIELDS,
   checkRequestDates,
   newRequestFormValues,
-  requestFormSchema,
+  createRequestFormSchema,
   toCreateRequestDto,
   toRequestFormValues,
   toUpdateRequestDto,
   type RequestFormValues,
 } from "../model/request-form";
 import { DateField } from "./DateField";
+import { useTranslations } from "next-intl";
 
 type RequestFormDialogProps = {
   open: boolean;
@@ -85,7 +86,8 @@ export function RequestFormDialog(props: RequestFormDialogProps) {
 }
 
 function Optional() {
-  return <span className="font-normal text-muted-foreground">(ixtiyoriy)</span>;
+  const t = useTranslations();
+  return <span className="font-normal text-muted-foreground">{t("common.ixtiyoriy")}</span>;
 }
 
 function RequestForm({
@@ -103,6 +105,7 @@ function RequestForm({
   onBusyChange: (busy: boolean) => void;
   onDone: () => void;
 }) {
+  const t = useTranslations();
   // Unique per form: a page kept mounted in the background may hold the same form.
   const formId = useId();
   const router = useRouter();
@@ -113,6 +116,7 @@ function RequestForm({
   const [projectManager, setProjectManager] = useState<string | null>(null);
   const thisYear = Number(today.slice(0, 4));
 
+  const requestFormSchema = useMemo(() => createRequestFormSchema(t), [t]);
   const {
     control,
     register,
@@ -130,19 +134,19 @@ function RequestForm({
   // Fields are disabled while saving, so the one at fault gets focus once they are back.
   const failure = createRequest.error ?? updateRequest.error;
   useEffect(() => {
-    const field = failure ? getRequestFormError(failure, REQUEST_FORM_FIELDS).field : undefined;
+    const field = failure ? getRequestFormError(t, failure, REQUEST_FORM_FIELDS).field : undefined;
     if (field) setFocus(field);
-  }, [failure, setFocus]);
+  }, [failure, setFocus, t]);
 
   const onSubmit = handleSubmit((values) => {
-    const dateProblem = checkRequestDates(values, today);
+    const dateProblem = checkRequestDates(t, values, today);
     if (dateProblem) {
       setError(dateProblem.field, { type: "rule", message: dateProblem.message });
       setFocus(dateProblem.field);
       return;
     }
     const onError = (error: unknown) => {
-      const { field, message } = getRequestFormError(error, REQUEST_FORM_FIELDS);
+      const { field, message } = getRequestFormError(t, error, REQUEST_FORM_FIELDS);
       setError(field ?? "root", { type: "server", message });
     };
     if (request) {
@@ -150,7 +154,7 @@ function RequestForm({
       if (Object.keys(dto).length === 0) return onDone();
       updateRequest.mutate(dto, {
         onSuccess: () => {
-          toast.success("Oʻzgarishlar saqlandi");
+          toast.success(t("common.ozgarishlarSaqlandi"));
           onDone();
         },
         onError,
@@ -159,7 +163,7 @@ function RequestForm({
     }
     createRequest.mutate(toCreateRequestDto(values, today), {
       onSuccess: (card) => {
-        toast.success("Soʻrov qoʻshildi");
+        toast.success(t("changeRequests.requestForm.sorovQoshildi"));
         onDone();
         router.push(changeRequestRoute(card.id));
       },
@@ -170,11 +174,11 @@ function RequestForm({
   return (
     <>
       <DialogHeader className="border-b p-4 pr-12">
-        <DialogTitle>{request ? "Soʻrovni tahrirlash" : "Yangi soʻrov"}</DialogTitle>
+        <DialogTitle>{request ? t("changeRequests.requestForm.sorovniTahrirlash") : t("common.yangiSorov")}</DialogTitle>
         <DialogDescription>
           {request
             ? `${request.project.name}, ${request.client.name}`
-            : "Mijoz tayyor loyihada nimani tuzatish yoki qoʻshishni soʻradi?"}
+            : t("changeRequests.requestForm.mijozTayyorLoyihadaNimani")}
         </DialogDescription>
       </DialogHeader>
 
@@ -188,7 +192,7 @@ function RequestForm({
           ) : null}
 
           <Field data-invalid={!!errors.project} data-disabled={isPending}>
-            <FieldLabel htmlFor={`${formId}-project`}>Loyiha</FieldLabel>
+            <FieldLabel htmlFor={`${formId}-project`}>{t("common.loyiha")}</FieldLabel>
             <Controller
               control={control}
               name="project"
@@ -211,17 +215,17 @@ function RequestForm({
             {errors.project ? (
               <FieldError errors={[errors.project]} />
             ) : request ? (
-              <FieldDescription>Faqat shu mijozning boshqa loyihasiga oʻtkazish mumkin.</FieldDescription>
+              <FieldDescription>{t("changeRequests.requestForm.faqatShuMijozningBoshqa")}</FieldDescription>
             ) : null}
           </Field>
 
           <Field data-invalid={!!errors.title} data-disabled={isPending}>
-            <FieldLabel htmlFor={`${formId}-title`}>Mijoz nima soʻradi</FieldLabel>
+            <FieldLabel htmlFor={`${formId}-title`}>{t("changeRequests.requestForm.mijozNimaSoradi")}</FieldLabel>
             <Input
               id={`${formId}-title`}
               autoComplete="off"
               maxLength={TITLE_MAX_LENGTH}
-              placeholder="Masalan: hisobotga filial ustunini qoʻshish"
+              placeholder={t("changeRequests.requestForm.masalanHisobotgaFilialUstunini")}
               disabled={isPending}
               aria-invalid={!!errors.title}
               {...register("title")}
@@ -231,13 +235,13 @@ function RequestForm({
 
           <Field data-invalid={!!errors.description} data-disabled={isPending}>
             <FieldLabel htmlFor={`${formId}-description`}>
-              Batafsil <Optional />
+              {t("changeRequests.requestForm.batafsil")}{" "}<Optional />
             </FieldLabel>
             <Textarea
               id={`${formId}-description`}
               rows={4}
               maxLength={DESCRIPTION_MAX_LENGTH}
-              placeholder="Qayerda, qanday ishlashi kerak, xato qachon chiqadi…"
+              placeholder={t("changeRequests.requestForm.qayerdaQandayIshlashiKerak")}
               disabled={isPending}
               aria-invalid={!!errors.description}
               {...register("description")}
@@ -248,13 +252,13 @@ function RequestForm({
           <div className="grid gap-4 sm:grid-cols-2">
             <Field data-invalid={!!errors.moduleName} data-disabled={isPending}>
               <FieldLabel htmlFor={`${formId}-module`}>
-                Modul <Optional />
+                {t("changeRequests.requestForm.modul")}{" "}<Optional />
               </FieldLabel>
               <Input
                 id={`${formId}-module`}
                 autoComplete="off"
                 maxLength={SHORT_TEXT_MAX_LENGTH}
-                placeholder="Masalan: Ombor"
+                placeholder={t("changeRequests.requestForm.masalanOmbor")}
                 disabled={isPending}
                 aria-invalid={!!errors.moduleName}
                 {...register("moduleName")}
@@ -263,13 +267,13 @@ function RequestForm({
             </Field>
             <Field data-invalid={!!errors.requestedBy} data-disabled={isPending}>
               <FieldLabel htmlFor={`${formId}-requested-by`}>
-                Kim soʻradi <Optional />
+                {t("changeRequests.requestForm.kimSoradi")}{" "}<Optional />
               </FieldLabel>
               <Input
                 id={`${formId}-requested-by`}
                 autoComplete="off"
                 maxLength={SHORT_TEXT_MAX_LENGTH}
-                placeholder="Mijoz tomonidagi odam"
+                placeholder={t("changeRequests.requestForm.mijozTomonidagiOdam")}
                 disabled={isPending}
                 aria-invalid={!!errors.requestedBy}
                 {...register("requestedBy")}
@@ -279,14 +283,14 @@ function RequestForm({
             <DateField
               control={control}
               name="receivedOn"
-              label="Kelgan sana"
+              label={t("changeRequests.requestForm.kelganSana")}
               disabled={isPending}
               toYear={thisYear}
             />
             <DateField
               control={control}
               name="deadline"
-              label="Muddat"
+              label={t("common.muddat")}
               optional
               disabled={isPending}
               toYear={thisYear + 5}
@@ -296,7 +300,7 @@ function RequestForm({
               <DateField
                 control={control}
                 name="doneOn"
-                label="Bajarilgan sana"
+                label={t("common.bajarilganSana")}
                 disabled={isPending}
                 toYear={thisYear}
               />
@@ -308,7 +312,7 @@ function RequestForm({
               {canAssign ? (
                 <Field data-invalid={!!errors.assignee} data-disabled={isPending}>
                   <FieldLabel htmlFor={`${formId}-assignee`}>
-                    Ijrochi <Optional />
+                    {t("common.ijrochi")}{" "}<Optional />
                   </FieldLabel>
                   <Controller
                     control={control}
@@ -319,7 +323,7 @@ function RequestForm({
                         ref={field.ref}
                         value={field.value}
                         onChange={field.onChange}
-                        noneLabel="Keyin biriktiriladi"
+                        noneLabel={t("changeRequests.requestForm.keyinBiriktiriladi")}
                         disabled={isPending}
                         invalid={!!errors.assignee}
                       />
@@ -328,13 +332,13 @@ function RequestForm({
                   {errors.assignee ? (
                     <FieldError errors={[errors.assignee]} />
                   ) : (
-                    <FieldDescription>Ishni bajaradigan xodim.</FieldDescription>
+                    <FieldDescription>{t("changeRequests.requestForm.ishniBajaradiganXodim")}</FieldDescription>
                   )}
                 </Field>
               ) : null}
               <Field data-invalid={!!errors.manager} data-disabled={isPending}>
                 <FieldLabel htmlFor={`${formId}-manager`}>
-                  Masʼul menejer <Optional />
+                  {t("common.masulMenejer")}{" "}<Optional />
                 </FieldLabel>
                 <Controller
                   control={control}
@@ -346,7 +350,7 @@ function RequestForm({
                       value={field.value}
                       onChange={field.onChange}
                       noneLabel={
-                        projectManager ? `Loyiha menejeri: ${projectManager}` : "Loyiha menejeri"
+                        projectManager ? t("changeRequests.requestForm.loyihaMenejeri", { projectManager }) : t("changeRequests.requestForm.projectManager")
                       }
                       disabled={isPending}
                       invalid={!!errors.manager}
@@ -356,7 +360,7 @@ function RequestForm({
                 {errors.manager ? (
                   <FieldError errors={[errors.manager]} />
                 ) : (
-                  <FieldDescription>Tanlanmasa, loyihaning menejeri boʻladi.</FieldDescription>
+                  <FieldDescription>{t("changeRequests.requestForm.tanlanmasaLoyihaningMenejeriBoladi")}</FieldDescription>
                 )}
               </Field>
             </div>
@@ -367,12 +371,12 @@ function RequestForm({
       <DialogFooter className="m-0 border-t p-4">
         <DialogClose asChild>
           <Button variant="outline" disabled={isPending}>
-            Bekor qilish
+            {t("common.bekorQilish")}
           </Button>
         </DialogClose>
         <Button type="submit" form={formId} disabled={isPending || (!!request && !isDirty)}>
           {isPending ? <Spinner data-icon="inline-start" /> : null}
-          {request ? "Saqlash" : "Soʻrovni qoʻshish"}
+          {request ? t("common.saqlash") : t("changeRequests.requestForm.sorovniQoshish")}
         </Button>
       </DialogFooter>
     </>

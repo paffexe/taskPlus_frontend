@@ -27,15 +27,17 @@ import {
   type StateFilter,
   type TransactionFilters,
 } from "../model/transaction-filters";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
 const SEARCH_DELAY_MS = 300;
 
-const stateLabels: Record<StateFilter, string> = {
-  all: "Barcha holatlar",
-  draft: "Qoralama",
-  approved: "Tasdiqlangan",
-  archived: "Arxivda",
-};
+const stateLabels = (t: Translator): Record<StateFilter, string> => ({
+  all: t("transactions.transactionsToolbar.all"),
+  draft: t("transactions.transactionsToolbar.draft"),
+  approved: t("transactions.transactionsToolbar.approved"),
+  archived: t("transactions.transactionsToolbar.archived"),
+});
 
 type TransactionsToolbarProps = {
   filters: TransactionFilters;
@@ -54,6 +56,7 @@ export function TransactionsToolbar({
   onReset,
   actions,
 }: TransactionsToolbarProps) {
+  const t = useTranslations();
   // The search box updates the URL after a short pause, not on every key press.
   const [searchText, setSearchText] = useState(filters.search);
   const [urlSearch, setUrlSearch] = useState(filters.search);
@@ -83,11 +86,11 @@ export function TransactionsToolbar({
           }
           className="max-w-full overflow-x-auto overflow-y-hidden"
         >
-          <TabsList aria-label="Tranzaksiya turi">
-            <TabsTrigger value="ALL">Hammasi</TabsTrigger>
+          <TabsList aria-label={t("transactions.transactionsToolbar.tranzaksiyaTuri")}>
+            <TabsTrigger value="ALL">{t("common.hammasi")}</TabsTrigger>
             {types.map((type) => (
               <TabsTrigger key={type} value={type}>
-                {transactionTypeLabels[type]}
+                {transactionTypeLabels(t)[type]}
               </TabsTrigger>
             ))}
           </TabsList>
@@ -103,8 +106,8 @@ export function TransactionsToolbar({
           <InputGroupInput
             type="search"
             className="[&::-webkit-search-cancel-button]:appearance-none"
-            placeholder="Toʻlovchi, chek, izoh"
-            aria-label="Tranzaksiyalarni qidirish"
+            placeholder={t("transactions.transactionsToolbar.tolovchiChekIzoh")}
+            aria-label={t("transactions.transactionsToolbar.tranzaksiyalarniQidirish")}
             maxLength={100}
             value={searchText}
             onChange={(event) => setSearchText(event.target.value)}
@@ -113,7 +116,7 @@ export function TransactionsToolbar({
             <InputGroupAddon align="inline-end">
               <InputGroupButton
                 size="icon-xs"
-                aria-label="Qidiruvni tozalash"
+                aria-label={t("common.qidiruvniTozalash")}
                 onClick={() => setSearchText("")}
               >
                 <XIcon />
@@ -127,14 +130,14 @@ export function TransactionsToolbar({
             value={filters.state}
             onValueChange={(state) => onChange({ state: state as StateFilter })}
           >
-            <SelectTrigger className="w-full sm:w-42" aria-label="Holat">
+            <SelectTrigger className="w-full sm:w-42" aria-label={t("common.holat")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
                 {STATE_FILTERS.map((state) => (
                   <SelectItem key={state} value={state}>
-                    {stateLabels[state]}
+                    {stateLabels(t)[state]}
                   </SelectItem>
                 ))}
               </SelectGroup>
@@ -148,12 +151,12 @@ export function TransactionsToolbar({
             onChange({ currency: value === "ALL" ? null : (value as Currency) })
           }
         >
-          <SelectTrigger className="w-full sm:w-42" aria-label="Valyuta">
+          <SelectTrigger className="w-full sm:w-42" aria-label={t("common.valyuta")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              <SelectItem value="ALL">Barcha valyutalar</SelectItem>
+              <SelectItem value="ALL">{t("transactions.transactionsToolbar.barchaValyutalar")}</SelectItem>
               {CURRENCIES.map((currency) => (
                 <SelectItem key={currency} value={currency}>
                   {currency}
@@ -164,23 +167,23 @@ export function TransactionsToolbar({
         </Select>
 
         <DatePicker
-          aria-label="Qaysi sanadan"
+          aria-label={t("transactions.transactionsToolbar.qaysiSanadan")}
           value={filters.from}
           // A start after the end would find nothing: drop the end.
           onChange={(from) =>
             onChange(from && filters.to && from > filters.to ? { from, to: "" } : { from })
           }
-          placeholder="Sanadan"
+          placeholder={t("transactions.transactionsToolbar.sanadan")}
           clearable
           className="w-full sm:w-36"
         />
         <DatePicker
-          aria-label="Qaysi sanagacha"
+          aria-label={t("transactions.transactionsToolbar.qaysiSanagacha")}
           value={filters.to}
           onChange={(to) =>
             onChange(to && filters.from && to < filters.from ? { to, from: "" } : { to })
           }
-          placeholder="Sanagacha"
+          placeholder={t("transactions.transactionsToolbar.sanagacha")}
           clearable
           className="w-full sm:w-36"
         />
@@ -188,7 +191,7 @@ export function TransactionsToolbar({
         {hasActiveTransactionFilters(filters) ? (
           <Button variant="ghost" className="justify-self-start" onClick={onReset}>
             <XIcon data-icon="inline-start" />
-            Tozalash
+            {t("common.tozalash")}
           </Button>
         ) : null}
       </div>

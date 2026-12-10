@@ -6,6 +6,7 @@ import {
   type RequestStatus,
 } from "@/entities/change-request";
 import { hasPermission } from "@/shared/auth";
+import type { Translator } from "@/shared/i18n";
 
 /** Turning a request into an order needs all of these. */
 const CONVERT_KEYS = [
@@ -56,10 +57,10 @@ export function requestAccess(
 }
 
 /** Why a parent keeps the request read-only, or null. */
-export function parentArchivedReason(
+export function parentArchivedReason(t: Translator, 
   request: Pick<RequestListItem, "client" | "project">,
 ): string | null {
-  if (request.client.archivedAt) return "mijoz arxivda, avval uni tiklang";
-  if (request.project.archivedAt) return "loyiha arxivda, avval uni tiklang";
+  if (request.client.archivedAt) return t("changeRequests.requestAccess.mijozArxivdaAvvalUni");
+  if (request.project.archivedAt) return t("changeRequests.requestAccess.loyihaArxivdaAvvalUni");
   return null;
 }

@@ -28,12 +28,14 @@ import { OrderManagerDialog } from "./OrderManagerDialog";
 import { OrdersBoard } from "./OrdersBoard";
 import { OrdersTable, OrdersTableSkeleton } from "./OrdersTable";
 import { OrdersToolbar } from "./OrdersToolbar";
+import { useTranslations } from "next-intl";
 
 /** Query parameter that opens the "new order" form (a project's "Yangi buyurtma"). */
 const CREATE_PARAM = "new";
 
 /** Every order the user may see, as a table or a kanban board (handoff §10). */
 export function OrdersList() {
+  const t = useTranslations();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -135,7 +137,7 @@ export function OrdersList() {
   const addButton = canCreate ? (
     <Button onClick={() => setCreating(true)}>
       <PlusIcon data-icon="inline-start" />
-      Yangi buyurtma
+      {t("common.yangiBuyurtma")}
     </Button>
   ) : null;
 
@@ -144,7 +146,7 @@ export function OrdersList() {
       {canUpdate && manager && managerOrderCount > 0 ? (
         <Button variant="outline" onClick={() => setReassigning(true)}>
           <ArrowRightLeftIcon data-icon="inline-start" />
-          Boshqa menejerga oʻtkazish
+          {t("common.boshqaMenejergaOtkazish")}
         </Button>
       ) : null}
       {addButton}
@@ -209,8 +211,8 @@ export function OrdersList() {
             <EmptyMedia variant="icon">
               <ShieldX />
             </EmptyMedia>
-            <EmptyTitle>Ruxsat yoʻq</EmptyTitle>
-            <EmptyDescription>Buyurtmalarni koʻrish uchun ruxsatingiz yoʻq.</EmptyDescription>
+            <EmptyTitle>{t("common.ruxsatYoq")}</EmptyTitle>
+            <EmptyDescription>{t("orders.ordersList.buyurtmalarniKorishUchunRuxsatingiz")}</EmptyDescription>
           </EmptyHeader>
         </Empty>
       );
@@ -220,11 +222,11 @@ export function OrdersList() {
         {toolbar}
         <Alert variant="destructive">
           <CircleAlert />
-          <AlertTitle>Buyurtmalarni yuklab boʻlmadi</AlertTitle>
+          <AlertTitle>{t("orders.ordersList.buyurtmalarniYuklabBolmadi")}</AlertTitle>
           <AlertDescription>
             {query.error instanceof ApiError
-              ? "Serverda xatolik yuz berdi. Keyinroq qayta urinib koʻring."
-              : "Server bilan bogʻlanib boʻlmadi. Internet aloqasini tekshiring."}
+              ? t("shared.errors.server")
+              : t("shared.errors.network")}
           </AlertDescription>
           <AlertAction>
             <Button
@@ -233,7 +235,7 @@ export function OrdersList() {
               onClick={() => query.refetch()}
               disabled={query.isFetching}
             >
-              Qayta urinish
+              {t("common.qaytaUrinish")}
             </Button>
           </AlertAction>
         </Alert>

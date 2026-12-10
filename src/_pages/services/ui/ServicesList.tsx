@@ -26,9 +26,11 @@ import {
 import { ServiceFormDialog, type ServiceDialogTarget } from "./ServiceFormDialog";
 import { ServicesTable, ServicesTableSkeleton } from "./ServicesTable";
 import { ServicesToolbar } from "./ServicesToolbar";
+import { useTranslations } from "next-intl";
 
 /** The service catalogue, with search, a category filter and pages (handoff §9). */
 export function ServicesList() {
+  const t = useTranslations();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -88,7 +90,7 @@ export function ServicesList() {
   const addButton = canCreate ? (
     <Button onClick={() => openDialog({ mode: "create", categoryId: filters.categoryId })}>
       <PlusIcon data-icon="inline-start" />
-      Yangi xizmat
+      {t("services.servicesList.yangiXizmat")}
     </Button>
   ) : null;
   // No categories yet: a service needs one, so that comes first.
@@ -97,7 +99,7 @@ export function ServicesList() {
       <Button asChild>
         <Link href={settingsRoutes.serviceCategories}>
           <TagsIcon data-icon="inline-start" />
-          Kategoriya qoʻshish
+          {t("services.servicesList.kategoriyaQoshish")}
         </Link>
       </Button>
     ) : noCategories ? null : (
@@ -132,8 +134,8 @@ export function ServicesList() {
             <EmptyMedia variant="icon">
               <ShieldX />
             </EmptyMedia>
-            <EmptyTitle>Ruxsat yoʻq</EmptyTitle>
-            <EmptyDescription>Xizmatlar katalogini koʻrish uchun ruxsatingiz yoʻq.</EmptyDescription>
+            <EmptyTitle>{t("common.ruxsatYoq")}</EmptyTitle>
+            <EmptyDescription>{t("services.servicesList.xizmatlarKataloginiKorishUchun")}</EmptyDescription>
           </EmptyHeader>
         </Empty>
       );
@@ -143,11 +145,11 @@ export function ServicesList() {
         {toolbar}
         <Alert variant="destructive">
           <CircleAlert />
-          <AlertTitle>Xizmatlarni yuklab boʻlmadi</AlertTitle>
+          <AlertTitle>{t("services.servicesList.xizmatlarniYuklabBolmadi")}</AlertTitle>
           <AlertDescription>
             {query.error instanceof ApiError
-              ? "Serverda xatolik yuz berdi. Keyinroq qayta urinib koʻring."
-              : "Server bilan bogʻlanib boʻlmadi. Internet aloqasini tekshiring."}
+              ? t("shared.errors.server")
+              : t("shared.errors.network")}
           </AlertDescription>
           <AlertAction>
             <Button
@@ -156,7 +158,7 @@ export function ServicesList() {
               onClick={() => query.refetch()}
               disabled={query.isFetching}
             >
-              Qayta urinish
+              {t("common.qaytaUrinish")}
             </Button>
           </AlertAction>
         </Alert>

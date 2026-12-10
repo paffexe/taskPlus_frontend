@@ -13,6 +13,7 @@ import {
   type EmployeeOption,
   type PickedEmployee,
 } from "../api/employee-options";
+import { useTranslations } from "next-intl";
 
 
 type EmployeePickerProps = {
@@ -41,12 +42,14 @@ export function EmployeePicker({
   onChange,
   noneLabel,
   excludeIds,
-  placeholder = "Xodimni tanlang",
+  placeholder: placeholderProp,
   disabled,
   invalid,
   className,
   ref,
 }: EmployeePickerProps) {
+  const t = useTranslations();
+  const placeholder = placeholderProp ?? t("employee.employeePicker.xodimniTanlang");
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const employees = useQuery({ ...employeeQueries.options(), enabled: open });
@@ -93,7 +96,7 @@ export function EmployeePicker({
           <span className={cn("truncate", !value && "text-muted-foreground")}>
             {value ? value.fullName : (noneLabel ?? placeholder)}
             {value?.active === false ? (
-              <span className="text-muted-foreground"> (ishdan ketgan)</span>
+              <span className="text-muted-foreground"> {" "}{t("employee.employeePicker.ishdanKetgan")}</span>
             ) : null}
           </span>
           <ChevronsUpDownIcon className="text-muted-foreground" />
@@ -106,8 +109,8 @@ export function EmployeePicker({
           </InputGroupAddon>
           <InputGroupInput
             autoFocus
-            placeholder="Ism-familiya"
-            aria-label="Xodimni qidirish"
+            placeholder={t("common.ismFamiliya")}
+            aria-label={t("employee.employeePicker.xodimniQidirish")}
             maxLength={100}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
@@ -118,7 +121,7 @@ export function EmployeePicker({
             </InputGroupAddon>
           ) : null}
         </InputGroup>
-        <div role="listbox" aria-label="Xodimlar" className="max-h-64 overflow-y-auto">
+        <div role="listbox" aria-label={t("common.xodimlar")} className="max-h-64 overflow-y-auto">
           {noneLabel && !needle ? (
             <Option selected={!value} onClick={() => pick(null)}>
               <UsersIcon className="size-4 shrink-0 text-muted-foreground" />
@@ -126,11 +129,11 @@ export function EmployeePicker({
             </Option>
           ) : null}
           {employees.isError ? (
-            <Message>Roʻyxatni yuklab boʻlmadi.</Message>
+            <Message>{t("common.royxatniYuklabBolmadi")}</Message>
           ) : !employees.data ? (
-            <Message>Yuklanmoqda…</Message>
+            <Message>{t("common.yuklanmoqda")}</Message>
           ) : options.length === 0 ? (
-            <Message>{needle ? "Bunday xodim topilmadi." : "Tanlash mumkin boʻlgan xodim yoʻq."}</Message>
+            <Message>{needle ? t("employee.employeePicker.bundayXodimTopilmadi") : t("employee.employeePicker.tanlashMumkinBolganXodim")}</Message>
           ) : (
             options.map((employee) => (
               <Option

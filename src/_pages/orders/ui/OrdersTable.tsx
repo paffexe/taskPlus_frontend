@@ -29,8 +29,10 @@ import { SortableTableHead, type TableSorting } from "@/shared/ui/sortable-table
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
 import { hasActiveOrderFilters, type OrderFilters } from "../model/order-filters";
 import { OrderRowActions } from "./OrderRowActions";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
-const ACTIONS_COLUMN = "Amallar";
+const ACTIONS_COLUMN = (t: Translator) => t("orders.ordersTable.amallar");
 
 type OrdersTableProps = {
   orders: OrderListItem[];
@@ -56,6 +58,7 @@ export function OrdersTable({
   onResetFilters,
   createAction,
 }: OrdersTableProps) {
+  const t = useTranslations();
   if (orders.length === 0) {
     return <OrdersEmpty filters={filters} onResetFilters={onResetFilters} createAction={createAction} />;
   }
@@ -69,27 +72,27 @@ export function OrdersTable({
         <TableHeader>
           <TableRow>
             <SortableTableHead field="id" sorting={sorting} className="w-0">
-              ID
+              {t("common.id")}
             </SortableTableHead>
-            <TableHead>Buyurtma</TableHead>
-            <TableHead>Holat</TableHead>
-            <TableHead className="hidden md:table-cell">Jamoa</TableHead>
-            <TableHead className="hidden lg:table-cell">Menejer</TableHead>
+            <TableHead>{t("common.buyurtma")}</TableHead>
+            <TableHead>{t("common.holat")}</TableHead>
+            <TableHead className="hidden md:table-cell">{t("common.jamoa")}</TableHead>
+            <TableHead className="hidden lg:table-cell">{t("common.menejer")}</TableHead>
             {canReadAmounts ? (
-              <TableHead className="hidden text-right sm:table-cell">Summa</TableHead>
+              <TableHead className="hidden text-right sm:table-cell">{t("common.summa")}</TableHead>
             ) : null}
             <SortableTableHead
               field="agreedAt"
               sorting={sorting}
               className="hidden xl:table-cell"
             >
-              Kelishilgan
+              {t("common.kelishilgan")}
             </SortableTableHead>
             <SortableTableHead field="deadline" sorting={sorting}>
-              Muddat
+              {t("common.muddat")}
             </SortableTableHead>
             <TableHead>
-              <span className="sr-only">{ACTIONS_COLUMN}</span>
+              <span className="sr-only">{ACTIONS_COLUMN(t)}</span>
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -138,6 +141,7 @@ export function OrdersTable({
 }
 
 function OrderName({ order }: { order: OrderListItem }) {
+  const t = useTranslations();
   const archived = !!order.archivedAt || !!order.project.archivedAt || !!order.client.archivedAt;
   return (
     <div className="flex min-w-0 flex-col">
@@ -152,10 +156,10 @@ function OrderName({ order }: { order: OrderListItem }) {
           <Badge variant="secondary">
             <Archive data-icon="inline-start" />
             {order.archivedAt
-              ? "Arxivda"
+              ? t("common.arxivda")
               : order.client.archivedAt
-                ? "Mijoz arxivda"
-                : "Loyiha arxivda"}
+                ? t("common.mijozArxivda")
+                : t("common.loyihaArxivda")}
           </Badge>
         ) : null}
       </div>
@@ -173,7 +177,7 @@ function OrderName({ order }: { order: OrderListItem }) {
         >
           {order.client.name}
         </Link>
-        <span className="hidden sm:inline"> · {workTypeLabels[order.workType]}</span>
+        <span className="hidden sm:inline"> · {workTypeLabels(t)[order.workType]}</span>
       </span>
     </div>
   );
@@ -184,22 +188,23 @@ function OrdersEmpty({
   onResetFilters,
   createAction,
 }: Pick<OrdersTableProps, "filters" | "onResetFilters" | "createAction">) {
+  const t = useTranslations();
   const filtered = hasActiveOrderFilters(filters);
   return (
     <Empty className="border">
       <EmptyHeader>
         <EmptyMedia variant="icon">{filtered ? <SearchX /> : <ClipboardList />}</EmptyMedia>
-        <EmptyTitle>{filtered ? "Hech narsa topilmadi" : "Ochiq buyurtmalar yoʻq"}</EmptyTitle>
+        <EmptyTitle>{filtered ? t("common.hechNarsaTopilmadi") : t("orders.ordersEmpty.ochiqBuyurtmalarYoq")}</EmptyTitle>
         <EmptyDescription>
           {filtered
-            ? "Boshqa nom bilan qidirib koʻring yoki filtrlarni oʻzgartiring."
-            : "Buyurtma — mijozga sotilgan ish: yangi tizim, modul, oʻzgartirish yoki texnik yordam."}
+            ? t("orders.ordersEmpty.boshqaNomBilanQidirib")
+            : t("orders.ordersEmpty.buyurtmaMijozgaSotilganIsh")}
         </EmptyDescription>
       </EmptyHeader>
       {filtered ? (
         <EmptyContent>
           <Button variant="outline" size="sm" onClick={onResetFilters}>
-            Filtrlarni tozalash
+            {t("common.filtrlarniTozalash")}
           </Button>
         </EmptyContent>
       ) : createAction ? (
@@ -211,6 +216,7 @@ function OrdersEmpty({
 
 /** Placeholder rows while the first page loads. */
 export function OrdersTableSkeleton({ withToolbar = true }: { withToolbar?: boolean }) {
+  const t = useTranslations();
   return (
     <div className="flex flex-col gap-4" aria-busy>
       {withToolbar ? (
@@ -226,14 +232,14 @@ export function OrdersTableSkeleton({ withToolbar = true }: { withToolbar?: bool
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-0">ID</TableHead>
-              <TableHead>Buyurtma</TableHead>
-              <TableHead>Holat</TableHead>
-              <TableHead className="hidden md:table-cell">Jamoa</TableHead>
-              <TableHead className="hidden lg:table-cell">Menejer</TableHead>
-              <TableHead>Muddat</TableHead>
+              <TableHead className="w-0">{t("common.id")}</TableHead>
+              <TableHead>{t("common.buyurtma")}</TableHead>
+              <TableHead>{t("common.holat")}</TableHead>
+              <TableHead className="hidden md:table-cell">{t("common.jamoa")}</TableHead>
+              <TableHead className="hidden lg:table-cell">{t("common.menejer")}</TableHead>
+              <TableHead>{t("common.muddat")}</TableHead>
               <TableHead>
-                <span className="sr-only">{ACTIONS_COLUMN}</span>
+                <span className="sr-only">{ACTIONS_COLUMN(t)}</span>
               </TableHead>
             </TableRow>
           </TableHeader>

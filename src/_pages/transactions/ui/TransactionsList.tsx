@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { CircleAlert, ShieldX } from "lucide-react";
 import { transactionQueries, type TransactionSortField } from "@/entities/transaction";
-import { ApiError, NETWORK_ERROR_TEXT, SERVER_ERROR_TEXT, useSession } from "@/shared/api";
+import { ApiError, useSession, ERROR_KEYS } from "@/shared/api";
 import { hasPermission, hasScopedPermission } from "@/shared/auth";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
@@ -25,6 +25,7 @@ import {
 import { NewTransactionMenu } from "./NewTransactionMenu";
 import { TransactionsSkeleton, TransactionsTable } from "./TransactionsTable";
 import { TransactionsToolbar } from "./TransactionsToolbar";
+import { useTranslations } from "next-intl";
 
 /**
  * Money in and out (handoff §12): every transaction the user may see, or only the drafts
@@ -50,6 +51,7 @@ function List({
   draftsOnly: boolean;
   permissions: readonly string[];
 }) {
+  const t = useTranslations();
   const router = useRouter();
   const pathname = usePathname();
   const queryString = useSearchParams().toString();
@@ -104,9 +106,9 @@ function List({
       {query.isError && !data ? (
         <Alert variant="destructive">
           <CircleAlert />
-          <AlertTitle>Tranzaksiyalarni yuklab boʻlmadi</AlertTitle>
+          <AlertTitle>{t("transactions.list.tranzaksiyalarniYuklabBolmadi")}</AlertTitle>
           <AlertDescription>
-            {query.error instanceof ApiError ? SERVER_ERROR_TEXT : NETWORK_ERROR_TEXT}
+            {query.error instanceof ApiError ? t(ERROR_KEYS.server) : t(ERROR_KEYS.network)}
           </AlertDescription>
           <AlertAction>
             <Button
@@ -115,7 +117,7 @@ function List({
               onClick={() => query.refetch()}
               disabled={query.isFetching}
             >
-              Qayta urinish
+              {t("common.qaytaUrinish")}
             </Button>
           </AlertAction>
         </Alert>
@@ -149,14 +151,15 @@ function List({
 }
 
 function NoAccess() {
+  const t = useTranslations();
   return (
     <Empty className="border">
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <ShieldX />
         </EmptyMedia>
-        <EmptyTitle>Ruxsat yoʻq</EmptyTitle>
-        <EmptyDescription>Tranzaksiyalarni koʻrish uchun ruxsatingiz yoʻq.</EmptyDescription>
+        <EmptyTitle>{t("common.ruxsatYoq")}</EmptyTitle>
+        <EmptyDescription>{t("transactions.noAccess.tranzaksiyalarniKorishUchunRuxsatingiz")}</EmptyDescription>
       </EmptyHeader>
     </Empty>
   );

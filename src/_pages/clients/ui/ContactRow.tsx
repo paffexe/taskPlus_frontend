@@ -23,6 +23,8 @@ import { Spinner } from "@/shared/ui/spinner";
 import { performContactAction, type ContactAction } from "../api/client-mutations";
 import type { ContactView } from "../api/clients";
 import { getClientActionError } from "../model/client-error";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
 /**
  * Initials, name and the Telegram username as a link. `badge` goes next to the name,
@@ -37,6 +39,7 @@ export function ContactPerson({
   badge?: React.ReactNode;
   children?: React.ReactNode;
 }) {
+  const t = useTranslations();
   return (
     <div className="flex items-center gap-3">
       <Avatar className="hidden sm:flex">
@@ -57,7 +60,7 @@ export function ContactPerson({
             @{contact.telegramUsername}
           </a>
         ) : (
-          <span className="text-xs text-muted-foreground">Telegram yoʻq</span>
+          <span className="text-xs text-muted-foreground">{t("clients.contactPerson.telegramYoq")}</span>
         )}
         {children}
       </div>
@@ -67,11 +70,12 @@ export function ContactPerson({
 
 /** A number you can tap to call, with a copy button. */
 export function PhoneCell({ phone }: { phone: string }) {
+  const t = useTranslations();
   const copy = () =>
     navigator.clipboard
       .writeText(phone)
-      .then(() => toast.success("Raqam nusxalandi"))
-      .catch(() => toast.error("Nusxalab boʻlmadi"));
+      .then(() => toast.success(t("clients.phoneCell.raqamNusxalandi")))
+      .catch(() => toast.error(t("clients.phoneCell.nusxalabBolmadi")));
   return (
     <span className="inline-flex items-center gap-0.5 whitespace-nowrap tabular-nums">
       <a href={`tel:${phone}`} className="underline-offset-4 hover:underline">
@@ -80,7 +84,7 @@ export function PhoneCell({ phone }: { phone: string }) {
       <Button
         variant="ghost"
         size="icon-xs"
-        aria-label="Raqamni nusxalash"
+        aria-label={t("clients.phoneCell.raqamniNusxalash")}
         className="text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
         onClick={copy}
       >
@@ -90,11 +94,11 @@ export function PhoneCell({ phone }: { phone: string }) {
   );
 }
 
-const doneMessages: Record<ContactAction, string> = {
-  archive: "Kontakt arxivlandi",
-  restore: "Kontakt arxivdan tiklandi",
-  delete: "Kontakt butunlay oʻchirildi",
-};
+const doneMessages = (t: Translator): Record<ContactAction, string> => ({
+  archive: t("clients.contactRow.archive"),
+  restore: t("clients.contactRow.restore"),
+  delete: t("clients.contactRow.delete"),
+});
 
 /** Edit; archive / restore (undo from the toast); delete an archived contact for good. */
 export function ContactRowActions({
@@ -110,6 +114,7 @@ export function ContactRowActions({
   restoreLockedReason?: string | null;
   onEdit: () => void;
 }) {
+  const t = useTranslations();
   const queryClient = useQueryClient();
   const [pending, setPending] = useState<ContactAction | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -121,14 +126,14 @@ export function ContactRowActions({
       await performContactAction(queryClient, contact.id, action);
       const undo: ContactAction | null =
         action === "archive" ? "restore" : action === "restore" ? "archive" : null;
-      toast.success(isUndo ? "Amal bekor qilindi" : doneMessages[action], {
+      toast.success(isUndo ? t("common.amalBekorQilindi") : doneMessages(t)[action], {
         action:
           !isUndo && undo
-            ? { label: "Qaytarish", onClick: () => void run(undo, { isUndo: true }) }
+            ? { label: t("common.qaytarish"), onClick: () => void run(undo, { isUndo: true }) }
             : undefined,
       });
     } catch (error) {
-      toast.error(getClientActionError(error));
+      toast.error(getClientActionError(t, error));
     } finally {
       setPending(null);
     }
@@ -139,11 +144,11 @@ export function ContactRowActions({
   if (!archived) {
     return (
       <div className="flex items-center justify-end gap-0.5">
-        <ActionButton label="Tahrirlash" tone="info" disabled={busy} onClick={onEdit}>
+        <ActionButton label={t("common.tahrirlash")} tone="info" disabled={busy} onClick={onEdit}>
           <PencilIcon />
         </ActionButton>
         <ActionButton
-          label="Arxivlash"
+          label={t("common.arxivlash")}
           tone="warning"
           disabled={busy}
           onClick={() => run("archive")}
@@ -157,7 +162,7 @@ export function ContactRowActions({
   return (
     <div className="flex items-center justify-end gap-0.5">
       <ActionButton
-        label="Arxivdan tiklash"
+        label={t("common.arxivdanTiklash")}
         tone="success"
         disabled={busy}
         lockedReason={restoreLockedReason}
@@ -167,7 +172,7 @@ export function ContactRowActions({
       </ActionButton>
       {canDelete ? (
         <ActionButton
-          label="Butunlay oʻchirish"
+          label={t("common.butunlayOchirish")}
           tone="destructive"
           disabled={busy}
           onClick={() => setConfirmDelete(true)}
@@ -178,13 +183,13 @@ export function ContactRowActions({
       <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{contact.fullName} butunlay oʻchirilsinmi?</AlertDialogTitle>
-            <AlertDialogDescription>Buni ortga qaytarib boʻlmaydi.</AlertDialogDescription>
+            <AlertDialogTitle>{t("clients.contactRowActions.butunlayOchirilsinmi", { fullName: contact.fullName })}</AlertDialogTitle>
+            <AlertDialogDescription>{t("clients.contactRowActions.buniOrtgaQaytaribBolmaydi")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Bekor qilish</AlertDialogCancel>
+            <AlertDialogCancel>{t("common.bekorQilish")}</AlertDialogCancel>
             <AlertDialogAction variant="destructive" onClick={() => void run("delete")}>
-              Butunlay oʻchirish
+              {t("common.butunlayOchirish")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

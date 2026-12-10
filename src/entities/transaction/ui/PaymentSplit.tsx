@@ -6,6 +6,8 @@ import {
   type PaymentSplit as PaymentSplitData,
   type ShareRow,
 } from "../model/transaction";
+import { useTranslations } from "next-intl";
+import type { Translator } from "@/shared/i18n";
 
 /** True when there is anything to show: the user may see none of the rows. */
 export function hasSplit({ shares, shareNote }: PaymentSplitData): boolean {
@@ -23,38 +25,40 @@ export function PaymentSplit({
   /** For a link to the order when its share must be set first. */
   orderId: number | null;
 }) {
+  const t = useTranslations();
   return (
     <div className="flex flex-col gap-1.5 text-sm">
       {split.shares.map((row) => (
         <div key={row.recipient} className="flex items-baseline justify-between gap-4">
-          <span className="min-w-0 text-muted-foreground">{rowName(row, currency)}</span>
+          <span className="min-w-0 text-muted-foreground">{rowName(t, row, currency)}</span>
           <span className="whitespace-nowrap tabular-nums">{formatMoney(row.amount, currency)}</span>
         </div>
       ))}
       {split.shareNote === "NO_SHARE" ? (
-        <p className="text-muted-foreground">Menejerga bu buyurtmadan ulush berilmaydi.</p>
+        <p className="text-muted-foreground">{t("transaction.paymentSplit.menejergaBuBuyurtmadanUlush")}</p>
       ) : split.shareNote === "FIXED_PAID" ? (
-        <p className="text-muted-foreground">Menejerning belgilangan summasi toʻliq berilgan.</p>
+        <p className="text-muted-foreground">{t("transaction.paymentSplit.menejerningBelgilanganSummasiToliq")}</p>
       ) : split.shareNote === "CURRENCY_MISMATCH" ? (
         <p className="text-warning">
-          Menejer ulushi boshqa valyutada. Tasdiqlashdan oldin{" "}
-          {orderId ? (
-            <Link href={orderRoute(orderId)} className="underline underline-offset-4">
-              buyurtmaning ulushini
-            </Link>
-          ) : (
-            "buyurtmaning ulushini"
-          )}{" "}
-          belgilang.
+          {t.rich("transaction.paymentSplit.otherCurrency", {
+            link: (chunks) =>
+              orderId ? (
+                <Link href={orderRoute(orderId)} className="underline underline-offset-4">
+                  {chunks}
+                </Link>
+              ) : (
+                chunks
+              ),
+          })}
         </p>
       ) : null}
     </div>
   );
 }
 
-function rowName(row: ShareRow, currency: Currency): string {
-  if (row.recipient === "COMPANY") return "Kompaniya";
-  const basis = shareBasis(row, currency);
-  const name = row.user?.fullName ?? "Menejer";
+function rowName(t: Translator, row: ShareRow, currency: Currency): string {
+  if (row.recipient === "COMPANY") return t("transaction.paymentSplit.kompaniya");
+  const basis = shareBasis(t, row, currency);
+  const name = row.user?.fullName ?? t("transaction.paymentSplit.menejer");
   return basis ? `${name}, ${basis}` : name;
 }

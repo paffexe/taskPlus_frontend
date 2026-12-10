@@ -10,11 +10,13 @@ import { Card, CardAction, CardDescription, CardHeader, CardTitle } from "@/shar
 import type { ClientCard } from "../api/clients";
 import { branchesQuery } from "../model/client-filters";
 import { ClientFormDialog } from "./ClientFormDialog";
+import { useTranslations } from "next-intl";
 
 type ClientBranchesCardProps = { client: ClientCard; permissions: readonly string[] };
 
 /** A head company's active branches; each is a client card of its own. */
 export function ClientBranchesCard({ client, permissions }: ClientBranchesCardProps) {
+  const t = useTranslations();
   const [adding, setAdding] = useState(false);
   const canAdd = hasPermission(permissions, "clients.create") && !client.archivedAt;
   const { branches } = client;
@@ -22,22 +24,22 @@ export function ClientBranchesCard({ client, permissions }: ClientBranchesCardPr
   return (
     <Card className="gap-0 pb-0">
       <CardHeader className="pb-4">
-        <CardTitle>Filiallar</CardTitle>
+        <CardTitle>{t("common.filiallar")}</CardTitle>
         <CardDescription>
-          {branches.length ? "Har birining oʻz kontaktlari bor" : "Kompaniyaning boshqa manzillari"}
+          {branches.length ? t("clients.clientBranchesCard.harBiriningOzKontaktlari") : t("clients.clientBranchesCard.kompaniyaningBoshqaManzillari")}
         </CardDescription>
         {canAdd ? (
           <CardAction>
             <Button variant="outline" size="sm" onClick={() => setAdding(true)}>
               <PlusIcon data-icon="inline-start" />
-              Filial qoʻshish
+              {t("clients.clientBranchesCard.filialQoshish")}
             </Button>
           </CardAction>
         ) : null}
       </CardHeader>
 
       {branches.length === 0 ? (
-        <p className="border-t px-4 py-8 text-center text-sm text-muted-foreground">Filial yoʻq.</p>
+        <p className="border-t px-4 py-8 text-center text-sm text-muted-foreground">{t("clients.clientBranchesCard.filialYoq")}</p>
       ) : (
         <ul className="border-t">
           {branches.map((branch) => (
@@ -54,7 +56,7 @@ export function ClientBranchesCard({ client, permissions }: ClientBranchesCardPr
                 </span>
                 <span className="min-w-0 flex-1 truncate font-medium">{branch.name}</span>
                 <span className="text-muted-foreground tabular-nums">
-                  {branch.contactsCount ? `${branch.contactsCount} ta kontakt` : "Kontakt yoʻq"}
+                  {branch.contactsCount ? t("clients.clientBranchesCard.taKontakt", { contactsCount: branch.contactsCount }) : t("common.kontaktYoq")}
                 </span>
                 <ChevronRightIcon className="size-4 text-muted-foreground" />
               </Link>
@@ -68,7 +70,7 @@ export function ClientBranchesCard({ client, permissions }: ClientBranchesCardPr
           href={`${routes.clients}?${branchesQuery(client.id, "true")}`}
           className="underline-offset-4 hover:text-foreground hover:underline"
         >
-          Arxivdagi filiallar
+          {t("clients.clientBranchesCard.arxivdagiFiliallar")}
         </Link>
       </div>
 

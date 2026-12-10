@@ -1,12 +1,7 @@
 import type { FieldPath } from "react-hook-form";
-import {
-  ApiError,
-  FORBIDDEN_TEXT,
-  NETWORK_ERROR_TEXT as NETWORK_ERROR,
-  SERVER_ERROR_TEXT as SERVER_ERROR,
-  TOO_MANY_REQUESTS_TEXT as TOO_MANY_REQUESTS,
-} from "@/shared/api";
+import { ApiError, ERROR_KEYS } from "@/shared/api";
 import type { ClientFormValues, ContactFormValues } from "./client-form";
+import type { Translator } from "@/shared/i18n";
 
 /** Backend contact field → form field (the form calls the username "telegram"). */
 const contactFields: Record<string, keyof ContactFormValues> = {
@@ -16,94 +11,96 @@ const contactFields: Record<string, keyof ContactFormValues> = {
 };
 
 /** 400 messages about one field: "<field> ..." after an optional "contacts.<n>." (handoff §7). */
-const invalidContactMessages: Record<keyof ContactFormValues, string> = {
-  fullName: "Ism-familiyani tekshiring",
-  phone: "Raqam + bilan boshlanib, 7–15 ta raqamdan iborat boʻlsin",
-  telegram: "5–32 ta lotin harfi, raqam yoki _, birinchisi harf boʻlsin",
-};
+const invalidContactMessages = (t: Translator): Record<keyof ContactFormValues, string> => ({
+  fullName: t("clients.clientError.fullName"),
+  phone: t("clients.clientError.phoneFormat"),
+  telegram: t("clients.clientError.telegram"),
+});
 
 /** 409 "<field> is already taken". */
-const takenMessages: Record<string, string> = {
-  name: "Shu nomli mijoz allaqachon bor",
-  phone: "Bu raqam boshqa kontaktga biriktirilgan",
-  telegramUsername: "Bu username boshqa kontaktga biriktirilgan",
-};
+const takenMessages = (t: Translator): Record<string, string> => ({
+  name: t("clients.clientError.shuNomliMijozAllaqachon"),
+  phone: t("clients.clientError.phoneTaken"),
+  telegramUsername: t("clients.clientError.telegramUsername"),
+});
 
 /** Messages about the head company, shown on the "Bosh kompaniya" field. */
-const parentMessages: Record<string, string> = {
-  "Head company not found": "Bu kompaniya topilmadi yoki arxivda. Boshqasini tanlang.",
-  "A branch can't have its own branches": "Filialning filiali boʻlmaydi: bosh kompaniyani tanlang.",
-  "A client can't be its own branch": "Mijoz oʻzining filiali boʻla olmaydi.",
+const parentMessages = (t: Translator): Record<string, string> => ({
+  "Head company not found": t("clients.clientError.buKompaniyaTopilmadiYoki"),
+  "A branch can't have its own branches": t("clients.clientError.filialningFilialiBolmaydiBosh"),
+  "A client can't be its own branch": t("clients.clientError.mijozOziningFilialiBola"),
   "A company with branches can't become a branch":
-    "Filiallari bor kompaniyani filialga aylantirib boʻlmaydi.",
-};
+    t("clients.clientError.filiallariBorKompaniyaniFilialga"),
+});
 
 /** Status and archive messages (exact English text, handoff §7). */
-const actionMessages: Record<string, string> = {
-  "Restore the client first": "Avval mijozni arxivdan tiklang.",
-  "Restore the contact first": "Avval kontaktni arxivdan tiklang.",
-  "Client is already archived": "Mijoz allaqachon arxivda.",
-  "Client is not archived": "Mijoz arxivda emas.",
-  "Contact is already archived": "Kontakt allaqachon arxivda.",
-  "Contact is not archived": "Kontakt arxivda emas.",
-  "Archive the company's branches first": "Avval kompaniyaning filiallarini arxivlang.",
-  "Restore the head company first": "Avval bosh kompaniyani arxivdan tiklang.",
+const actionMessages = (t: Translator): Record<string, string> => ({
+  "Restore the client first": t("clients.clientError.avvalMijozniArxivdanTiklang"),
+  "Restore the contact first": t("clients.clientError.avvalKontaktniArxivdanTiklang"),
+  "Client is already archived": t("clients.clientError.mijozAllaqachonArxivda"),
+  "Client is not archived": t("clients.clientError.mijozArxivdaEmas"),
+  "Contact is already archived": t("clients.clientError.kontaktAllaqachonArxivda"),
+  "Contact is not archived": t("clients.clientError.kontaktArxivdaEmas"),
+  "Archive the company's branches first": t("clients.clientError.avvalKompaniyaningFiliallariniArxivlang"),
+  "Restore the head company first": t("clients.clientError.avvalBoshKompaniyaniArxivdan"),
   "Only archived clients can be deleted permanently":
-    "Faqat arxivdagi mijozni butunlay oʻchirish mumkin.",
-  "Delete the company's branches first": "Avval kompaniyaning filiallarini butunlay oʻchiring.",
+    t("clients.clientError.faqatArxivdagiMijozniButunlay"),
+  "Delete the company's branches first": t("clients.clientError.avvalKompaniyaningFiliallariniButunlay"),
   "Only archived contacts can be deleted permanently":
-    "Faqat arxivdagi kontaktni butunlay oʻchirish mumkin.",
-  "Client not found": "Mijoz topilmadi. Ehtimol, u oʻchirilgan.",
+    t("clients.clientError.faqatArxivdagiKontaktniButunlay"),
+  "Client not found": t("clients.clientError.mijozTopilmadiEhtimolU"),
   "Client is still used by other records":
-    "Mijozning loyihalari, buyurtmalari yoki oʻzgartirish soʻrovlari bor: avval ularni butunlay oʻchiring.",
-  "Contact not found": "Kontakt topilmadi. Ehtimol, u oʻchirilgan.",
-  ...parentMessages,
-};
+    t("clients.clientError.mijozningLoyihalariBuyurtmalariYoki"),
+  "Contact not found": t("clients.clientError.kontaktTopilmadiEhtimolU"),
+  ...parentMessages(t),
+});
 
 /** About the responsible manager (PUT /clients/:id/manager, POST /projects/reassign-manager). */
-const managerMessages: Record<string, string> = {
+const managerMessages = (t: Translator): Record<string, string> => ({
   "managerId must be an active manager or head":
-    "Bu xodim menejer boʻla olmaydi: u ishdan ketgan yoki unda “Menejer” / “Rahbar” roli yoʻq.",
+    t("clients.clientError.buXodimMenejerBola"),
   "toManagerId must be an active manager or head":
-    "Yangi menejer ishdan ketgan yoki unda “Menejer” / “Rahbar” roli yoʻq.",
-  "fromManagerId and toManagerId must differ": "Loyihalar shu menejerning oʻzida.",
-};
+    t("clients.clientError.yangiMenejerIshdanKetgan"),
+  "fromManagerId and toManagerId must differ": t("clients.clientError.loyihalarShuMenejerningOzida"),
+});
 
 /** Errors from changing a client's manager, and from moving its projects after it. */
-export function getManagerError(error: unknown): string {
-  if (!(error instanceof ApiError)) return NETWORK_ERROR;
-  const known = managerMessages[error.message] ?? actionMessages[error.message];
+export function getManagerError(t: Translator, error: unknown): string {
+  if (!(error instanceof ApiError)) return t(ERROR_KEYS.network);
+  const known = managerMessages(t)[error.message] ?? actionMessages(t)[error.message];
   if (known) return known;
   if (error.status === 400) {
     if (error.messages.some((text) => text.startsWith("reason"))) {
-      return "Sabab 500 belgidan oshmasin.";
+      return t("common.reasonMax");
     }
-    return "Maʼlumotlar notoʻgʻri. Qayta urinib koʻring.";
+    return t("clients.clientError.malumotlarNotogriQaytaUrinib");
   }
-  if (error.status === 404) return actionMessages["Client not found"];
-  return commonError(error);
+  // i18n-ignore
+  if (error.status === 404) return actionMessages(t)["Client not found"];
+  return commonError(t, error);
 }
 
 /** Restoring fails with 409 when something it would bring back was taken meanwhile. */
-const restoreConflicts: Record<string, string> = {
-  "name is already taken": "Tiklab boʻlmadi: bu nom endi boshqa mijozda.",
-  "phone is already taken": "Tiklab boʻlmadi: raqam endi boshqa kontaktda.",
-  "telegramUsername is already taken": "Tiklab boʻlmadi: username endi boshqa kontaktda.",
-};
+const restoreConflicts = (t: Translator): Record<string, string> => ({
+  "name is already taken": t("clients.clientError.tiklabBolmadiBuNom"),
+  "phone is already taken": t("clients.clientError.tiklabBolmadiRaqamEndi"),
+  "telegramUsername is already taken": t("clients.clientError.tiklabBolmadiUsernameEndi"),
+});
 
-function commonError(error: ApiError): string {
-  if (error.status === 403) return FORBIDDEN_TEXT;
-  if (error.status === 429) return TOO_MANY_REQUESTS;
-  return SERVER_ERROR;
+function commonError(t: Translator, error: ApiError): string {
+  if (error.status === 403) return t(ERROR_KEYS.forbidden);
+  if (error.status === 429) return t(ERROR_KEYS.tooManyRequests);
+  return t(ERROR_KEYS.server);
 }
 
 /** Errors from archive, restore and delete, for clients and contacts. */
-export function getClientActionError(error: unknown): string {
-  if (!(error instanceof ApiError)) return NETWORK_ERROR;
-  const known = actionMessages[error.message] ?? restoreConflicts[error.message];
+export function getClientActionError(t: Translator, error: unknown): string {
+  if (!(error instanceof ApiError)) return t(ERROR_KEYS.network);
+  const known = actionMessages(t)[error.message] ?? restoreConflicts(t)[error.message];
   if (known) return known;
-  if (error.status === 404) return actionMessages["Client not found"];
-  return commonError(error);
+  // i18n-ignore
+  if (error.status === 404) return actionMessages(t)["Client not found"];
+  return commonError(t, error);
 }
 
 /** "contacts.1.phone must ..." → { row: 1, field: "phone", rest: "must ..." }. */
@@ -120,14 +117,14 @@ export type ClientFormError = { field?: FieldPath<ClientFormValues>; message: st
  * Errors from POST /clients and PATCH /clients/:id. `rowOf` maps the request's contact index
  * to the form row (empty rows are not sent).
  */
-export function getClientFormError(error: unknown, rowOf: number[] = []): ClientFormError {
-  if (!(error instanceof ApiError)) return { message: NETWORK_ERROR };
+export function getClientFormError(t: Translator, error: unknown, rowOf: number[] = []): ClientFormError {
+  if (!(error instanceof ApiError)) return { message: t(ERROR_KEYS.network) };
 
-  const parentMessage = parentMessages[error.message];
+  const parentMessage = parentMessages(t)[error.message];
   if (parentMessage) return { field: "parent", message: parentMessage };
-  const managerMessage = managerMessages[error.message];
+  const managerMessage = managerMessages(t)[error.message];
   if (managerMessage) return { field: "manager", message: managerMessage };
-  const known = actionMessages[error.message];
+  const known = actionMessages(t)[error.message];
   if (known) return { message: known };
 
   const toContactField = (row: number, field: string) => {
@@ -140,7 +137,7 @@ export function getClientFormError(error: unknown, rowOf: number[] = []): Client
 
   if (error.status === 409) {
     const taken = /^(\w+) is already taken$/.exec(error.message);
-    const message = (taken && takenMessages[taken[1]]) ?? "Bu maʼlumot boshqa mijozda bor";
+    const message = (taken && takenMessages(t)[taken[1]]) ?? t("clients.clientError.buMalumotBoshqaMijozda");
     if (taken?.[1] === "name") return { field: "name", message };
     // The backend names the clashing row (`field: "contacts.1.phone"`); without it the
     // message goes on the form as a whole.
@@ -155,37 +152,39 @@ export function getClientFormError(error: unknown, rowOf: number[] = []): Client
       if (row !== null) {
         const formField = toContactField(row, field);
         const key = contactFields[field];
-        if (formField && key) return { field: formField, message: invalidContactMessages[key] };
+        if (formField && key) return { field: formField, message: invalidContactMessages(t)[key] };
       }
-      if (field === "name") return { field: "name", message: "Nomini tekshiring" };
-      if (field === "note") return { field: "note", message: "Izohni tekshiring" };
+      if (field === "name") return { field: "name", message: t("common.checkName") };
+      if (field === "note") return { field: "note", message: t("clients.clientError.izohniTekshiring") };
     }
-    return { message: "Maʼlumotlar notoʻgʻri. Maydonlarni tekshiring." };
+    return { message: t("clients.clientError.malumotlarNotogriMaydonlarniTekshiring") };
   }
-  if (error.status === 404) return { message: actionMessages["Client not found"] };
-  return { message: commonError(error) };
+  // i18n-ignore
+  if (error.status === 404) return { message: actionMessages(t)["Client not found"] };
+  return { message: commonError(t, error) };
 }
 
 export type ContactFormError = { field?: keyof ContactFormValues; message: string };
 
 /** Errors from adding or editing one contact. */
-export function getContactFormError(error: unknown): ContactFormError {
-  if (!(error instanceof ApiError)) return { message: NETWORK_ERROR };
-  const known = actionMessages[error.message];
+export function getContactFormError(t: Translator, error: unknown): ContactFormError {
+  if (!(error instanceof ApiError)) return { message: t(ERROR_KEYS.network) };
+  const known = actionMessages(t)[error.message];
   if (known) return { message: known };
 
   if (error.status === 409) {
     const taken = /^(\w+) is already taken$/.exec(error.message)?.[1];
     const field = taken ? contactFields[taken] : undefined;
-    if (taken && field) return { field, message: takenMessages[taken] };
+    if (taken && field) return { field, message: takenMessages(t)[taken] };
   }
   if (error.status === 400) {
     for (const text of error.messages) {
       const field = contactFields[text.split(" ")[0]];
-      if (field) return { field, message: invalidContactMessages[field] };
+      if (field) return { field, message: invalidContactMessages(t)[field] };
     }
-    return { message: "Maʼlumotlar notoʻgʻri. Maydonlarni tekshiring." };
+    return { message: t("clients.clientError.malumotlarNotogriMaydonlarniTekshiring") };
   }
-  if (error.status === 404) return { message: actionMessages["Contact not found"] };
-  return { message: commonError(error) };
+  // i18n-ignore
+  if (error.status === 404) return { message: actionMessages(t)["Contact not found"] };
+  return { message: commonError(t, error) };
 }

@@ -37,6 +37,7 @@ import { RequestConvertDialog } from "./RequestConvertDialog";
 import { RequestFormDialog } from "./RequestFormDialog";
 import { RequestManagerDialog } from "./RequestManagerDialog";
 import { moveLabel, useRequestMove } from "./RequestMoveDialog";
+import { useTranslations } from "next-intl";
 
 type Open = "edit" | "assignee" | "manager" | "convert";
 
@@ -64,6 +65,7 @@ export function RequestHeaderActions({
   permissions: readonly string[];
   userId: number | undefined;
 }) {
+  const t = useTranslations();
   const router = useRouter();
   const action = useRequestAction(request.id);
   const access = requestAccess(request, permissions, userId);
@@ -87,10 +89,10 @@ export function RequestHeaderActions({
   const run = (kind: "archive" | "delete") =>
     action.mutate(kind, {
       onSuccess: () => {
-        toast.success(requestDoneMessages[kind]);
+        toast.success(requestDoneMessages(t)[kind]);
         if (kind === "delete") router.replace(routes.changeRequests);
       },
-      onError: (error) => toast.error(getRequestActionError(error)),
+      onError: (error) => toast.error(getRequestActionError(t, error)),
     });
 
   return (
@@ -98,7 +100,7 @@ export function RequestHeaderActions({
       {assignFirst ? (
         <Button onClick={() => setOpen("assignee")}>
           <UserRoundPlusIcon data-icon="inline-start" />
-          Xodimga biriktirish
+          {t("changeRequests.requestHeaderActions.xodimgaBiriktirish")}
         </Button>
       ) : null}
       {steps.map((to, index) => (
@@ -114,19 +116,19 @@ export function RequestHeaderActions({
           ) : (
             moveIcon(request.status, to)
           )}
-          {moveLabel(request.status, to)}
+          {moveLabel(t, request.status, to)}
         </Button>
       ))}
       {access.canEdit ? (
         <Button variant="outline" onClick={() => setOpen("edit")}>
           <PencilIcon data-icon="inline-start" />
-          Tahrirlash
+          {t("common.tahrirlash")}
         </Button>
       ) : null}
       {work || canReject || removal ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="icon" aria-label="Boshqa amallar">
+            <Button variant="outline" size="icon" aria-label={t("common.boshqaAmallar")}>
               {action.isPending ? <Spinner /> : <EllipsisIcon />}
             </Button>
           </DropdownMenuTrigger>
@@ -134,19 +136,19 @@ export function RequestHeaderActions({
             {access.canAssign && !assignFirst ? (
               <DropdownMenuItem onSelect={() => setOpen("assignee")}>
                 <UserRoundPlusIcon />
-                Ijrochini almashtirish
+                {t("changeRequests.requestHeaderActions.ijrochiniAlmashtirish")}
               </DropdownMenuItem>
             ) : null}
             {access.canSetManager ? (
               <DropdownMenuItem onSelect={() => setOpen("manager")}>
                 <RefreshCwIcon />
-                Menejerni almashtirish
+                {t("common.menejerniAlmashtirish")}
               </DropdownMenuItem>
             ) : null}
             {access.canConvert ? (
               <DropdownMenuItem onSelect={() => setOpen("convert")}>
                 <ClipboardListIcon />
-                Buyurtmaga aylantirish
+                {t("common.buyurtmagaAylantirish")}
               </DropdownMenuItem>
             ) : null}
             {canReject ? (
@@ -155,14 +157,14 @@ export function RequestHeaderActions({
                 onSelect={() => move.request(request, "REJECTED")}
               >
                 <BanIcon />
-                Rad etish
+                {t("common.radEtish")}
               </DropdownMenuItem>
             ) : null}
             {(work || canReject) && removal ? <DropdownMenuSeparator /> : null}
             {access.canArchive ? (
               <DropdownMenuItem disabled={action.isPending} onSelect={() => setConfirm("archive")}>
                 <ArchiveIcon />
-                Arxivlash
+                {t("common.arxivlash")}
               </DropdownMenuItem>
             ) : null}
             {access.canDelete ? (
@@ -172,7 +174,7 @@ export function RequestHeaderActions({
                 onSelect={() => setConfirm("delete")}
               >
                 <Trash2Icon />
-                Butunlay oʻchirish
+                {t("common.butunlayOchirish")}
               </DropdownMenuItem>
             ) : null}
           </DropdownMenuContent>

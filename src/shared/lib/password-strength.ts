@@ -1,4 +1,5 @@
 import type { ZxcvbnFactory } from "@zxcvbn-ts/core";
+import type { MessageKey, Translator } from "@/shared/i18n";
 
 /**
  * Client copy of the backend's password strength rule (backend
@@ -33,27 +34,36 @@ export type PasswordStrengthChecker = (
   userInputs: readonly (string | null | undefined)[],
 ) => PasswordStrength;
 
+// i18n-ignore
 const WEAK = "Password is too weak";
+// i18n-ignore
 const COMMON = "Password is too weak: it is a commonly used password";
+// i18n-ignore
 const SIMILAR_TO_COMMON = "Password is too weak: it is similar to a commonly used password";
+// i18n-ignore
 const USER_INPUTS = "Password is too weak: it contains the name or username";
+// i18n-ignore
 const KEYBOARD = "Password is too weak: it uses a keyboard pattern";
+// i18n-ignore
 const REPEAT = "Password is too weak: it repeats characters or patterns";
+// i18n-ignore
 const SEQUENCE = "Password is too weak: it uses a sequence like abc or 123";
+// i18n-ignore
 const DATE = "Password is too weak: it contains a date or year";
+// i18n-ignore
 const WORD = "Password is too weak: it is a single word or name";
 
 /** Uzbek text for each message the backend can send for a weak password (400). */
-const WEAK_MESSAGES_UZ: Record<string, string> = {
-  [WEAK]: "Parol juda oddiy. Uzunroq va murakkabroq parol tanlang",
-  [COMMON]: "Parol juda oddiy: bu keng tarqalgan parol",
-  [SIMILAR_TO_COMMON]: "Parol juda oddiy: keng tarqalgan parolga oʻxshaydi",
-  [USER_INPUTS]: "Parol juda oddiy: unda ism yoki login bor",
-  [KEYBOARD]: "Parol juda oddiy: klaviaturadagi ketma-ket tugmalardan iborat (masalan, qwerty)",
-  [REPEAT]: "Parol juda oddiy: belgilar yoki qismlar takrorlanadi",
-  [SEQUENCE]: "Parol juda oddiy: abc yoki 123 kabi ketma-ketlik bor",
-  [DATE]: "Parol juda oddiy: unda sana yoki yil bor",
-  [WORD]: "Parol juda oddiy: bitta soʻz yoki ismdan iborat",
+const WEAK_MESSAGES_UZ: Record<string, MessageKey> = {
+  [WEAK]: "shared.passwordStrength.weak",
+  [COMMON]: "shared.passwordStrength.common",
+  [SIMILAR_TO_COMMON]: "shared.passwordStrength.similarToCommon",
+  [USER_INPUTS]: "shared.passwordStrength.userInputs",
+  [KEYBOARD]: "shared.passwordStrength.keyboard",
+  [REPEAT]: "shared.passwordStrength.repeat",
+  [SEQUENCE]: "shared.passwordStrength.sequence",
+  [DATE]: "shared.passwordStrength.date",
+  [WORD]: "shared.passwordStrength.word",
 };
 
 /** True for one of the backend's "Password is too weak…" messages. */
@@ -62,8 +72,8 @@ export function isWeakPasswordMessage(message: string): boolean {
 }
 
 /** Uzbek text for a "Password is too weak…" message (any other text → the general one). */
-export function translateWeakPasswordMessage(message: string): string {
-  return WEAK_MESSAGES_UZ[message] ?? WEAK_MESSAGES_UZ[WEAK];
+export function translateWeakPasswordMessage(t: Translator, message: string): string {
+  return t(WEAK_MESSAGES_UZ[message] ?? WEAK_MESSAGES_UZ[WEAK]);
 }
 
 /** zxcvbn warning key (no translations loaded, so it returns keys) → backend message. */

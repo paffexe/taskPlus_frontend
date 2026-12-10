@@ -36,6 +36,7 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import { Spinner } from "@/shared/ui/spinner";
 import { toListParams, type OrderFilters } from "../model/order-filters";
 import { moveLabel, useOrderStatusMove } from "./OrderStatusDialog";
+import { useTranslations } from "next-intl";
 
 /** Cards loaded per column; the rest are reached from the table, filtered to that status. */
 const COLUMN_SIZE = 50;
@@ -52,6 +53,7 @@ type OrdersBoardProps = {
 
 /** One column per status the filter allows (open ones by default), each loaded on its own. */
 export function OrdersBoard({ filters, canMove, canMoveBack, onShowStatus }: OrdersBoardProps) {
+  const t = useTranslations();
   const statuses = (filters.statuses.length > 0 ? filters.statuses : ORDER_STATUSES).filter(
     (status) => ORDER_STATUSES.includes(status),
   );
@@ -97,7 +99,10 @@ export function OrdersBoard({ filters, canMove, canMoveBack, onShowStatus }: Ord
           return (
             <section
               key={status}
-              aria-label={`${orderStatusLabels[status]}: ${result.data?.total ?? 0} ta`}
+              aria-label={t("orders.ordersBoard.columnLabel", {
+                status: orderStatusLabels(t)[status],
+                count: result.data?.total ?? 0,
+              })}
               className={cn(
                 "flex min-h-40 flex-col gap-2 rounded-xl bg-muted/60 p-2 outline-2 -outline-offset-2 outline-transparent transition-[opacity,outline-color]",
                 dragging && dragging.status !== status && !allowed && "opacity-45",
@@ -134,15 +139,15 @@ export function OrdersBoard({ filters, canMove, canMoveBack, onShowStatus }: Ord
               ) : result.isError ? (
                 <Alert variant="destructive" className="text-xs">
                   <CircleAlert />
-                  <AlertDescription>Yuklab boʻlmadi.</AlertDescription>
+                  <AlertDescription>{t("orders.ordersBoard.yuklabBolmadi")}</AlertDescription>
                   <AlertAction>
                     <Button size="xs" variant="outline" onClick={() => result.refetch()}>
-                      Qayta
+                      {t("orders.ordersBoard.qayta")}
                     </Button>
                   </AlertAction>
                 </Alert>
               ) : items.length === 0 ? (
-                <p className="px-1 py-6 text-center text-sm text-muted-foreground">Boʻsh</p>
+                <p className="px-1 py-6 text-center text-sm text-muted-foreground">{t("orders.ordersBoard.bosh")}</p>
               ) : (
                 items.map((order) => (
                   <BoardCard
@@ -170,7 +175,7 @@ export function OrdersBoard({ filters, canMove, canMoveBack, onShowStatus }: Ord
                   className="text-muted-foreground"
                   onClick={() => onShowStatus(status)}
                 >
-                  Yana {result.data.total - items.length} ta: jadvalda koʻrish
+                  {t("orders.ordersBoard.yanaTaJadvaldaKorish", { value: result.data.total - items.length })}
                 </Button>
               ) : null}
             </section>
@@ -179,12 +184,10 @@ export function OrdersBoard({ filters, canMove, canMoveBack, onShowStatus }: Ord
       </div>
       {canMove ? (
         <p className="text-sm text-muted-foreground">
-          Kartani boshqa ustunga sudrab holatini oʻzgartiring: faqat ruxsat etilgan ustunlar ochiq
-          qoladi. “Topshirildi” va “Qabul qilindi” sanani soʻraydi
-          {canMoveBack ? ", oldingi holatga qaytarish esa sababini." : "."}
+          {t("orders.ordersBoard.kartaniBoshqaUstungaSudrab")}{canMoveBack ? t("orders.ordersBoard.oldingiHolatgaQaytarishEsa") : "."}
           {columns.includes("CLOSED") || columns.includes("CANCELLED")
             ? null
-            : " Yopilgan va bekor qilinganlarni “Holat” filtridan qoʻshing."}
+            : ` ${t("orders.ordersBoard.addClosedHint")}`}
         </p>
       ) : null}
       {statusMove.dialog}
@@ -213,7 +216,8 @@ function BoardCard({
   onMove: (to: OrderStatus) => void;
   onMoveBack: () => void;
 }) {
-  const deadline = deadlineState(order);
+  const t = useTranslations();
+  const deadline = deadlineState(t, order);
   const moves = draggable ? orderStatusMoves[order.status] : [];
   return (
     <article
@@ -251,7 +255,7 @@ function BoardCard({
                 variant="ghost"
                 size="icon-xs"
                 className="-mt-0.5 -mr-1 text-muted-foreground"
-                aria-label="Holatni oʻzgartirish"
+                aria-label={t("orders.boardCard.holatniOzgartirish")}
                 disabled={busy}
               >
                 {busy ? <Spinner /> : <EllipsisIcon />}
@@ -259,7 +263,7 @@ function BoardCard({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-44">
               <DropdownMenuLabel className="text-xs text-muted-foreground">
-                Holatni oʻzgartirish
+                {t("orders.boardCard.holatniOzgartirish")}
               </DropdownMenuLabel>
               {moves.map((to) => (
                 <DropdownMenuItem
@@ -267,13 +271,13 @@ function BoardCard({
                   variant={to === "CANCELLED" ? "destructive" : "default"}
                   onSelect={() => onMove(to)}
                 >
-                  {moveLabel(order.status, to)}
+                  {moveLabel(t, order.status, to)}
                 </DropdownMenuItem>
               ))}
               {canMoveBack ? (
                 <>
                   {moves.length > 0 ? <DropdownMenuSeparator /> : null}
-                  <DropdownMenuItem onSelect={onMoveBack}>Oldingi holatga qaytarish</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={onMoveBack}>{t("common.oldingiHolatgaQaytarish")}</DropdownMenuItem>
                 </>
               ) : null}
             </DropdownMenuContent>
@@ -296,7 +300,9 @@ function BoardCard({
           >
             <CalendarIcon className="size-3" />
             {formatDateOnly(order.deadline).slice(0, 5)}
-            {deadline.tone === "late" ? ` · +${order.daysLate} kun` : null}
+            {deadline.tone === "late"
+              ? ` · ${t("orders.ordersBoard.daysLateShort", { days: order.daysLate ?? 0 })}`
+              : null}
           </span>
         ) : null}
       </div>
