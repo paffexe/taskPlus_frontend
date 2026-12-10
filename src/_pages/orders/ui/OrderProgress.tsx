@@ -1,15 +1,14 @@
-import { BanIcon, CheckIcon, Undo2Icon } from "lucide-react";
+import { BanIcon, CheckIcon } from "lucide-react";
 import type { OrderCard, OrderStatus } from "@/entities/order";
 import { cn } from "@/shared/lib/cn";
 import { formatDateOnly } from "@/shared/lib/format-date";
 
 type Step = { label: string; date: string | null };
 
-/** How far along the main path each status is (Returned goes back to work). */
+/** How far along the main path each status is. */
 const reachedStep: Record<OrderStatus, number> = {
   NEW: 0,
   IN_PROGRESS: 1,
-  RETURNED: 1,
   DELIVERED: 2,
   ACCEPTED: 3,
   CLOSED: 4,
@@ -90,13 +89,6 @@ export function OrderProgress({ order }: { order: OrderCard }) {
           );
         })}
       </ol>
-      {order.status === "RETURNED" ? (
-        <p className="mt-3 flex items-center gap-2 border-t pt-3 text-sm text-muted-foreground">
-          <Undo2Icon className="size-4 shrink-0 text-warning" />
-          Mijoz ishni qayta ishlashga qaytardi. Ish qayta boshlanganda birinchi boshlangan sana
-          saqlanadi.
-        </p>
-      ) : null}
       {order.status === "CANCELLED" ? (
         <p className="mt-3 flex items-center gap-2 border-t pt-3 text-sm text-muted-foreground">
           <BanIcon className="size-4 shrink-0 text-destructive" />

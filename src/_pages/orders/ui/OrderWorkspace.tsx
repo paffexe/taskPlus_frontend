@@ -22,11 +22,13 @@ import {
   type OrderCard,
 } from "@/entities/order";
 import { ApiError, useSession } from "@/shared/api";
+import { hasPermission } from "@/shared/auth";
 import {
   clientRoute,
   orderHistoryRoute,
   orderPaymentsRoute,
   orderRoute,
+  orderScheduleRoute,
   orderTeamRoute,
   projectRoute,
   routes,
@@ -150,7 +152,11 @@ function OrderWorkspace({ children }: { children: ReactNode }) {
       <OrderProgress order={order} />
 
       <div className="flex flex-col gap-6">
-        <OrderTabs orderId={order.id} showPayments={canSeePayments(permissions)} />
+        <OrderTabs
+          orderId={order.id}
+          showPayments={canSeePayments(permissions)}
+          showSchedule={hasPermission(permissions, "payment_schedule.read")}
+        />
         <OrderContext.Provider value={order}>{children}</OrderContext.Provider>
       </div>
     </div>
@@ -201,7 +207,15 @@ function OrderMeta({ order }: { order: OrderCard }) {
  * One tab per area of the order. Deliveries and files get their routes when those backend
  * modules land (handoff §13); until then their tabs are shown, but inactive.
  */
-function OrderTabs({ orderId, showPayments }: { orderId: number; showPayments: boolean }) {
+function OrderTabs({
+  orderId,
+  showPayments,
+  showSchedule,
+}: {
+  orderId: number;
+  showPayments: boolean;
+  showSchedule: boolean;
+}) {
   // The route below /orders/[id]: null on "Umumiy", "team" on "Jamoa", "history" on "Tarix".
   const segment = useSelectedLayoutSegment();
   return (
@@ -217,6 +231,15 @@ function OrderTabs({ orderId, showPayments }: { orderId: number; showPayments: b
                 label: "Toʻlovlar",
                 href: orderPaymentsRoute(orderId),
                 active: segment === "payments",
+              },
+            ]
+          : []),
+        ...(showSchedule
+          ? [
+              {
+                label: "Toʻlov jadvali",
+                href: orderScheduleRoute(orderId),
+                active: segment === "schedule",
               },
             ]
           : []),

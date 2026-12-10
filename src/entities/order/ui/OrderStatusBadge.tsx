@@ -6,7 +6,6 @@ const tones: Record<OrderStatus, string> = {
   NEW: "bg-muted text-muted-foreground [--dot:var(--color-muted-foreground)]",
   IN_PROGRESS: "bg-info/10 text-info [--dot:var(--color-info)]",
   DELIVERED: "bg-violet-500/10 text-violet-700 dark:text-violet-300 [--dot:var(--color-violet-500)]",
-  RETURNED: "bg-warning/10 text-warning [--dot:var(--color-warning)]",
   ACCEPTED: "bg-success/10 text-success [--dot:var(--color-success)]",
   CLOSED: "bg-secondary text-secondary-foreground [--dot:var(--color-foreground)]",
   CANCELLED: "bg-destructive/10 text-destructive [--dot:var(--color-destructive)]",

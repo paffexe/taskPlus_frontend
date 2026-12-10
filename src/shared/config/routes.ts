@@ -98,12 +98,28 @@ export function orderPaymentsRoute(id: number): string {
   return `${orderRoute(id)}/payments`;
 }
 
+/** Order page, its "Toʻlov jadvali" tab: /orders/42/schedule. */
+export function orderScheduleRoute(id: number): string {
+  return `${orderRoute(id)}/schedule`;
+}
+
 /** Money pages, each one a sub-item of "Tranzaksiyalar" in the sidebar. */
 export const transactionsRoutes = {
   all: routes.transactions,
   approval: `${routes.transactions}/approval`,
   balances: `${routes.transactions}/balances`,
+  schedule: `${routes.transactions}/schedule`,
 } as const;
+
+/** One planned payment's page: /transactions/schedule/42. */
+export function scheduledPaymentRoute(id: number): string {
+  return `${transactionsRoutes.schedule}/${id}`;
+}
+
+/** A planned payment's due date changes: /transactions/schedule/42/history. */
+export function scheduledPaymentHistoryRoute(id: number): string {
+  return `${scheduledPaymentRoute(id)}/history`;
+}
 
 /** One payment's page: /transactions/42. */
 export function transactionRoute(id: number): string {

@@ -3,7 +3,6 @@ export const ORDER_STATUSES = [
   "NEW",
   "IN_PROGRESS",
   "DELIVERED",
-  "RETURNED",
   "ACCEPTED",
   "CLOSED",
   "CANCELLED",
@@ -14,7 +13,6 @@ export const orderStatusLabels: Record<OrderStatus, string> = {
   NEW: "Yangi",
   IN_PROGRESS: "Jarayonda",
   DELIVERED: "Topshirildi",
-  RETURNED: "Qaytarildi",
   ACCEPTED: "Qabul qilindi",
   CLOSED: "Yopildi",
   CANCELLED: "Bekor qilindi",
@@ -25,19 +23,17 @@ export const OPEN_ORDER_STATUSES: readonly OrderStatus[] = [
   "NEW",
   "IN_PROGRESS",
   "DELIVERED",
-  "RETURNED",
   "ACCEPTED",
 ];
 
 /** Not delivered yet: the ones that can be overdue. */
-export const UNDELIVERED_ORDER_STATUSES: readonly OrderStatus[] = ["NEW", "IN_PROGRESS", "RETURNED"];
+export const UNDELIVERED_ORDER_STATUSES: readonly OrderStatus[] = ["NEW", "IN_PROGRESS"];
 
 /** Where each status may move (anything else → 400 `Order cannot move to this status`). */
 export const orderStatusMoves: Record<OrderStatus, readonly OrderStatus[]> = {
   NEW: ["IN_PROGRESS", "CANCELLED"],
   IN_PROGRESS: ["DELIVERED", "CANCELLED"],
-  DELIVERED: ["ACCEPTED", "RETURNED", "CANCELLED"],
-  RETURNED: ["IN_PROGRESS", "CANCELLED"],
+  DELIVERED: ["ACCEPTED", "CANCELLED"],
   ACCEPTED: ["CLOSED"],
   CLOSED: [],
   CANCELLED: ["NEW"],
@@ -55,7 +51,6 @@ export const orderBackMoves: Record<OrderStatus, readonly OrderStatus[]> = {
   NEW: [],
   IN_PROGRESS: ["NEW"],
   DELIVERED: ["IN_PROGRESS", "NEW"],
-  RETURNED: ["DELIVERED", "NEW"],
   ACCEPTED: ["DELIVERED", "IN_PROGRESS", "NEW"],
   CLOSED: ["ACCEPTED", "DELIVERED", "IN_PROGRESS", "NEW"],
   CANCELLED: [],

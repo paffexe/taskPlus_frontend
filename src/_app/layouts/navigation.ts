@@ -106,6 +106,11 @@ export const navigation: NavItem[] = [
         isVisible: canApproveTransactions,
       },
       {
+        title: "Toʻlov jadvali",
+        href: transactionsRoutes.schedule,
+        isVisible: can("payment_schedule.read"),
+      },
+      {
         title: "Xodimlar balansi",
         href: transactionsRoutes.balances,
         isVisible: can("earnings.read.all"),
