@@ -209,6 +209,11 @@ export function employeesWithRoleRoute(roleId: number): string {
   return `${routes.employees}?${new URLSearchParams({ role: String(roleId) })}`;
 }
 
+/** Audit log filtered to one object's own history: /audit-log?object=orders&id=5. */
+export function auditLogObjectRoute(entity: string, id: number): string {
+  return `${routes.auditLog}?${new URLSearchParams({ object: entity, id: String(id) })}`;
+}
+
 /** Query parameter of the login page holding the page to return to after signing in. */
 export const RETURN_TO_PARAM = "next";
 

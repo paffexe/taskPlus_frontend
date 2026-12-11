@@ -1,6 +1,7 @@
 export { env } from "./env";
 export {
   RETURN_TO_PARAM,
+  auditLogObjectRoute,
   balanceRoute,
   changeRequestHistoryRoute,
   changeRequestRoute,

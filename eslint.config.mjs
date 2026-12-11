@@ -5,7 +5,7 @@ import nextTs from "eslint-config-next/typescript";
 /*
  * Feature-Sliced Design import boundaries for the "_app" / "_pages" layers,
  * which Steiger does not recognise yet (see steiger.config.mjs).
- * Layer order: _app → _pages → features → entities → shared.
+ * Layer order: _app → _pages → widgets → features → entities → shared.
  */
 const pagesPublicApi = {
   group: ["@/_pages/*/**"],
@@ -43,11 +43,24 @@ const eslintConfig = defineConfig([
     },
   },
   {
+    files: ["src/widgets/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: [noUpwardImports(["_app", "_pages"], "widgets")] },
+      ],
+    },
+  },
+  {
     files: ["src/shared/**"],
     rules: {
       "no-restricted-imports": [
         "error",
-        { patterns: [noUpwardImports(["_app", "_pages", "features", "entities"], "shared")] },
+        {
+          patterns: [
+            noUpwardImports(["_app", "_pages", "widgets", "features", "entities"], "shared"),
+          ],
+        },
       ],
     },
   },

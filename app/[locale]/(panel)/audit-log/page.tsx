@@ -1,1 +1,1 @@
-export { AuditLogPage as default } from "@/_pages/audit-log";
+export { AuditLogPage as default, metadata as generateMetadata } from "@/_pages/audit-log";

@@ -21,3 +21,6 @@ export const CHANGE_REQUESTS_QUERY_KEY = ["change-requests"] as const;
 
 /** Root query key of money: transactions, order payment summaries and earnings. */
 export const TRANSACTIONS_QUERY_KEY = ["transactions"] as const;
+
+/** Root query key of the audit log. */
+export const AUDIT_LOGS_QUERY_KEY = ["audit-logs"] as const;
